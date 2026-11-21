@@ -150,6 +150,8 @@ The later neural-prior version must establish conditioning on the chosen generat
 
 ### 4. Transfer an offline teacher to a causal student
 
+The [harmonic phase alignment brief](deep-teaching/harmonic-phase-alignment-brief.md) poses an acoustic instance. It asks when the observed fundamental places a two-harmonic teacher in the correct basin under noise and phase drift, and what a wrong half-period shift costs a causal student predicting a signed sample.
+
 **Question:** When does inference with richer observations yield the correct conditional prediction from the student's restricted input?
 
 Specify Y, U and V, with U measurable from V where a nested-information argument is used. An exact teacher T=E[Y|V] has E[T|U]=E[Y|U]. For an approximate teacher T=E[Y|V]+e, its unrestricted population squared-loss student differs from the Bayes predictor by E[e|U]. Approximation and finite-sample student errors are additional terms.
