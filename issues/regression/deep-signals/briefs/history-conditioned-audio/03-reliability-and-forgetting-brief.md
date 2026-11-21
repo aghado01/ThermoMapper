@@ -8,6 +8,8 @@ Let \(S\) be a fair target orientation. Conditional on either value of \(S\), th
 
 ## Proof obligations
 
+\(S\) and \(R\) are dimensionless orientations. The magnitude \(m\) converts an orientation into a conditional mean in units of \(Y\), incorporating any attenuation of the target contrast. For a target in physical units the multiplier of \(R\) in the predictor must also be expressed in those units before applying the risk formula. The normalized witness fixes that calibration to one.
+
 1. Prove zero is the optimal present-only prediction. For a deterministic strength \(s\ge0\), derive the gain
    \[
    G(s)=\mathbb E[Y^2]-\mathbb E[(Y-sR)^2]

@@ -14,8 +14,19 @@ The target block stays masked during graph construction and conditioning. The gr
 
 ## Proof obligations
 
-1. Establish invertibility of the noisy anchor block, the sign-swap identity \(\mu_-=-\mu_+\), and zero prediction for the symmetric graph \(g=0\) and at \(\tau=0\). Derive an exact finite-dimensional expression for \(k=\mu_+\), or certified bounds tight enough to resolve sign and risk on an explicit parameter range. A matrix-function proof and a verified three-eigenvalue calculation are both suitable.
-2. Establish or correct the proposed first-order coefficient \(\partial_\tau\mu_+(0)=g/(1+\eta)\). For \(g>0\), obtain a nonempty interval of positive diffusion times with \(k>0\). Supply either a computable endpoint or a certified finite operating point so a probe can test the result. Handle the long-diffusion limit for fixed \(\eta>0\): on the connected graph the covariance approaches the projector onto constants and the two opposite anchor values should cancel. A claim of positive gain for all diffusion times would require a separate proof.
-3. Score \(kR\) using \(G(k)=2m(2p-1)k-k^2\). Compare its gain with harmonic strength \(s\) on the **same** history and graph. For a reproducible starting case use \(c=u=v=\rho=\eta=1,\ m=p=1,\ \tau=1/4\). A floating-point drafting check gave \(k\approx0.04369129\) and \(G(k)\approx0.08547365\), compared with harmonic gain \(9/25\). Certify, for example, \(0.0436<k<0.0438\), or correct the target and locate the discrepancy. Compare the history swap and erased cue at that time. A small GP posterior variance is a property of the assigned model; the held-back loss supplies the accuracy comparison.
+1. Write \(K=K_+\), \(B=K[A,A]+\eta I_2\). Prove \(\det B>0\) and the sign-swap identity \(\mu_-=-\mu_+\). Use symmetry and unit row sums of \(K\) in the two-by-two adjugate to obtain \(k=\mu_+=(1+\eta)(K_{01}-K_{02})/\det B\). Recover zero for \(g=0\) and at \(\tau=0\).
+2. Set \(D=\sqrt{c^2+cg+g^2}\) and \(\lambda_\pm=2c+g\pm D\). Prove \(0<\lambda_-<\lambda_+\) and
+   \[
+   K_{01}-K_{02}=\frac{g}{2D}\left(e^{-\tau\lambda_-}-e^{-\tau\lambda_+}\right).
+   \]
+   One finite proof route uses the constant projector and the two nonconstant spectral projectors of \(L_+\). Identify their exponential sum with the specified matrix heat kernel by the power series or uniqueness of the heat equation with \(K(0)=I\). Deduce \(k>0\) for **every** \(\tau>0,\ g>0\), and \(\partial_\tau k(0)=g/(1+\eta)\). At fixed \(\eta>0\), show \(\det B\to\eta(\eta+2/3)\) and \(k\to0\) as \(\tau\to\infty\). At \(\eta=0\) the limiting anchor block is singular. A boundary check for the positive-noise hypothesis is \(\det K[A,A]=\det K\,(K^{-1})_{00}\) at finite time. The coefficient of the slowest exponential in this minor is the \(00\) entry of the fast spectral projector, \((2c+g+2D)/(6D)\). Consequently the noiseless ratio tends to \(3g/(2c+g+2D)\), positive for \(g>0\).
+3. Score \(kR\) using \(G(k)=2m(2p-1)k-k^2\) and harmonic strength \(s=1/5\) on the same graph. Set \(c=u=v=\rho=\eta=m=1,\ \tau=1/4\). Certify \(0.0436<k<0.0438\) in Lean. A reproducible rational check uses the matrix exponential through degree 18. Here \(\|\tau L_+\|_\infty=5/4\) in the maximum absolute row-sum norm. Bound the tail by \((5/4)^{19}/[19!(1-(5/4)/20)]<10^{-13}\), then enclose the two-by-two determinant. Compare the history swap and erased cue as well.
+
+   | Cue reliability | Harmonic gain | Heat-kernel GP gain |
+   | --- | --- | --- |
+   | \(p=1\) | \(9/25\) | \(k(2-k)\approx0.08547365\) |
+   | \(p=13/25\) | \(-3/125\) | \(k(2/25-k)\approx0.00158637\) |
+
+   Derive both orderings from the certified interval. The unreliable cue still points in the right direction more often than chance. Its optimal gain comes at strength \(1/25\), close to the GP strength in this example. This is a comparison at the same fixed tuning. Slice 3 also allows the harmonic predictor to retune its decay to the cue reliability.
 
 **Acceptance.** Return a checked finite prediction, an analytic sign or failure boundary, and one numeric probe target with a certified interval or exact value. The result concerns a GP teacher conditional on specified graph weights. Document which additional assumptions would be needed to transfer it to estimated SPC or Mapper affinities. Full FLGP approximation, general persistent-Laplacian infrastructure and empirical audio performance are separate questions.
