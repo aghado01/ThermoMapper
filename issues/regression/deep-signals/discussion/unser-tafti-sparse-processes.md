@@ -2,6 +2,8 @@
 
 Reading note, 2026-11-20. The question is which measurements of a short signal carry evidence about the process that generated it, and how to turn that evidence into a target for a learned representation. This reading follows the 2014 book *An Introduction to Sparse Stochastic Processes*. The two-generator example below is a project derivation. [Authors' book page](https://bigwww.epfl.ch/publications/unser1405.html)
 
+The broader Lean programme takes up dynamics, excitation laws, masked prediction, spline boundary values and temporal pooling. [Five research questions and their proof briefs](../briefs/sparse-innovation-learning-brief.md)
+
 ## Start with the law of the measurements
 
 Unser and Tafti construct a signal \(s\) by driving a linear system with an innovation \(w\), written \(Ls=w\). The inverse, including its boundary conditions, determines how an excitation propagates. The law of the excitation determines what events occur. Holding the filter and the innovation variance fixed can preserve the entire power spectrum while changing the texture of realizations. The book illustrates this with Gaussian and non-Gaussian drives and with damped bandpass processes. A conjugate pole pair is a tractable model of one resonance over a short interval. A voiced vowel also has a quasi-periodic excitation and an articulation-dependent envelope. Assigning a resonance or innovation law to a particular speaker requires observations across those changes. [Chapter 5, §§5.1 and 5.4.3](../../../../../bibliotecha/codices/Unser2014/unser_ch05_operators_and_their_inverses.md) · [Chapter 7, Prop. 7.3 and §7.4.5](../../../../../bibliotecha/codices/Unser2014/unser_ch07_sparse_stochastic_processes.md)
