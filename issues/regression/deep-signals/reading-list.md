@@ -39,7 +39,6 @@ These are from memory, so check the titles.
 
 | Topic | Source |
 |---|---|
-| Sparse innovations, L-splines and wavelets together | Unser and Tafti, *An Introduction to Sparse Stochastic Processes* |
 | Time–frequency foundations | ~~Mallat, *A Wavelet Tour of Signal Processing*~~; Gröchenig, *Foundations of Time-Frequency Analysis* |
 | Splines to wavelets | Chui, *An Introduction to Wavelets*; Lyche and Schumaker, "L-spline wavelets" |
 | Rate of innovation | Vetterli, Marziliano and Blu, "Sampling signals with finite rate of innovation" |
@@ -74,13 +73,14 @@ Here is the exact gap list:
 Measurements"* (ICLR 2018 / OpenReview `Hy7fDog0b`) — you have the third-party reproduction `1810.10108v1` in `gauntlet/signal-processing`, not the original paper.
 
 ### Partial / Chapter-only
-* **Unser & Tafti**, *An Introduction to Sparse Stochastic Processes* — only [UnserTafti-preview.pdf](file:///d:/aghado01/codex-scientiae/supellex-private/PDFs/other/UnserTafti-preview.pdf) in `PDFs/other`.
 * **Chui**, *An Introduction to Wavelets* — only one chapter ([b978-0-08-052084-1.50013-2.pdf](file:///d:/aghado01/codex-scientiae/supellex-private/PDFs/SplineWavelets/b978-0-08-052084-1.50013-2.pdf), *"Spline Wavelets over R, Z, R/NZ, and Z/NZ"*) in `PDFs/SplineWavelets`.
 * **Fant**, *Acoustic Theory of Speech Production* — you have two related chapters/articles in `PDFs/SplineWavelets` ([978-94-011-4657-9_3.pdf](file:///d:/aghado01/codex-scientiae/supellex-private/PDFs/SplineWavelets/978-94-011-4657-9_3.pdf) and [9783110873429.13.pdf](file:///d:/aghado01/codex-scientiae/supellex-private/PDFs/SplineWavelets/9783110873429.13.pdf)), not the 1960 monograph itself.
 
 ---
 
 ### Already in your collection
+
+* **Unser & Tafti**, *An Introduction to Sparse Stochastic Processes*. All twelve chapters, three appendices and the references are available in Markdown. [Converted book](../../../../bibliotecha/codices/Unser2014/unser_ch02_roadmap_to_the_book.md) · [Reading note on wavelet measurements and learned voice profiles](discussion/unser-tafti-sparse-processes.md) · [PDF preview](file:///d:/aghado01/codex-scientiae/supellex-private/PDFs/other/UnserTafti-preview.pdf)
 * **`gauntlet/conformal-bayes`**: `2106.01792v1` (Diquigiovanni et al.), `2306.06342v4` (Lee, Barber & Willett), `2106.00170v3` & `2208.08401v3` (Gibbs & Candès).
 * **`gauntlet/signal-processing`**: `1508.02820v3` (Jaganathan, Eldar & Hassibi), `1706.04374v1` & `1903.01104v1` (Grohs & Rathmair), `2203.12513v2` & `2201.12151v4` (Tachella, Chen & Davies).
 * **`gauntlet/bayesian` & `arboreal-bayes`**: `2108.11863v4` (Multivariate Lévy Adaptive B-Spline), `2007.14900v3`, `2106.03023v3`, `2211.02676v4` (Bayesian Context Trees).
