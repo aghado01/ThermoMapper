@@ -17,5 +17,6 @@ import Enthymemata.TimeFrequency.HaarFourierControl
 import Enthymemata.TimeFrequency.HaarFamilyNoise
 import Enthymemata.TimeFrequency.HaarChannels
 import Enthymemata.TimeFrequency.ProfilePairConfounding
+import Enthymemata.TimeFrequency.CrossingObservation
 
 /-! Phaseless audio recovery statements. -/

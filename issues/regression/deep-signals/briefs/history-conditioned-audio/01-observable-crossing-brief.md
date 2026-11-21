@@ -27,3 +27,22 @@ Y=(E_{18}(x_1)-E_{14}(x_1))/\gamma^2 .
 4. Erase the upper harmonic from both historical blocks in both records while retaining the original target blocks. Define the rule at absent or tied candidates to supply no history edge. Prove identical available observations and opposite responses. For equally likely records, any present-and-erased-history predictor has mean squared loss at least 1, attained by zero. With the original history a measured sign rule obtains zero on the two noiseless records. Under a change of internal vertex names, verify that the selected endpoint and its observed anchor sign move together. Slice 2 establishes the corresponding claim for the harmonic prediction.
 
 **Acceptance.** Supply the waveform declarations, bin-power identities, observation-to-graph theorem and loss witness. If changing the block size or bins simplifies reuse, give the replacement frequency table and check aliasing, dropout, energy matching and the score. Supplying \(r\) as a graph input would establish only an oracle graph result. The output for [slice 2](02-harmonic-history-influence-brief.md) is the measured endpoint and the common boundary data.
+
+## Result and proof report
+
+Each recording has five 64-sample blocks. The two recordings agree sample for sample at times \(-1\) and \(0\), where the waveforms are \(C_7+C_9\) and \(2C_8+\gamma C_{16}\). Bin 8 has power 4 at the collision. In each historical block both fundamental powers are 1 and the mean square is \(1+\gamma^2/2\). For every \(\gamma>0\), dividing the withheld band-power difference by \(\gamma^2\) gives exactly the future orientation.
+
+| Historical orientation | Powers at bins (10, 22) at −3 | Powers at bins (12, 20) at −2 | Fundamental slope in bins per block |
+| --- | --- | --- | --- |
+| Rising | \((\gamma^2,0)\) | \((\gamma^2,0)\) | \((12-10)/2=+1\) |
+| Falling | \((0,\gamma^2)\) | \((0,\gamma^2)\) | \((20-22)/2=-1\) |
+
+The builder checks the present peaks, extrapolation to 16 and agreement with a measured anchor velocity. It accepts four available blocks. Only the scorer reads the block at time \(+1\). Replacing that block leaves every edge unchanged. A tie gives no history edge. With the upper harmonics erased, the available inputs agree and the targets have opposite signs. Any decoder returning \(z\) on that input has average squared loss \(1+z^2\), minimized at 1. With intact history the sign decoder has zero loss. Relabeling the vertices carries the selected edge and its observed anchor sign together. [Waveforms and DFT identities](../../../../../lean/Enthymemata/TimeFrequency/CrossingWaveform.lean) · [Masked builder and losses](../../../../../lean/Enthymemata/TimeFrequency/CrossingObservation.lean)
+
+**Declarations.** `coefficient_dft`, `coefficient_tone`, `common_present`, `history_energy`, `measured_fundamentals`, `measured_bins`, `target_eq`, `graph_from_samples`, `target_mask`, `erased_loss`, `intact_loss`, `relabeled_graph` and `relabeled_endpoint`.
+
+**Verification.** The two waveform modules built in the full Lean harness. The taxonomy check marked both proof-closed, and `#print axioms` on all 19 public theorems reported only `propext`, `Classical.choice` and `Quot.sound`. The independent replay checked both target signs with each of the three history controls.
+
+### Doc changes owed
+
+Publish the four-block input mask, DFT normalization, coherent bin-8 amplitude and future-only score with the example.
