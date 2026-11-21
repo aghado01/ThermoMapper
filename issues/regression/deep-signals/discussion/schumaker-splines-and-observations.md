@@ -2,6 +2,8 @@
 
 Reading note, 2026-11-20. Schumaker's *Spline Functions: Basic Theory* studies what a specified spline space can represent and when observations determine its members. For a learned prior there is an extra unknown, since two different choices of knots or dynamics may explain the same recording. [Book](https://doi.org/10.1017/CBO9780511618994) · [Unser and Tafti reading note](unser-tafti-sparse-processes.md)
 
+The [Schumaker Lean sequence](../briefs/schumaker-spline-observations-brief.md) develops these questions from interval observability through noisy two-event recovery and prediction on learned grids.
+
 ## Why the endpoint in Example 10.4 matters
 
 Schumaker uses \(L=D^2+1\) to motivate a local result about its null space. Every solution is \(u(t)=a\cos t+b\sin t\). In the basis \((\cos,\sin)\) the determinant for values at \(t_1<t_2\) is \(\sin(t_2-t_1)\). A two-dimensional Tchebycheff space must allow unique interpolation for **every** pair of distinct sites in the interval. A complete system additionally needs a first basis function positive everywhere. For an extended complete system the leading Wronskians must be positive, which in dimension two amounts to that positive first function and a positive two-function Wronskian. [Definitions 2.20, 2.25, 2.27 and Example 2.28](../../../../../bibliotecha/codices/Schumaker2007/Schumaker_Ch02_Preliminaries.md) · [Theorem 9.1](../../../../../bibliotecha/codices/Schumaker2007/Schumaker_Ch09_Tchbycheffian_Splines.md)
