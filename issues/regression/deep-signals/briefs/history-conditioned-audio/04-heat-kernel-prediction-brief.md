@@ -30,3 +30,31 @@ The target block stays masked during graph construction and conditioning. The gr
    Derive both orderings from the certified interval. The unreliable cue still points in the right direction more often than chance. Its optimal gain comes at strength \(1/25\), close to the GP strength in this example. This is a comparison at the same fixed tuning. Slice 3 also allows the harmonic predictor to retune its decay to the cue reliability.
 
 **Acceptance.** Return a checked finite prediction, an analytic sign or failure boundary, and one numeric probe target with a certified interval or exact value. The result concerns a GP teacher conditional on specified graph weights. Document which additional assumptions would be needed to transfer it to estimated SPC or Mapper affinities. Full FLGP approximation, general persistent-Laplacian infrastructure and empirical audio performance are separate questions.
+
+## Result and proof report
+
+The reduced star is the same quadratic form obtained by eliminating the historical vertex in slice 2. For \(c>0\) and \(g\ge0\), its matrix exponential has a constant mode and two decaying modes with rates \(2c+g\pm D\), where \(D=\sqrt{c^2+cg+g^2}\). The anchor covariance minor stays positive at finite diffusion time for \(\eta\ge0\). Conditioning on the two physical anchor signs gives
+\[
+k=\frac{1+\eta}{\det B}\frac{g}{2D}
+\big(e^{-\tau(2c+g-D)}-e^{-\tau(2c+g+D)}\big).
+\]
+Thus \(k>0\) at every \(\tau>0,\ g>0\). Swapping the measured endpoint reverses the forecast. Erasing the edge or taking \(\tau=0\) gives zero. The derivative at zero is \(g/(1+\eta)\). [Matrix exponential and mode identities](../../../../../lean/Enthymemata/TimeFrequency/CrossingHeatOperator.lean) · [Conditioning and limits](../../../../../lean/Enthymemata/TimeFrequency/CrossingHeatPrediction.lean)
+
+Positive anchor noise matters for the long-time conclusion. At fixed \(\eta>0\), the determinant tends to \(\eta(\eta+2/3)\) and the prediction tends to zero. At \(\eta=0\), the determinant tends to zero. Its slowest-decaying coefficient is the query diagonal of the fast projector, \((2c+g+2D)/(6D)\). The noiseless prediction tends to \(3g/(2c+g+2D)\), strictly positive for \(g>0\).
+
+For \(c=u=v=\rho=\eta=m=1\) and \(\tau=1/4\), Lean bounds both scalar exponentials with rational Taylor sums and certifies **\(0.0436<k<0.0438\)**. An independent degree-18 matrix Taylor replay gives \(k\approx0.0436912880\). Gains below are reductions in squared loss against predicting zero on the same held-back block. Erasure gives zero gain for both methods. [Certified interval and waveform composition](../../../../../lean/Enthymemata/TimeFrequency/CrossingHeatScore.lean) · [Replay and gates](crossing-probe.md)
+
+| Reliability | Harmonic gain at strength \(1/5\) | Heat-kernel GP gain |
+| --- | ---: | ---: |
+| \(p=1\) | \(9/25\) | \(k(2-k)\approx0.08547365\) |
+| \(p=13/25\) | \(-3/125\) | \(k(2/25-k)\approx0.00158637\) |
+
+The orderings hold for this fixed tuning. At \(p=13/25\), slice 3 gives optimal strength \(1/25\), attainable by retuning harmonic decay. Applying the comparison to SPC or Mapper affinities requires a causal rule for producing their graph, evidence for its orientation reliability and response calibration on held-back recordings, and a score in the same acoustic units.
+
+**Declarations.** `lap_reduced`, `heat_spectral`, `spectral_entries`, `heat_swap`, `gp_swap`, `heat_conditioning`, `minor_pos`, `heat_sign`, `zero_heat`, `initial_slope`, `minor_limit`, `noisy_limit`, `noiseless_minor_identity`, `noiseless_limit`, `certified_amplitude`, `fixed_tuning_risks`, `forecast_on_waveform` and `gp_realized_gain`.
+
+**Verification.** The full `lake build` completed 3,845 jobs. `meta-ci.ps1 -NoBuild` passed and classified all seven crossing modules as proof-closed. Separate `#print axioms` checks on the 23 public heat-kernel theorems and the 52 preceding theorems reported only `propext`, `Classical.choice` and `Quot.sound`. The waveform probe passed all six cases and both population comparisons.
+
+### Doc changes owed
+
+Document graph reduction before exponentiation, the positive-noise boundary for forgetting, and the acoustic mask and fixed tuning used for the risk comparison.
