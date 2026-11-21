@@ -50,3 +50,16 @@ Proposed proof obligation: derive conditional uniformity and hence the finite-pr
 The betting capital measures evidence against the chosen null. Turning it into posterior odds for a particular partition would require an explicit alternative, its likelihood and prior odds.
 
 **Decision for a later commission.** First establish whether longer-range scoring improves observable prediction under exact enumeration. Next establish how much of that gain a finite SWC run retains at a fixed budget. Then compare the calibrated bands and the two alarms under their respective nulls. A student can train on those predictions and be scored against the recording even when the speaker partition is unobserved.
+
+## Proposed Lean follow-up to the four crossing slices
+
+Each question below can be settled on observable crossings before choosing a real-audio sampler. The numbers give a working order. Slices 6 and 7 can proceed independently once the masking and scoring law are fixed.
+
+| Order | Question | Evidence the proof should deliver |
+| --- | --- | --- |
+| 5 | [Did the deployed strength help?](history-conditioned-audio/05-sequential-gain-brief.md) | A sequential test on the paired losses, with its conditional null and an admissible bet derived in the units of the contrast. |
+| 6 | [Can we test the issued continuation probability?](history-conditioned-audio/06-continuation-forecast-brief.md) | A conditional binary forecast supplies the exact product law required by the existing Ville theorem. A stationary, overconfident forecast gives a distinguishing control. |
+| 7 | [How often must the calibrated band admit both signs?](history-conditioned-audio/07-calibrated-crossing-resolution-brief.md) | Apply the conversation-band guarantee to the crossing. Derive a sharp two-sign probability of at least \(19/24\) in the weak-cue witness at 90% coverage. |
+| 8 | [What does one more crossing tell us about the value of history?](history-conditioned-audio/08-posterior-history-value-brief.md) | Two explicit predictive updates agree on today's continuation probability yet assign different decision value to hearing one more crossing. |
+
+For each slice, append the declarations, exact hypotheses, witness, build and axiom checks, and any doc changes owed to its brief. The [Lean harness](../../../../lean/README.md) gives the reporting and module conventions.
