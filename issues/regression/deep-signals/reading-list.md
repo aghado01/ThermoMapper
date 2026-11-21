@@ -20,13 +20,13 @@ Your collection already holds the core for this (risk control, beyond exchangeab
 
 ## Schumaker and wavelets
 
-You are not hallucinating, but it is not in the chapters. Chapters 1–13 never mention wavelets. The third edition's Supplement (PDF `.016`) has a "Wavelets" passage covering spline wavelets, tensor-product spline wavelets and L-spline wavelets, and the New References (PDF `.018`) list about twenty wavelet items. Both are unconverted, and both are worth converting: the Supplement is the bridge and the references are a reading map.
+The converted third-edition Supplement constructs cardinal spline wavelets and points to work on nonuniform knots, tensor-product spline wavelets and L-spline wavelets. The Schumaker codex contains Chapters 1–13 and the Supplement. The separate New References volume (PDF `.018`) remains a source for following its citation keys. [Supplement](../../../../bibliotecha/codices/Schumaker2007/Schumaker_Ch14_Supplementary_Materials.md) · [Reading note on spline observations and event recovery](discussion/schumaker-splines-and-observations.md)
 
 ## Already held, worth faithful markdown
 
 | Source | Why |
 |---|---|
-| Schumaker Supplement and New References | The spline-to-wavelet bridge, including non-uniform-knot and L-spline wavelets |
+| Schumaker New References | Bibliography for the converted Supplement, including nonuniform-knot and L-spline wavelets |
 | Ghosal and van der Vaart, Appendix E | Splines and wavelets stated for Bayesian nonparametrics |
 | "Multivariate Lévy Adaptive B-Spline Regression" (2108.11863) | Reversible jump over a continuous dictionary, the closest relative of the atom model |
 | "Adaptive B-spline knot selection using multi-resolution basis set" | Local refinement with free knots |
