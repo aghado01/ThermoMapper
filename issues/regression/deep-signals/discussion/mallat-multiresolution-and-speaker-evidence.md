@@ -58,6 +58,8 @@ For a proposed generator image \(M\), the sharper question is whether \(|b^\top(
 
 ## Order for theory work
 
+The [ordered Lean briefs](../briefs/mallat-multiresolution-brief.md) develop these three questions and add target recovery under sparse synthesis, predictive coding at a fixed bit budget, and learning a shared dictionary from paired bands.
+
 1. **Resolve a physical contrast.** Start with the two-harmonic packet margin, one informative split and one exact collision. Extend to a pitch range, bounded channel response and finite-window leakage. This directly answers when frequency decomposition can make two voice families distinguishable.
 2. **Measure what a scale teaches.** Use a fresh-turn observable, the signed-pair example and its sharp noise radius. Then ask which gains a code with a stated budget preserves. This supplies a test for a learned frontend even if its coordinates look unlike wavelets.
 3. **Decide when a held-back view requires the prior.** Compute the unrestricted row-space baseline for a proposed mask, then the restricted bound on a specified generator family. Use this before attributing self-supervised completion accuracy to learned speech structure.
