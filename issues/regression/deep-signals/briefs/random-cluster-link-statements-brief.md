@@ -97,7 +97,7 @@ All five statements are proved without `sorry`, each with a witness. No posing w
 
 They are written in the existing symbols: `Config`, `Conn`, `IsEdgeParameter`, `componentCount`, `edgeConstant`, `rcWeight`, `rcProb`, `pe` and `connCutGraph`.
 
-**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 12 in Opening, 17 in Cut, 16 in Temperature (after the addition below) and 6 in Symmetry. The `Lemmas` stage builds lint-clean, and meta-CI passes, which rules out `sorry`, `axiom` and `Enthymemata` imports.
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 12 in Opening, 17 in Cut, 19 in Temperature (after the additions below) and 6 in Symmetry. The `Lemmas` stage builds lint-clean, and meta-CI passes, which rules out `sorry`, `axiom` and `Enthymemata` imports.
 
 ### Per statement
 
@@ -138,7 +138,7 @@ They are written in the existing symbols: `Config`, `Conn`, `IsEdgeParameter`, `
 - **A different route from the posed one,** and stronger: `rcProb_closedOn_ge` holds for every finite set of pairs, not just a cut. Instead of grouping by the restriction off the cut, the proof chains one pair at a time.
 - **Witness:** `rcProb_conn_le_cut_witness`.
 
-**S31 — `RandomClusterTemperature.lean`.** Status: proved, except for the optional limits.
+**S31 — `RandomClusterTemperature.lean`.** Status: proved, including the optional limits (added 2026-11-23).
 - **The link value.** `linkValue_pe` gives ρ = `tempLink (βJ) q`.
 - **Monotonicity and limits.** `tempLink_strictMonoOn` holds for J, q > 0. `tempLink_zero` and `tendsto_tempLink` give the values 0 and 1 at the ends.
 - **Thresholds.** `tempLink_eq_iff` places ρ = θ at βJ = `linkThreshold q θ`, for βJ ≥ 0. The half-point is `tempLink_eq_half_iff`.
@@ -146,7 +146,7 @@ They are written in the existing symbols: `Config`, `Conn`, `IsEdgeParameter`, `
 - **R itself.**
   - `one_lt_contrastRatio` gives R > 1.
   - `contrastRatio_strictAntiOn` gives R strictly decreasing on q > 0, for each fixed ε.
-  - **Not formalized:** the optional limits R → ((1 − ε)/ε)² as q → 0 and R → 1 as q → ∞.
+  - **The limits, added 2026-11-23.** `tendsto_contrastRatio_zero` gives R → ((1 − ε)/ε)² as q → 0⁺ and `tendsto_contrastRatio_atTop` gives R → 1 as q → ∞, both for 0 < ε < 1. `contrastRatio_limits_witness` instantiates them at ε = ¼, where the first limit is 9.
 - **Check values (`contrastRatio_check`), as intervals:**
   - R(2, ¼) ∈ (3.80, 3.82); the true value is 3.809.
   - R(20, ¼) ∈ (2.01, 2.03); the true value is 2.018.
@@ -230,6 +230,7 @@ That brief's first section asks for a specified prior over unlabeled groupings a
 - **R decreases in q.** R(q) = log(1 + Aq)/log(1 + Bq) with A = (1 − ε)/ε > B = ε/(1 − ε).
   - The sign of R′ reduces to ψ(Bq) < ψ(Aq), where ψ(u) = (1 + u)·log(1 + u)/u.
   - ψ increases because ψ′(u) = (u − log(1 + u))/u² > 0, and Mathlib's strict-monotonicity-from-derivative lemmas close both steps.
+- **The limits of R.** As q → 0⁺, log(1 + cq)/q → c is the derivative of u ↦ log(1 + cu) at 0, read as a right-hand slope. So R = (log(1 + Aq)/q)/(log(1 + Bq)/q) → A/B = ((1 − ε)/ε)², since B = 1/A. As q → ∞, log(1 + cq) = log q + log(c + 1/q), and log(c + 1/q) → log c stays bounded while log q → ∞. So log(1 + cq)/log q → 1 for each c > 0, and R → 1/1. Equal couplings are never separated at any q, and the contrast two links need falls from ((1 − ε)/ε)² towards 1 as the cluster weight grows.
 - **Check values.** Each is an integer power comparison a^m < b^n, read through log.
 - **The window.** It combines S30's lower bound, with βJ_in ≥ L(θ), and its cut bound, with 1 − e^{−βW} < θ.
 

@@ -37,7 +37,7 @@ All five are proved on the standard axioms. They sit in `Lemmas/` as siblings of
 - R > 1, and R decreases in q.
 - Interval check values.
 - The cut-graph window.
-- The optional limits of R as q → 0 and q → ∞ are not formalized.
+- The limits R → ((1 − ε)/ε)² as q → 0⁺ and R → 1 as q → ∞.
 
 ## S32. Symmetry
 

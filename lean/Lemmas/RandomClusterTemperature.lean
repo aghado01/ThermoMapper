@@ -16,6 +16,8 @@ With `p = pe J β`, the link value across a pair of coupling `J` is
 * `one_lt_contrastRatio`, `contrastRatio_strictAntiOn`: `R > 1`, and `R` strictly decreases in `q`.
   `contrastRatio_check`: `R(2, 1/4) ∈ (3.80, 3.82)`, `R(20, 1/4) ∈ (2.01, 2.03)`,
   `R(2, 1/10) ∈ (14.6, 14.7)`.
+  `tendsto_contrastRatio_zero`, `tendsto_contrastRatio_atTop`: `R → ((1 − ε)/ε)²` as `q → 0⁺` and
+  `R → 1` as `q → ∞`.
 * `cutGraph_window`, `cutGraph_window_nonempty_iff`: on any graph, for `q ≥ 1`, every `β` in
   `[log(1 + qθ/(1 − θ))/J_in, −log(1 − θ)/W)` puts the edge `i–j` in the cut graph and no edge
   leaving `S`; the interval is nonempty iff `W/J_in < −log(1 − θ)/log(1 + qθ/(1 − θ))`.
@@ -268,6 +270,63 @@ theorem contrastRatio_strictAntiOn {ε : ℝ} (hε0 : 0 < ε) (hε : ε < 1 / 2)
   simp only [contrastRatio_eq]
   exact logRatio_strictAntiOn (div_pos hε0 h1) hBA hq₁ hq₂ hlt
 
+/-! ### Limits in `q` -/
+
+/-- `log(1 + c·q)/q → c` as `q → 0⁺`. -/
+theorem tendsto_log_one_add_mul_div {c : ℝ} :
+    Tendsto (fun q => log (1 + c * q) / q) (𝓝[>] 0) (𝓝 c) := by
+  have h1 : HasDerivAt (fun q => 1 + c * q) c 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).const_mul c).const_add 1
+  have hd : HasDerivAt (fun q => log (1 + c * q)) c 0 := by
+    simpa using h1.log (by norm_num)
+  refine hd.tendsto_slope_zero_right.congr fun t => ?_
+  simp [div_eq_inv_mul]
+
+/-- **S31.** As `q → 0⁺`, `R(q, ε) → ((1 − ε)/ε)²`. -/
+theorem tendsto_contrastRatio_zero {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    Tendsto (fun q => contrastRatio q ε) (𝓝[>] 0) (𝓝 (((1 - ε) / ε) ^ 2)) := by
+  have h1 : 0 < 1 - ε := by linarith
+  have hB : ε / (1 - ε) ≠ 0 := (div_pos hε0 h1).ne'
+  have h := (tendsto_log_one_add_mul_div (c := (1 - ε) / ε)).div
+    (tendsto_log_one_add_mul_div (c := ε / (1 - ε))) hB
+  have e : (1 - ε) / ε / (ε / (1 - ε)) = ((1 - ε) / ε) ^ 2 := by
+    field_simp
+  rw [e] at h
+  refine h.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with q hq
+  rw [Pi.div_apply, contrastRatio_eq, div_div_div_cancel_right₀ (Set.mem_Ioi.1 hq).ne']
+
+/-- `log(1 + c·q)/log q → 1` as `q → ∞`, for `c > 0`. -/
+theorem tendsto_log_one_add_mul_div_log {c : ℝ} (hc : 0 < c) :
+    Tendsto (fun q => log (1 + c * q) / log q) atTop (𝓝 1) := by
+  have h1 : Tendsto (fun q : ℝ => log (c + q⁻¹)) atTop (𝓝 (log c)) := by
+    have := (tendsto_const_nhds (x := c)).add tendsto_inv_atTop_zero
+    rw [add_zero] at this
+    exact this.log hc.ne'
+  have h3 : Tendsto (fun q => 1 + log (c + q⁻¹) / log q) atTop (𝓝 (1 + 0)) :=
+    tendsto_const_nhds.add (h1.div_atTop tendsto_log_atTop)
+  rw [add_zero] at h3
+  refine h3.congr' ?_
+  filter_upwards [eventually_gt_atTop 1] with q hq
+  have hq0 : 0 < q := by linarith
+  have hl : log q ≠ 0 := (log_pos hq).ne'
+  have hm : 1 + c * q = q * (c + q⁻¹) := by
+    field_simp
+    ring
+  rw [hm, log_mul hq0.ne' (by positivity)]
+  field_simp
+
+/-- **S31.** As `q → ∞`, `R(q, ε) → 1`. -/
+theorem tendsto_contrastRatio_atTop {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    Tendsto (fun q => contrastRatio q ε) atTop (𝓝 1) := by
+  have h1 : 0 < 1 - ε := by linarith
+  have h := (tendsto_log_one_add_mul_div_log (div_pos h1 hε0)).div
+    (tendsto_log_one_add_mul_div_log (div_pos hε0 h1)) one_ne_zero
+  rw [div_one] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop 1] with q hq
+  rw [Pi.div_apply, contrastRatio_eq, div_div_div_cancel_right₀ (log_pos hq).ne']
+
 /-! ### Check values -/
 
 set_option exponentiation.threshold 500 in
@@ -483,6 +542,14 @@ theorem contrastRatio_strictAntiOn_witness : contrastRatio 20 (1 / 4) < contrast
   contrastRatio_strictAntiOn (by norm_num) (by norm_num) (show (2 : ℝ) ∈ Set.Ioi 0 by norm_num)
     (show (20 : ℝ) ∈ Set.Ioi 0 by norm_num) (by norm_num)
 
+/-- The limits' hypotheses hold at `ε = 1/4`, where `R → 9` as `q → 0⁺`. -/
+theorem contrastRatio_limits_witness :
+    Tendsto (fun q => contrastRatio q (1 / 4)) (𝓝[>] 0) (𝓝 9) ∧
+      Tendsto (fun q => contrastRatio q (1 / 4)) atTop (𝓝 1) := by
+  refine ⟨?_, tendsto_contrastRatio_atTop (by norm_num) (by norm_num)⟩
+  have h := tendsto_contrastRatio_zero (ε := 1 / 4) (by norm_num) (by norm_num)
+  rwa [show ((1 - 1 / 4 : ℝ) / (1 / 4)) ^ 2 = 9 by norm_num] at h
+
 #print axioms linkValue_pe
 #print axioms tempLink_eq_iff
 #print axioms tempLink_eq_half_iff
@@ -492,6 +559,9 @@ theorem contrastRatio_strictAntiOn_witness : contrastRatio 20 (1 / 4) < contrast
 #print axioms one_lt_contrastRatio
 #print axioms contrastRatio_strictAntiOn
 #print axioms contrastRatio_check
+#print axioms tendsto_contrastRatio_zero
+#print axioms tendsto_contrastRatio_atTop
+#print axioms contrastRatio_limits_witness
 #print axioms cutGraph_window
 #print axioms cutGraph_window_nonempty_iff
 #print axioms window_empty_of_crossing
