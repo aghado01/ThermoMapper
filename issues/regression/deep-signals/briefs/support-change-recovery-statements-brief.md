@@ -68,6 +68,7 @@ Numbering continues from S32. The posing is the coordinating session's. Sharpen 
 - **Witnesses:**
   - the identity matrix has every set of columns independent (`identity_independent`), which instantiates uniqueness and the sequence;
   - `recovery_tight_witness` is the instance k = 2, d = 1, e = 1: four columns, every three independent.
+  - **Added after review: an underdetermined instance.** The identity witness makes recovery trivial, so `recovery_unique_underdetermined` instantiates `recovery_unique` on `tightMatrix 0` instead. That matrix has three rows and four columns, with every three columns independent. With T = {0} and x = (1, 1, 0, 0), |T| + 2|Δ| = 3 = m − 1, so every fit β with |supp β \ T| ≤ 1 equals x. The theorem therefore has an instance with fewer measurements than unknowns, and `ColumnsIndependent.mono` lowers the count where needed. The module now has 11 closed results, all on the standard axioms.
 
 ### Methods
 

@@ -1,6 +1,8 @@
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -262,6 +264,31 @@ theorem recovery_sequence_witness (x : ℕ → ι → ℝ) (sol : ℕ → ι →
       (vsupp (sol t)) (sol (t + 1))) : ∀ t, sol t = x t :=
   recovery_sequence (κ := fun _ => ι) (fun _ => 1) x (fun _ => identity_independent _) sol h0 hsol
 
+omit [DecidableEq ι] in
+theorem ColumnsIndependent.mono {A : Matrix κ ι ℝ} {r r' : ℕ} (h : ColumnsIndependent A r)
+    (hr : r' ≤ r) : ColumnsIndependent A r' :=
+  fun v hv hc => h v hv (hc.trans hr)
+
+/-- **S33, uniqueness in the underdetermined case.** Three measurements of four unknowns
+(`tightMatrix 0`, every three columns independent), the known part `T = {0}` and
+`x = (1, 1, 0, 0)`: `|T| + 2|Δ| = 3`, so every `β` that fits the data with
+`|supp β \ T| ≤ |Δ| = 1` equals `x`. -/
+theorem recovery_unique_underdetermined (β : Fin 4 → ℝ)
+    (hβ : tightMatrix (0 : Fin 4) *ᵥ β = tightMatrix 0 *ᵥ ![1, 1, 0, 0])
+    (hβT : (vsupp β \ {0}).card ≤ (vsupp ![(1 : ℝ), 1, 0, 0] \ {0}).card) :
+    β = ![1, 1, 0, 0] := by
+  have hΔ : (vsupp ![(1 : ℝ), 1, 0, 0] \ {0}).card = 1 := by
+    have : vsupp ![(1 : ℝ), 1, 0, 0] \ {0} = {1} := by
+      ext i
+      fin_cases i <;> simp [mem_vsupp]
+    rw [this, card_singleton]
+  have hA : ColumnsIndependent (tightMatrix (0 : Fin 4))
+      (({0} : Finset (Fin 4)).card + 2 * (vsupp ![(1 : ℝ), 1, 0, 0] \ {0}).card) := by
+    have := tightMatrix_independent (0 : Fin 4)
+    rw [Fintype.card_fin] at this
+    exact this.mono (by rw [hΔ, card_singleton])
+  exact recovery_unique hA hβ hβT
+
 /-- The posed instance `k = 2`, `d = 1`, `e = 1`: four columns, every three independent. -/
 theorem recovery_tight_witness :
     ∃ (j₀ : Fin 4) (x β : Fin 4 → ℝ) (T : Finset (Fin 4)),
@@ -280,5 +307,6 @@ theorem recovery_tight_witness :
 #print axioms recovery_unique_witness
 #print axioms recovery_sequence_witness
 #print axioms recovery_tight_witness
+#print axioms recovery_unique_underdetermined
 
 end SupportRecovery
