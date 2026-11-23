@@ -83,7 +83,7 @@ All four required bullets are proved without `sorry`, each with a witness. No po
 - **The additions** are in `lean/Enthymemata/HiddenState/BitFractionValues.lean`, imported by the `HiddenState` barrel. Its 15 closed results print the standard axioms.
 
 **Changes from the posed form.**
-- **Densities, not random variables.** The statements are integrals against `gdens v x = exp(−x²/(2v))/√(2πv)`, the density of a centred Gaussian with variance v, rather than about Mathlib's `gaussianReal` measure. φ is `stdDens = gdens 1`, Φ is `stdCdf`, and F is `bitFraction`.
+- **Densities, then random variables.** The first statements are integrals against `gdens v x = exp(−x²/(2v))/√(2πv)`, the density of a centred Gaussian with variance v, rather than about Mathlib's `gaussianReal` measure. φ is `stdDens = gdens 1`, Φ is `stdCdf`, and F is `bitFraction`.
 - **The fraction explained** is written as Σ_cells (∫_cell x·p)²/(∫_cell p). This is the variance of the conditional mean given the cell, because the mean of Z is zero.
 - **Half-line moments and the sign** are stated at variance s², as posed:
   - `halfLine_moments`;
@@ -95,7 +95,12 @@ All four required bullets are proved without `sorry`, each with a witness. No po
   - `threshold_explained` gives F(a), and `threshold_mse` gives the remaining error 1 − F(a).
   - `bitFraction_zero`, `bitFraction_neg`, `tendsto_bitFraction_atTop` and `tendsto_bitFraction_atBot` give the three posed properties of F.
 - **The F check values** (added 2026-11-23). `bitFraction_check` puts F(½), F(1), F(2) and F(3) within 5·10⁻⁵ of the posed 0.5810, 0.4386, 0.1311 and 0.0146, so each posed value is correct to its last digit. The true values are 0.580992, 0.438629, 0.131115 and 0.014570.
-- **The filter update** is the brief's algebraic corollary of the identities above. The Gaussian random-variable form was not attempted.
+- **The filter update** is the brief's algebraic corollary of the identities above, and is now also proved with Gaussian random variables (added 2026-11-23).
+  - The random-variable form is in `lean/Enthymemata/HiddenState/GaussianConditioning.lean`. `BitModel` is x ~ N(x̂, Π) and v ~ N(0, r), independent, observed through y = x + v.
+  - `BitModel.route`: the residual ξ = (x − x̂) − K·(y − x̂) is independent of the innovation, centred, of variance `filtVar` = Π − Π²/(Π + r), and the innovation is N(0, Π + r).
+  - `BitModel.cond_pos` and `BitModel.cond_neg`: each bit has probability ½. Given it, x has conditional mean x̂ ± √(2/π)·Π/√(Π + r) and conditional variance Π − (2/π)·Π²/(Π + r).
+  - The bit is conditioned on as an event, through Mathlib's conditional measure P[|y − x̂ > 0] (or < 0). Random variables are measurable functions.
+  - Witnesses: `bitModel_witness` on ℝ × ℝ under a product of standard Gaussians, and `bitModel_witness_mean` there.
   - `bit_mean_gain` covers the mean.
   - `bit_conditional_variance` covers the variance, for any F: 2/π for the sign, and F(a) in expectation for a threshold at a.
   - `bit_buys_reduction` shows the bit buys 2/π of the reduction, against `filtVar`.
@@ -139,6 +144,14 @@ All four required bullets are proved without `sorry`, each with a witness. No po
 - **The mean.** The innovation's conditional mean ±√(Π + r)·√(2/π), times Π/(Π + r), gives ±√(2/π)·Π/√(Π + r).
 - **The variance.** The innovation's conditional variance (Π + r)(1 − F), times (Π/(Π + r))², plus ξ's variance, gives Π − F·Π²/(Π + r).
 - **The bit's share.** Against `filtVar` = Π − Π²/(Π + r), the bit's reduction is (2/π)·Π²/(Π + r), a share 2/π of the full reduction.
+
+**The update with random variables.** Put u = x − x̂, e = u + v (the innovation) and ξ = u − K·e, with K = Π/(Π + r).
+- **Independence.** (u, v) is Gaussian as an independent pair, so (ξ, e) is Gaussian as its image under a linear map. cov(ξ, e) = (1 − K)·Π − K·r = 0, so ξ and e are independent (`HasGaussianLaw.indepFun_of_covariance_eq_zero`).
+- **Moments.** E ξ = 0 and Var ξ = (1 − K)²·Π + K²·r = Πr/(Π + r). The innovation is N(0, Π + r), from its mean and variance.
+- **The event.** On {e > 0}, which has probability ½, every integral of a function of e is a half-line integral against `gdens (Π + r)`. Products g(e)·F(ξ) integrate to products of integrals, by independence.
+- **The mean.** E[x | e > 0] = x̂ + K·E[e | e > 0] + E ξ = x̂ + K·√(Π + r)·√(2/π).
+- **The variance.** With x − m = K(e − μ) + ξ, the conditional second moment is K²·(Π + r)(1 − 2/π) + 0 + Var ξ = Π − (2/π)·Π²/(Π + r).
+- **The other bit** follows from the reflected model x ↦ 2x̂ − x, v ↦ −v. It keeps the laws and the independence and turns e into −e.
 
 **Scope of exactness.** The update is exact for one step from a Gaussian prior. After it, x given the bit is a mixture of shifted half-Gaussians, not a Gaussian.
 - **The witness.** For a standard Z given Z > 0, the third central moment is computed from ∫_0^∞ x^k·φ for k = 0, …, 3 (½, φ(0), ½, 2φ(0)), with m = 2φ(0) = √(2/π). It equals √(2/π)·(4/π − 1) ≈ 0.218, which is nonzero because π < 4.

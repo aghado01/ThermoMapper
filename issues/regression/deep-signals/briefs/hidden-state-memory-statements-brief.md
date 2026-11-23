@@ -158,7 +158,15 @@ All five statements are proved without `sorry`, each with a witness. No posing w
   - `precision` is J, and its entries match the posing (`precisionEntry_diag`, `precisionEntry_succ`, `precisionEntry_symm`).
   - `postCov` is X, with C^|t−s| written as C^(max − min) over ℕ.
   - `precision_mul_postCov` proves J·X = 1; `inv_precision` and `isUnit_precision` follow.
-- **The Gaussian form is not attempted.** As the brief allows, the matrix identity is the statement.
+- **The Gaussian form (added 2026-11-23).** It is proved in `lean/Enthymemata/HiddenState/GaussianConditioning.lean`, which the `HiddenState` barrel imports. Its 15 closed results, shared with S35, print the standard axioms.
+  - `ChainModel` is the model: x_{t+1} = a·x_t + w_t and y_t = x_t + v_t on steps 0, …, n, with x_0 ~ N(0, Π), w_t ~ N(0, q) and v_t ~ N(0, r), and the 2n + 2 inputs independent.
+  - `ChainModel.condCov`: at the steady state, E[(x_s − E[x_s | y])(x_t − E[x_t | y]) | y] = (J⁻¹)_{st} almost surely, where y is the σ-algebra of y_0, …, y_n.
+  - `ChainModel.condExp_x`: E[x_s | y] = Σ_u (J⁻¹)_{su}·y_u/r.
+  - **Changes from the posed form.**
+    - x_0 is centred; the posing leaves its mean open, and a prior mean shifts E[x | y] but not the conditional covariance.
+    - Random variables are measurable functions.
+    - The statement is at the steady state Π, the posing's own prior variance, where J⁻¹ = X is already known.
+  - **Witness.** `chainModel_witness` builds the model for every n at a = 1, q = 1, r = 2, Π = 2, on the product of the inputs' laws. `chainModel_witness_condCov` gives the conditional covariance there.
 - **Readings:**
   - `lookVar_sub_succ`: step L buys C^(2L)·(Π − P).
   - `lookVar_sub_limit` and `tendsto_lookVar`: S_L − S_∞ = C^(2(L+1))·(Π − P)/(1 − C²).
@@ -261,4 +269,12 @@ The coordinating session's review of 02946ef found two faults, both now fixed.
 - **Readings.**
   - S_L − S_∞ follows by induction, and the limit from C^(2L) → 0.
   - The last row is P·C^k, and P/r = K turns it into the weight K·C^k, which matches the steady-state filter x̂_t = C·x̂_{t−1} + K·y_t.
+- **The Gaussian form.** The inputs Z = (x_0, w_0, …, w_{n−1}, v_0, …, v_n) are independent centred Gaussians with variances (Π, q, …, q, r, …, r).
+  - **Linear combinations.** Every variable below is a combination Σ c_i·Z_i, and cov(Σ αZ, Σ βZ) = Σ α_i·β_i·d_i. By the recursion, x_s has coefficient a^{s−k} on each state input k ≤ s.
+  - **Q.** Put Q_i = e_i/d_i − (a/q)·e_{i+1} − v_i/r, with e_0 = x_0 and e_k = w_{k−1} = x_k − a·x_{k−1}. The tridiagonal row identity gives Q = Jx − y/r pointwise.
+  - **Q is uncorrelated with y.** cov(Q_i, y_u) = a^{u−i}·[i ≤ u] − a·a^{u−i−1}·[i < u] − [i = u] = 0.
+  - **The residual.** ξ = J⁻¹Q = x − J⁻¹y/r, using J⁻¹J = I, so ξ is uncorrelated with y. (ξ, y) is Gaussian as a linear image of Z, so ξ is independent of y (`HasGaussianLaw.indepFun_of_covariance_eval`).
+  - **Its covariance** needs no second identity: cov(ξ_s, ξ_t) = cov(ξ_s, y_t − v_t) = −cov(ξ_s, v_t) = (J⁻¹)_{st}, since ξ_s carries −(J⁻¹)_{st}/r on v_t.
+  - **Conditioning.** E[x_s | y] = E[ξ_s | y] + (J⁻¹y)_s/r = (J⁻¹y)_s/r. This holds because ξ_s is centred and independent of σ(y) (`condExp_indep_eq`), and (J⁻¹y)/r is σ(y)-measurable. So x_s − E[x_s | y] = ξ_s almost surely, and E[ξ_s·ξ_t | y] = E[ξ_s·ξ_t] = (J⁻¹)_{st}.
+  - **The witness** realizes the inputs as the coordinates of a product of Gaussian laws, whose coordinates are independent (`iIndepFun_pi`).
 - **The contrast with S23.** In the Gaussian chain C = a·r/(Π + r), so |C| < |a| for any positive Π: observations only shorten the memory the dynamics carry, and even an unstable a gives a stable filter, |C| < 1. In the two-state chain the forgetting rate under data ranges up to τ ≥ |λ₂|, and S25 shows τ is attained. There, observations can lengthen memory beyond the chain's own rate |λ₂|, up to tanh(Δ/4), and no further.

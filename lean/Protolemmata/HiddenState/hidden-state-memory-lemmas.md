@@ -43,4 +43,4 @@ All five are proof-closed in `Enthymemata/HiddenState/`, on the standard axioms.
 - J⁻¹ = C^|t−s|·S_{n−max(s,t)}.
 - The lookahead increments, the limit S_∞, the last row P·C^k, and the observation weights K·C^k.
 - The edges at q = 0, and |C| < |a|.
-- The Gaussian-conditioning form is not attempted; the matrix identity is the statement.
+- The Gaussian-conditioning form: J⁻¹ is the conditional covariance of x_0, …, x_n given y_0, …, y_n, in `GaussianConditioning.lean`.
