@@ -72,7 +72,7 @@ Every required bullet is proved without `sorry`, each with a witness. No posing 
 - `ReluPieces.lean` imports `SignPatterns` and holds the ReLU bullet.
 - The candidate note is `lean/Protolemmata/GenerativePrior/piecewise-generator-isometry-lemmas.md`.
 
-**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 10 in PiecewiseIsometry and 5 in ReluPieces. The build is lint-clean from the committed sources (`--no-build` exits 0), and meta-CI marks both files `PROOF-CLOSED`.
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 10 in PiecewiseIsometry and 5 in ReluPieces. The build compiles from the committed sources (`--no-build` exits 0), and meta-CI marks both files `PROOF-CLOSED`. Correction: this build was not lint-clean. Two flexible `simp` calls in `PiecewiseIsometry.lean` and an unused `Fintype` in `dense_offHyperplanes` were cleared with S42's commit.
 
 ### Per bullet
 - **Conventions.** `fourSpan V i₁ i₂ i₃ i₄`, `pairSpan V i j` and `Covers V G` are the posed notions.

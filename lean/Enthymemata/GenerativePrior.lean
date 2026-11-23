@@ -1,6 +1,8 @@
 import Enthymemata.GenerativePrior.AngleMap
+import Enthymemata.GenerativePrior.ChiSquareTail
 import Enthymemata.GenerativePrior.ComparisonField
 import Enthymemata.GenerativePrior.FrameBound
+import Enthymemata.GenerativePrior.GaussianRows
 import Enthymemata.GenerativePrior.GaussianWeightMoment
 import Enthymemata.GenerativePrior.IsometryCondition
 import Enthymemata.GenerativePrior.IsometryFromNet

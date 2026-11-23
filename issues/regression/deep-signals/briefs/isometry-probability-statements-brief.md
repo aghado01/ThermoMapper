@@ -65,3 +65,86 @@ Probabilities of sets not known to be measurable are outer measures; say where m
 - A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example s = 0, P = 1, or a bound that exceeds 1).
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-23)
+
+Every bullet is proved without `sorry`, the Gaussian bullet included, each with a witness. No posing was false.
+
+**Modules.** All three sit in `lean/Enthymemata/GenerativePrior/`, in namespace `GenerativePrior`, and the barrel imports them.
+- `IsometryProbability.lean` holds the first five bullets. It imports `PiecewiseIsometry` (S41) and `BassContractionCover` (the volume count).
+- `ChiSquareTail.lean` holds the chi-square tail. It needs only Mathlib.
+- `GaussianRows.lean` holds the Gaussian bullet and the end-to-end witness.
+- The candidate note is `lean/Protolemmata/GenerativePrior/isometry-probability-lemmas.md`.
+
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 10 in IsometryProbability, 5 in ChiSquareTail and 5 in GaussianRows. The GenerativePrior tree builds without a warning from the committed sources (`--no-build` exits 0), and meta-CI marks the three files `PROOF-CLOSED`.
+
+**Lint findings in earlier modules, cleared in the same commit.** The standard linter flagged these lines when they were built. The S41 report called its build lint-clean, which was wrong.
+- `PiecewiseIsometry.lean` (S41): two flexible `simp` calls in `pair_defect` and `pair_spans_not_enough`. Each is replaced by the `simp only` set it used.
+- `ReluPieces.lean` (S41) and `GaussianConditioning.lean` (the S27 Gaussian form): `dense_offHyperplanes` and `hasGaussianLaw_lin_pair` took `Fintype` instances their statements do not use. They now take `Finite`, which every caller's `Fintype` supplies.
+
+### Per bullet
+- **Conventions.** `Concentrates μ A c m` is the posed notion with the strict event t‖x‖² < |‖A_ω x‖² − ‖x‖²|, per errata N061/N068. Probabilities are outer measures throughout. No bullet before the Gaussian one needs measurability. The Gaussian bullet needs each gₗ measurable, which its law already requires.
+- **One subspace, given a net.** `subspaceBad_le` is as posed. `subspaceBad A V δ` is the event that some x in V has δ‖x‖² < |‖A_ω x‖² − ‖x‖²|.
+- **Nets with the volume count.** `exists_ballNet_card` is as posed, for every finite-dimensional real inner product space. It is applied to each subspace as a space in its own right.
+- **The book's constants.**
+  - `rho0_facts` gives 0 < ρ₀ < 1/2, ln(1 + 2/ρ₀) = 7/2 and (1 − 2ρ₀)² ≥ 3/4.
+  - `subspaceBad_le_exp` is the posed bound. It takes c ≥ 0 and m ≥ 0, weaker than the posed c̃ > 0 and m > 0.
+  - `subspace_rows` is the row count.
+- **Many subspaces.** `family_bad_le` is as posed, over a finite index type.
+- **The generator.** `generator_bad_le` is as posed, with P the size of the index type. `generator_rows` adds P ≥ 1; with P = 0 the bound is 0 and there is nothing to prove.
+  - `row_count_instance` gives a threshold below 72,809 at k = 4, ln P = 8·ln(16e), δ = 1/5, ε = 1/100 and c̃ = 1/12.
+- **A chi-square tail.** `chi_square_tail` is as posed, with μ a probability measure and both inequalities in one statement. `chi_square_witness` shows that the coordinates of m copies of N(0, 1) meet its hypotheses.
+- **Gaussian rows concentrate.**
+  - `gaussRows_concentrates` is as posed, on any finite-dimensional real inner product space E with Mathlib's `stdGaussian E`, so ℝⁿ is the case E = `EuclideanSpace ℝ (Fin n)`. The rows are independent, measurable and each has law `stdGaussian E`.
+  - `gaussRows_rric` is the posed row count m ≥ (16/δ²)(14k + 4 ln P + ln(2/ε)), with P ≥ 1.
+  - `stdGaussian_inner_law` (⟨x, g⟩ is N(0, ‖x‖²)) is the step that makes the reduction direct.
+- **Witnesses.**
+  - `concentrates_id` is the trivial one: an isometry for every ω concentrates with any (c, m).
+  - The Gaussian witness is the one that matters, and it is closed. `gaussRows_witness` shows that the coordinates of a product of m copies of `stdGaussian E` meet every hypothesis of `gaussRows_concentrates`, so no bullet rests on the trivial witness alone.
+  - `gaussRows_rric_witness` runs end to end. It takes 1400 Gaussian rows on ℝ⁴ and the four-piece generator of S41 (P = 4, k = 1, δ = 1/2). The condition of S19 fails with probability at most 1/2. The threshold there is 64·(14 + 5 ln 4) ≈ 1339.6.
+- **Trivial cases.**
+  - With s = 0, the bound for one subspace is 2·exp(−(3c/4)δ²m). It does not vanish, though the event is empty.
+  - With m = 0, every bound exceeds 1.
+  - With P = 1 and k = 0, the generator bound is 2·exp(−(3c/4)δ²m).
+  - None of these is claimed sharp.
+
+### Methods
+
+**From one vector to a subspace.**
+- Put b_ω(u, v) = ⟨A_ω u, A_ω v⟩ − ⟨u, v⟩, a symmetric form on V.
+- S36's net extension says that if |b_ω(u, u)| ≤ t‖u‖² at every point u of a ρ-net U of the ball of V, with 0 ≤ ρ < 1/2, then |b_ω(x, x)| ≤ (t/(1 − 2ρ))‖x‖² on all of V.
+- Contrapositively, the bad event at level t/(1 − 2ρ) lies inside the union over u ∈ U of the single-vector events at level t.
+- Subadditivity of the outer measure and the concentration hypothesis give 2|U|·exp(−c t² m).
+- Strictness matters at u = 0: the strict event is empty there, while the printed "≥" event is everything.
+
+**The net count.**
+- A ρ-separated subset of the unit ball has its ρ/2-balls disjoint inside the ball of radius 1 + ρ/2. The volume comparison already in the harness for BASS bounds its size by ((1 + ρ/2)/(ρ/2))^s = (1 + 2/ρ)^s.
+- `Nat.findGreatest` picks a separated subset of maximal size under that bound. Maximality makes it a ρ-net: a point at distance more than ρ from all of it could be added.
+
+**Constants.**
+- With ρ₀ = 2/(e^{7/2} − 1), 1 + 2/ρ₀ = e^{7/2} exactly, so |U| ≤ e^{7s/2}.
+- From e^{7/2} ≥ 32 (the bounds on e), ρ₀ ≤ 2/31 and (1 − 2ρ₀)² ≥ (27/31)² > 3/4.
+- Taking t = δ(1 − 2ρ₀) in the first bullet gives 2·exp(−(3c/4)δ²m + (7/2)s).
+- The union bound over P subspaces multiplies by P.
+
+**The generator.**
+- By S41, the condition of S19 holds when every four-fold span of the cover, each of dimension at most 4k, is δ-isometric.
+- There are at most P⁴ index quadruples, so the failure probability is at most 2P⁴·exp(−(3c/4)δ²m + 14k).
+- Taking logarithms, this is at most ε exactly when m ≥ (4/(3cδ²))(14k + 4 ln P + ln(2/ε)).
+- At c = 1/12 the factor is 16/δ².
+
+**The chi-square tail (Chernoff).**
+- For a standard normal Z and λ < 1/2, E exp(λZ²) = (1 − 2λ)^{−1/2}. This is the Gaussian integral ∫exp(−(1/2 − λ)x²)dx = √(π/(1/2 − λ)) against the density's √(2π).
+- Independence turns the m.g.f. of S = Σ Zₗ² into the m-th power. The same integrals give integrability of exp(λS).
+- Upper tail: Markov at λ = t/(2(1 + t)) gives P(S ≥ m(1 + t)) ≤ exp(−(m/2)(t − ln(1 + t))). Then ln(1 + t) ≤ t − t²/2 + t³/3 gives exp(−m(t²/4 − t³/6)).
+- Lower tail: λ = −t/(2(1 − t)) gives exp(−(m/2)(−t − ln(1 − t))). Then ln(1 − t) ≤ −t − t²/2 gives exp(−m t²/4), which is the stronger of the two.
+- Both logarithm bounds come from monotonicity of the difference, whose derivative has a sign on [0, 1).
+- The two tails cover the strict two-sided event, and t³/6 ≤ t²/6 on (0, 1) gives the second inequality.
+
+**Gaussian rows.**
+- For a standard Gaussian vector g of E, the map y ↦ ⟨x, y⟩ is a continuous linear functional, so its image law is Gaussian on ℝ.
+- Mathlib gives the mean 0 and variance ‖x‖² of a functional under `stdGaussian`, and the norm of ⟨x, ·⟩ is ‖x‖. Hence ⟨x, g⟩ ~ N(0, ‖x‖²).
+- For x ≠ 0, Zₗ = ⟨x, gₗ⟩/‖x‖ are independent N(0, 1), since independence passes through measurable maps.
+- ‖A_ω x‖² − ‖x‖² = ‖x‖²((1/m)Σ Zₗ² − 1), so the concentration event is exactly the chi-square event, and its probability is at most 2·exp(−t²m/12).
+- For x = 0 the strict event is empty.
+- Concentration with (1/12, m) then feeds the generator bullet directly.

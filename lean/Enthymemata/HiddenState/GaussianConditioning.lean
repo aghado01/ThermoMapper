@@ -508,8 +508,10 @@ theorem covariance_lin_lin {Z : ι → Ω → ℝ} {d : ι → ℝ} (hZ : ∀ i,
 omit [IsProbabilityMeasure P] [DecidableEq ι] in
 /-- Any two finite families of linear combinations of a Gaussian vector are jointly Gaussian. -/
 theorem hasGaussianLaw_lin_pair {Z : ι → Ω → ℝ} (hZG : HasGaussianLaw (fun ω => (Z · ω)) P)
-    {m m' : Type*} [Fintype m] [Fintype m'] (A : m → ι → ℝ) (B : m' → ι → ℝ) :
+    {m m' : Type*} [Finite m] [Finite m'] (A : m → ι → ℝ) (B : m' → ι → ℝ) :
     HasGaussianLaw (fun ω => (fun s => lin Z (A s) ω, fun u => lin Z (B u) ω)) P := by
+  have := Fintype.ofFinite m
+  have := Fintype.ofFinite m'
   let L : (ι → ℝ) →ₗ[ℝ] (m → ℝ) × (m' → ℝ) :=
     (Matrix.mulVecLin (Matrix.of A)).prod (Matrix.mulVecLin (Matrix.of B))
   refine (hZG.map_fun (LinearMap.toContinuousLinearMap L)).congr (ae_of_all _ fun ω => ?_)

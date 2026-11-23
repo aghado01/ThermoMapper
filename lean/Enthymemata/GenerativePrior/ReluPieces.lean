@@ -82,8 +82,8 @@ theorem mem_signCell_pattern {x : E} (hx : x ∈ offHyperplanes A) :
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and, hi, if_false]
     exact lt_of_le_of_ne (not_lt.1 hi) h
 
-omit [DecidableEq ι] in
-theorem dense_offHyperplanes (hA : ∀ i, A i ≠ 0) : Dense (offHyperplanes A) := by
+omit [Fintype ι] [DecidableEq ι] in
+theorem dense_offHyperplanes [Finite ι] (hA : ∀ i, A i ≠ 0) : Dense (offHyperplanes A) := by
   have hc : ∀ i, Continuous (A i) := fun i => LinearMap.continuous_of_finiteDimensional _
   have e : offHyperplanes A = ⋂ i, {x | A i x ≠ 0} := by
     ext x

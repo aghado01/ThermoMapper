@@ -216,7 +216,11 @@ theorem pair_defect (τ : ℝ) (i j : Fin 4) (w : EuclideanSpace ℝ (Fin 4))
   obtain ⟨α, rfl⟩ := Submodule.mem_span_singleton.1 hy
   obtain ⟨β, rfl⟩ := Submodule.mem_span_singleton.1 hz
   rw [shear_defect, norm_sq_four]
-  fin_cases i <;> fin_cases j <;> simp [pieceDir] <;>
+  fin_cases i <;> fin_cases j <;>
+    simp only [Fin.isValue, pieceDir, Fin.mk_one, Fin.zero_eta, Fin.reduceFinMk, Matrix.cons_val,
+      Matrix.cons_val_zero, Matrix.cons_val_one, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      mul_zero, zero_mul, mul_one, add_zero, zero_add, abs_zero, abs_mul, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, ge_iff_le] <;>
     first
     | positivity
     | (have h1 := sq_abs α
@@ -260,7 +264,9 @@ theorem pair_spans_not_enough {τ : ℝ} (hτ0 : 0 < τ) :
   have huv : ‖pieceDir τ 0 - pieceDir τ 1‖ = ‖pieceDir τ 2 - pieceDir τ 3‖ :=
     (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 (hu.trans hv.symm)
   rw [mul_assoc, ← huv, ← sq, hu] at h
-  simp [pieceDir] at h
+  simp only [Fin.isValue, pieceDir, Matrix.cons_val_zero, Matrix.cons_val_one, PiLp.sub_apply,
+    zero_sub, Matrix.cons_val, mul_neg, neg_mul, neg_neg, sub_self, mul_zero, add_zero, abs_mul,
+    abs_mul_abs_self] at h
   have hs2 : sinOf τ ^ 2 = (1 - cosOf τ) * (1 + cosOf τ) := by nlinarith
   have hpos : 0 < 1 - cosOf τ := by linarith
   have h' : 3 / 5 * sinOf τ ^ 2 ≤ ε * (2 * (1 - cosOf τ)) := by
