@@ -1,5 +1,6 @@
 import Enthymemata.HiddenState.FilterForgetting
 import Enthymemata.HiddenState.Lookahead
 import Enthymemata.HiddenState.LogOddsMaps
+import Enthymemata.HiddenState.OneBitInnovation
 import Enthymemata.HiddenState.PathSums
 import Enthymemata.HiddenState.ScalarKalman

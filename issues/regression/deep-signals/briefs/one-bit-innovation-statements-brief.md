@@ -66,3 +66,67 @@ Numbering continues from S34. The posing is the coordinating session's. Sharpen 
 - A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example a step count of zero, or unbounded starts).
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-22)
+
+All four required bullets are proved without `sorry`, each with a witness. No posing was false.
+
+**Module and checks.**
+- The proofs are in `lean/Enthymemata/HiddenState/OneBitInnovation.lean`, beside `ScalarKalman`, in namespace `HiddenState`. The `HiddenState` barrel imports it.
+- All 21 closed results print `[propext, Classical.choice, Quot.sound]`.
+- The build is lint-clean from the committed sources (`--no-build` exits 0), and the meta-CI ledger marks the file `PROOF-CLOSED`.
+
+**The optional bullets.**
+- **Third central moment:** proved (`sign_third_moment`).
+- **Several cells:** partly done. The cell moment `cell_moment` is proved. The several-cell check value 0.8825 is not formalized; numerically it is 0.88252.
+- **F(a) < 2/π for a ≠ 0:** not formalized. A numeric sweep over a ∈ (0, 6) holds it.
+
+**Changes from the posed form.**
+- **Densities, not random variables.** The statements are integrals against `gdens v x = exp(−x²/(2v))/√(2πv)`, the density of a centred Gaussian with variance v, rather than about Mathlib's `gaussianReal` measure. φ is `stdDens = gdens 1`, Φ is `stdCdf`, and F is `bitFraction`.
+- **The fraction explained** is written as Σ_cells (∫_cell x·p)²/(∫_cell p). This is the variance of the conditional mean given the cell, because the mean of Z is zero.
+- **Half-line moments and the sign** are stated at variance s², as posed:
+  - `halfLine_moments`;
+  - `sign_conditional_means`;
+  - `sign_explained`, the fraction 2/π;
+  - `sign_mse`, s²(1 − 2/π).
+  - **Beyond the posing:** `sign_conditional_variance` shows the conditional variance is s²(1 − 2/π) given *either* sign. This is the "for either value of b" in the filter bullet.
+- **The general threshold** is stated on the standardised scale, where its fraction is read; s cancels from that fraction.
+  - `threshold_explained` gives F(a), and `threshold_mse` gives the remaining error 1 − F(a).
+  - `bitFraction_zero`, `bitFraction_neg`, `tendsto_bitFraction_atTop` and `tendsto_bitFraction_atBot` give the three posed properties of F.
+- **The F check values are not formalized.** They need numerical bounds on Φ. Numerically they are F(½) = 0.5810, F(1) = 0.4386, F(2) = 0.1311 and F(3) = 0.0146, matching the posing.
+- **The filter update** is the brief's algebraic corollary of the identities above. The Gaussian random-variable form was not attempted.
+  - `bit_mean_gain` covers the mean.
+  - `bit_conditional_variance` covers the variance, for any F: 2/π for the sign, and F(a) in expectation for a threshold at a.
+  - `bit_buys_reduction` shows the bit buys 2/π of the reduction, against `filtVar`.
+  - `bit_check` covers Π = r = 2: one bit leaves 2 − 2/π ∈ (1.3633, 1.3634), and `filtVar 2 2 = 1`.
+- **Witnesses:** `sign_witness` (s = 1) and `bit_conditional_variance_witness` (Π = r = 2). The threshold statements hold for every real a, so their hypotheses are trivially satisfiable.
+
+### Methods
+
+**Half-line moments by antiderivative.** The density p = `gdens v` satisfies p′(x) = −(x/v)·p(x). So x·p is the derivative of −v·p, and p → 0 at ±∞.
+- **First moments.** The improper fundamental theorem on a half-line (`integral_Ioi_of_hasDerivAt_of_tendsto` and its `Iic` twin) gives ∫_c^∞ x·p = v·p(c) and ∫_{−∞}^c x·p = −v·p(c).
+- **Integrability and decay** come from Mathlib's `integrable_rpow_mul_exp_neg_mul_sq` and `rpow_mul_exp_neg_mul_sq_isLittleO_exp_neg`.
+- **Half-masses.** The masses of the half-lines are ½, from `integral_gaussian_Ioi` and the reflection x ↦ −x.
+- **Second and third moments** use the same route with antiderivatives:
+  - −v·x·p has derivative (x² − v)·p, which gives ∫_0^∞ x²·p = v/2;
+  - −v(x² + 2v)·p has derivative x³·p, which gives ∫_0^∞ x³·p = 2v²·p(0).
+- **At v = s².** v·p(0) = s/√(2π), and s·√(2/π) = 2s/√(2π).
+
+**The sign.** The conditional means are ±2s/√(2π) = ±s√(2/π). Each half carries mass ½ and moment ±s/√(2π), so the variance of the conditional mean is 2·(½)·(s²·2/π) = (2/π)·s².
+- **The squared error.** Each half has second moment s²/2, and ∫(x − m)²p = M₂ − 2m·M₁ + m²·M₀ by linearity. With m = M₁/M₀ this is M₂ − M₁²/M₀ per half, s²(1 − 2/π) in total.
+- **The conditional variance** given either sign is M₂/M₀ − m² = s² − (2/π)·s².
+
+**A threshold at a.** The cells (−∞, a] and (a, ∞) have masses Φ(a) and 1 − Φ(a), and moments −φ(a) and φ(a). So the explained variance is φ²/Φ + φ²/(1 − Φ) = φ²/(Φ(1 − Φ)) = F(a). The second moments of the two cells sum to 1, so the remaining error is 1 − F(a).
+- **F(0) = 2/π** because φ(0)² = 1/(2π) and Φ(0) = ½.
+- **F is even** because φ is even and Φ(−a) = 1 − Φ(a), by reflection.
+- **F(a) → 0 as a → ∞.** For a ≥ 0, Φ(a) ≥ ½. The tail 1 − Φ(a) is at least ∫_a^{a+1} φ ≥ φ(a + 1), since φ decreases on [0, ∞). So F(a) ≤ 2φ(a)²/φ(a + 1) = 2·exp(−(a − 1)²/2 + 1)/√(2π), which tends to 0. Evenness gives a → −∞.
+- **Positivity.** Φ(a) ∈ (0, 1) because φ > 0 on every interval.
+
+**The filter update.** The algebra is the brief's corollary. Its route: x − x̂ = (Π/(Π + r))·(y − x̂) + ξ, where ξ is independent of the innovation and has variance Π − Π²/(Π + r).
+- **The mean.** The innovation's conditional mean ±√(Π + r)·√(2/π), times Π/(Π + r), gives ±√(2/π)·Π/√(Π + r).
+- **The variance.** The innovation's conditional variance (Π + r)(1 − F), times (Π/(Π + r))², plus ξ's variance, gives Π − F·Π²/(Π + r).
+- **The bit's share.** Against `filtVar` = Π − Π²/(Π + r), the bit's reduction is (2/π)·Π²/(Π + r), a share 2/π of the full reduction.
+
+**Scope of exactness.** The update is exact for one step from a Gaussian prior. After it, x given the bit is a mixture of shifted half-Gaussians, not a Gaussian.
+- **The witness.** For a standard Z given Z > 0, the third central moment is computed from ∫_0^∞ x^k·φ for k = 0, …, 3 (½, φ(0), ½, 2φ(0)), with m = 2φ(0) = √(2/π). It equals √(2/π)·(4/π − 1) ≈ 0.218, which is nonzero because π < 4.
+- **What follows.** Repeating the one-step formula over several steps is an approximation, not an exact filter.
