@@ -48,3 +48,41 @@ Numbering continues from S32. The posing is the coordinating session's. Sharpen 
 - `lake build` runs at below-normal priority with capped threads.
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-22)
+
+**Module:** `lean/Enthymemata/PartialSupportRecovery.lean`, namespace `SupportRecovery`, imported by the `Enthymemata` barrel. **Status:** all four bullets proved without `sorry`, each with a witness; no posing was false. **Axioms:** all 10 closed results print `[propext, Classical.choice, Quot.sound]`. The build is lint-clean, and the meta-CI ledger marks the file `PROOF-CLOSED`. No notion of vector support or sparse kernel vectors existed in `lean/` to reuse, so the module defines `vsupp` and `ColumnsIndependent`.
+
+**Changes from the posed form.**
+- **Conventions.**
+  - `vsupp v` is the support as a `Finset`.
+  - `ColumnsIndependent A r` is the posed "every r columns are independent". The column type is any finite type with decidable equality; the row type is arbitrary.
+- **Uniqueness.** `recovery_unique` is stated as posed, with Δ = `vsupp x \ T`. `recovery_isUniqueMin` states the minimizer claim through `IsProgramSolution A y T β`: β fits the data, and |supp β \ T| is at most that of every fit. It proves x is a solution and every solution equals x.
+- **Counting.** `recovery_count` proves all three parts as posed.
+- **Tightness.** `recovery_tight` uses the posed matrix: column j₀ is −(e₁ + ⋯) and every other column j is e_j, with rows indexed by the columns other than j₀ (`tightMatrix`). Two details differ from the posed construction:
+  - the special column is index 0 rather than the last;
+  - the index layout is T = {i < k}, excess Δe = {i < e}, Δ = {k ≤ i < k + d}, and the d further indices are {i ≥ k + d}.
+
+  The posed x and β follow: x = 1 on N = {e ≤ i < k + d}, and β = x − 1.
+- **The sequence.** `recovery_sequence` takes any sequence `sol` with `sol 0 = x₀` that solves the program at each step t + 1, with T the support of `sol t`. The matrices A_t may have different row types. `recovery_sequence_solvable` adds that such solutions exist, because x_{t+1} itself solves step t + 1.
+- **Witnesses:**
+  - the identity matrix has every set of columns independent (`identity_independent`), which instantiates uniqueness and the sequence;
+  - `recovery_tight_witness` is the instance k = 2, d = 1, e = 1: four columns, every three independent.
+
+### Methods
+
+**Uniqueness is a support count.** Let v = β − x. Then A·v = 0. An index where v is nonzero lies in T, or outside T where β or x is nonzero. So supp v ⊆ T ∪ (supp β \ T) ∪ (supp x \ T), and |supp v| ≤ |T| + |supp β \ T| + |Δ| ≤ |T| + 2|Δ|. The hypothesis then forces v = 0.
+
+x is feasible with |supp x \ T| = |Δ|. Every feasible β with a value at most |Δ| equals x, so a minimizer has value at most |Δ| and is x. This is the whole of Vaswani and Lu's Proposition 1 in the noise-free case.
+
+**Counting** is two partitions. |T| = |T ∩ N| + |Δe| and |N| = |N ∩ T| + |Δ|, so |T| + 2|Δ| = |N| + |Δ| + |Δe|. The bound "≤ 2|N|" is then |Δ| + |Δe| ≤ |N|, and T = ∅ returns the classical 2|N|.
+
+**Tightness** puts all of the slack in the kernel.
+- **The kernel.** With the posed columns, (A·v)_r = v_r − v_{j₀}, so the kernel is exactly the constant vectors. A nonzero kernel vector therefore has full support m, and every m − 1 columns are independent.
+- **The example.** Lay out T, Δ and the d further indices as above. x is 1 on Δ and on k − e indices of T. β = x − 1 differs from x by a kernel vector, so A·β = A·x and β ≠ x.
+- **The count.** β vanishes exactly where x = 1, so supp β \ T is the d further indices and |supp β \ T| = |Δ|. The hypothesis on |T| + 2|Δ| = m columns therefore cannot be weakened to m − 1.
+- **Sizes in Lean.** They are computed as filters on `Fin m` through `Fin.card_filter_val_lt` and set differences.
+
+**The sequence** is induction with T_t = supp x_{t−1}. At step t + 1 the program's T is supp x_t by the induction hypothesis. The counting identity turns the posed per-step requirement into the uniqueness hypothesis |T| + 2|Δ| with Δ = N_{t+1} \ N_t. Any minimizer is then x_{t+1}.
+
+The requirement at each step is |N_t| plus the support change in both directions. A persistent support pays only for its change, against the classical 2|N_t|.
