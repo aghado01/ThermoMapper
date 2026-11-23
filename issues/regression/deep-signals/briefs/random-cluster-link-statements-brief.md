@@ -97,7 +97,7 @@ All five statements are proved without `sorry`, each with a witness. No posing w
 
 They are written in the existing symbols: `Config`, `Conn`, `IsEdgeParameter`, `componentCount`, `edgeConstant`, `rcWeight`, `rcProb`, `pe` and `connCutGraph`.
 
-**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 12 in Opening, 17 in Cut, 14 in Temperature and 6 in Symmetry. The `Lemmas` stage builds lint-clean, and meta-CI passes, which rules out `sorry`, `axiom` and `Enthymemata` imports.
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 12 in Opening, 17 in Cut, 16 in Temperature (after the addition below) and 6 in Symmetry. The `Lemmas` stage builds lint-clean, and meta-CI passes, which rules out `sorry`, `axiom` and `Enthymemata` imports.
 
 ### Per statement
 
@@ -155,6 +155,12 @@ They are written in the existing symbols: `Config`, `Conn`, `IsEdgeParameter`, `
   - `cutGraph_window` drops the hypothesis that i and j lie inside S: the edge i–j appears and no edge leaves S, wherever i and j sit.
   - `cutGraph_window_nonempty_iff` and `window_half` give when the window is nonempty, and its θ = ½ form.
 - **Witnesses:** `two_links_witness` (J_a = 4, J_b = 1, q = 2, ε = ¼) and `contrastRatio_strictAntiOn_witness`.
+- **Added after review: the window's hypotheses hold together.** `cutGraph_window_witness` takes the path 0 –(4)– 1 –(1)– 2, S = {0, 1}, q = 2, θ = ½ and φ = `randomCluster 2`.
+  - The cut weight is 1 (`cutWeight_window`), and the window is log 3/4 ≤ β < log 2.
+  - At β = log 3/4 the cut graph has the edge 0–1 and no edge leaving S.
+- **Added after review: dropping "i and j inside S" is harmless.** `window_empty_of_crossing` shows that for q ≥ 1 the window is empty when the pair itself crosses S.
+  - Its coupling is one term of the cut weight, so W/J_in ≥ 1.
+  - −log(1 − θ) = log(1 + θ/(1 − θ)) ≤ log(1 + qθ/(1 − θ)), so the window's upper end −log(1 − θ)/W lies below its lower end log(1 + qθ/(1 − θ))/J_in.
 
 **S32 — `RandomClusterSymmetry.lean`.** Status: proved.
 - **The action.** π acts on configurations by `permConfig π ω = ω.comap π⁻¹`, an isomorphism (`permConfigIso`). Invariance of p is `IsInvariant π p`.

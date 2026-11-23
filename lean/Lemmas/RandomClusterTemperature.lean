@@ -379,7 +379,98 @@ theorem window_half {q : ℝ} :
     congr 1
     ring
 
+/-- For `q ≥ 1`, `−log(1 − θ) ≤ log(1 + qθ/(1 − θ))`. -/
+theorem neg_log_one_sub_le_linkThreshold {q θ : ℝ} (hq : 1 ≤ q) (hθ0 : 0 < θ) (hθ1 : θ < 1) :
+    -log (1 - θ) ≤ linkThreshold q θ := by
+  have h1θ : 0 < 1 - θ := by linarith
+  have e : -log (1 - θ) = log (1 + θ / (1 - θ)) := by
+    rw [← log_inv]
+    congr 1
+    field_simp
+    ring
+  rw [e, linkThreshold]
+  refine log_le_log (by positivity) ?_
+  have : θ / (1 - θ) ≤ q * θ / (1 - θ) :=
+    div_le_div_of_nonneg_right (by nlinarith) h1θ.le
+  linarith
+
+/-- **S31, the window when the pair crosses.** For `q ≥ 1` the window is empty when the pair
+`i–j` itself crosses `S`: its coupling is part of the cut weight, so `W/J_in ≥ 1`, while
+`−log(1 − θ)/log(1 + qθ/(1 − θ)) ≤ 1`. So dropping "`i` and `j` inside `S`" from `cutGraph_window`
+loses nothing. -/
+theorem window_empty_of_crossing [Fintype V] (J : V → V → ℝ) (hJ : ∀ i j, 0 ≤ J i j)
+    (hJs : ∀ i j, J i j = J j i) {q : ℝ} (hq : 1 ≤ q) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    {S : Set V} {i j : V} (hi : i ∈ S) (hj : j ∉ S) (hJin : 0 < J i j) :
+    ¬ ∃ β, linkThreshold q θ / J i j ≤ β ∧ β < -log (1 - θ) / cutWeight J hJs S := by
+  classical
+  rintro ⟨β, hlo, hhi⟩
+  have hmem : s(i, j) ∈ cutPairs S := by
+    simp only [cutPairs, Finset.mem_filter, Finset.mem_univ, true_and, crosses_mk]
+    exact fun h => hj (h.1 hi)
+  have hle : J i j ≤ cutWeight J hJs S := by
+    unfold cutWeight
+    have := Finset.single_le_sum (f := symCoupling J hJs)
+      (fun e _ => by induction e using Sym2.ind with | _ u v => exact hJ u v) hmem
+    simpa [symCoupling] using this
+  have hW : 0 < cutWeight J hJs S := hJin.trans_le hle
+  have hL := linkThreshold_pos (zero_lt_one.trans_le hq) hθ0 hθ1
+  have h1 : -log (1 - θ) / cutWeight J hJs S ≤ linkThreshold q θ / cutWeight J hJs S :=
+    (div_le_div_iff_of_pos_right hW).2 (neg_log_one_sub_le_linkThreshold hq hθ0 hθ1)
+  have h2 : linkThreshold q θ / cutWeight J hJs S ≤ linkThreshold q θ / J i j :=
+    div_le_div_of_nonneg_left hL.le hJin hle
+  linarith
+
 /-! ### Witnesses -/
+
+/-- The three-vertex path `0 – 1 – 2` with couplings `4` and `1`. -/
+noncomputable def windowCoupling : Fin 3 → Fin 3 → ℝ :=
+  ![![0, 4, 0], ![4, 0, 1], ![0, 1, 0]]
+
+theorem windowCoupling_nonneg (i j : Fin 3) : 0 ≤ windowCoupling i j := by
+  fin_cases i <;> fin_cases j <;> norm_num [windowCoupling]
+
+theorem windowCoupling_symm (i j : Fin 3) : windowCoupling i j = windowCoupling j i := by
+  fin_cases i <;> fin_cases j <;> rfl
+
+theorem cutPairs_window : cutPairs ({0, 1} : Set (Fin 3)) = {s(0, 2), s(1, 2)} := by
+  classical
+  ext e
+  induction e using Sym2.ind with
+  | _ u v =>
+    simp only [cutPairs, Finset.mem_filter, Finset.mem_univ, true_and, crosses_mk,
+      Finset.mem_insert, Finset.mem_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
+    fin_cases u <;> fin_cases v <;> simp [Sym2.eq_swap (a := (2 : Fin 3))]
+
+theorem cutWeight_window :
+    cutWeight windowCoupling windowCoupling_symm ({0, 1} : Set (Fin 3)) = 1 := by
+  rw [cutWeight, cutPairs_window, Finset.sum_pair (by decide)]
+  simp [symCoupling, windowCoupling]
+
+/-- **S31, the window's hypotheses hold together.** On the path `0 –(4)– 1 –(1)– 2` with
+`S = {0, 1}`, `q = 2`, `θ = 1/2` and `φ = randomCluster 2`, the window is
+`log 3/4 ≤ β < log 2`; at `β = log 3/4` the cut graph has the edge `0–1` and no edge leaving `S`. -/
+theorem cutGraph_window_witness :
+    (connCutGraph windowCoupling (randomCluster 2) (log 3 / 4) (1 / 2)).Adj 0 1 ∧
+      ∀ u v : Fin 3, u ∈ ({0, 1} : Set (Fin 3)) → v ∉ ({0, 1} : Set (Fin 3)) →
+        ¬ (connCutGraph windowCoupling (randomCluster 2) (log 3 / 4) (1 / 2)).Adj u v := by
+  have hJ01 : windowCoupling 0 1 = 4 := by simp [windowCoupling]
+  have hL : linkThreshold 2 (1 / 2) = log 3 := by
+    unfold linkThreshold
+    norm_num
+  have h3 : log 3 < 4 * log 2 := by
+    have := log_lt_log (by norm_num) (show (3 : ℝ) < 2 ^ 4 by norm_num)
+    rwa [log_pow, Nat.cast_ofNat] at this
+  have hJin : 0 < windowCoupling 0 1 := by rw [hJ01]; norm_num
+  have hW : 0 < cutWeight windowCoupling windowCoupling_symm ({0, 1} : Set (Fin 3)) := by
+    rw [cutWeight_window]
+    norm_num
+  have hlo : linkThreshold 2 (1 / 2) / windowCoupling 0 1 ≤ log 3 / 4 := by rw [hL, hJ01]
+  refine cutGraph_window windowCoupling windowCoupling_nonneg windowCoupling_symm (q := 2)
+    (by norm_num) (randomCluster 2) (isRandomCluster_randomCluster 2) (θ := 1 / 2) (by norm_num)
+    (by norm_num) (S := {0, 1}) (i := 0) (j := 1) (β := log 3 / 4) (by decide) hJin hW hlo ?_
+  rw [cutWeight_window, (window_half (q := 2)).1, div_one]
+  linarith
+
 
 theorem two_links_witness :
     ∃ β : ℝ, 0 ≤ β ∧ 1 - 1 / 4 ≤ tempLink (β * 4) 2 ∧ tempLink (β * 1) 2 ≤ 1 / 4 := by
@@ -403,6 +494,8 @@ theorem contrastRatio_strictAntiOn_witness : contrastRatio 20 (1 / 4) < contrast
 #print axioms contrastRatio_check
 #print axioms cutGraph_window
 #print axioms cutGraph_window_nonempty_iff
+#print axioms window_empty_of_crossing
+#print axioms cutGraph_window_witness
 #print axioms window_half
 #print axioms two_links_witness
 #print axioms contrastRatio_strictAntiOn_witness
