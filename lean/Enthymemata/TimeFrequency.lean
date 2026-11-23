@@ -31,5 +31,10 @@ import Enthymemata.TimeFrequency.SequentialGain
 import Enthymemata.TimeFrequency.ContinuationForecast
 import Enthymemata.TimeFrequency.CrossingResolution
 import Enthymemata.TimeFrequency.PosteriorHistoryValue
+import Enthymemata.TimeFrequency.ConversationBand
+import Enthymemata.TimeFrequency.AmbiguitySetSize
+import Enthymemata.TimeFrequency.EarlyStartRisk
+import Enthymemata.TimeFrequency.ConversationAlarm
+import Enthymemata.TimeFrequency.LatentTransport
 
 /-! Phaseless audio recovery statements. -/
