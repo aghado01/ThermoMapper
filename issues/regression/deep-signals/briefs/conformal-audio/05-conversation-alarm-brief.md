@@ -80,3 +80,63 @@ All three parts are proved without `sorry`, each with a witness. No posing was f
 **The counterexample.**
 - With pₜ = U for every t, the capital is 1, then 2·1{U ≤ ½}, then 4·1{U ≤ ½}, and it stays there.
 - The event of ever reaching 4 is {U ≤ ½}.
+
+## Report addendum (Lean chip, 2026-11-23): the join on one sample space
+
+The returned piece is closed. The end-to-end guarantee now runs from the scored observations on one sample space. It replaces the law-level join described under part 2 of the report above.
+
+**Module.** `lean/Enthymemata/TimeFrequency/AlarmFromScores.lean`, namespace `TimeFrequency.ConformalAudio`. It imports `ConversationAlarm`, and Mathlib's floor measurability. The TimeFrequency barrel imports it.
+
+**Checks.** All 7 results print `[propext, Classical.choice, Quot.sound]`. The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`.
+
+### What is proved
+- **The space.** `scoreSpace μX` is the product law of three sequences: the conversations, with law μX; the tie uniforms θ, i.i.d. uniform on [0, 1]; and the jitters u, i.i.d. uniform on [0, 1].
+  - `Exchangeable μX`: every finite prefix law of the conversations is invariant under every permutation.
+  - The theorems are stated on this canonical product space.
+- **The rank.** `seqRank S x θ i` is conversation i's randomized rank among the first i + 1.
+  - It reads the scores of those conversations, newest first, as `seqRankProb` lists them.
+  - It is the number scoring strictly below plus `tieDraw T (θ i)`, where T is the number of conversations tied with it, itself included.
+  - `tieDraw T t = min T (⌊tT⌋ + 1)`.
+- **Realising the tie probability.**
+  - `unif_tieDraw_eq`: the draw is uniform on {1, …, T}.
+  - `unif_rank_step`: the rank takes the value r with probability `Conformal.tieRankProb`.
+  - `tie_prefix`: given the conversations, the first n ranks equal r with probability `seqRankProb S n` (newest-first prefix) (newest-first ranks). The tie uniforms are independent across steps.
+- **The joined rank law.** `seqRank_prefix_law` assumes three things: the conversations are exchangeable; the scorer is equivariant at every prefix; and the scorer is measurable as a map to the scores, with real scores.
+  - Under them, every prefix of the ranks has the product law of `rankLaw`.
+  - The proof goes through `seqRank_law_invariant` and `pi_rankLaw_real_singleton`.
+  - Rank vectors outside the valid range have probability zero on both sides.
+- **The alarm.** `alarm_from_scores` concerns the process pₜ = (Rₜ − 1 + Uₜ)/t on that space.
+  - The run starts from capital one. Each bet is measurable, nonnegative, chosen from the past p-values, and integrates to at most one against the uniform law.
+  - Under these conditions the capital ever reaches 1/δ with probability at most δ.
+  - The proof feeds `alarm_ville` the three premises it needs. The rank law is `seqRank_prefix_law`. The jitters' prefix law is i.i.d. uniform. Independence holds because the ranks read the conversations and tie uniforms, and the jitters are a separate factor.
+- **The i.i.d. witness.**
+  - `iid_exchangeable`: i.i.d. conversations from any law are exchangeable.
+  - `alarm_iid`: such conversations, scored by a measurable frozen fit (any aggregation into one real score), meet every premise. The bound then holds outright.
+- **Trivial cases.**
+  - At n = 0 both prefix laws are the point mass on the empty vector.
+  - When every score is tied, T = i + 1 and the rank is the tie draw alone.
+  - At δ ≥ 1 the bound is vacuous.
+
+### Methods
+
+**The tie draw.**
+- For 0 < k < T, {tieDraw T t ≤ k} = {t < k/T}. That holds because ⌊tT⌋ < k exactly when tT < k, for k ≠ 0.
+- The set is empty at k = 0 and everything at k = T. Under the uniform law it therefore has mass k/T.
+- Differencing consecutive levels gives 1/T for each k in {1, …, T}.
+- Shifting by the strictly-below count a gives mass 1/T on (a, a + T]. Here a + T is the at-most count, which exceeds a because the unit ties with itself. That interval is exactly the support of `tieRankProb`.
+
+**Given the conversations.**
+- The event that the first n ranks equal r is a cylinder in θ: the i-th condition reads only θᵢ.
+- The infinite product of uniforms gives it the product of the step masses.
+- That product is `seqRankProb` read along the newest-first prefix, because dropping the newest conversation from the newest-first prefix of n + 1 leaves the newest-first prefix of n.
+
+**Integrating out the conversations.**
+- By Fubini on the product with the tie uniforms, the joint mass is ∫ seqRankProb(newest-first prefix) dμX.
+- The newest-first prefix is the time-ordered prefix composed with `Fin.revPerm`. Exchangeability makes its law the prefix law.
+- `seqRank_law_invariant` gives 1/n! for valid sequences, and `seqRankProb_invalid` gives 0 otherwise.
+- The product of the rank laws gives the same values on singletons, and laws on the countable space of rank vectors agree when they agree on singletons.
+
+**Measurability.**
+- A rank is a function of the finitely many comparisons among measurable real scores, so it is a measurable map to a finite space.
+- The tie draw is a floor composed with measurable maps.
+- The step map is measurable on the countable rank pair times ℝ.

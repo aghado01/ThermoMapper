@@ -36,5 +36,6 @@ import Enthymemata.TimeFrequency.AmbiguitySetSize
 import Enthymemata.TimeFrequency.EarlyStartRisk
 import Enthymemata.TimeFrequency.ConversationAlarm
 import Enthymemata.TimeFrequency.LatentTransport
+import Enthymemata.TimeFrequency.AlarmFromScores
 
 /-! Phaseless audio recovery statements. -/
