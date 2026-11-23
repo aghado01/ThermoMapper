@@ -28,5 +28,8 @@ import Enthymemata.TimeFrequency.HadamardCosets
 import Enthymemata.TimeFrequency.HadamardLowerBound
 import Enthymemata.TimeFrequency.RandomTimeEnergy
 import Enthymemata.TimeFrequency.SequentialGain
+import Enthymemata.TimeFrequency.ContinuationForecast
+import Enthymemata.TimeFrequency.CrossingResolution
+import Enthymemata.TimeFrequency.PosteriorHistoryValue
 
 /-! Phaseless audio recovery statements. -/
