@@ -62,3 +62,60 @@ Numbering continues from S40. Sharpen hypotheses and conventions as Lean require
 - A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example an empty family, a single piece, or k = 0).
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-23)
+
+Every required bullet is proved without `sorry`, each with a witness. No posing was false. The depth bullet ("if cheap") is returned open; see below.
+
+**Modules.** Both sit in `lean/Enthymemata/GenerativePrior/`, in namespace `GenerativePrior`, and the barrel imports them.
+- `PiecewiseIsometry.lean` holds the first five bullets, beside `IsometryFromNet` and in its symbols.
+- `ReluPieces.lean` imports `SignPatterns` and holds the ReLU bullet.
+- The candidate note is `lean/Protolemmata/GenerativePrior/piecewise-generator-isometry-lemmas.md`.
+
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 10 in PiecewiseIsometry and 5 in ReluPieces. The build is lint-clean from the committed sources (`--no-build` exits 0), and meta-CI marks both files `PROOF-CLOSED`.
+
+### Per bullet
+- **Conventions.** `fourSpan V i₁ i₂ i₃ i₄`, `pairSpan V i j` and `Covers V G` are the posed notions.
+- **Two-sided.** `rric_of_fourSpans` is as posed.
+- **With nets.** `rric_of_fourSpan_nets` is as posed. Finite dimension of each four-fold span and the existence of its net are hypotheses, per span.
+- **One-sided.** `lower_of_pairSpans`, `separates_of_pairSpans` and `stable_of_pairSpans` are as posed.
+- **Counting.** `count_spans` counts the distinct spans as the image of ι⁴ (and ι²). Each V i is finite-dimensional with dimension at most k.
+- **Pair spans do not give the two-sided condition.** `pair_spans_not_enough` holds for every τ > 0, wider than the posed 0 < τ ≤ 1.
+  - It gives the pair-span bound (3/5)s².
+  - It shows the failure for every ε < (3/5)(1 + c)/2, at the secants d₁ − d₂ and d₃ − d₄.
+  - It gives `RangeRestrictedIsometry … (3/5)` through the first bullet.
+  - `pair_ratio` gives the ratio (1 + τ²)/(4τ²) and the values 27/50 and 27/125 at τ = 1/3.
+- **Witnesses.**
+  - `piece_family_witness` instantiates the first, third and fourth bullets on the pair-span family at τ = 1/3: the two-sided condition with 3/5, the one-sided bound with c = √(2/5), and four-fold spans of dimension at most 4.
+  - `fourSpan_nets_witness` instantiates the net bullet with V = ⊤ on ℝ, the five-point net and A = √(5/4)·I.
+- **One ReLU layer.**
+  - `maskedMap A s` is the posed M_s.
+  - `relu_eq_masked_closure` is L = M_s on the closure of the sign cell.
+  - `mem_closure_signCell`: with every row nonzero, every x lies in the closure of a nonempty cell.
+  - `relu_range_cover`: the range is covered by the strict patterns, with the region bound and dimension at most k. The bound takes a row index, as `region_bound` does; with no rows and k = 0 the bound would fail.
+  - `relu_cover_witness`: the coordinate rows of the plane.
+- **A zero row.** `zero_row_facts` shows:
+  - there are no strict cells, so the strict-pattern cover says nothing;
+  - the zero row's output is always 0;
+  - the closed cells of all 2ⁿ patterns still cover the range, with L x = M_s x for s = {i | 0 < aᵢ x}.
+
+  Dropping the zero rows restores the count for the others.
+- **Depth (if cheap): open.** The proof needs each layer's arrangement restricted to the range of the previous piece, a subspace of dimension at most k. The region bound would be applied there, and the bounds multiplied through the composition. That restriction of `strictPatterns` to a subspace is not in the harness, and building it is not cheap. The one-layer statement is complete.
+
+### Methods
+
+**Four-fold spans suffice.** For codes x₁, …, x₄ in pieces i₁, …, i₄, both secants G x₁ − G x₂ and G x₃ − G x₄ lie in the four-fold span W. On W, the diagonal bound |b(w, w)| ≤ δ‖w‖² for the symmetric form b(u, v) = ⟨Au, Av⟩ − ⟨u, v⟩ polarizes to |b(u, v)| ≤ δ‖u‖‖v‖ (`QuadBound.bilin` on W). That is the condition. With nets, S36's `isometry_of_net` on each W supplies the diagonal bound.
+
+**Pair spans suffice for one side.** A single secant lies in a pair span, so c‖G x₁ − G x₂‖ ≤ ‖A(G x₁ − G x₂)‖. Separation and stability follow, the latter from the triangle inequality through any z.
+
+**Counting.** Spans are indexed by ι⁴ and ι², and dim(U ⊔ W) ≤ dim U + dim W.
+
+**The ℝ⁴ example.** The shear's defect is ‖Ax‖² − ‖x‖² = (6/5)·x₂x₄, with polar form (3/5)(x₂y₄ + x₄y₂).
+- **Pair spans.** On every pair span except span{d₂, d₄}, x₂x₄ = 0. There w = αd₂ + βd₄ has x₂ = αs and x₄ = βs, with d₂ ⊥ d₄ unit. So the defect (6/5)αβs² is at most (3/5)s²(α² + β²) = (3/5)s²‖w‖².
+- **The failure.** For the secants u = d₁ − d₂ and v = d₃ − d₄, the polar form is (3/5)s². Also ‖u‖‖v‖ = 2(1 − c) and s² = (1 − c)(1 + c), so the condition needs ε ≥ (3/5)(1 + c)/2.
+- **On all of ℝ⁴,** |(6/5)x₂x₄| ≤ (3/5)(x₂² + x₄²) ≤ (3/5)‖x‖².
+
+**One ReLU layer.** The closed cell {aᵢ ≥ 0 on s, ≤ 0 off s} is closed and contains the open cell, so it contains its closure, and there max(0, aᵢx) equals the masked row.
+- **Density.** With nonzero rows, each kernel is a proper subspace and so has empty interior (`Submodule.eq_top_of_nonempty_interior'`). The complement of the hyperplanes is a finite intersection of open dense sets, hence dense (Baire).
+- **The cover.** Every point off the hyperplanes lies in the cell of its own sign pattern. The closure of the finite union of cells is the union of their closures, so every x lies in the closure of a nonempty cell. The number of nonempty cells is `strictPatterns_bound`.
+- **A zero row** kills every strict cell, and its output is identically 0.

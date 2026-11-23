@@ -5,5 +5,7 @@ import Enthymemata.GenerativePrior.GaussianWeightMoment
 import Enthymemata.GenerativePrior.IsometryCondition
 import Enthymemata.GenerativePrior.IsometryFromNet
 import Enthymemata.GenerativePrior.IsotropicProjection
+import Enthymemata.GenerativePrior.PiecewiseIsometry
+import Enthymemata.GenerativePrior.ReluPieces
 import Enthymemata.GenerativePrior.SignPatterns
 import Enthymemata.GenerativePrior.WhitenedRows
