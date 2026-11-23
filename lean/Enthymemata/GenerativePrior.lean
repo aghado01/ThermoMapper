@@ -4,6 +4,7 @@ import Enthymemata.GenerativePrior.FrameBound
 import Enthymemata.GenerativePrior.GaussianWeightMoment
 import Enthymemata.GenerativePrior.IsometryCondition
 import Enthymemata.GenerativePrior.IsometryFromNet
+import Enthymemata.GenerativePrior.IsometryProbability
 import Enthymemata.GenerativePrior.IsotropicProjection
 import Enthymemata.GenerativePrior.PiecewiseIsometry
 import Enthymemata.GenerativePrior.ReluPieces
