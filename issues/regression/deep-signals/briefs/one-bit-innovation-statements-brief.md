@@ -78,8 +78,9 @@ All four required bullets are proved without `sorry`, each with a witness. No po
 
 **The optional bullets.**
 - **Third central moment:** proved (`sign_third_moment`).
-- **Several cells:** partly done. The cell moment `cell_moment` is proved. The several-cell check value 0.8825 is not formalized; numerically it is 0.88252.
-- **F(a) < 2/π for a ≠ 0:** not formalized. A numeric sweep over a ∈ (0, 6) holds it.
+- **Several cells:** proved (added 2026-11-23). `cell_moment` gives the moment of a cell. `four_cell_eq` sums the four cell shares (∫_C x·φ)²/∫_C φ for thresholds −b, 0, b into the posed formula. `four_cell_check` puts the fraction for b = 0.9816 within 5·10⁻⁵ of 0.8825; the true value is 0.882518.
+- **F(a) < 2/π for a ≠ 0:** proved (added 2026-11-23). `bitFraction_lt` gives the strict bound, `bitFraction_lt_zero` and `bitFraction_le_zero` say the centre is the best single threshold, and `bitFraction_lt_witness` instantiates it at a = 1.
+- **The additions** are in `lean/Enthymemata/HiddenState/BitFractionValues.lean`, imported by the `HiddenState` barrel. Its 15 closed results print the standard axioms.
 
 **Changes from the posed form.**
 - **Densities, not random variables.** The statements are integrals against `gdens v x = exp(−x²/(2v))/√(2πv)`, the density of a centred Gaussian with variance v, rather than about Mathlib's `gaussianReal` measure. φ is `stdDens = gdens 1`, Φ is `stdCdf`, and F is `bitFraction`.
@@ -93,7 +94,7 @@ All four required bullets are proved without `sorry`, each with a witness. No po
 - **The general threshold** is stated on the standardised scale, where its fraction is read; s cancels from that fraction.
   - `threshold_explained` gives F(a), and `threshold_mse` gives the remaining error 1 − F(a).
   - `bitFraction_zero`, `bitFraction_neg`, `tendsto_bitFraction_atTop` and `tendsto_bitFraction_atBot` give the three posed properties of F.
-- **The F check values are not formalized.** They need numerical bounds on Φ. Numerically they are F(½) = 0.5810, F(1) = 0.4386, F(2) = 0.1311 and F(3) = 0.0146, matching the posing.
+- **The F check values** (added 2026-11-23). `bitFraction_check` puts F(½), F(1), F(2) and F(3) within 5·10⁻⁵ of the posed 0.5810, 0.4386, 0.1311 and 0.0146, so each posed value is correct to its last digit. The true values are 0.580992, 0.438629, 0.131115 and 0.014570.
 - **The filter update** is the brief's algebraic corollary of the identities above. The Gaussian random-variable form was not attempted.
   - `bit_mean_gain` covers the mean.
   - `bit_conditional_variance` covers the variance, for any F: 2/π for the sign, and F(a) in expectation for a threshold at a.
@@ -121,6 +122,18 @@ All four required bullets are proved without `sorry`, each with a witness. No po
 - **F is even** because φ is even and Φ(−a) = 1 − Φ(a), by reflection.
 - **F(a) → 0 as a → ∞.** For a ≥ 0, Φ(a) ≥ ½. The tail 1 − Φ(a) is at least ∫_a^{a+1} φ ≥ φ(a + 1), since φ decreases on [0, ∞). So F(a) ≤ 2φ(a)²/φ(a + 1) = 2·exp(−(a − 1)²/2 + 1)/√(2π), which tends to 0. Evenness gives a → −∞.
 - **Positivity.** Φ(a) ∈ (0, 1) because φ > 0 on every interval.
+
+**F through one integral.** Put I(a) = ∫_0^a e^{−x²/2}. Then Φ(a) = ½ + I(a)/√(2π), so Φ(1 − Φ) = (π/2 − I²)/(2π) and φ² = e^{−a²}/(2π). Hence F(a) = e^{−a²}/(π/2 − I(a)²), and π/2 − I² > 0 because Φ ∈ (0, 1).
+
+**F(a) < 2/π away from the centre.** F(a) < 2/π is G(a) > 0 for G = Φ(1 − Φ) − (π/2)φ². G(0) = 0. With φ′ = −aφ, G′ = φ·H for H = 1 − 2Φ + π·a·φ, and H′ = φ·(π − 2 − πa²). Take a > 0 and a₁ = √(1 − 2/π). H(0) = 0, H rises strictly on [0, a₁] and falls strictly on [a₁, ∞).
+- **If H(a) ≥ 0,** then H > 0 on (0, a). Below a₁ it has risen from H(0) = 0; above a₁ it is still falling towards H(a) ≥ 0. So G rises strictly on [0, a] and G(a) > G(0) = 0.
+- **If H(a) < 0,** then a > a₁, since H > 0 on (0, a₁]. H < H(a) < 0 beyond a, so G falls strictly on [a, ∞). Every G(t) ≥ −(π/2)φ(t)², which tends to 0, so G(a + 1) ≥ 0, and G(a) > G(a + 1) ≥ 0.
+- **Negative a** follows by evenness. No closed form for the turning point of H is needed, only the sign of H′ on each side of a₁. The same inequality reads I(a)² < (π/2)(1 − e^{−a²}), the bound obtained by enclosing the square [0, a]² in the quarter disc of radius a√2.
+
+**Certified values.** For t ≥ 0 the Taylor polynomials of e^{−t} alternate around it: the remainder R_n(t) = e^{−t} − Σ_{k≤n} (−t)^k/k! satisfies R_n′ = −R_{n−1} and R_n(0) = 0. So (−1)^{n+1}R_n is monotone from 0 by induction, and even degrees bound e^{−t} above while odd degrees bound it below.
+- **I(a)** is bounded by integrating these bounds at t = x²/2 term by term: I(a) lies between Σ_{k≤n} (−1)^k a^{2k+1}/((2k+1)·2^k·k!) at consecutive n.
+- **Each F value** follows from interval monotonicity of e^{−a²}/(π/2 − I²). The inputs are π ∈ (3.141592, 3.141593) and e^{−k} between powers of the nine-digit bounds on e. The degrees used are n = 2/3, 4/5, 10/11 and 18/19 for a = ½, 1, 2, 3. The final comparisons are exact rational arithmetic.
+- **The four cells.** With thresholds −b, 0, b, the cell moments are ∓φ(b) on the outer cells and ±(φ(0) − φ(b)) on the inner ones, and the masses are 1 − Φ(b) and Φ(b) − ½ twice each. The fraction is 2·(φ(b)²/(1 − Φ(b)) + (φ(0) − φ(b))²/(Φ(b) − ½)). Each of the four quantities is bounded through e^{−b²/2} (degrees 10/11), I(b) (degrees 6/7) and √(2π) ∈ [2.506628, 2.506629].
 
 **The filter update.** The algebra is the brief's corollary. Its route: x − x̂ = (Π/(Π + r))·(y − x̂) + ξ, where ξ is independent of the innovation and has variance Π − Π²/(Π + r).
 - **The mean.** The innovation's conditional mean ±√(Π + r)·√(2/π), times Π/(Π + r), gives ±√(2/π)·Π/√(Π + r).

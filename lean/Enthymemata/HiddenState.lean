@@ -1,3 +1,4 @@
+import Enthymemata.HiddenState.BitFractionValues
 import Enthymemata.HiddenState.FilterForgetting
 import Enthymemata.HiddenState.Lookahead
 import Enthymemata.HiddenState.LogOddsMaps
