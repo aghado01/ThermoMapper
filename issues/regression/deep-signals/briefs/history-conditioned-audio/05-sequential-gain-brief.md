@@ -14,7 +14,7 @@ All three parts are proved without `sorry`, with a witness. No posing was false.
 
 **Module.** `lean/Enthymemata/TimeFrequency/SequentialGain.lean`, namespace `TimeFrequency.Crossing`. It imports `CrossingReliability` (slices 1–4) and Mathlib's optional stopping. The TimeFrequency barrel imports it.
 
-**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]` (11 results). The module builds without a warning from the committed sources, and meta-CI marks it `PROOF-CLOSED`.
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]` (13 results, two of them added after review). The module builds without a warning from the committed sources, and meta-CI marks it `PROOF-CLOSED`.
 
 ### Per part
 - **The reveal order.** `Bets 𝒢 ℋ λ D B` records the posed filtration.
@@ -41,7 +41,11 @@ All three parts are proved without `sorry`, with a witness. No posing was false.
   - `gain_signs`: at M = 1 and p = 13/25, `gain` is −3/125 at s = 1/5 and 1/625 at s = 1/25. That is the expected paired gain of the binary witness, by slice 3's `cue_gain` and `paired_loss`.
   - `bets_neg`: the harm test takes forgetting as the challenger and bets on −Dₜ. It uses the same bound, since |−Dₜ| = |Dₜ|, and its null is 𝔼[Dₜ | ℋₜ] ≥ 0. A crossing of 1/δ by the first capital is evidence against "no gain", and by the second against "no harm".
   - Choosing among several strengths after seeing outcomes is outside both theorems: the strength and the bet must be ℋₜ-measurable.
-- **Witness.** `bets_witness` uses a one-point space with the trivial filtration, s = 1/2, R = 1, Y = 0, M = 1 and λ = 4/5. Then D = −1/4, B = 5/4 and λB = 1, and the null holds, so every hypothesis is met with the bet at its bound.
+- **Witnesses.**
+  - `bets_witness` uses a one-point space with the trivial filtration, s = 1/2, R = 1, Y = 0, M = 1 and λ = 4/5. Then D = −1/4, B = 5/4 and λB = 1, and the null holds, so every hypothesis is met with the bet at its bound. Nothing in it is random.
+  - `two_point_witness`, added at the coordinating session's request, ties `gain_signs` to the null. The space is Bool with P(true) = 13/25 (`agreeLaw`), with RY = +1 on true and −1 on false. The crossing is revealed at step one (`revealOnce`: trivial before, everything after), and the gain is zero afterwards (`witnessGain`).
+    - At s = 1/5 and bet 1, every hypothesis of `Bets` holds, and so does the null. At step 0 the information is trivial, so the conditional mean is the mean −3/125 (`witness_mean`, which equals slice 3's `gain 1 (13/25) s`). The capital after one step takes two values, 34/25 and 14/25.
+    - At s = 1/25 the null fails: the conditional mean is 1/625 > 0.
 - **Trivial cases.**
   - Zero strength gives a zero increment.
   - λ ≡ 0 gives K ≡ 1. The event {1 ≥ 1/δ} is then empty for δ < 1 and the whole space for δ ≥ 1, where the bound reads 1 ≤ δ.

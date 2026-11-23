@@ -1,5 +1,6 @@
 import Enthymemata.TimeFrequency.CrossingReliability
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Probability.Martingale.OptionalStopping
 
 /-!
@@ -302,6 +303,108 @@ theorem bets_witness :
   rw [condExp_of_stronglyMeasurable le_rfl stronglyMeasurable_const (integrable_const _)]
   exact ae_of_all _ fun _ => by rw [hD]; norm_num
 
+/-- The agreement law of slice 3's binary witness at reliability `13/25`. -/
+def agreeLaw : Measure Bool :=
+  ENNReal.ofReal (13 / 25) • Measure.dirac true + ENNReal.ofReal (12 / 25) • Measure.dirac false
+
+instance : IsProbabilityMeasure agreeLaw :=
+  ⟨by
+    simp only [agreeLaw, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+    rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+    norm_num⟩
+
+theorem agreeLaw_real_true : agreeLaw.real {true} = 13 / 25 := by
+  simp [agreeLaw, measureReal_def, ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 13 / 25)]
+
+theorem agreeLaw_real_false : agreeLaw.real {false} = 12 / 25 := by
+  simp [agreeLaw, measureReal_def, ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 12 / 25)]
+
+/-- Nothing is known before the first outcome; everything after it. -/
+abbrev revealSigma (t : ℕ) : MeasurableSpace Bool := if t = 0 then ⊥ else inferInstance
+
+/-- The filtration that reveals the crossing at step one. -/
+def revealOnce : Filtration ℕ (inferInstance : MeasurableSpace Bool) where
+  seq := revealSigma
+  mono' i j hij := by
+    simp only [revealSigma]
+    split_ifs with h1 h2
+    · exact le_rfl
+    · exact bot_le
+    · exfalso
+      omega
+    · exact le_rfl
+  le' i := by
+    simp only [revealSigma]
+    split_ifs
+    · exact bot_le
+    · exact le_rfl
+
+theorem revealSigma_succ (t : ℕ) : revealSigma (t + 1) = (inferInstance : MeasurableSpace Bool) :=
+  if_neg (Nat.succ_ne_zero t)
+
+/-- The paired gain of strength `s` on the witness, `RY = +1` on agreement and `−1` otherwise,
+revealed at step one; zero gain afterwards. -/
+def witnessGain (s : ℝ) (t : ℕ) (ω : Bool) : ℝ :=
+  if t = 0 then pairedGain s 1 (if ω then 1 else -1) else 0
+
+/-- The mean gain of the witness is `gain 1 (13/25) s`, the slice 3 expected gain. -/
+theorem witness_mean (s : ℝ) : ∫ ω, witnessGain s 0 ω ∂agreeLaw = gain 1 (13 / 25) s := by
+  rw [integral_fintype Integrable.of_finite]
+  simp only [Fintype.univ_bool, Finset.mem_singleton, Bool.true_eq_false, not_false_eq_true,
+    Finset.sum_insert, Finset.sum_singleton, agreeLaw_real_true, agreeLaw_real_false, witnessGain,
+    if_true, smul_eq_mul, pairedGain, gain]
+  norm_num
+  ring
+
+/-- **A two-point witness tying `gain_signs` to the null.** On `Bool` with agreement `13/25`, the
+crossing revealed at step one and zero gain afterwards: at `s = 1/5` with bet `1` every hypothesis
+of `Bets` and the null hold (mean `−3/125`), and the capital after one step is `34/25` or `14/25`;
+at `s = 1/25` the null fails (mean `1/625`). -/
+theorem two_point_witness :
+    Bets (μ := agreeLaw) revealOnce revealSigma (fun _ _ => 1) (witnessGain (1 / 5))
+        (fun _ _ => 2 * 1 * (1 / 5) + (1 / 5) ^ 2) ∧
+      (∀ t, agreeLaw[witnessGain (1 / 5) t | revealSigma t] ≤ᵐ[agreeLaw] 0) ∧
+      capital (fun _ _ => 1) (witnessGain (1 / 5)) 1 true = 34 / 25 ∧
+      capital (fun _ _ => 1) (witnessGain (1 / 5)) 1 false = 14 / 25 ∧
+      ¬ (agreeLaw[witnessGain (1 / 25) 0 | revealSigma 0] ≤ᵐ[agreeLaw] 0) := by
+  have hbound : ∀ t ω, |witnessGain (1 / 5) t ω| ≤ 2 * 1 * (1 / 5) + (1 / 5) ^ 2 := by
+    intro t ω
+    unfold witnessGain
+    by_cases ht : t = 0
+    · rw [if_pos ht]
+      refine (pairedGain_bound (by norm_num) (by norm_num) ?_).1
+      cases ω <;> norm_num
+    · rw [if_neg ht]
+      norm_num
+  have hzero : ∀ s t, witnessGain s (t + 1) = 0 := fun s t => by
+    funext ω
+    simp [witnessGain]
+  refine ⟨⟨fun _ => le_rfl, fun t => ?_, fun _ => stronglyMeasurable_const, fun t => ?_,
+    fun _ => Integrable.of_finite, fun _ _ => zero_le_one, hbound, fun _ _ => by norm_num⟩,
+    fun t => ?_, ?_, ?_, ?_⟩
+  · change revealSigma t ≤ revealSigma (t + 1)
+    rw [revealSigma_succ]
+    exact revealOnce.le t
+  · change StronglyMeasurable[revealSigma (t + 1)] _
+    rw [revealSigma_succ]
+    exact (measurable_of_finite _).stronglyMeasurable
+  · rcases t with _ | t
+    · change agreeLaw[witnessGain (1 / 5) 0 | ⊥] ≤ᵐ[agreeLaw] 0
+      rw [condExp_bot]
+      refine ae_of_all _ fun _ => ?_
+      rw [witness_mean, (gain_signs).1]
+      norm_num
+    · rw [hzero, condExp_zero]
+  · simp [capital, witnessGain, pairedGain]
+    norm_num
+  · simp [capital, witnessGain, pairedGain]
+    norm_num
+  · intro h
+    change agreeLaw[witnessGain (1 / 25) 0 | ⊥] ≤ᵐ[agreeLaw] 0 at h
+    rw [condExp_bot, witness_mean, (gain_signs).2] at h
+    obtain ⟨_, hω⟩ := h.exists
+    norm_num at hω
+
 #print axioms pairedGain_bound
 #print axioms pairedGain_attained
 #print axioms capital_bounds
@@ -313,6 +416,8 @@ theorem bets_witness :
 #print axioms bets_pairedGain
 #print axioms gain_signs
 #print axioms bets_witness
+#print axioms witness_mean
+#print axioms two_point_witness
 
 end
 
