@@ -16,6 +16,7 @@ import Enthymemata.ConformalDawson
 import Enthymemata.CumulativeField
 import Enthymemata.GenerativePrior
 import Enthymemata.GuardedEstimator
+import Enthymemata.HiddenState
 import Enthymemata.PenalizedAdmission
 import Enthymemata.PottsPK
 import Enthymemata.Stability
