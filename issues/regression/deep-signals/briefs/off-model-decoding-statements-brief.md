@@ -66,3 +66,67 @@ Numbering continues from S33. The posing is the coordinating session's. Sharpen 
 - A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example a step count of zero, or unbounded starts).
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-22)
+
+All six bullets are proved without `sorry`, each with a witness. The corrected bound is true as posed. The printed bound is false, and the witness proves it.
+
+**Module and checks.**
+- The proofs are in `lean/Enthymemata/TimeFrequency/OffModelDecoding.lean`. It is a sibling that imports `MeasuredStability`, sits in namespace `TimeFrequency.MeasuredStability`, and the `TimeFrequency` barrel imports it.
+- All 10 closed results print `[propext, Classical.choice, Quot.sound]`.
+- The build is lint-clean from the committed sources (`--no-build` exits 0), and the meta-CI ledger marks the file `PROOF-CLOSED`.
+
+**Changes from the posed form.**
+- **Naming.** The decoded member x̃ is named `xd` in Lean, because a combining tilde cannot appear in an identifier.
+- **The triangle inequality.** The module lacked it, so `distance_triangle` adds it, with small norm lemmas: `l2_add_le`, `l2_sub_le`, `l2_neg`, `l2_zero` and `l2_eq_sqrt`.
+- **The bound.**
+  - `offModel_bound` is the posed bound. It holds for every real δ, not only δ ≥ 0.
+  - `offModel_bound_in_model` is the case x ∈ C, c = x, δ = 0, which gives 2η/k. There the fit condition reads `l2 (M xd − z) ≤ l2 (M x − z)`.
+  - `offModel_bound_lipschitz` is the version with a constant K for M off the model.
+- **The witnesses are one family (`family`).** C = {(0, 0), (1, 0)} (`twoPoint`), M(u, v) = u + m·v (`lineMeas m`), and x = (0, s) with s > 0 and m·s ≥ ½. In this family:
+  - k = 1 is a lower constant on C; indeed M is an isometry there (`lineMeas_lower`, `lineMeas_isometry`);
+  - (0, 0) is the member nearest to x, at distance s;
+  - (1, 0) is the member whose image is nearest to z = M x, so a nearest-image decoder returns it with δ = 0;
+  - distance x (1, 0) = √(1 + s²) ≥ 1, and l2 (M x − M (0, 0)) = m·s.
+- **The printed bound fails (`printed_bound_fails`).** The instance is m = 9, s = 3/50. The error is √(2509/2500), above the printed 3/5. `printed_witness_corrected` instantiates the corrected bound on the same instance: √(2509/2500) ≤ 57/50.
+- **The constant 2 is the best one (`constant_two_best`).**
+  - This holds for every κ < 2. A negative κ is handled through κ₀ = max(κ, 0).
+  - The instance takes t = (1 − κ₀/2)/(κ₀ + 1)/2 and m = (½ + t)/t, which give M x = ½ + t.
+  - The sharpness check against its own trivial case: at κ = 2 the statement fails, because `offModel_bound` with η = δ = 0 rules it out.
+- **The model constants do not bound the error (`model_constants_do_not_bound`).**
+  - M is an isometry on C, so its lower and upper constants on C are both 1.
+  - For each A the instance takes m = max(1, 27A/50 + 1) and s = 27/(50m), which give M x = 27/50 and an error ≥ 1 > A·s.
+  - It is not trivially true: with η = δ = 0 and c nearest, any bound involving l2 (M x − M c) still holds, by `offModel_bound`. What fails is every bound by a multiple of the model error alone.
+
+**Relation to the module's obstruction results.**
+- **In-model.** `residual_error` is the in-model case, recovered by `offModel_bound_in_model`.
+- **The existing obstructions.** `no_positive_bound_on_ray`, `blind_edge` and `dc_extraction_obstruction` concern whether a positive lower constant exists on C, or whether particular products can be recovered at all.
+- **This statement.** S34 assumes a lower constant exists and shows its limit: even a perfect constant on C, an isometry, does not control the error of decoding a signal off C. Nothing here repeats those results. `model_constants_do_not_bound` is a fourth, complementary obstruction.
+
+### Methods
+
+**The triangle inequality.** distance(x, y) is min(‖x − y‖, ‖x + y‖). Each of the four combinations of signs in distance(x, w) and distance(w, y) bounds one of ‖x − y‖ and ‖x + y‖:
+- x − y = (x − w) + (w − y);
+- x + y = (x − w) + (w + y);
+- x + y = (x + w) − (w − y);
+- x − y = (x + w) − (w + y).
+
+The minimum is at most each of these sums.
+
+**The corrected bound.**
+- Pass through the model member c: distance(x, x̃) ≤ distance(x, c) + distance(c, x̃).
+- Both c and x̃ lie in C, so the lower constant gives k·distance(c, x̃) ≤ ‖M c − M x̃‖.
+- Through z, ‖M c − M x̃‖ ≤ ‖M c − z‖ + ‖M x̃ − z‖ ≤ 2‖M c − z‖ + δ.
+- Through M x, ‖M c − z‖ ≤ ‖M x − M c‖ + η.
+
+So ‖M c − M x̃‖ ≤ 2(η + ‖M x − M c‖) + δ. The printed proof bounds ‖M c − z‖ by η alone, which is valid only when x = c.
+
+The model error therefore enters through its image, ‖M x − M c‖, scaled by 2/k. With an off-model constant K it becomes (2K/k)·distance(x, c).
+
+**Witnesses.** One geometric picture serves all three.
+- The member (0, 0) is nearest to x = (0, s), at distance s.
+- The measurement M(u, v) = u + m·v sends x to m·s. Once m·s ≥ ½, that image is at least as close to M(1, 0) = 1 as to M(0, 0) = 0, so a nearest-image decoder picks (1, 0), at distance √(1 + s²) ≥ 1.
+- The model error s is small, but its image m·s is not.
+- The printed constant needs s + m·s ≥ 1, which fails at m = 9, s = 3/50.
+- Any κ < 2 fails once ½ + t is near ½ and t is small enough that κ(½ + t) + t < 1. The corrected 2(½ + t) + t > 1 always holds.
+- Taking m large while holding m·s at 27/50 makes s → 0 with the error still ≥ 1. M stays an isometry on C, so no constant of M on the model can bound off-model error.
