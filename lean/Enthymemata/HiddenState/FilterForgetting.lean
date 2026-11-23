@@ -540,15 +540,45 @@ theorem rate_sharp (hp : ChainParams p00 p11) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ 
       linarith
     linarith
 
-/-- **S25.** No start-free bound `C·ρ^k` with `0 ≤ ρ < τ` holds for all sequences and starts. -/
+/-- **S25.** No start-free bound `C·ρ^k` on runs of `k + 1` steps, the range of
+`abs_filt_sub_le_diam`, holds for all sequences and starts when `0 ≤ ρ < τ`. At `ρ = τ` it holds
+with `C = Δ` (`succ_bound_at_rate`), so `τ` is the exact rate of the start-free bound. -/
 theorem no_faster_bound (hp : ChainParams p00 p11) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
     (hρ : ρ < chainRate p00 p11) :
     ¬ ∃ C : ℝ, ∀ (lam : ℕ → ℝ) (a b : ℝ) (k : ℕ),
-      |filt p00 p11 lam a k - filt p00 p11 lam b k| ≤ C * ρ ^ k := by
+      |filt p00 p11 lam a (k + 1) - filt p00 p11 lam b (k + 1)| ≤ C * ρ ^ k := by
   rintro ⟨C, hC⟩
-  obtain ⟨a, b, h⟩ := rate_sharp hp hρ0 hρ
-  obtain ⟨k, hk⟩ := h C
-  exact absurd (hC _ a b k) (not_le.2 hk)
+  have hC0 : 0 ≤ C := by
+    have := hC (fun _ => 0) 0 0 0
+    simpa using this
+  have hτ : 0 < chainRate p00 p11 := hρ0.trans_lt hρ
+  set ρ₁ := max ρ (chainRate p00 p11 / 2)
+  have hρ₁pos : 0 < ρ₁ := lt_max_of_lt_right (by linarith)
+  have hρ₁ : ρ₁ < chainRate p00 p11 := max_lt hρ (by linarith)
+  have hle : ρ ≤ ρ₁ := le_max_left _ _
+  obtain ⟨a, b, h⟩ := rate_sharp hp hρ₁pos.le hρ₁
+  obtain ⟨k, hk⟩ := h (max |a - b| (C / ρ₁))
+  cases k with
+  | zero =>
+    simp only [pow_zero, mul_one, filt_zero] at hk
+    exact absurd (le_max_left _ _) (not_le.2 hk)
+  | succ j =>
+    have h1 := hC (fun _ => sharpLam p00 p11) a b j
+    have h2 : C * ρ ^ j ≤ C * ρ₁ ^ j :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hρ0 hle j) hC0
+    have h3 : C * ρ₁ ^ j = C / ρ₁ * ρ₁ ^ (j + 1) := by
+      rw [div_mul_eq_mul_div, eq_div_iff hρ₁pos.ne', pow_succ]
+      ring
+    have h4 : C / ρ₁ * ρ₁ ^ (j + 1) ≤ max |a - b| (C / ρ₁) * ρ₁ ^ (j + 1) :=
+      mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg hρ₁pos.le _)
+    linarith
+
+/-- At `ρ = τ` the bound that `no_faster_bound` rules out for `ρ < τ` holds, with `C = Δ`. -/
+theorem succ_bound_at_rate (hp : ChainParams p00 p11) :
+    ∃ C : ℝ, ∀ (lam : ℕ → ℝ) (a b : ℝ) (k : ℕ),
+      |filt p00 p11 lam a (k + 1) - filt p00 p11 lam b (k + 1)| ≤
+        C * chainRate p00 p11 ^ k :=
+  ⟨chainDiam p00 p11, abs_filt_sub_le_diam hp⟩
 
 /-- **S25.** No Lipschitz bound `C·ρ^k·|a − b|` with `0 ≤ ρ < τ` holds for all sequences and
 starts: `τ^k` is the exact worst-case Lipschitz constant of the `k`-step map. -/
@@ -698,6 +728,11 @@ theorem rate_sharp_witness :
         filt (4 / 5) (4 / 5) (fun _ => sharpLam (4 / 5) (4 / 5)) b k| :=
   rate_sharp chainParams_fourFifths (by norm_num) (by rw [chainRate_fourFifths]; norm_num)
 
+theorem no_faster_bound_witness :
+    ¬ ∃ C : ℝ, ∀ (lam : ℕ → ℝ) (a b : ℝ) (k : ℕ),
+      |filt (4 / 5) (4 / 5) lam a (k + 1) - filt (4 / 5) (4 / 5) lam b (k + 1)| ≤ C * (1 / 2) ^ k :=
+  no_faster_bound chainParams_fourFifths (by norm_num) (by rw [chainRate_fourFifths]; norm_num)
+
 theorem zeroTransition_witness :
     ∃ a b : ℝ, ∃ lam : ℕ → ℝ,
       1 - 1 / 100 ≤ |sigmoid (filt 1 (1 / 2) lam a 10) - sigmoid (filt 1 (1 / 2) lam b 10)| :=
@@ -718,6 +753,8 @@ theorem zeroTransition_witness :
 #print axioms filt_sharp_hasDerivAt
 #print axioms rate_sharp
 #print axioms no_faster_bound
+#print axioms succ_bound_at_rate
+#print axioms no_faster_bound_witness
 #print axioms no_faster_lipschitz
 #print axioms hasDerivAt_predict_zeroTransition
 #print axioms tendsto_deriv_zeroTransition

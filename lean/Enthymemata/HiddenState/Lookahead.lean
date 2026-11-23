@@ -384,14 +384,45 @@ theorem back_rate_sharp (hp : ChainParams p00 p11) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
     rw [lt_div_iff₀ hC0, div_pow, div_mul_eq_mul_div, div_lt_iff₀ hpow] at hL
     linarith
 
+/-- **S26, mirror of S25.** No start-free bound `C·ρ^L` on backward terms of `L + 1` steps, the
+range of `abs_backTerm_sub_le_diam`, holds for all sequences and terminal values when
+`0 ≤ ρ < τ`. At `ρ = τ` it holds with `C = Δ` (`back_succ_bound_at_rate`). -/
 theorem no_faster_back_bound (hp : ChainParams p00 p11) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
     (hρ : ρ < chainRate p00 p11) :
     ¬ ∃ C : ℝ, ∀ (lam : ℕ → ℝ) (a b : ℝ) (t L : ℕ),
-      |backTerm p00 p11 lam a t L - backTerm p00 p11 lam b t L| ≤ C * ρ ^ L := by
+      |backTerm p00 p11 lam a t (L + 1) - backTerm p00 p11 lam b t (L + 1)| ≤ C * ρ ^ L := by
   rintro ⟨C, hC⟩
-  obtain ⟨a, b, h⟩ := back_rate_sharp hp hρ0 hρ
-  obtain ⟨L, hL⟩ := h C
-  exact absurd (hC _ a b 0 L) (not_le.2 hL)
+  have hC0 : 0 ≤ C := by
+    have := hC (fun _ => 0) 0 0 0 0
+    simpa using this
+  have hτ : 0 < chainRate p00 p11 := hρ0.trans_lt hρ
+  set ρ₁ := max ρ (chainRate p00 p11 / 2)
+  have hρ₁pos : 0 < ρ₁ := lt_max_of_lt_right (by linarith)
+  have hρ₁ : ρ₁ < chainRate p00 p11 := max_lt hρ (by linarith)
+  have hle : ρ ≤ ρ₁ := le_max_left _ _
+  obtain ⟨a, b, h⟩ := back_rate_sharp hp hρ₁pos.le hρ₁
+  obtain ⟨L, hL⟩ := h (max |a - b| (C / ρ₁))
+  cases L with
+  | zero =>
+    simp only [pow_zero, mul_one, backTerm_zero] at hL
+    exact absurd (le_max_left _ _) (not_le.2 hL)
+  | succ j =>
+    have h1 := hC (fun _ => backLam p00 p11) a b 0 j
+    have h2 : C * ρ ^ j ≤ C * ρ₁ ^ j :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hρ0 hle j) hC0
+    have h3 : C * ρ₁ ^ j = C / ρ₁ * ρ₁ ^ (j + 1) := by
+      rw [div_mul_eq_mul_div, eq_div_iff hρ₁pos.ne', pow_succ]
+      ring
+    have h4 : C / ρ₁ * ρ₁ ^ (j + 1) ≤ max |a - b| (C / ρ₁) * ρ₁ ^ (j + 1) :=
+      mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg hρ₁pos.le _)
+    linarith
+
+/-- At `ρ = τ` the bound that `no_faster_back_bound` rules out for `ρ < τ` holds, with `C = Δ`. -/
+theorem back_succ_bound_at_rate (hp : ChainParams p00 p11) :
+    ∃ C : ℝ, ∀ (lam : ℕ → ℝ) (a b : ℝ) (t L : ℕ),
+      |backTerm p00 p11 lam a t (L + 1) - backTerm p00 p11 lam b t (L + 1)| ≤
+        C * chainRate p00 p11 ^ L :=
+  ⟨chainDiam p00 p11, abs_backTerm_sub_le_diam hp⟩
 
 theorem no_faster_back_lipschitz (hp : ChainParams p00 p11) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
     (hρ : ρ < chainRate p00 p11) :
@@ -512,6 +543,7 @@ theorem lookahead_gain_sharp_witness (C : ℝ) :
 #print axioms back_sharp_hasDerivAt
 #print axioms back_rate_sharp
 #print axioms no_faster_back_bound
+#print axioms back_succ_bound_at_rate
 #print axioms no_faster_back_lipschitz
 #print axioms lookahead_gain_sharp
 #print axioms log_smoothMass_witness

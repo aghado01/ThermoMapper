@@ -86,7 +86,7 @@ Numbering continues from S22. Each is the coordinating session's posing. Sharpen
 
 ## Report (Lean chip, 2026-11-22)
 
-All five statements are proved without `sorry`, each with a witness. No posing was false. Every closed result prints `[propext, Classical.choice, Quot.sound]`: 3 in PathSums, 19 in LogOddsMaps, 23 in FilterForgetting, 14 in Lookahead and 20 in ScalarKalman. The meta-CI ledger marks all five files `PROOF-CLOSED`. The build is lint-clean, and the imports are scoped. The modules live in `lean/Enthymemata/HiddenState/`, behind the barrel `Enthymemata/HiddenState.lean`, with a candidate note at `lean/Protolemmata/HiddenState/hidden-state-memory-lemmas.md`.
+All five statements are proved without `sorry`, each with a witness. No posing was false. Every closed result prints `[propext, Classical.choice, Quot.sound]`: 3 in PathSums, 19 in LogOddsMaps, 25 in FilterForgetting, 15 in Lookahead and 20 in ScalarKalman (counts after the correction below). The meta-CI ledger marks all five files `PROOF-CLOSED`. The build is lint-clean, and the imports are scoped. The modules live in `lean/Enthymemata/HiddenState/`, behind the barrel `Enthymemata/HiddenState.lean`, with a candidate note at `lean/Protolemmata/HiddenState/hidden-state-memory-lemmas.md`.
 
 **Relation to existing modules.** The `MemoryDepth*` family and `CrossingReliability` estimate memory depth from data and price a cue's squared loss; nothing in them assumes a transition law. S23–S27 extend that line: given a fitted law, they supply the forgetting rate that age alone could not. Nothing here repeats or contradicts a statement of theirs.
 
@@ -127,7 +127,10 @@ All five statements are proved without `sorry`, each with a witness. No posing w
 - **The fixed point and its derivative.** Under λ = ℓ* − f(ℓ*) (`sharpLam`), ℓ* is fixed (`filt_sharp_fixed`). The k-step map has derivative d^k at ℓ*, with |d| = τ (`filt_sharp_hasDerivAt`).
 - **Sharpness.** It is formalized for 0 ≤ ρ < τ; a negative ρ makes C·ρ^k change sign and is no rate.
   - `rate_sharp` produces one pair of starts that beats C·ρ^k at some k, for every C.
-  - That pair refutes both the start-free bound (`no_faster_bound`) and the Lipschitz bound C·ρ^k·|a − b| (`no_faster_lipschitz`).
+  - `no_faster_lipschitz` refutes the Lipschitz bound C·ρ^k·|a − b|.
+  - `no_faster_bound` refutes the start-free bound C·ρ^k on runs of k + 1 steps, the range of `abs_filt_sub_le_diam`.
+  - At ρ = τ that start-free bound holds with C = Δ (`succ_bound_at_rate`), so the refutation is sharp.
+  - Witness: `no_faster_bound_witness`.
 - **The zero transition.** p10 = 1 − p11 by the row convention.
   - `predict_zeroTransition` gives the formula, `hasDerivAt_predict_zeroTransition` gives f′ = 1/(1 + p10·e^ℓ), and `tendsto_deriv_zeroTransition` gives the limit 1.
   - `zeroTransition_no_forgetting` gives, for every k and ε > 0, starts a and b and a constant sequence with |σ(ℓ_k^a) − σ(ℓ_k^b)| ≥ 1 − ε.
@@ -142,6 +145,8 @@ All five statements are proved without `sorry`, each with a witness. No posing w
 - **Figure 14.6's interval (`fig146_lookahead_interval`):** log(10/19) ∈ (−0.6422, −0.6418) and log 10 ∈ (2.3024, 2.3027).
 - **The gain of waiting (`abs_lookahead_sub_le`).** It is stated for L + 1 ≤ L′ + 1, the posed 1 ≤ L ≤ L′ reindexed.
 - **The mirror of S25, over terminal values,** with m* (`mStar`), λ = m* − h(m*) (`backLam`) and b* = h(m*) (`bStar`): `back_sharp_fixed`, `back_sharp_hasDerivAt`, `back_rate_sharp`, `no_faster_back_bound` and `no_faster_back_lipschitz`.
+  - `no_faster_back_bound` is stated on backward terms of L + 1 steps, the range of `abs_backTerm_sub_le_diam`.
+  - At ρ = τ that bound holds with C = Δ (`back_succ_bound_at_rate`).
 - **Beyond the posing:** `lookahead_gain_sharp`. For 0 ≤ ρ < τ and every C there are an L and an evidence sequence on which one more step of lookahead moves b₀ by more than C·ρ^L. So the gain of waiting itself decays at rate exactly τ.
 
 **S27 — `ScalarKalman.lean`.** Status: proved. In Lean Π is written `pv`.
@@ -166,6 +171,17 @@ All five statements are proved without `sorry`, each with a witness. No posing w
 - **Witnesses:**
   - a = 1, q = 1, r = 2 gives Π = 2, K = 1/2, P = 1 and C = 1/2, a unit-root chain with |C| < 1. `inv_precision_witness` instantiates the inverse for every n.
   - a = 2, q = 0 gives C = 1/2.
+
+### Correction after review
+
+The coordinating session's review of 02946ef found two faults, both now fixed.
+
+- **A stale build.** After FilterForgetting, Lookahead and the barrel had been built, I added three `#print axioms` lines to the end of `PathSums.lean`. The edit changed no declaration, but the committed PathSums and its two dependents had not been compiled as committed, and `lake build Enthymemata.HiddenState --no-build` failed on PathSums. HiddenState has now been rebuilt from the committed sources. `--no-build` exits 0, all five modules print only the standard axioms, and meta-CI passes.
+- **Two vacuous wrappers.** As committed, `no_faster_bound` and `no_faster_back_bound` quantified over every k (or L) including 0. There the gap is |a − b|, which no constant bounds, so both held for every ρ, including ρ ≥ τ, and said nothing about sharpness.
+  - Both are now stated on the posed bound's own range: runs of k + 1 steps against C·ρ^k, as in `abs_filt_sub_le_diam`, and backward terms of L + 1 steps, as in `abs_backTerm_sub_le_diam`.
+  - Both are proved from `rate_sharp` and `back_rate_sharp`.
+  - Each restated form is false at ρ = τ: `succ_bound_at_rate` and `back_succ_bound_at_rate` give the bound with C = Δ.
+  - The Lipschitz forms and `lookahead_gain_sharp` were already genuine and are unchanged.
 
 ### Methods
 
@@ -211,6 +227,11 @@ All five statements are proved without `sorry`, each with a witness. No posing w
   - F maps the ball into itself: |F(x) − ℓ*| = |f(x) − f(ℓ*)| ≤ τ·|x − ℓ*|.
   - By induction, |F^k(ℓ* + δ) − F^k(ℓ* − δ)| ≥ 2δ·ρ'^k.
   - Finally C·ρ^k = C·(ρ/ρ')^k·ρ'^k, and (ρ/ρ')^k → 0.
+- **The start-free form on k + 1 steps** reduces to `rate_sharp`.
+  - First raise ρ to ρ₁ = max(ρ, τ/2) > 0; a bound with ρ implies one with ρ₁, since the constant is non-negative.
+  - Then fold the first step into the constant: a bound C·ρ₁^k on runs of k + 1 steps gives |run_k(a) − run_k(b)| ≤ max(|a − b|, C/ρ₁)·ρ₁^k for every k, including k = 0.
+  - That contradicts `rate_sharp` at the constant max(|a − b|, C/ρ₁).
+  - The backward form is the same argument through `back_rate_sharp`.
 - **The mirror.** The backward map G(z) = h(z + c), with c = m* − h(m*), is conjugate to the forward map by T(z) = z + c: G^k(z) + c = F_h^k(z + c), where F_h(y) = h(y) + c. The same lower bound therefore holds around b* = h(m*).
 - **Sharpness of the gain itself.** Perturb only the farthest evidence, so the two lookahead terms are G^L(0) and G^L(z), with z = h(y₀) ≠ 0.
   - Such a y₀ exists because h is injective when λ₂ ≠ 0: the Möbius cross-difference (BC − AD)(u − v) vanishes only at u = v. λ₂ ≠ 0 follows from τ > ρ ≥ 0.
