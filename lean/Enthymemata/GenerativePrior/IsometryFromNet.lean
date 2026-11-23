@@ -337,6 +337,28 @@ theorem isometry_of_net_witness :
     rcases hu with rfl | rfl | rfl | rfl | rfl <;> norm_num [abs_le]
   exact ⟨hU, (isometry_of_net _ isBallNet_five (by norm_num) (by norm_num) (by norm_num) hU).1⟩
 
+/-- The hypotheses of `rric_of_net` hold for `V = ⊤` in `ℝ`, the five-point net and
+`A = √(5/4)·I`, which gives the range restricted isometry condition with constant `1/2` for the
+identity generator. -/
+theorem rric_of_net_witness :
+    RangeRestrictedIsometry (√(5 / 4) • LinearMap.id : ℝ →ₗ[ℝ] ℝ) (fun x : ℝ => x) (1 / 2) := by
+  have hU : IsBallNet {v : (⊤ : Submodule ℝ ℝ) | (v : ℝ) ∈ ({-1, -1 / 2, 0, 1 / 2, 1} : Set ℝ)}
+      (1 / 4) := by
+    obtain ⟨h1, h2⟩ := isBallNet_five
+    refine ⟨fun v hv => ?_, fun x hx => ?_⟩
+    · have := h1 hv
+      rw [mem_closedBall_zero_iff] at this ⊢
+      simpa using this
+    · rw [mem_closedBall_zero_iff] at hx
+      obtain ⟨u, hu, hxu⟩ := h2 (x : ℝ) (by rw [mem_closedBall_zero_iff]; simpa using hx)
+      exact ⟨⟨u, Submodule.mem_top⟩, hu, by simpa using hxu⟩
+  have h := rric_of_net (ρ := 1 / 4) (t := 1 / 4) (√(5 / 4) • LinearMap.id : ℝ →ₗ[ℝ] ℝ) ⊤
+    (fun x : ℝ => x)
+    (fun _ => Submodule.mem_top) hU (by norm_num) (by norm_num) (by norm_num)
+    (fun u hu => by simpa using isometry_of_net_witness.1 (u : ℝ) hu)
+  convert h using 1
+  norm_num
+
 #print axioms QuadBound.bilin
 #print axioms quadBound_of_net
 #print axioms bilin_bound_of_net
@@ -348,5 +370,6 @@ theorem isometry_of_net_witness :
 #print axioms no_constant_at_inv_sqrt_two
 #print axioms isBallNet_five
 #print axioms isometry_of_net_witness
+#print axioms rric_of_net_witness
 
 end GenerativePrior

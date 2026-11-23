@@ -77,7 +77,7 @@ All three statements are proved without `sorry`, including both "if cheap" bulle
 
 **Modules.** All three sit in `lean/Enthymemata/GenerativePrior/`, in namespace `GenerativePrior`, and the `GenerativePrior` barrel imports them. S36 is in `IsometryFromNet.lean`, beside `IsometryCondition` and in its symbols. S37 is in `WhitenedRows.lean` and S38 in `FrameBound.lean`. The candidate note is `lean/Protolemmata/GenerativePrior/measurement-row-isometry-lemmas.md`.
 
-**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 11 in IsometryFromNet, 12 in WhitenedRows and 5 in FrameBound. The build is lint-clean from the committed sources (`--no-build` exits 0), and the meta-CI ledger marks the three files `PROOF-CLOSED`.
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 12 in IsometryFromNet (after the addition below), 12 in WhitenedRows and 5 in FrameBound. The build is lint-clean from the committed sources (`--no-build` exits 0), and the meta-CI ledger marks the three files `PROOF-CLOSED`.
 
 ### Per statement
 
@@ -97,6 +97,7 @@ All three statements are proved without `sorry`, including both "if cheap" bulle
 - **Witnesses.**
   - `isBallNet_five`: {−1, −1/2, 0, 1/2, 1} is a 1/4-net of [−1, 1].
   - `isometry_of_net_witness`: A = √(5/4)·I meets the net hypothesis with t = 1/4 and gets δ = 1/2.
+  - `rric_of_net_witness` (added after review): V = ⊤ in ℝ, the same net and A, and the identity generator give `RangeRestrictedIsometry` with constant 1/2.
 
 **S37 — `WhitenedRows.lean`.**
 - **Orthonormal rows.**
