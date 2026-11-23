@@ -7,6 +7,10 @@ import Lemmas.EdwardsSokal
 import Lemmas.IntervalDecomposition
 import Lemmas.PKWangAudit
 import Lemmas.RandomCluster
+import Lemmas.RandomClusterCut
+import Lemmas.RandomClusterOpening
+import Lemmas.RandomClusterSymmetry
+import Lemmas.RandomClusterTemperature
 import Lemmas.RelativeHomology
 import Lemmas.RelativePersistence
 import Lemmas.Spline

@@ -84,3 +84,152 @@ Numbering continues from S27. Each is the coordinating session's posing. Sharpen
 - `lake build` runs at below-normal priority with capped threads.
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-22)
+
+All five statements are proved without `sorry`, each with a witness. No posing was false.
+
+**Modules.** Four siblings of `RandomCluster.lean` sit in `lean/Lemmas/`, in namespace `Bifiltration`, and are imported by the `Lemmas` barrel:
+- `RandomClusterOpening.lean` holds S28 and the pairing tools;
+- `RandomClusterCut.lean` holds S29, S30 and the independence of two sides;
+- `RandomClusterTemperature.lean` holds S31;
+- `RandomClusterSymmetry.lean` holds S32.
+
+They are written in the existing symbols: `Config`, `Conn`, `IsEdgeParameter`, `componentCount`, `edgeConstant`, `rcWeight`, `rcProb`, `pe` and `connCutGraph`.
+
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 12 in Opening, 17 in Cut, 14 in Temperature and 6 in Symmetry. The `Lemmas` stage builds lint-clean, and meta-CI passes, which rules out `sorry`, `axiom` and `Enthymemata` imports.
+
+### Per statement
+
+**S28 — `RandomClusterOpening.lean`.** Status: proved.
+- **The opened configuration.** ω⁺ is `openPair ω x y = ω ⊔ fromEdgeSet {s(x, y)}`. "Without the pair" is `¬ ω.Adj x y`.
+- **The cluster count.**
+  - `componentCount_openPair_of_reachable` keeps the count.
+  - `componentCount_openPair_of_not_reachable` gives k(ω⁺) + 1 = k(ω).
+  - Both need only `[Finite V]`.
+- **The weights.** `rcWeight_openPair_of_reachable` and `rcWeight_openPair_of_not_reachable` are the posed identities.
+- **The conditional.** `condOpen_of_reachable` and `condOpen_of_not_reachable` state it as W(ω⁺)/(W(ω) + W(ω⁺)), equal to p or to ρ(p, q) (`linkValue`). They assume W(ω) > 0, since the conditional is undefined otherwise.
+- **Also proved:** the reachability characterization after opening (`reachable_openPair_iff`).
+- **Witness:** `condOpen_witness`, the empty configuration on `Fin 2`.
+
+**S29 — `RandomClusterCut.lean`.** Status: proved.
+- **Hypotheses.** The one-link hypothesis is `OneLink p S x y`: x ∈ S, y ∉ S, and p vanishes on every other crossing pair. p° is `zeroPair p x y`.
+- **The bullets:**
+  - `rcProb_adj_one_link`: the link is open with probability ρ.
+  - `rcProb_inter_adj_one_link`: the link is independent of every event that does not depend on it. "Does not depend on it" is formalized as invariance under opening the pair, on configurations without it.
+  - `rcProb_conn_same_side`: connection probabilities on one side, stated for i ∈ S ↔ i′ ∈ S, are those of p°.
+  - `rcProb_conn_cross`: across the cut, P(i ↔ j) = P°(i ↔ x)·ρ·P°(y ↔ j).
+- **The path corollary (`rcProb_conn_path`)** is formalized on `Fin (N + 1)` with the path 0 – 1 – ⋯ – n, n ≤ N, and arbitrary link values. Vertices beyond n are isolated. Any other labelling of a path reduces to this one by S32.
+- **The remark.** Composing with `edwards_sokal_twopoint` turns each line into spin agreement at integer q. This is left as prose, since it is a one-line rewrite per statement.
+- **Witnesses:**
+  - `oneLink_fin_two` and `rcProb_adj_one_link_witness` agree with `rcProb_one_edge`.
+  - `rcProb_conn_path_witness`: three links of value ρ(½, q) give ρ(½, q)³.
+
+**S30 — `RandomClusterCut.lean`.** Status: proved.
+- **The cut** is `cutPairs S`, the unordered pairs crossing S.
+- **The upper bound.**
+  - `rcProb_conn_le_cut` gives P(i ↔ j) ≤ 1 − ∏_cut (1 − p_e).
+  - `rcProb_conn_le_exp` gives 1 − exp(−β·W), where W is `cutWeight J hJs S`, J is symmetric and β ≥ 0.
+- **The lower bound.** `linkValue_le_rcProb_conn` holds for x ≠ y.
+- **Sharpness**, on `Fin 2` with S = {0}:
+  - `rcProb_conn_fin_two_one`: equality at q = 1.
+  - `cut_bound_fails_fin_two`: strict failure for 0 < q < 1 and p > 0.
+  - The lower bound's equality for one link at every q is `rcProb_conn_cross` with i = x and j = y.
+- **A different route from the posed one,** and stronger: `rcProb_closedOn_ge` holds for every finite set of pairs, not just a cut. Instead of grouping by the restriction off the cut, the proof chains one pair at a time.
+- **Witness:** `rcProb_conn_le_cut_witness`.
+
+**S31 — `RandomClusterTemperature.lean`.** Status: proved, except for the optional limits.
+- **The link value.** `linkValue_pe` gives ρ = `tempLink (βJ) q`.
+- **Monotonicity and limits.** `tempLink_strictMonoOn` holds for J, q > 0. `tempLink_zero` and `tendsto_tempLink` give the values 0 and 1 at the ends.
+- **Thresholds.** `tempLink_eq_iff` places ρ = θ at βJ = `linkThreshold q θ`, for βJ ≥ 0. The half-point is `tempLink_eq_half_iff`.
+- **Two links (`two_links_iff`).** This needs q > 0, 0 < ε < ½ and J_a, J_b > 0. R(q, ε) is `contrastRatio`.
+- **R itself.**
+  - `one_lt_contrastRatio` gives R > 1.
+  - `contrastRatio_strictAntiOn` gives R strictly decreasing on q > 0, for each fixed ε.
+  - **Not formalized:** the optional limits R → ((1 − ε)/ε)² as q → 0 and R → 1 as q → ∞.
+- **Check values (`contrastRatio_check`), as intervals:**
+  - R(2, ¼) ∈ (3.80, 3.82); the true value is 3.809.
+  - R(20, ¼) ∈ (2.01, 2.03); the true value is 2.018.
+  - R(2, 1/10) ∈ (14.6, 14.7); the true value is 14.673.
+- **The window.**
+  - `cutGraph_window` drops the hypothesis that i and j lie inside S: the edge i–j appears and no edge leaves S, wherever i and j sit.
+  - `cutGraph_window_nonempty_iff` and `window_half` give when the window is nonempty, and its θ = ½ form.
+- **Witnesses:** `two_links_witness` (J_a = 4, J_b = 1, q = 2, ε = ¼) and `contrastRatio_strictAntiOn_witness`.
+
+**S32 — `RandomClusterSymmetry.lean`.** Status: proved.
+- **The action.** π acts on configurations by `permConfig π ω = ω.comap π⁻¹`, an isomorphism (`permConfigIso`). Invariance of p is `IsInvariant π p`.
+- **The bullets.**
+  - `rcProb_image`: an event and its image have equal probability, for any q.
+  - `rcProb_conn_perm`: P(π i ↔ π j) = P(i ↔ j).
+  - `connCutGraph_perm_adj` and `connCutGraph_perm_iso`: π is an automorphism of the cut graph for **β ≥ 0**. The restriction is a change from the posing: `IsRandomCluster` constrains φ only on edge parameters, so for β < 0 the cut graph is unconstrained.
+- **The witness on `ZMod n` (`connCutGraph_translate`)** covers any symmetric, non-negative J with J(i + c, j + c) = J(i, j). It proves three things:
+  - adjacency in every cut graph depends only on i − j;
+  - every vertex has the same degree, stated with `ncard` of neighbour sets;
+  - the clusters are translates, since reachability is invariant under translation.
+
+  `ringCoupling` and `connCutGraph_translate_witness` instantiate it with the nearest-neighbour ring.
+
+### What the generalized Swendsen–Wang brief asked for
+
+That brief's first section asks for a specified prior over unlabeled groupings and for that prior's treatment of the number of groups. With the random-cluster measure as that prior, each statement answers part of it:
+- **S28: the number of groups.** Merging two groups through one pair costs exactly a factor 1/q relative to an internal pair, so the opening probability is ρ(p, q) instead of p. This is the cluster-count weighting, made local.
+- **S29: the co-membership C_ij it teaches** at a single weak link. C_ij factorizes into each side's internal co-membership times ρ, internal co-membership is untouched, and along a chain it decays geometrically.
+- **S30: several links.** For q ≥ 1, the cut bounds cross-group co-membership with no dependence on q or on either side's interior.
+- **S31: separating two links.** q sets the temperature contrast needed to tell two links apart, and the cut graph has an explicit window that isolates a group.
+- **S32: constant couplings.** On a homogeneous lattice no place is singled out at any temperature, so localized groups need data-dependent couplings: the affinities q_e of that brief's §2.
+
+### Methods
+
+**Opening a pair: dimension and weight.**
+- **The cluster count by dimension.** k(G) is the dimension of `edgeConstant G`, the functions constant along G's edges. Opening {x, y} intersects that subspace with the hyperplane H = {f : f(x) = f(y)}, the kernel of f ↦ f(x) − f(y).
+  - **Joined case.** If x and y are joined, every edge-constant function already lies in H, so k is unchanged.
+  - **Not joined.** H has dimension |V| − 1 by rank–nullity. The modular law gives dim(A ∩ H) ≥ dim A − 1. The indicator of x's cluster lies in A but not in H, so the drop is exactly one.
+- **The weight.** It is a product over unordered pairs, and opening changes one factor, from 1 − p to p. With the cluster-count change this gives (1 − p)·W(ω⁺) = p·W(ω) when x and y are joined, and q·(1 − p)·W(ω⁺) = p·W(ω) when they are not.
+- **Reachability after opening** follows by walk induction: u and v are joined in ω⁺ iff they are joined in ω, or one reaches x and the other y.
+
+**Pairing configurations.** ω ↦ ω ⊔ {x, y} is a bijection from configurations without the pair onto those with it; the inverse removes the pair. So Σ_ω F(ω) = Σ_{ω ∌ xy} (F(ω) + F(ω⁺)), and every probability below is a sum over pairs (ω, ω⁺).
+
+**The cut bound, q ≥ 1.**
+- **One pair.** From S28, (1 − p)·W(ω⁺) ≤ p·W(ω) in both cases: equality when joined, and a factor 1/q ≤ 1 when not.
+- **Chaining.** Summing over the pairs (ω, ω⁺) gives P(B ∩ {xy closed}) ≥ (1 − p)·P(B) for every event B that ignores the pair. Chaining this over a finite set F of pairs, with B = "all earlier pairs closed", gives P(F all closed) ≥ ∏_F (1 − p_e).
+- **The bound.** A configuration with every cut pair closed has no open pair across S. Clusters then cannot leave S (`NoCross.mem_iff`), so Conn i j lies in the complement of "cut all closed".
+- **In temperature.** With p = pe J β the product is ∏ e^{−βJ_e} = e^{−βW}.
+- **The lower bound.** q·(1 − p)·W(ω⁺) ≥ p·W(ω) gives q·(1 − p)·P(open) ≥ p·P(closed), hence P(open) ≥ ρ.
+- **Failure at q < 1.** The joined case is what breaks below q = 1, and `Fin 2` exhibits the failure.
+
+**One link: the transfer to p°.**
+- **Three transfer identities**, for every configuration ω without the pair:
+  - W_p(ω) = (1 − p)·W°(ω);
+  - W°(ω⁺) = 0;
+  - q·W_p(ω⁺) = p·W°(ω).
+- **Why the third holds.** If W°(ω) ≠ 0, every open pair of ω has a positive p°-parameter, so none crosses S, x and y lie in different clusters, and the not-joined case of S28 applies. If W°(ω) = 0, both sides vanish.
+- **Summed.** q·M_p(A) = Σ_{ω ∌ xy} (q(1 − p)·1_A(ω) + p·1_A(ω⁺))·W°(ω), and q·Z_p = (q(1 − p) + p)·Z°. Each S29 bullet is a choice of A:
+  - "the link is open" has 1_A(ω) = 0 and 1_A(ω⁺) = 1, which gives ρ;
+  - an event that ignores the pair gives P(B ∩ open) = ρ·P(B);
+  - a same-side connection is unchanged by opening on configurations with no crossing pair, which gives P_p = P°;
+  - a cross connection has 1_A(ω) = 0 and 1_A(ω⁺) = 1[i ↔ x ∧ y ↔ j](ω), which gives ρ·P°(i ↔ x ∩ y ↔ j).
+
+**Independence of two sides.** With no positive crossing parameter, every configuration of positive weight splits uniquely as a ⊔ b, with a inside S (a ≤ K_S) and b outside (b ≤ K_{Sᶜ}). The sum over configurations becomes a double sum over (a, b).
+- **The side product rule, W(a ⊔ b)·W(⊥) = W(a)·W(b).**
+  - **Pair factors.** a and b share no pair, so pair by pair f(a ⊔ b)·f(⊥) = f(a)·f(b).
+  - **Clusters.** k(a ⊔ b) + |V| = k(a) + k(b) by the modular law. Here `edgeConstant (a ⊔ b)` = `edgeConstant a` ⊓ `edgeConstant b`, and the two subspaces sum to all functions, since f = f·1_{Sᶜ} + f·1_S.
+- **Consequence.** Masses factor as M(A ∩ B)·W(⊥) = M_S(A)·M_T(B), so P(A ∩ B) = P(A)·P(B) for events read from one side each.
+- **Reading connections from one side.** A walk in a ⊔ b that starts in S uses only edges of a.
+
+**The path.** Induct on the length with the vertex set fixed. The cut is S = {0, …, n}. The (n + 1)-path with its last link zeroed is the n-path, and P°(n + 1 ↔ n + 1) = 1.
+
+**Temperature.**
+- **The link value.** p = 1 − e^{−x} gives ρ = (e^x − 1)/(e^x − 1 + q).
+- **Thresholds.** For θ ∈ (0, 1), clearing denominators gives ρ ≤ θ ⟺ e^x ≤ 1 + qθ/(1 − θ). The two-link condition is then the consistency of a lower and an upper threshold on β, which reads J_a/J_b ≥ L(1 − ε)/L(ε) = R.
+- **R decreases in q.** R(q) = log(1 + Aq)/log(1 + Bq) with A = (1 − ε)/ε > B = ε/(1 − ε).
+  - The sign of R′ reduces to ψ(Bq) < ψ(Aq), where ψ(u) = (1 + u)·log(1 + u)/u.
+  - ψ increases because ψ′(u) = (u − log(1 + u))/u² > 0, and Mathlib's strict-monotonicity-from-derivative lemmas close both steps.
+- **Check values.** Each is an integer power comparison a^m < b^n, read through log.
+- **The window.** It combines S30's lower bound, with βJ_in ≥ L(θ), and its cut bound, with 1 − e^{−βW} < θ.
+
+**Symmetry.** ω ↦ ω.comap π⁻¹ is a graph isomorphism.
+- It keeps the cluster count through `connectedComponentEquiv`.
+- It permutes the non-diagonal pairs through `Sym2.map π` and keeps their parameters, so the weight is invariant.
+- It is a bijection on configurations, so the probability sum reindexes.
+
+Any event and its image therefore have equal probability. Isomorphisms preserve reachability, which gives the connection statement and, with J invariant, the cut-graph automorphism. On `ZMod n` translations are invariant permutations, and neighbour sets and clusters are their translates.
