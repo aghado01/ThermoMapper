@@ -73,3 +73,84 @@ Numbering continues from S38 of the sibling brief. The posing is the coordinatin
 - A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example N = 1, s = 1, or n = 1 for the comb).
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-23)
+
+Both statements are proved without `sorry`, including both "if cheap" bullets, each with a witness. No posing was false.
+
+**Modules.** Four modules sit in `lean/Enthymemata/TimeFrequency/`, beside `FullGridHann`, and the `TimeFrequency` barrel imports them.
+- S39 is in `FourierUncertainty.lean` (the uncertainty principle and separation) and `FourierComb.lean` (the comb), in namespace `TimeFrequency.Uncertainty`.
+- S40 is in `SampleEnergy.lean` (the moments) and `AdditiveEnergyCounts.lean` (the energy counts), in namespace `TimeFrequency.SampleEnergy`.
+- The candidate note is `lean/Protolemmata/TimeFrequency/support-structure-fourier-lemmas.md`.
+
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]`: 8 in FourierUncertainty, 7 in FourierComb, 6 in SampleEnergy and 13 in AdditiveEnergyCounts. The build is lint-clean from the committed sources (`--no-build` exits 0), and the meta-CI ledger marks the four files `PROOF-CLOSED`. Mathlib holds no Fourier uncertainty inequality, so it is proved here. `FullGridHann.dft_correlation` was not needed.
+
+### Per statement
+
+**S39.**
+- **‖·‖₀** is the new `l0 x`, the number of indices where x is nonzero, for values in any type with zero. It generalises `SupportRecovery.vsupp`, which is left unchanged.
+- **Product and sum.**
+  - `uncertainty_core` proves the bound with separate entry bounds μ₁ for A and μ₂ for B, beyond the posing.
+  - `uncertainty_matrix` is the posed form, with Mathlib's inverse and `IsUnit M.det`.
+  - `unitary_meets` is the unitary remark.
+  - `unitary_entry_bound` is the satisfiability note, written N·μ² ≥ 1.
+- **The Fourier pair.** `uncertainty_dft` is as posed, with 𝓕 = `ZMod.dft`.
+- **The comb.**
+  - N = n² is `ZMod (n ^ 2)` with n ≥ 1, and `comb n j` is 1 when n ∣ j.val.
+  - `dft_comb`, `l0_comb` and `l0_dft_comb` give the comb's transform and supports, and `comb_attains` gives both equalities.
+- **Samples off the comb.** `comb_off_samples` holds for every n ≥ 1, wider than the posed n ≥ 2.
+  - It gives the count n² − n, the vanishing of 𝓕c off the comb, and the pair u, v.
+  - u is c on its first (n + 1)/2 = ⌈n/2⌉ teeth, and v is −c on the rest.
+- **Separation.**
+  - `separation_matrix` is as posed.
+  - `separation_dft` is stated with the unnormalised 𝓕 and threshold √N. It is equivalent to the posed normalised form, because rescaling z does not change its support.
+  - `separation_dft_sharp` gives two representations of c with support sum n = √N: (c, 0), and (0, c/n), the unnormalised counterpart of the posed (0, c).
+- **Witnesses.**
+  - `hadamard_witness` is as posed: μ = 1/2, the matrix is its own inverse, and 1 = (1/2)²·2·2.
+  - `uncertainty_dft_witness`: the comb at n = 2.
+
+**S40.**
+- **Moments.**
+  - `synth x t` is f(t), and the mean over t is (Σₜ)/N.
+  - `mean_sq` and `mean_fourth` hold, the latter as Σ_m |conv(m)|².
+  - `mean_fourth_quad` is the posed quadruple sum, parametrized by d = a + b − c.
+- **Flat spectrum.** `flat S` is s^(−1/2) on S. `flat_mean_sq` and `flat_mean_fourth` are as posed, and `flat_variance` writes the variance of |f|² as (Σₜ(|f|² − 1)²)/N.
+- **Range.** `le_addEnergy_trivial`, `addEnergy_le_cube` and `flat_fourth_range` are as posed.
+  - The lower end is attained by a Sidon set (`addEnergy_sidon`, `sidon_witness`).
+  - The upper end is attained by any coset, for instance S = ZMod 4 (`interval_needs_room`).
+- **No additive structure.** `addEnergy_sidon` takes the posed hypothesis. `sidon_witness` gives E[{0, 1, 3, 7}] = 28 in `ZMod 16`.
+- **An interval.**
+  - `addEnergy_interval` states 3·E[S] = 2s³ + s, the exact form of (2s³ + s)/3, for S the image of {0, …, s − 1} in `ZMod N` with 2s − 1 ≤ N.
+  - `flat_fourth_interval` gives (2s² + 1)/(3s).
+  - `interval_needs_room` gives E = 64, against the formula's 44, for S = ZMod 4.
+- **A coset.** `addEnergy_coset` and `flat_fourth_coset` take S with x ∈ S ↔ x − g ∈ H for an `AddSubgroup` H. The comb's support, the multiples of n, is such a subgroup; that link is not formalised.
+- **Arithmetic progressions (if cheap): proved.** `addEnergy_ap` is as posed. The interval is its special case a = 0, d = 1.
+- **The coset's pulse train (if cheap): proved.** `flat_coset_pulse` shows |f(t)|² ∈ {0, s} at every t, and #{t : |f(t)|² = s}·s = N.
+
+### Methods
+
+**One sup-norm argument for the uncertainty principle.** Let x = Az and z = Bx with |A| ≤ μ₁ and |B| ≤ μ₂ entrywise. Pick k₀ where |z| is largest, with value m > 0.
+- Every |x_i| = |Σ_k A_ik z_k| ≤ μ₁·‖z‖₀·m, since only ‖z‖₀ terms are nonzero.
+- Then m = |Σ_i B_{k₀i} x_i| ≤ μ₂·‖x‖₀·μ₁·‖z‖₀·m, and dividing by m gives 1 ≤ μ₁μ₂‖x‖₀‖z‖₀.
+- The sum bound is AM–GM: (p + q)² ≥ 4pq ≥ 4/μ².
+- **The Fourier pair.** 𝓕 has unit-modulus entries and 𝓕⁻¹ has entries of modulus 1/N, so the product is at least N.
+- **Unitary matrices.** M⁻¹ = M*, with the same entry moduli. A unit column has Σ_k |M_kl|² = 1 ≤ N·μ².
+
+**Separation** applies the sum bound to w = z′ − z, with Mw = x − x′. Since ‖x − x′‖₀ ≤ ‖x‖₀ + ‖x′‖₀, a nonzero w would give 2/μ ≤ ‖x‖₀ + ‖z‖₀ + ‖x′‖₀ + ‖z′‖₀ < 2/μ.
+
+**The comb.** The multiples of n in ZMod (n²) are the images of m < n, injectively. Writing (n·m)·k as an integer cast, χ(−nmk) = e^{−2πi·m·k/n} = ωᵐ with ω = e^{−2πi·k/n}.
+- **The root sum.** ωⁿ = 1. ω = 1 exactly when n ∣ k (`Complex.exp_eq_one_iff`). So Σ_{m<n} ωᵐ is n or (ωⁿ − 1)/(ω − 1) = 0, and 𝓕c = n·c.
+- **Off the comb,** 𝓕c vanishes. The halves u and v of the comb satisfy u − v = c, so 𝓕u = 𝓕v there.
+
+**Moments.** Orthogonality Σₜ χ(bt) = N·[b = 0] is Mathlib's `AddChar.sum_mulShift` for the primitive `stdAddChar`.
+- **The second moment.** Expanding |f|² = Σ_{k,l} x_k·conj(x_l)·χ((k − l)t) gives Σₜ |f|² = N·Σ|x|².
+- **The square.** f(t)² = Σ_m conv(m)·χ(mt), by reindexing b ↦ a + b. The second moment of f² is the fourth moment of f, so 𝔼|f|⁴ = Σ_m |conv(m)|². Expanding the square and reindexing m = a + b gives the quadruple sum.
+- **A flat spectrum.** conv(m) = r(m)/s, with r(m) = #{(a, b) ∈ S² : a + b = m}. So 𝔼|f|⁴ = Σ_m r(m)²/s² = E[S]/s², by `Finset.addEnergy_eq_sum_sq`.
+
+**Energy counts.**
+- **Upper bound.** A quadruple is fixed by (a, b, c), so E ≤ s³.
+- **Lower bound.** The trivial quadruples (a, b, a, b) and (a, b, b, a) number s² + s² − s, overlapping on a = b. A Sidon set has no others.
+- **A coset.** It is closed under a + b − c, so every (a, b, c) ∈ S³ completes, and E = s³.
+- **An arithmetic progression.** φ(i) = a + i·d satisfies φ(i) + φ(j) = φ(k) + φ(l) iff i + j = k + l. Otherwise ((i + j) − (k + l))·d = 0 with a difference in (0, 2s − 2]. So the count moves to ℕ.
+- **The count in ℕ.** There E[{0, …, s − 1}] = Σ_m r(m)², and r(m) = min(m, s − 1) + 1 − (m + 1 − s) counts the integers in an interval. Splitting at m = s and reflecting the upper half gives Σ_{k<s} (k + 1)² + Σ_{k<s} k², which induction shows is (2s³ + s)/3.
+- **The pulse train.** |f|² ≤ (Σ|x|)² = s pointwise. On a coset, 𝔼|f|² = 1 and 𝔼|f|⁴ = s, so Σₜ |f|²(s − |f|²) = sN − sN = 0 with nonnegative terms. Hence |f|² ∈ {0, s}, and the mean 1 counts N/s times at height s.
