@@ -14,7 +14,7 @@ All three parts are proved without `sorry`. Conformal-audio slice 1's group-leve
 
 **Module.** `lean/Enthymemata/TimeFrequency/CrossingResolution.lean`, namespace `TimeFrequency.Crossing`. It imports `ConformalValidity` for the rank machinery (`Conformal.Accepts`, `Conformal.permsOn`, `Conformal.Equivariant`, `Conformal.coverage_orderings`). The TimeFrequency barrel imports it.
 
-**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]` (10 results). The module builds without a warning from the committed sources, and meta-CI marks it `PROOF-CLOSED`.
+**Checks.** Every closed result prints `[propext, Classical.choice, Quot.sound]` (13 results, three of them added after review). The module builds without a warning from the committed sources, and meta-CI marks it `PROOF-CLOSED`.
 
 ### Per part
 - **The coverage law and the information restriction, separately.**
@@ -28,6 +28,10 @@ All three parts are proved without `sorry`. Conformal-audio slice 1's group-leve
   - `band_accepts_iff` gives the rule with ties: more than k units of C, the new one included, have nonconformity at least the new one's.
   - `band_accepts_zero`: k = 0 accepts everything, the full-space case.
   - `band_coverage`: under exchangeability given the fit, P(the new conversation's selected contrast is accepted) ≥ 1 − k/|C|. Its hypotheses are measurable μ and a, a law invariant under permutations of conversations, and one visibly selected crossing per conversation with the mask, selection and randomization fixed as part of the unit.
+  - Witnesses for the invariance hypothesis, added at the coordinating session's request:
+    - `iid_invariant`: the product law of independent, identically distributed units is invariant under every permutation of the units. The preimage of a box under z ↦ z ∘ σ is the box with its sides permuted, and the product of the side measures does not change.
+    - `band_coverage_iid` is therefore `band_coverage` for conversations drawn i.i.d. from any law.
+    - `band_coverage_uniform` is a concrete instance whose law is not a point mass. There are three conversations, each with a contrast uniform on [0, 1], so P(Y ≤ 1/2) = 1/2. With fit μ = 0, a = 1 and k = 1, the band rule covers the third conversation's contrast with probability at least 2/3.
   - The covered event is inclusion of the new conversation's selected contrast. A maximum score over crossings would cover the event that every crossing is included, a different event.
   - **Not formalized here:** the restatement of the rule as "|Y − μ|/a ≤ the calibration order statistic G + 1 − k". The rule is used directly in its rank form, which is equivalent and counts ties the same way.
 - **Part 2.**

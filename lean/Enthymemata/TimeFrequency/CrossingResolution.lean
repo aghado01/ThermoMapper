@@ -383,6 +383,69 @@ theorem band_coverage {ι X : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSp
   exact coverage_law_invariant ht hS k hinv hmeas
 
 
+
+/-- Independent identically distributed units: the product law is invariant under every
+permutation of the units. -/
+theorem iid_invariant {ι Z : Type*} [Fintype ι] [MeasurableSpace Z] (ν : Measure Z)
+    [IsProbabilityMeasure ν] (σ : Equiv.Perm ι) :
+    (Measure.pi fun _ : ι => ν).map (fun z => z ∘ σ) = Measure.pi fun _ : ι => ν := by
+  refine (Measure.pi_eq fun s hs => ?_).symm
+  have hσ : Measurable fun z : ι → Z => z ∘ σ :=
+    measurable_pi_lambda _ fun i => measurable_pi_apply (σ i)
+  rw [Measure.map_apply hσ (MeasurableSet.univ_pi hs)]
+  have e : (fun z : ι → Z => z ∘ σ) ⁻¹' Set.univ.pi s = Set.univ.pi fun j => s (σ.symm j) := by
+    ext z
+    simp only [Set.mem_preimage, Set.mem_univ_pi, Function.comp_apply]
+    constructor
+    · intro h j
+      simpa using h (σ.symm j)
+    · intro h i
+      simpa using h (σ i)
+  rw [e, Measure.pi_pi]
+  exact Equiv.prod_comp σ.symm (fun i => ν (s i))
+
+/-- **Slice 7, part 1, i.i.d. units.** For conversations drawn independently from one law, the
+band rule covers the new conversation's selected contrast with probability at least
+`1 − k/|C|`. -/
+theorem band_coverage_iid {ι X : Type*} [Fintype ι] [MeasurableSpace X]
+    {m a : X → ℝ} (hm : Measurable m) (ha : Measurable a) (ν : Measure (X × ℝ))
+    [IsProbabilityMeasure ν] {C : Finset ι} {t : ι} (ht : t ∈ C) (k : ℕ) :
+    1 - (k : ℝ) / C.card ≤
+      (Measure.pi fun _ : ι => ν).real {z | Conformal.Accepts k C (bandScore m a z) t} := by
+  classical
+  exact band_coverage hm ha ht k fun σ _ => iid_invariant ν σ
+
+/-- **Witness for part 1, not a point mass.** Three conversations, each with a uniform contrast on
+`[0, 1]` (so `P(Y ≤ 1/2) = 1/2`), the fit `μ = 0`, `a = 1`, and `k = 1`: the band rule covers the
+third conversation's contrast with probability at least `2/3`. -/
+theorem band_coverage_uniform :
+    let ν : Measure (Unit × ℝ) := (Measure.dirac ()).prod (volume.restrict (Set.Icc (0 : ℝ) 1))
+    ν.real {x | x.2 ≤ 1 / 2} = 1 / 2 ∧
+      1 - (1 : ℝ) / 3 ≤ (Measure.pi fun _ : Fin 3 => ν).real
+        {z | Conformal.Accepts 1 Finset.univ (bandScore (fun _ => (0 : ℝ)) (fun _ => 1) z) 0} := by
+  intro ν
+  haveI : IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
+    ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc]; norm_num⟩
+  refine ⟨?_, ?_⟩
+  · have e : {x : Unit × ℝ | x.2 ≤ 1 / 2} = Set.univ ×ˢ Set.Iic (1 / 2) := by
+      ext x
+      simp
+    have e2 : Set.Iic (1 / 2 : ℝ) ∩ Set.Icc 0 1 = Set.Icc 0 (1 / 2) := by
+      ext v
+      simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc]
+      constructor
+      · rintro ⟨h1, h2, -⟩
+        exact ⟨h2, h1⟩
+      · rintro ⟨h1, h2⟩
+        exact ⟨h2, h1, by linarith⟩
+    rw [e, measureReal_prod_prod, probReal_univ, one_mul,
+      measureReal_restrict_apply measurableSet_Iic, e2, Real.volume_real_Icc_of_le (by norm_num)]
+    norm_num
+  · have h := band_coverage_iid (ι := Fin 3) (m := fun _ : Unit => (0 : ℝ))
+      (a := fun _ : Unit => (1 : ℝ)) measurable_const measurable_const ν
+      (Finset.mem_univ (0 : Fin 3)) 1
+    simpa [Finset.card_univ] using h
+
 #print axioms coverage_le_resolution
 #print axioms resolution_lower_bound
 #print axioms mixture_attains
@@ -393,6 +456,9 @@ theorem band_coverage {ι X : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSp
 #print axioms band_iff
 #print axioms band_accepts_zero
 #print axioms band_coverage
+#print axioms iid_invariant
+#print axioms band_coverage_iid
+#print axioms band_coverage_uniform
 
 end
 
