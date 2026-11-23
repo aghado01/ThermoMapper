@@ -23,5 +23,9 @@ import Enthymemata.TimeFrequency.FourierComb
 import Enthymemata.TimeFrequency.FourierUncertainty
 import Enthymemata.TimeFrequency.SampleEnergy
 import Enthymemata.TimeFrequency.AdditiveEnergyCounts
+import Enthymemata.TimeFrequency.FourierSampleRecovery
+import Enthymemata.TimeFrequency.HadamardCosets
+import Enthymemata.TimeFrequency.HadamardLowerBound
+import Enthymemata.TimeFrequency.RandomTimeEnergy
 
 /-! Phaseless audio recovery statements. -/
