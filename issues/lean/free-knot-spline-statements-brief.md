@@ -1,6 +1,6 @@
 # Free-knot spline statements: the BARS and BAMRS readouts, their carrier and their sampler
 
-Date: 2026-11-24. Status: **posed at the user's request on 2026-11-24** ("codify the BARS readout lean items as well as the other related ABMRS lean readout items, and any other dangling lean objectives so we can work through them"). Drafted by the main session from the sources below. Nothing here is compiled.
+Date: 2026-11-24. Status: **posed at the user's request on 2026-11-24** ("codify the BARS readout lean items as well as the other related ABMRS lean readout items, and any other dangling lean objectives so we can work through them"). Drafted by the main session from the sources below. **Commissioned as a chip by the user on 2026-11-24** ("lets chip an opus session to do the slice work and supervise here"); the main session supervises. Nothing here is compiled.
 
 ## Why
 
@@ -197,7 +197,7 @@ These serve every reversible-jump engine and sit beside SC-1. None needs the car
 - *b.* `diagram_stability` takes a tameness hypothesis, and the sup-norm over the domain.
 - *c.* The statement says which sets it reads. The file's docstring reads sublevel sets and the readout reads peaks, so the readout applies it to −f.
 - *d.* `stability_event_subset` and `confidence_pushforward` are proved again on the new forms.
-- This edits axioms, so it takes a semantic review before it lands. Tameness stays an opaque predicate until the diagram has a definition. S53's finiteness is what will discharge it for a curve.
+- This restates axioms. It lands beside the existing forms and takes a semantic review before it replaces them. Tameness stays an opaque predicate until the diagram has a definition. S53's finiteness is what will discharge it for a curve.
 - A surface band's ε then needs only an upper bound on the sup of a difference of two draws. S50a gives one on merged cells once the bridge exists, and it errs on the safe side.
 
 ## Waiting
@@ -249,21 +249,39 @@ The user's. The first three are the theory brief's, and they gate most of the Wa
 
 ## Scope and order
 
-- **Order.** S46, then S47: the ledger's first step, and every later statement is written against it. After that Part 1's remainder and Part 4 are independent and go in any order; S57b uses S48. S52 comes before S51c, S53, S55b to S55d and S58, and S53 before S54. S56 and S57 need only polynomials. S66 goes at any time, with its review.
-- **A witness for every statement.** Beside each result, an `example` instantiates its hypotheses on a concrete object, so no proof closes on an unsatisfiable premise. Record `#print axioms` for each closed result.
+- **What depends on what.** S46, then S47: the ledger's first step, and every later statement is written against it. After that Part 1's remainder and Part 4 are independent; S57b uses S48. S52 comes before S51c, S53, S55b to S55d and S58, and S53 before S54. S56 and S57 need only polynomials.
+- **The chip's stages.** One chip works them in this order. Each stage ends in its commits, a report entry, and one terse message to the supervising session naming both.
+  1. S46 and S47.
+  2. Part 1's remainder and Part 4: S48 to S50, S51a, S51b, and S59 to S65.
+  3. S52, the carrier. *Checkpoint:* before S53 is built on it, the carrier's Lean definition and the reasons for its shape go into the report's In progress entry, and the message says so. The chip then goes on with S56 and S57, which need only polynomials, so a correction to the carrier arrives before anything rests on it.
+  4. S53, S54 and S51c.
+  5. S55 and S58.
+  6. S66.
+- **Defaults for the decisions owed.** Taken so the chip is not blocked. Each keeps what exists, and the user may change any of them.
+  - *Decision 6.* When S46 lands, the superseded `Enthymemata/BARS.lean` is copied to `Archeion/` with its archive date, reason and successor, as that folder's README asks. Only the aggregate `Enthymemata.lean` imports the module.
+  - *Decision 4.* S55's surface carrier is BAMRS's own: cells of a box partition. `tensorExpansion` and `BassIntegrals.lean` are left as they are.
+  - *S66.* The new forms go in a new module beside `Stability.lean`. Every existing declaration of `Stability.lean` stays as it is, and the report flags the new module for semantic review.
+  - *Decisions 1, 2, 3 and 5* stay open. Nothing in S46 to S66 needs them, and the chip starts nothing from the Waiting table. A statement that turns out to need one of its objects is returned with what it lacks.
+- **A witness for every statement.** Beside each result, an `example` instantiates its hypotheses on a concrete object, so no proof closes on an unsatisfiable premise. Read each hypothesis set for satisfiability. Record `#print axioms` for each closed result.
 - **Placement.** S46 and S47 stay in namespace `BARS`. The carrier and its statements sit beside `Lemmas/Spline/`'s modules. Surface statements take namespace `BAMRS`, as `BamrsKroneckerGram` does. S61 to S64 sit beside SC-1. Name modules by what they state; the report lists the placement.
 - **The notes.** As statements are sharpened, their Lean forms go to a note under `lean/Protolemmata/`: the surface ones to a new `BAMRS/` folder beside `BARS/`, which is the home the Lean slice names. The theory brief's statuses are updated for the IDs that close.
 - **Left alone:** `src/`, `tests/`, `docs/`. Where a statement and the code disagree (S53b, and the prominence rows under Waiting), the report says so and the code is left as it is.
 
 ## Done
 
-- Each of S46 to S66 proved without `sorry`, with its witness, or reported false with its counterexample and corrected form.
+- Each of S46 to S66 proved without `sorry`, with its witness, or returned with its counterexample and the corrected form proved. Any part left open is named with what it lacks.
 - `Enthymemata/BARS.lean` holds no open proof.
-- A report appended to this brief in the [first brief's](time-frequency-statements-brief.md#report) form: per statement, the module, its status, its axioms, and each change from the posed form with the reason.
+- A report appended to this brief, one entry per stage, in the [first brief's](time-frequency-statements-brief.md#report) form: per statement, the module, its status, its axioms, and each change from the posed form with the reason. Each entry ends in a **Methods** section that documents the logic of the proofs concisely, with exposition and the key mathematical points, like a dense methods paper. It carries no pointers into `docs/`.
+- An **In progress** entry at the head of the report, kept current while work is open: what is uncommitted, what is running, what comes next.
 
 ## Working rules
 
-Those of the [first brief](time-frequency-statements-brief.md#working-rules).
+- Commits land on `main` by pathspec, each one informative about its work, with no co-author trailer. The index is shared with other sessions, so nothing stays staged.
+- Another Lean session is working in this checkout, with uncommitted edits under `lean/Enthymemata/TimeFrequency/`. Leave its files alone. In the aggregate `Enthymemata.lean`, add or change only this brief's own import lines.
+- `lake build` runs at below-normal priority with capped threads, on this brief's modules by name. The committed sources are the ones built: rebuild after the last edit. `scripts/verify-lean.ps1` checks a commit from a clean archive.
+- A witness, counterexample or sharpness claim is checked against its own trivial cases before it is reported.
+- Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
+- Messages to the supervising session are terse events. Results travel in the report. The supervising session reads the report and the commits, and writes to the chip; it does not edit this brief while the chip works.
 
 ## Where each line of the Lean slice went
 
