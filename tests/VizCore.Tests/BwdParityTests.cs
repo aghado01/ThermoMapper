@@ -108,8 +108,8 @@ public sealed class BwdParityTests
     [Fact]
     public void Bwd1996_Iris_NoCapture_YieldsHighPurityAndUnclassifiedResidue()
     {
-        // 2. Iris, no capture (BWD1996 reading: 125 correct / 25 unclassified). 
-        // Assert: residue mass in [15, 35]; purity of assigned points vs true labels ≥ 0.85.
+        // No-capture comparison on the K=10 test graph. The papers report 25 unclassified
+        // in their final three-species reading. This test examines the earlier regime.
         var dataset = SpcUserSession.FromCsv(IrisCsvPath, null, false, ',');
         var graphConfig = BuildGraphConfig(k: 10, bandwidth: 0);
         var graphResult = SpcGraphBuilder.BuildResult(dataset.Features, graphConfig, null);
@@ -165,7 +165,7 @@ public sealed class BwdParityTests
     [Fact]
     public void Domany1999_Iris_WithCapture_YieldsHighPurityAndSmallResidue()
     {
-        // 3. Iris, with capture (Domany1999: ~2 unclassified). Assert: residue ≤ 5; purity holds.
+        // Test the effect of peripheral capture on this graph.
         var dataset = SpcUserSession.FromCsv(IrisCsvPath, null, false, ',');
         var graphConfig = BuildGraphConfig(k: 5, bandwidth: 0);
         var graphResult = SpcGraphBuilder.BuildResult(dataset.Features, graphConfig, null);
@@ -202,13 +202,10 @@ public sealed class BwdParityTests
             sweepStrategy: new FixedGridSweepStrategy(sweepConfig),
             prebuiltGraph: graphResult.Graph);
 
-        // Flat single-T oracle = Domany1999's OWN stage-1 structure (50/100
-        // split). The paper's "~2 unclassified" is its STAGE-2 figure; at
-        // stage-1 it reports none, so the absolute residue bound is loose
-        // (≤10 — the survivors are duplicate-row pair-orbits capture cannot
-        // extract: distance-0 pairs are permanently each other's best
-        // neighbor). Capture's real, falsifiable effect is COMPARATIVE:
-        // the same config with capture off must shed strictly more.
+        // An ideal first split has sizes 50/100. Domany 1999 §3.1 reports prominent
+        // clusters of 40/80 there and 25 unclassified at the three-species stage.
+        // The residue bound below is specific to this graph. The capture comparison
+        // uses the same configuration with capture off.
         var (dump, residueMass, setosaPurity, setosaCount, mergedSize) =
             IrisStageOneReading(result.SessionResult, dataset.Labels);
 
@@ -236,12 +233,9 @@ public sealed class BwdParityTests
     /// <summary>
     /// TRACK 1 — closes the parity P5 stage-2 sub-track. The flat path
     /// (<see cref="Domany1999_Iris_WithCapture_YieldsHighPurityAndSmallResidue"/>)
-    /// reads STAGE-1 only (50/100); the multi-scale 3-way is structurally
-    /// unreachable by a single-T cut. Here the dense T-stack → nested-degenerate
-    /// dendrogram bridge carries BOTH stages in one tree: CutToK(2) = the cold
-    /// 50/100 stage; CutToK(3) = the hot 3-way (the species). Oracle = the
-    /// PUBLISHED Domany1999 §3.1 two-stage numbers + the true Iris labels, never
-    /// the resolver's own output.
+    /// reads the first stage. Here the dense T-stack is searched for a colder
+    /// two-group regime and a hotter three-group regime, as in Domany 1999 §3.1.
+    /// Size and species-purity bounds below qualify this graph's result.
     /// </summary>
     [Fact]
     public void Domany1999_Iris_TwoStage_HierarchyBridgeCarriesBothStages()
@@ -293,16 +287,13 @@ public sealed class BwdParityTests
 
         // The bridge succeeds on the (restored) nested stack. A handful of Iris
         // periphery / duplicate-row points never co-cluster with the bulk at any
-        // grid T, so the tree is an honest FOREST (not a defect — those points
-        // are the "~2 unclassified" and then some); the spanning case is pinned
+        // grid T, so this tree is a forest. The spanning case is pinned
         // by the synthetic unit fixtures.
         Assert.NotNull(hres.Dendrogram);
         Assert.Equal(150, hres.Dendrogram!.LeafCount);
 
-        // ── The multi-scale structure a single-T cut CANNOT hit lives in the
-        //    dense stack: SOME level shows the cold 50/100 stage and SOME hotter
-        //    level shows the 3-way. "Real" clusters = size ≥ 20 (filters the
-        //    Iris residue); the stack is scanned for each stage. ──
+        // Look for both stages in the dense stack. The cold split has two large
+        // groups and a hotter cut has three. Count clusters of size ≥ 20.
         const int minReal = 20;
         var (coldLevel, coldSizes) = FindStage(hres.Stack, realClusters: 2, minReal);
         var (hotLevel, hotSizes)   = FindStage(hres.Stack, realClusters: 3, minReal);
@@ -324,7 +315,7 @@ public sealed class BwdParityTests
         Assert.True(hotSizes is not null, $"No hot 3-cluster stage in the T-stack. {stackDump}");
         double purity3 = OverallPurityOfTop(hres.Stack.Levels[hotLevel].Partition.Labels, trueLabels, top: 3);
         Assert.True(purity3 >= 0.85,
-            $"3-way is the multi-scale win a single-T cut cannot reach (purity {purity3:F2}). {stackDump}");
+            $"Expected a species-dominated three-group cut at the hotter stage (purity {purity3:F2}). {stackDump}");
 
         // ── The resolver's own EOM output: persistent clusters + honest abstains. ──
         int assigned = hres.Assignment.Labels.Count(l => l != Clustering.Primitives.Assignment.Unassigned);
@@ -406,7 +397,7 @@ public sealed class BwdParityTests
             $"tracked={result.AllLineages.Count}, selected={result.Selected.Count}, split-share={result.Config.SplitShare:F2}, " +
             $"window={(window is { } w ? $"[{w.Lo:G4},{w.Hi:G4}]" : "full")}; sizes={string.Join("/", sizes)}; assigned={assigned}/150";
 
-        // The published first stage, whole: setosa's 50 points, and the pair (at least 97 measured).
+        // Target a whole setosa group and a large surviving versicolor/virginica group on this graph.
         Assert.True(result.Selected.Count == 2, $"Expected the two lineages of the first stage. {dump}");
         ClusterLineage setosaLineage = result.Selected.Single(l => l.Members.Any(p => trueLabels[p] == 0));
         ClusterLineage pairLineage = result.Selected.Single(l => l != setosaLineage);

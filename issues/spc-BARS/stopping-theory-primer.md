@@ -917,13 +917,10 @@ From the 289-point cluster-size histograms (cluster counts per draw by size bin)
   - The three species coexist for roughly 0.2–0.3 e-folds, under a split's own width w_q ≈ 0.75. That is Thread I's
     shoulder case: a cluster that lives less than w_q makes no bump of its own, and here its split overlaps the melt.
 - **How the papers read it,** as recorded in the parity battery (`BwdParityTests.cs`):
-  - **BWD 1996 read stage 1 off the plateau,** not off a peak: setosa clean, versicolor and virginica merged, 125 correct
-    and 25 unclassified. SPC clusters from the spin–spin correlations at a temperature inside a plateau. A peak only
-    marks the passage between two plateaus, and the plateau's hot cliff bounds where to read it.
-  - **Domany 1999 (§3.1) got the species with a second stage:** SPC rerun on the merged cluster alone, about 2
-    unclassified.
-  - **The parity battery** reproduces both with FkReduced's plateau-and-cliff landmarks and with the T-stack dendrogram
-    (CutToK(2) the cold 50/100 stage, CutToK(3) the brief hot three-way).
+  - **BWD 1997 §5.4 and Domany 1999 §3.1** describe two transitions on the full 150-flower, four-feature, mutual-5-NN system. In the first regime the prominent groups have sizes 80 and 40 (setosa). In the second the reported sizes are 45, 40 and 38 (versicolor, virginica and setosa). The text also reports 125 correct and 25 unclassified. The three stated sizes sum to 123. The original Domany PDF, printed pp. 163–164, reports the same data. An archived Markdown repair gives different numbers. Neither source section describes reclustering a subset.
+  - **The plotted observable** in BWD Fig. 7a is χT/N = Var(m) for normalized Potts magnetization. Fig. 7b ranks sizes from the correlation partition at each temperature. On the plotted axis the peaks lie near 0.007 and 0.059 and both reach about 0.15. The prose quotes transitions near 0.1 and 0.6 and representative temperatures 0.2 and 0.7, although the axis ends at 0.10. Use the plotted axis for a figure comparison and leave the cause of the discrepancy open.
+  - **The parity battery** tests aspects of the stage structure using FK-reduced landmarks and the T-stack dendrogram. Its 50/100 target describes an ideal species split. A 50/100 result and a low residue are distinct from reproducing the published curves or their reported cluster sizes.
+  - **Production Figure 7 comparison.** The [Iris preset](../../presets/spc/bwd1997-iris-profile.json) uses seed 42, four replicas and 1,000 measured draws per replica at each of 451 temperatures. Its cold density maximum is 0.03074 at T = 5.91×10⁻⁸. At the warmer maximum (0.01736 at T = 0.04447), the largest component still contains 44 versicolor and 44 virginica. At T = 0.07063 the three largest components are pure groups of 41 setosa, 39 versicolor and 25 virginica. The other 45 flowers belong to smaller components. These are reads from the same sweep of the full dataset. For BARS-SPC this supplies a concrete test of whether refining a fluctuation peak also samples the hotter interval where the split becomes visible.
 - **What it means for regime A's readout.**
   - Peaks alone miss iris's structure. The readout has to read plateaus and cliffs as well. S₂ carries every event as a
     step: the steepest points of S₂, the roots of its second derivative, are a closed-form readout the spline already
@@ -932,7 +929,7 @@ From the 289-point cluster-size histograms (cluster counts per draw by size bin)
 - **What it means for regime B** (a hypothesis, unverified).
   - A cluster that lives less than w_q can't be resolved by sampling it more densely: its split overlaps the melt in the
     physics, whatever the grid.
-  - Domany's second stage changes the system instead. A global rescale of the couplings wouldn't separate the split from
+  - A proposed second sweep on a rebuilt subset changes the system. A global rescale of the couplings wouldn't separate the split from
     the melt, since it moves both temperatures by the same factor. The rebuilt graph's own bandwidth changes the
     contrast between near and far edges nonlinearly, and that can.
   - If so, regime B for short-lived clusters is a re-graphed subset, not a denser sweep.
