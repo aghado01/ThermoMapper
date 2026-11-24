@@ -269,6 +269,24 @@ theorem discrimPoly_sign_split {A B C : ℝ[X]} {θ : ℝ} (hΔ : (discrimPoly A
   · have := hmono ⟨ht.1.le, by linarith [ht.2]⟩ ⟨by linarith, by linarith⟩ ht.2
     simp only at this; linarith
 
+/-- **S57e**, the other sign: with `Δ′ < 0`, positive just before and negative just after. -/
+theorem discrimPoly_sign_split_neg {A B C : ℝ[X]} {θ : ℝ} (hΔ : (discrimPoly A B C).eval θ = 0)
+    (hd : (derivative (discrimPoly A B C)).eval θ < 0) :
+    ∃ δ > 0, (∀ t ∈ Ioo θ (θ + δ), (discrimPoly A B C).eval t < 0) ∧
+      ∀ t ∈ Ioo (θ - δ) θ, 0 < (discrimPoly A B C).eval t := by
+  have hev : ∀ᶠ t in 𝓝 θ, (derivative (discrimPoly A B C)).eval t < 0 :=
+    (derivative (discrimPoly A B C)).continuous.continuousAt.eventually_lt continuousAt_const hd
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
+  have hanti : StrictAntiOn (fun t => (discrimPoly A B C).eval t)
+      (Icc (θ - δ / 2) (θ + δ / 2)) :=
+    strictAntiOn_of_derivative_neg _ fun t ht => hball (by
+      rw [Real.dist_eq, abs_lt]; constructor <;> linarith [ht.1, ht.2])
+  refine ⟨δ / 2, by positivity, fun t ht => ?_, fun t ht => ?_⟩
+  · have := hanti ⟨by linarith, le_rfl.trans (by linarith)⟩ ⟨by linarith [ht.1], ht.2.le⟩ ht.1
+    simp only at this; linarith
+  · have := hanti ⟨ht.1.le, by linarith [ht.2]⟩ ⟨by linarith, by linarith⟩ ht.2
+    simp only at this; linarith
+
 /-- **S57f.** A root of `Δ` need not be a fold: for `(u − ½)² − (θ − ½)²`, that is `A = 1`,
 `B = −1`, `C = ¼ − (θ − ½)²`, `Δ = 4(θ − ½)²` has a double root at `½`, and on both sides of it
 `u = θ` and `u = 1 − θ` are two distinct stationary points. -/
