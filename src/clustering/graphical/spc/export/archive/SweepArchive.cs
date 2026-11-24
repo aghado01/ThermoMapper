@@ -18,12 +18,24 @@ public sealed class SweepArchive
     private readonly ArchiveRevision? _revision;
     public SweepArchiveManifest Manifest { get; }
     public int Revision => _revision?.Number ?? 0;
+    public string DirectoryPath => _files.Root;
+    public string RevisionSha256 => Revision == 0 ? throw new InvalidOperationException("Unpublished survey.") :
+        _files.Reference(SweepArchiveFiles.Marker(Revision)).Sha256;
     public SweepRoundPlan? Plan { get; }
     public ImmutableArray<ArchiveMeasurement> Measurements { get; }
     internal ArchiveFile? PartitionSegment => _revision?.Partitions;
     internal ImmutableArray<ArchiveFile> Segments => _revision?.MeasurementSegments ?? [];
 
     public static SweepArchive Open(string directory, int? revision = null) => new(new(directory), revision);
+
+    /// <summary>Physical extent of the first declared survey grid, including for archives predating fit readouts.</summary>
+    public (double Minimum, double Maximum) InitialSurveyWindow()
+    {
+        var plan = Revision == 1 ? Plan : new SweepArchive(_files, 1).Plan;
+        var temperatures = plan!.Tasks.Where(t => t.Role == MeasurementRole.Sweep).Select(t => t.Temperature).ToArray();
+        if (temperatures.Length == 0) throw new InvalidOperationException("The initial round declares no survey temperatures.");
+        return (temperatures.Min(), temperatures.Max());
+    }
 
     internal SweepArchive(SweepArchiveFiles files, int? number)
     {
@@ -57,10 +69,12 @@ public sealed class SweepArchive
             .Select(path => int.Parse(Path.GetFileNameWithoutExtension(path), CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max();
 
     /// <summary>Scalar requests use the compact index. New cut definitions use the exact graph and sweep-role checkpoints.</summary>
-    public SweepAnalysisResult Analyze(SweepAnalysisConfig config)
+    public SweepAnalysisResult Analyze(SweepAnalysisConfig config) => Analyze(config, Measurements);
+
+    private SweepAnalysisResult Analyze(SweepAnalysisConfig config, IEnumerable<ArchiveMeasurement> measurements)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var groups = SweepGroups(Measurements);
+        var groups = SweepGroups(measurements);
         if (groups.Length == 0) throw new InvalidOperationException("This revision has no measured sweep batches.");
         if (config.Partitions.Count != 0)
         {
@@ -76,8 +90,7 @@ public sealed class SweepArchive
         return new MeasuredSweep(Manifest.SiteCount, Manifest.Run.Q, levels).Analyze(config);
     }
 
-    /// <summary>Reuse published cuts by name and definition. Changed definitions use verified checkpoints.</summary>
-    public SweepAnalysisResult AnalyzeWithSavedCuts(SweepAnalysisConfig request)
+    private SweepAnalysisConfig ResolveCuts(SweepAnalysisConfig request)
     {
         ArgumentNullException.ThrowIfNull(request);
         var definitions = request.Partitions;
@@ -86,6 +99,14 @@ public sealed class SweepArchive
             definitions = definitions.Add(sizes.Partition, saved);
         var config = request with { Partitions = definitions };
         config.Validate();
+        return config;
+    }
+
+    /// <summary>Reuse published cuts by name and definition. Changed definitions use verified checkpoints.</summary>
+    public SweepAnalysisResult AnalyzeWithSavedCuts(SweepAnalysisConfig request)
+    {
+        var config = ResolveCuts(request);
+        var definitions = config.Partitions;
         var reuse = definitions.Where(pair => Plan?.Cuts.TryGetValue(pair.Key, out var spec) == true && pair.Value == spec)
             .Select(pair => pair.Key).ToHashSet(StringComparer.Ordinal);
         if (reuse.Count == 0) return Analyze(config);
@@ -101,6 +122,18 @@ public sealed class SweepArchive
 
     public MeasuredSweep ReadMeasuredSweep() =>
         new(SweepGroups(Measurements).Select(group => group.Select(ReadCheckpoint)));
+
+    /// <summary>Recompute a single replica's series and requested cuts using only its own survey measurements.</summary>
+    public SweepAnalysisResult AnalyzeReplica(int replica, SweepAnalysisConfig request)
+    {
+        return Analyze(ResolveCuts(request), Measurements.Where(m => m.Task.Replica == replica));
+    }
+
+    public IEnumerable<(ArchiveMeasurement Measurement, Accumulator Frame)> ReadSurveyFrames(int? replica = null)
+    {
+        foreach (var group in SweepGroups(Measurements.Where(m => !replica.HasValue || m.Task.Replica == replica)))
+            foreach (var row in group) yield return (row, ReadCheckpoint(row));
+    }
 
     internal static IGrouping<double, ArchiveMeasurement>[] SweepGroups(IEnumerable<ArchiveMeasurement> measurements) =>
         measurements.Where(m => m.Task.Role == MeasurementRole.Sweep).OrderBy(m => m.Task.Replica)

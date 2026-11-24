@@ -58,6 +58,14 @@ public sealed record Accumulator
     /// <summary>The Blatt magnetization m per draw, over the spins leaving the draw.</summary>
     public double[] MagPerDraw { get; init; } = [];
 
+    /// <summary>Largest spin-label occupancy for a measured draw, recovered from normalized Potts magnetization.</summary>
+    public int MaxSpinLabelCount(int draw)
+    {
+        if (MagPerDraw.Length != DrawCount)
+            throw new InvalidOperationException("This checkpoint lacks the measured magnetization trace.");
+        return checked((int)Math.Round(Spins.Length * (1.0 + (Q - 1) * MagPerDraw[draw]) / Q));
+    }
+
     /// <summary>Σ|c|² per draw over the FK clusters of the entering spins and the draw's bonds.</summary>
     public long[] SumSqClusterSizesPerDraw { get; init; } = [];
 

@@ -150,22 +150,21 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
         _archive = archive;
     }
 
-    /// <inheritdoc />
-    public SweepResult Run(CsrGraph graph, ISignalAnalyzer? analyzer = null)
+    private SpcExecutionOptions ExecutionOptions() => new()
+    {
+        FrameSink = ResolveSink(_config.CheckpointDirectory),
+        Parallelism = _config.Parallelism,
+    };
+
+    /// <summary>Acquire exactly the configured temperature and replica tasks, in task order.</summary>
+    public IReadOnlyList<SpcRunResult> AcquireSurvey(CsrGraph graph) =>
+        AcquireSurvey(graph, new SpcExecutor(), ExecutionOptions());
+
+    private List<SpcRunResult> AcquireSurvey(CsrGraph graph, SpcExecutor executor, SpcExecutionOptions execOptions)
     {
         var cfg = _config;
-        var signalAnalyzer = analyzer ?? new ChiPeakSignalAnalyzer();
-        var sw = Stopwatch.StartNew();
-
         if (graph.NodeCount < 2)
-            return SweepKernel.BuildTrivialResult(graph, cfg.Sampler.Q, sw.Elapsed);
-
-        var executor = new SpcExecutor();
-        var execOptions = new SpcExecutionOptions
-        {
-            FrameSink   = ResolveSink(cfg.CheckpointDirectory),
-            Parallelism = cfg.Parallelism,
-        };
+            throw new ArgumentException("A measured survey requires at least two sites.", nameof(graph));
 
         // ── Stage 1: the (T × replica) sweep ─────────────────────────────
         int tCount = cfg.Temperatures.Count;
@@ -188,11 +187,25 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
             }
         }
 
-        var stageTimings = new Dictionary<string, TimeSpan>(StringComparer.Ordinal);
-        var stageSw = Stopwatch.StartNew();
         SpcBatchResult sweepBatch = _archive?.RunBatch(executor, graph, sweepTasks, execOptions, MeasurementRole.Sweep)
             ?? executor.RunBatch(graph, sweepTasks, default, execOptions);
-        var sweepRuns = HydrateAlignedRuns(sweepBatch, sweepTasks, "sweep");
+        return HydrateAlignedRuns(sweepBatch, sweepTasks, "sweep");
+    }
+
+    /// <inheritdoc />
+    public SweepResult Run(CsrGraph graph, ISignalAnalyzer? analyzer = null)
+    {
+        var cfg = _config;
+        var signalAnalyzer = analyzer ?? new ChiPeakSignalAnalyzer();
+        var sw = Stopwatch.StartNew();
+        if (graph.NodeCount < 2)
+            return SweepKernel.BuildTrivialResult(graph, cfg.Sampler.Q, sw.Elapsed);
+
+        var executor = new SpcExecutor();
+        var execOptions = ExecutionOptions();
+        var stageTimings = new Dictionary<string, TimeSpan>(StringComparer.Ordinal);
+        var stageSw = Stopwatch.StartNew();
+        var sweepRuns = AcquireSurvey(graph, executor, execOptions);
         stageTimings["sweep"] = stageSw.Elapsed;
 
         var profile = SweepProfile.From(sweepRuns, cfg.SusceptibilityKind, cfg.AnalyzerInput);
@@ -236,7 +249,7 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
         Alignments?  chosenAlignments   = eqAcc.SpinAgreementCount is null  ? null : SwCurrencies.ToAlignments(eqAcc);
         CoMembership? chosenCoMembership = eqAcc.CoMembershipCount is null  ? null : SwCurrencies.ToCoMembership(eqAcc);
 
-        int totalCycles = sweepTasks.Count * (cfg.SweepBudget.BurnIn + cfg.SweepBudget.Cycles)
+        int totalCycles = sweepRuns.Count * (cfg.SweepBudget.BurnIn + cfg.SweepBudget.Cycles)
                         + cfg.EquilibriumBudget.BurnIn + cfg.EquilibriumBudget.Cycles;
 
         ProfileCriteria criteria = signalAnalyzer.Analyze(profile);
