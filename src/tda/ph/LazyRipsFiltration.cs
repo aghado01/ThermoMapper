@@ -23,35 +23,45 @@ public sealed class LazyRipsFiltration : IFiltration
     private int[][] _cofacets;
 
     public LazyRipsFiltration(CsrGraph graph, FiltrationWeights weights, string label = "LazyRips")
+        : this(graph, weights, maxDimension: 2, label)
+    {
+    }
+
+    public LazyRipsFiltration(CsrGraph graph, FiltrationWeights weights, int maxDimension, string label = "LazyRips")
     {
         ArgumentNullException.ThrowIfNull(weights);
+        if (maxDimension < 0)
+            throw new ArgumentOutOfRangeException(nameof(maxDimension));
 
         Label = label;
         _edgeWeights = ResolveEdgeWeights(graph, weights);
 
-        var discovered = new List<Simplex>();
         int n = graph.NodeCount;
+        int[] tris = maxDimension >= 2 ? FlagComplex.Triangles(graph) : Array.Empty<int>();
+        var discovered = new List<Simplex>(n + _edgeWeights.Count + (maxDimension >= 1 ? 0 : -_edgeWeights.Count) + tris.Length / 3);
 
         for (int i = 0; i < n; i++)
             discovered.Add(new Simplex(0.0, i));
 
-        foreach (var ((lo, hi), w) in _edgeWeights)
-            discovered.Add(new Simplex(w, lo, hi));
-
-        var triangleKeys = new Dictionary<long, Simplex>();
-        foreach (var ((lo, hi), edgeBirth) in _edgeWeights)
+        if (maxDimension >= 1)
         {
-            foreach (int w in CommonNeighbors(graph, lo, hi))
-            {
-                double wU = _edgeWeights.GetValueOrDefault(Key(lo, w), double.PositiveInfinity);
-                double wV = _edgeWeights.GetValueOrDefault(Key(hi, w), double.PositiveInfinity);
-                double birth = Math.Max(edgeBirth, Math.Max(wU, wV));
-                var tri = new Simplex(birth, lo, hi, w);
-                triangleKeys[CombinatorialIndex.PackKey(tri.Dimension, tri.Vertices)] = tri;
-            }
+            foreach (var ((lo, hi), w) in _edgeWeights)
+                discovered.Add(new Simplex(w, lo, hi));
         }
 
-        discovered.AddRange(triangleKeys.Values);
+        if (maxDimension >= 2)
+        {
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                int u = tris[t];
+                int v = tris[t + 1];
+                int w = tris[t + 2];
+                double birth = Math.Max(
+                    _edgeWeights[(u, v)],
+                    Math.Max(_edgeWeights[(u, w)], _edgeWeights[(v, w)]));
+                discovered.Add(new Simplex(birth, u, v, w));
+            }
+        }
 
         var sorted = discovered
             .OrderBy(s => s.FiltrationValue)
@@ -107,32 +117,6 @@ public sealed class LazyRipsFiltration : IFiltration
         }
     }
 
-    static IEnumerable<int> CommonNeighbors(CsrGraph graph, int u, int v)
-    {
-        int startU = graph.RowPointers[u];
-        int endU = graph.RowPointers[u + 1];
-        int startV = graph.RowPointers[v];
-        int endV = graph.RowPointers[v + 1];
-
-        int i = startU;
-        int j = startV;
-        while (i < endU && j < endV)
-        {
-            int nu = graph.Targets[i];
-            int nv = graph.Targets[j];
-            if (nu == nv)
-            {
-                yield return nu;
-                i++;
-                j++;
-            }
-            else if (nu < nv)
-                i++;
-            else
-                j++;
-        }
-    }
-
     int[] GetBoundaryIndicesInternal(int j)
     {
         int[] v = _simplices[j].Vertices;
@@ -142,8 +126,6 @@ public sealed class LazyRipsFiltration : IFiltration
             result[k] = _index[CombinatorialIndex.PackKey(v.Length - 2, RemoveAt(v, k))];
         return result;
     }
-
-    static (int Lo, int Hi) Key(int u, int v) => u < v ? (u, v) : (v, u);
 
     static int[] RemoveAt(int[] v, int k)
     {

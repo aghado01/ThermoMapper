@@ -9,25 +9,60 @@ namespace Maths.Topology;
 /// </summary>
 public static class CombinatorialIndex
 {
-    public static int Index(ReadOnlySpan<int> verticesAscending)
+    /// <summary>Maximum combinatorial index packable alongside an 8-bit dimension in a 64-bit key.</summary>
+    public const long MaxPackedIndex = (1L << 56) - 1;
+
+    public static long Index(ReadOnlySpan<int> verticesAscending)
     {
-        int acc = 0;
+        long acc = 0;
         for (int i = 0; i < verticesAscending.Length; i++)
-            acc += Binomial(verticesAscending[i], i + 1);
+        {
+            int v = verticesAscending[i];
+            if (v < 0)
+                throw new ArgumentOutOfRangeException(nameof(verticesAscending), "Simplex vertex indices must be non-negative.");
+            acc = checked(acc + Binomial(v, i + 1));
+        }
+
         return acc;
     }
 
-    public static int[] Vertices(int index, int dimension)
+    public static int[] Vertices(long index, int dimension)
     {
+        if (dimension < 0)
+            throw new ArgumentOutOfRangeException(nameof(dimension), "Dimension must be non-negative.");
+        if (index < 0)
+            throw new ArgumentOutOfRangeException(nameof(index), "Combinatorial index must be non-negative.");
+
         int k = dimension + 1;
         var verts = new int[k];
-        int remaining = index;
+        long remaining = index;
         for (int i = k - 1; i >= 0; i--)
         {
-            verts[i] = i;
-            while (Binomial(verts[i] + 1, i + 1) <= remaining)
-                verts[i]++;
-            remaining -= Binomial(verts[i], i + 1);
+            int r = i + 1;
+            int lo = i;
+            int hi = i + 1;
+            while (hi > 0 && BinomialAtMost(hi, r, remaining))
+            {
+                lo = hi;
+                hi = hi <= int.MaxValue / 2 ? hi * 2 : int.MaxValue;
+                if (lo == int.MaxValue)
+                    break;
+            }
+
+            while (lo < hi - 1)
+            {
+                int mid = lo + ((hi - lo) >> 1);
+                if (BinomialAtMost(mid, r, remaining))
+                    lo = mid;
+                else
+                    hi = mid;
+            }
+
+            if (lo < hi && BinomialAtMost(hi, r, remaining))
+                lo = hi;
+
+            verts[i] = lo;
+            remaining -= Binomial(lo, r);
         }
 
         return verts;
@@ -36,19 +71,48 @@ public static class CombinatorialIndex
     public static long PackKey(int dimension, ReadOnlySpan<int> verticesAscending) =>
         PackKey(dimension, Index(verticesAscending));
 
-    public static long PackKey(int dimension, int combinatorialIndex) =>
-        ((long)dimension << 32) | (uint)combinatorialIndex;
+    public static long PackKey(int dimension, long combinatorialIndex)
+    {
+        if ((uint)dimension > 127u)
+            throw new ArgumentOutOfRangeException(nameof(dimension), "Packed simplex dimension must be in [0, 127].");
+        if ((ulong)combinatorialIndex > (ulong)MaxPackedIndex)
+            throw new OverflowException($"Combinatorial index {combinatorialIndex} exceeds 56-bit packed key capacity.");
 
-    public static int Binomial(int n, int k)
+        return ((long)dimension << 56) | combinatorialIndex;
+    }
+
+    public static long Binomial(int n, int k)
     {
         if (k < 0 || n < k)
             return 0;
-        if (k == 0)
+        int m = Math.Min(k, n - k);
+        if (m == 0)
             return 1;
 
-        long result = 1;
-        for (int i = 0; i < k; i++)
+        Int128 result = 1;
+        for (int i = 0; i < m; i++)
             result = result * (n - i) / (i + 1);
-        return (int)result;
+
+        return checked((long)result);
+    }
+
+    private static bool BinomialAtMost(int n, int k, long bound)
+    {
+        if (k < 0 || n < k)
+            return 0 <= bound;
+        int m = Math.Min(k, n - k);
+        if (m == 0)
+            return 1 <= bound;
+
+        Int128 result = 1;
+        Int128 limit = bound;
+        for (int i = 0; i < m; i++)
+        {
+            result = result * (n - i) / (i + 1);
+            if (result > limit)
+                return false;
+        }
+
+        return true;
     }
 }
