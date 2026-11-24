@@ -25,7 +25,7 @@ Two bins of a 24-sample voiced block read `z₁ = a₁e^{iφ} + e₁` and `z₂ 
   `example_two_bin_lower` (the best two-reading error is `π/48`), `drift_obstruction` (with
   `Δ ≥ 2E` the two-bin minimax error is `E`), `drift_in_block` (time variation within the block).
 * Section 3, the targets: `teacher_sample_error`, `student_excess`, `slip_contrast`,
-  `slip_fraction`.
+  `slip_student`, `slip_fraction`.
 -/
 
 open Real
@@ -1021,10 +1021,10 @@ theorem student_excess {X U : Type*} [Fintype X] [Finite U] [DecidableEq U] (P :
         sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (hcm x) (P.positive x).le
     _ = b ^ 2 := by unfold expect; rw [← sum_mul, P.total, one_mul]
 
-/-- **A branch slip.** Equally likely `φ = 0, π`, zero offset, `U = x[0]`, `q = 36`: the slipped
-teacher's label `x_{φ+π}[36] = a₁ cos φ + a₂` against the clean `x_φ[36] = −a₁ cos φ + a₂`, a bias
-of magnitude `2a₁`; `U` separates the two phases, so the student learns the label itself and its
-excess risk is `4a₁²`. -/
+/-- **A branch slip, the samples.** Equally likely `φ = 0, π`, zero offset, `U = x[0]`, `q = 36`:
+the slipped teacher's label `x_{φ+π}[36] = a₁ cos φ + a₂` against the clean
+`x_φ[36] = −a₁ cos φ + a₂`, a bias of magnitude `2a₁`, and `U` separates the two phases. The
+student's excess risk is `slip_student`. -/
 theorem slip_contrast (a1 a2 : ℝ) (ha1 : 0 < a1) :
     let x : ℝ → ℕ → ℝ := fun φ n => synth a1 a2 (2 * π / 24) n φ 0
     (x 0 36 = -a1 + a2 ∧ x π 36 = a1 + a2) ∧
@@ -1069,6 +1069,98 @@ theorem slip_contrast (a1 a2 : ℝ) (ha1 : 0 < a1) :
   · rw [v1, v2, v3, v4]
     ring
 
+/-- A conditional mean on an injective code reads the value back. -/
+theorem conditionalMean_injective {X U : Type*} [Fintype X] [DecidableEq U] (P : Law X)
+    {f : X → U} (hf : Function.Injective f) (g : X → ℝ) (x : X) :
+    conditionalMean P f g (f x) = g x := by
+  have hx := P.positive x
+  have e : ∀ h : X → ℝ, (∑ y, if f y = f x then P.mass y * h y else 0) = P.mass x * h x := by
+    intro h
+    rw [sum_eq_single x]
+    · simp
+    · intro y _ hy
+      rw [if_neg fun h' => hy (hf h')]
+    · intro h'
+      exact absurd (mem_univ x) h'
+  unfold conditionalMean codeMass fiberSum
+  rw [e, e]
+  field_simp
+
+/-- The two phases of the slip contrast. -/
+def phaseOf (b : Bool) : ℝ := if b then π else 0
+
+/-- The two phases, equally likely. -/
+def twoPhase : Law Bool where
+  mass _ := 1 / 2
+  positive _ := by norm_num
+  total := by norm_num [Fintype.sum_bool]
+
+/-- The clean block of the slip contrast. -/
+def slipBlock (a1 a2 φ : ℝ) (n : ℕ) : ℝ := synth a1 a2 (2 * π / 24) n φ 0
+
+/-- The student's input `U = x[0]`, as a code onto its range. -/
+def slipInput (a1 a2 : ℝ) (b : Bool) : Set.range (fun b => slipBlock a1 a2 (phaseOf b) 0) :=
+  ⟨_, b, rfl⟩
+
+open Classical in
+/-- **A branch slip, the student.** On the two-phase population, the student sees `U = x[0]` and
+learns the slipped label `T = x_{φ+π}[36]`; the clean target is `Y = x_φ[36]`. Through
+`student_excess` its excess squared risk is `E[(E[T − Y | U])²] = 4a₁²`, attaining the bound `b²`
+with `b = 2a₁`. -/
+theorem slip_student (a1 a2 : ℝ) (ha1 : 0 < a1) :
+    expect twoPhase (fun b => (slipBlock a1 a2 (phaseOf b) 36 -
+        conditionalMean twoPhase (slipInput a1 a2)
+          (fun b => slipBlock a1 a2 (phaseOf b + π) 36) (slipInput a1 a2 b)) ^ 2) -
+      expect twoPhase (fun b => (slipBlock a1 a2 (phaseOf b) 36 -
+        conditionalMean twoPhase (slipInput a1 a2)
+          (fun b => slipBlock a1 a2 (phaseOf b) 36) (slipInput a1 a2 b)) ^ 2) = 4 * a1 ^ 2 ∧
+    ∀ b, |slipBlock a1 a2 (phaseOf b + π) 36 - slipBlock a1 a2 (phaseOf b) 36| = 2 * a1 := by
+  obtain ⟨⟨v1, v2⟩, ⟨v3, v4⟩, hsep, -⟩ := slip_contrast a1 a2 ha1
+  have hT : ∀ b, slipBlock a1 a2 (phaseOf b + π) 36 - slipBlock a1 a2 (phaseOf b) 36 =
+      if b then -(2 * a1) else 2 * a1 := by
+    intro b
+    cases b
+    · simp only [phaseOf, Bool.false_eq_true, if_false]
+      rw [show slipBlock a1 a2 (0 + π) 36 = a1 + a2 from v3,
+        show slipBlock a1 a2 0 36 = -a1 + a2 from v1]
+      ring
+    · simp only [phaseOf, if_true]
+      rw [show slipBlock a1 a2 (π + π) 36 = -a1 + a2 from v4,
+        show slipBlock a1 a2 π 36 = a1 + a2 from v2]
+      ring
+  have hgap : ∀ b, |slipBlock a1 a2 (phaseOf b + π) 36 - slipBlock a1 a2 (phaseOf b) 36| =
+      2 * a1 := by
+    intro b
+    rw [hT b]
+    split_ifs
+    · rw [abs_neg, abs_of_pos (by linarith)]
+    · rw [abs_of_pos (by linarith)]
+  have hinj : Function.Injective (slipInput a1 a2) := by
+    intro b b' h
+    have hv : slipBlock a1 a2 (phaseOf b) 0 = slipBlock a1 a2 (phaseOf b') 0 :=
+      congrArg Subtype.val h
+    have hs : slipBlock a1 a2 0 0 ≠ slipBlock a1 a2 π 0 := hsep
+    cases b <;> cases b'
+    · rfl
+    · simp only [phaseOf, Bool.false_eq_true, if_false, if_true] at hv
+      exact absurd hv hs
+    · simp only [phaseOf, Bool.false_eq_true, if_false, if_true] at hv
+      exact absurd hv.symm hs
+    · rfl
+  have hsurj : Function.Surjective (slipInput a1 a2) := by
+    rintro ⟨_, b, rfl⟩
+    exact ⟨b, rfl⟩
+  have hst := student_excess twoPhase (slipInput a1 a2) hsurj
+    (fun b => slipBlock a1 a2 (phaseOf b + π) 36) (fun b => slipBlock a1 a2 (phaseOf b) 36)
+    (b := 2 * a1) (fun b => (hgap b).le)
+  refine ⟨?_, hgap⟩
+  rw [hst.1]
+  simp only [conditionalMean_injective twoPhase hinj]
+  unfold expect
+  rw [Fintype.sum_bool]
+  simp only [twoPhase, hT, if_true, Bool.false_eq_true, if_false]
+  ring
+
 /-- **The slip leaves the power fraction unchanged.** Shifting the phase by `π` flips the
 fundamental's sign and leaves the second harmonic, so each component's power, and the fraction
 carried by the fundamental, is unchanged. -/
@@ -1107,6 +1199,8 @@ theorem slip_fraction (a1 a2 ω φ : ℝ) (n : ℕ) :
 #print axioms teacher_sample_error
 #print axioms student_excess
 #print axioms slip_contrast
+#print axioms conditionalMean_injective
+#print axioms slip_student
 #print axioms slip_fraction
 
 end

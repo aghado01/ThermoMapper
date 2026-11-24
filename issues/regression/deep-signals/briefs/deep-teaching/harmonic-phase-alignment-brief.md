@@ -106,7 +106,7 @@ The optional drift within the block is also proved. No drafting constant was fal
 
 The TimeFrequency barrel imports it.
 
-**Checks.** All 27 results print `[propext, Classical.choice, Quot.sound]`. The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`.
+**Checks.** All 29 results print `[propext, Classical.choice, Quot.sound]`. The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`.
 
 ### Changes from the posed form
 - **Circular distance.** `cdist s t` is the norm of `s − t` in `ℝ/2πℤ` (`AddCircle (2π)`), the shortest circular distance in radians.
@@ -147,9 +147,14 @@ The TimeFrequency barrel imports it.
 - **Section 3, the targets.**
   - `teacher_sample_error`: a phase estimate within `r`, synthesized at `q` with zero offset, errs against the clean `x[q]` by at most `(a₁ + 2a₂)r + a₂Δ`.
   - `student_excess`: on a finite population, the student trained on `T` has excess squared risk exactly `E[(E[T − Y | U])²]`, which is at most `b²` when `|T − Y| ≤ b`.
-  - `slip_contrast`: take `φ ∈ {0, π}`, `U = x[0]` and `q = 36`.
+  - `slip_contrast` (the samples): take `φ ∈ {0, π}`, `U = x[0]` and `q = 36`.
     - The clean label is `x[36] = −a₁ cos φ + a₂`, and the slipped teacher gives `a₁ cos φ + a₂`, a bias of magnitude `2a₁`.
-    - `U` separates the two phases (`x[0] = ±a₁ + a₂`), so the student learns each label itself, and its excess risk is the mean squared bias `4a₁²`.
+    - `U` separates the two phases: `x[0] = a₁ + a₂` at `φ = 0` and `−a₁ + a₂` at `φ = π`.
+  - `slip_student` (the student; amended after review, the instance of `student_excess`):
+    - The population is the two phases, equally likely (`twoPhase`), with `U = x[0]` as an injective code onto its range (`slipInput`).
+    - On an injective code a conditional mean reads the value back (`conditionalMean_injective`), so `E[T − Y | U] = T − Y`.
+    - Through `student_excess`, the student trained on the slipped label `T = x_{φ+π}[36]` has excess squared risk against `Y = x_φ[36]` of exactly `E[(T − Y)²] = 4a₁²`.
+    - `|T − Y| = 2a₁` on both phases, so the bound `b²` with `b = 2a₁` is attained.
   - `slip_fraction`: the slip flips the fundamental's sign and leaves the second harmonic. Each component's power, and so the fraction of clean power the fundamental carries, is unchanged. The phase slip matters to the signed-sample target and not to the power-fraction target.
 - **Trivial cases.**
   - At `d = 0` the bound is `B + ρᵏ·0 = B`.
@@ -188,3 +193,4 @@ The TimeFrequency barrel imports it.
 **Targets.**
 - For the label error, use `|cos x − cos y| ≤ |x − y|` on representatives within `r`. The second harmonic doubles the phase error and adds the offset.
 - The projection identity writes the student's excess as `E[(E[Y|U] − E[T|U])²]`. A conditional mean of a function bounded by `b` is bounded by `b`.
+- In the slip contrast the code `U = x[0]` is injective, since the two phases give `±a₁ + a₂`. Each fiber holds one record, so the conditional bias is the bias itself, `±2a₁`, and its mean square `4a₁²` equals `b²`.
