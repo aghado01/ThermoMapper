@@ -1,6 +1,6 @@
 # Manual SPC sweep refinement with BARS
 
-5A implemented, 2026-11-24. This brief expands [slice 5 of the SPC and Archivory plan](../spc/sweep-analysis-and-archival-brief.md#implementation-sequence). The deliverable is a manual experiment that can span processes. Acquire an initial temperature grid, fit a named response with BARS, inspect the curve and measured partitions, choose the next measurements, and fit again to the accumulated observations. Every fit should reopen against the evidence that produced it. The operator decides when to stop. Subdivision and append in 5B and 5C are proposed. [Original workflow](discussions/sol-bars-workflow-notes.md) · [Thermal profile refinement design](thermal-profile-refinement-design.md)
+5A fitting and 5B grid preview are implemented. This brief expands [slice 5 of the SPC and Archivory plan](../spc/sweep-analysis-and-archival-brief.md#implementation-sequence). The deliverable is a manual experiment that can span processes. Acquire an initial temperature grid, fit a named response with BARS, inspect the curve and measured partitions, choose the next measurements, and fit again to the accumulated observations. Every fit should reopen against the evidence that produced it. The operator decides when to stop. Acquiring a previewed refinement and refitting its new revision belong to 5C. [Original workflow](discussions/sol-bars-workflow-notes.md) · [Thermal profile refinement design](thermal-profile-refinement-design.md)
 
 ## 5A. Fit one archived revision
 
@@ -106,6 +106,30 @@ The named series and cuts come from the acquisition preset or an `--analysis` re
 ### Doc changes owed
 
 Add the survey, named fit and posterior replay example to the SPC command guide. Describe the independent posterior archive in the BARS regression guide, including the distinction between the conditional-mean fit on its original mesh and evaluations of retained coefficient draws.
+
+## 5B grid preview
+
+`spc-grid` previews physical survey temperatures before dispatch. It accepts an SPC preset, an explicit physical window, or a saved survey. `auto:25` and `span:25` retain the bracket estimator and select 25 temperatures. For an irregular list, set `grid_coordinate` in its acquisition preset or pass `spc --grid-coordinate log`. An older explicit list can declare the coordinate in its preview with `--coordinate log`. The receipt records that declaration, the original and active bounds, endpoint coverage, measured replica IDs, proposed physical temperatures, and the requested replica count per new temperature. A revision-backed preview also identifies the revision by its digest. [Grid planner](../../src/clustering/graphical/spc/runtime/scheduling/SurveyGridPlanner.cs) · [Command](../../src/user-repl/commands/SpcGridCommand.cs)
+
+```text
+UserRepl spc-grid --config presets/spc/bwd1997-iris-profile.json --temperatures auto:25
+UserRepl spc-grid --window 1e-12,2.86 --coordinate log --max-gap-fraction 0.05
+UserRepl spc-grid --run-dir artifacts/iris-remeasurement/wide/iris/20261124T175746.890Z --revision 1 --bisect
+```
+
+To subdivide selected gaps, repeat `--gap left,right,k` using two adjacent measured temperatures and the desired interval count. `--window` changes the active bounds for this plan. `--no-endpoints` suppresses automatic endpoint proposals. `--output <new.json>` writes the receipt to a new file. An interval whose interior points collapse in sampler precision appears in `subdivisions` with `complete: false`.
+
+### 5B qualification on Iris
+
+The 451-temperature archive reused both historical endpoint doubles and all four replica IDs at each temperature. It proposed 450 interior points. Repeating the command in a fresh process produced a byte-identical receipt. Reading the original native checkpoints gave the same measured grid and proposals. Reading revision 2, which also contains equilibrium measurements, gave the same survey gaps. On the wide 721-temperature archive, bisection proposed 720 interior points and kept the measured hot endpoint at `2.860000000000013`. Both archives retained their original revision digests. A partial copy containing one interior checkpoint reported both endpoint coverages as unknown. [Qualification measurements](../../artifacts/spc-grid-5b/qualification.json) · [451-point preview](../../artifacts/spc-grid-5b/iris-451.json) · [721-point preview](../../artifacts/spc-grid-5b/iris-721.json)
+
+For the initial-grid check, the Iris preset with `auto:9` supplied the graph and window. A separate survey used two replicas per temperature, five burn-in cycles and twelve measured cycles. All nine dispatched temperatures, the graph digest and the stored grid definition matched the initial preview exactly. Reopening revision 1 proposed eight midpoints. The 5% gap rule on an empty log window from `1e-12` to `2.86` proposed 21 temperatures. These counts qualify scheduling and carry no inference about the number of temperatures sufficient for a BARS fit. [Initial preview](../../artifacts/spc-grid-5b/preset-auto-nine.json) · [Measured survey preview](../../artifacts/spc-grid-5b/fresh-bisect.json) · [Planner tests](../../tests/VizCore.Tests/SurveyGridPlannerTests.cs)
+
+The 25 targeted scheduling and thermal-fit tests passed. Across SPC/VizCore, 733 tests passed with the three saved-Iris checks enabled. The two existing Möbius fixture tests were skipped. [Targeted test results](../../artifacts/spc-grid-5b/targeted.trx) · [Full test results](../../artifacts/spc-grid-5b/viz.trx)
+
+### Doc changes owed
+
+Add `spc-grid`, the `auto:count` and `span:count` forms, and the measured-versus-proposed fields of the preview receipt to the SPC command guide.
 
 ## Experiments enabled by the manual workflow
 
