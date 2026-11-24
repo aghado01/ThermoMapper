@@ -21,5 +21,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\projects\Archivory\Archivory.csproj" />
+    <ProjectReference Include="..\..\projects\Archivory.Jso\Archivory.Jso.csproj" />
   </ItemGroup>
 </Project>

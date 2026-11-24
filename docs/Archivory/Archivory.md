@@ -101,6 +101,12 @@ The protocol guarantees atomic *replacement*, not durability. It calls `Flush()`
 
 JSONL records are written one per line, and each line ends in a single `\n` on every operating system. The document and bulk-record file writers go through the atomic protocol.
 
+`JsonArtifactReader.ReadRecords<T>(path)` streams one typed value at a time. Pass the
+writer's serializer options or type-info resolver to the reader for the same DTO
+contract. The stream overload takes a source name for diagnostics and leaves the stream
+open. Both overloads accept LF, CRLF and a final record without a newline. Invalid
+UTF-8 and malformed JSON identify the source and one-based physical line.
+
 Everything else is inherited from System.Text.Json:
 
 - enums serialize as numbers;

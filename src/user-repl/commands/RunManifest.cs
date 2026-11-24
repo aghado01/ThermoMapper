@@ -48,7 +48,7 @@ public sealed record RunManifest(
     {
         string path = PathFor(runDirectory);
         Directory.CreateDirectory(runDirectory);
-        File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
+        new JsonArtifactWriter(JsonOptions).WriteDocumentToFile(this, path);
     }
 
     public static RunManifest ReadFrom(string runDirectory)
