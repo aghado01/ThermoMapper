@@ -32,6 +32,8 @@ import Enthymemata.ReversibleJump.CountSchedule
 import Enthymemata.ReversibleJump.MovePairs
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
+import Enthymemata.Spline.Enumeration
 import Enthymemata.Spline.PiecewisePoly
+import Enthymemata.Spline.ZeroCount
 import Enthymemata.Stability
 import Enthymemata.TimeFrequency

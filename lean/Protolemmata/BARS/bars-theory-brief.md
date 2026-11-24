@@ -98,13 +98,13 @@ NEW. A feature defined by zeros of the j-th derivative needs that derivative con
 | MP-1 | `local_max_is_critical`: a local maximiser of a polynomial is a derivative root, with no interval hypothesis | PROVED |
 | | `finite_local_max` | PROVED |
 | O1 | `argmax_in_closed_form_set`: a maximiser on a closed span is an end or a derivative root; no non-constant hypothesis | PROVED, with `argmaxCandidates_finite` |
-| O2.1 | The candidate set (ends, breaks, per-span interior derivative roots) is finite when no span is flat | OBLIGATION |
-| O2.2 | Every local maximum of a continuous curve lies in it | OBLIGATION |
-| O2.3 | Between consecutive candidates the curve is strictly monotone | OBLIGATION. `strictMonoOn_of_deriv_pos`, `strictAntiOn_of_deriv_neg` |
-| O2.4 | An interior candidate is a strict local maximum exactly when it exceeds both neighbours | OBLIGATION |
-| O2.5 | The enumeration agrees with `CriticalPoints`, under a stated numerical contract | OBLIGATION |
-| B1.6 | A span of degree p has at most p − 1 interior critical points and p − 2 inflections | NEW. A nonzero polynomial has at most as many roots as its degree |
-| B1.7 | The same five results hold for f′ and f″, with A2 supplying the carrier | NEW, by instantiation |
+| O2.1 | The candidate set (ends, breaks, per-span interior derivative roots) is finite when no span is flat | PROVED (S53): `candidates_finite`; a flat span is an interval zero of D₊f, counted by `zeroCount` (Schumaker, Def 4.46) |
+| O2.2 | Every local maximum of a continuous curve lies in it | PROVED (S53): `isLocalMax_mem_candidates`, without continuity |
+| O2.3 | Between consecutive candidates the curve is strictly monotone | PROVED (S53): `strictMonoOn_or_strictAntiOn_between` |
+| O2.4 | An interior candidate is a strict local maximum exactly when it exceeds both neighbours | PROVED (S53): `isStrictLocalMax_iff_neighbours` |
+| O2.5 | The enumeration agrees with `CriticalPoints`, under a stated numerical contract | PROVED (S53) for the contract: `strictMono_of_close`, `closeContract_affine`; the code's tolerances are not yet scale-relative |
+| B1.6 | A span of degree p has at most p − 1 interior critical points and p − 2 inflections | PROVED (S53): `card_critical_le`, `card_inflection_le`; globally, Schumaker's Theorem 4.53 as a premise gives k + 2 for a cubic with k simple knots (`cubic_critical_ncard_le`) |
+| B1.7 | The same five results hold for f′ and f″, with A2 supplying the carrier | PROVED (S53) by instantiation: `steepest_mem_candidates`, `strictMonoOn_or_strictAntiOn_derivCurve`, `inflection_root` |
 
 A flat span is a stated degeneracy with its own result, as O2 says.
 
