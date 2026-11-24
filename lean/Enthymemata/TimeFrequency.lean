@@ -40,5 +40,6 @@ import Enthymemata.TimeFrequency.AlarmFromScores
 import Enthymemata.TimeFrequency.SpeakerGeometry
 import Enthymemata.TimeFrequency.HarmonicPhase
 import Enthymemata.TimeFrequency.LogPowerUpdate
+import Enthymemata.TimeFrequency.PowerReadingInformation
 
 /-! Phaseless audio recovery statements. -/

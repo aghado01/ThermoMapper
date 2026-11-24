@@ -18,3 +18,89 @@
 **Suggested module.** `lean/Enthymemata/TimeFrequency/PowerReadingInformation.lean`.
 
 **For a later brief.** Averaging k readings before the logarithm: the sum is a gamma of shape k·M and the variance becomes ψ′(k·M), below 1 dB² for the two-estimate distance first at 39 frames. Averaging in a compressed domain y^λ, whose efficiency is λ²/(Γ(1 + 2λ)/Γ(1 + λ)² − 1): 0.95 at λ = 0.6 and 0.82 at λ = 0.3.
+
+## Report (Lean chip, 2026-11-24)
+
+Parts 1 and 2 are proved without `sorry` for every channel count `M > 0`, not only at `M = 1`. Strictness `Var(log G) > 1/M` is also proved directly, for every `M`. Part 3, the reach item, does not close. It is returned as an exact reduction that is itself proved; the reduction is not the one the brief named (details below).
+
+**Module.** `lean/Enthymemata/TimeFrequency/PowerReadingInformation.lean`, namespace `TimeFrequency.PowerReadingInformation`. It imports only scoped Mathlib modules: the exponential and gamma distributions, the complex Gamma derivative, the real-from-complex derivative, and `Γ′` at the positive integers. The TimeFrequency barrel imports it.
+
+**Checks.** All 20 results print `[propext, Classical.choice, Quot.sound]`. The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`. Meta-CI as a whole reports FAIL on this tree, but only because of import-closure violations in other sessions' untracked `Enthymemata/BARS/` and `Enthymemata/ReversibleJump/` modules, which this slice does not touch.
+
+**What Mathlib holds, and the route taken.**
+- **Present in Mathlib:**
+  - the gamma law as a probability measure: `gammaMeasure`, `isProbabilityMeasure_gammaMeasure`, and its distribution function;
+  - the unit exponential as `expMeasure 1 = gammaMeasure 1 1`, true by definition;
+  - `Real.Gamma_eq_integral`, `Real.GammaIntegral_convergent`, `Real.Gamma_add_one`;
+  - `Γ′` as an integral, but only for the complex Gamma integral (`Complex.hasDerivAt_GammaIntegral`);
+  - `Real.hasDerivAt_Gamma_one` (`Γ′(1) = −γ`), `Real.hasDerivAt_Gamma_nat`, the complex `digamma` with `digamma_one`, and `ζ(2) = π²/6` (`hasSum_zeta_two`).
+- **Absent:** the gamma law's moments, a real `Γ′` integral, the trigamma function, and `Γ″`.
+- **The route.**
+  - Expectations are taken against `gammaMeasure M 1` through its density (`integral_gammaLaw`, `integrable_gammaLaw`).
+  - Moments come from `Gamma_eq_integral`.
+  - The real `Γ′` integral is transferred from the complex one (`hasDerivAt_Gamma_integral`).
+  - `Γ′(M + 1) = Γ(M) + MΓ′(M)` comes from differentiating `Γ(s + 1) = sΓ(s)` (`deriv_Gamma_succ`).
+
+### Changes from the posed form
+- **The space.** It is `(ℝ, gammaLaw M)` with `G` the identity. `gammaLaw_one` identifies `gammaLaw 1` with Mathlib's unit exponential.
+- **Part 2 is general.** It holds at every `M > 0`, with `E[log G] = ψ(M) = Γ′(M)/Γ(M)`. The posed `M = 1` values are the instance `unit_moments`.
+- **Part 3, the reduction.**
+  - It is not the brief's named integral. The proved reduction is: at `M = 1`, `Var(log G) = ∫₀^∞ e^{−x} log² x dx − γ²`. So `Var(log G) = π²/6` holds exactly when `∫₀^∞ e^{−x} log² x dx = γ² + π²/6`, which is `Γ″(1) = γ² + π²/6`, or `ψ′(1) = ζ(2)`.
+  - The brief's route is not formalized. It runs: two independent exponentials, then the ratio density `1/(1 + r)²`, then the series on `(0, 1)`.
+  - The `62.05 dB²` reading follows from `Var(log G) = π²/6` and is not formalized either.
+
+### Results
+- **Part 1.**
+  - `score_at_truth`: for the reading `T = vx`, at `ρ = log v`, the derivative of `ℓ(r) = −Mr − T e^{−r}` is `x − M`, and the derivative of the score is `−x`.
+  - `score_mean`: `E[G − M] = 0`.
+  - `score_var`: `E[(G − M)²] = M`.
+  - `curvature_mean`: `E[T e^{−ρ}] = M`, for every `v > 0`.
+  - Since `T e^{−ρ} = G` exactly (`reading_at_truth`), none of the three depends on `v`, and one reading carries information `M` about `ρ`.
+- **Part 2.**
+  - `log_estimate_unbiased`: `E[log T − E log G] = log v`.
+  - `log_estimate_var`: its mean squared error is `Var(log G)`, free of `v`.
+  - `mean_log`, `mean_mul_log`: `E[log G] = Γ′(M)/Γ(M)` and `E[G log G] = Γ′(M + 1)/Γ(M)`.
+  - `log_cov`, `log_cov_centred`: `E[G log G] − M·E[log G] = 1`, and in centred form `Cov(log G, G) = 1`.
+  - `log_var_excess`: `Var(log G) − 1/M = E[(log G − ψ(M) − (G − M)/M)²]`.
+  - `log_var_gt`: `Var(log G) > 1/M`.
+  - `unit_moments`: at `M = 1`, `E[log G] = Γ′(1) = −γ` and `E[G log G] = Γ′(2) = 1 − γ`.
+  - `unit_log_var_gt`: at `M = 1`, `Var(log G) > 1`.
+- **Part 3.** `unit_log_var_reduction` is the reduction described above.
+- **Satisfiability.** The only hypothesis is `M > 0`, met by `M = 1`, the unit exponential. Every statement is about an actual random `G` on a probability space.
+- **Trivial case.** At `M = 1` the efficiency bound reads `Var(log G) > 1 = 1/Var(G)`. The coordinator's numerical value `π²/6 ≈ 1.645` agrees with it.
+
+### Methods
+
+**Expectations.**
+- The gamma law is `volume.withDensity(gammaPDF M 1)`. So `E[g(G)] = ∫ pdf·g`.
+- The density vanishes on `x < 0`, so the integral is over `[0, ∞)`, which has the same integral as `(0, ∞)`.
+- There the density is `x^{M−1}e^{−x}/Γ(M)`, so `E[g(G)] = Γ(M)⁻¹∫₀^∞ x^{M−1}e^{−x}g(x) dx`.
+- Integrability transfers the same way: integrability of the weighted function on `(0, ∞)` gives integrability under the law.
+- With `x^{M−1}·x^k = x^{(M+k)−1}`, the moments are `E[Gᵏ] = Γ(M + k)/Γ(M)`. So `E[G] = M` and `E[G²] = M(M + 1)`.
+
+**Score.**
+- `T e^{−log v} = vG/v = G`, so the score is `G − M` and the curvature is `G`.
+- Then `E[(G − M)²] = Γ(M + 2)/Γ(M) − 2M² + M² = M`.
+
+**Integrability of the logarithms.** For `x > 0` and `ε > 0`, `|log x| ≤ (x^ε + x^{−ε})/ε`. This comes from `log y ≤ y^ε/ε`, applied to `x` when `x ≥ 1` and to `1/x` when `x < 1`. So:
+- `x^{M−1}e^{−x}|log x|` is dominated by two gamma integrands of shapes `M ± ε`, with `ε = M/2`;
+- `log² x` is dominated by shapes `M ± 2ε`, with `ε = M/4`, using `(a + b)² ≤ 2a² + 2b²`;
+- `G log G` is the shape `M + 1` case.
+
+**`Γ′` as an integral.**
+- For real `s > 0`, take the real part of the complex derivative of the Gamma integral at `↑s`.
+- `Re Γ(↑x) = Γ(x)` near `s`, and the complex integrand is the real one cast to `ℂ` (`(↑t)^{↑s−1} = ↑(t^{s−1})` for `t ≥ 0`).
+- So `Γ′(s) = ∫₀^∞ x^{s−1}e^{−x} log x dx`.
+- `Γ(s + 1) = sΓ(s)` on a neighbourhood of `M > 0`. Differentiating both sides gives `Γ′(M + 1) = Γ(M) + MΓ′(M)`.
+
+**Covariance.** `E[G log G] − M·E[log G] = (Γ(M) + MΓ′(M))/Γ(M) − MΓ′(M)/Γ(M) = 1`. Equivalently it is an integration by parts against `d(x^M e^{−x}) = −(x − M)x^{M−1}e^{−x} dx`.
+
+**The bound.**
+- Expand `E[(a − b/M)²]`, with `a = log G − ψ` and `b = G − M`. It is `Var(log G) − (2/M)·Cov + Var(G)/M² = Var(log G) − 1/M`.
+- So the excess is a mean square, and `Var(log G) ≥ 1/M`. This is the Cauchy–Schwarz step written out.
+- **Strictness.**
+  - On `(0, e^{ψ−1})`, `log x < ψ − 1` and `(x − M)/M > −1`, so `a − b/M < −x/M < 0`.
+  - The square is therefore positive on an interval to which the law gives positive mass, since the density is positive there.
+  - Hence the mean square is positive.
+
+**One channel.** `Γ(1) = 1`, `Γ′(1) = −γ`, and `Γ′(2) = Γ(1) + Γ′(1) = 1 − γ`. Then `Var(log G) = E[log² G] − γ² = ∫₀^∞ e^{−x} log² x dx − γ²`.
