@@ -147,3 +147,62 @@ The TimeFrequency barrel imports it.
 - For laws `P, Q`, `p(1 − m²) = 2PQ/(P + Q) ≤ √(PQ)` by the inequality of arithmetic and geometric means.
 - `Σ_{xⁿ} ∏ √(P(xᵢ)Q(xᵢ)) = ρⁿ`, since a sum of products over sequences is the power of the one-draw sum.
 - Equality holds on each sequence exactly when either the two products agree or one of them vanishes. A draw that is shared or revealing makes every sequence one of these.
+
+## Report: the listening bound on the model (Lean chip, 2026-11-24)
+
+This join was returned in the review of ae972bf1 and 20fe0ed8: `listening_bound` was an inequality on a bare sum over sequences, and nothing tied it to a `SourceModel`. The join is now proved without `sorry`, and every posed statement holds as posed. The sharp example is also stated on a model, on the support of its one-draw laws.
+
+**Module.** `lean/Enthymemata/TimeFrequency/SpeakerGeometry.lean`, new section "The `n`-draw two-source model". It adds no imports.
+
+**Checks.** The module has 50 results, all printing `[propext, Classical.choice, Quot.sound]`. The 13 new ones are:
+- `drawModel_joint_true`, `drawModel_joint_false`, `drawModel_evidence`, `drawModel_listening`;
+- `coin_overlap`, `coin_listening`, `revealResponse_linear`, `coin_listening_witness`;
+- `supportModel_joint_true`, `supportModel_joint_false`, `supportModel_evidence`, `levelModel_gap`, `levelModel_witness`.
+
+The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`.
+
+### Changes from the posed form
+- The posed statements are unchanged. `drawModel P Q n : SourceModel (Fin n → Y)` takes `ref(ys) = (∏P + ∏Q)/2` and `post(ys) = (∏P − ∏Q)/(∏P + ∏Q)`.
+- `listening_example` is left as it is, because its one-draw laws have zero masses and so are not `Law`s.
+- The sharp example also gets a model, which is new. `supportModel` builds the `n`-draw model on `Support P Q n`, the subtype of sequences with positive probability. It takes nonnegative one-draw laws that sum to one. `levelModel` is this construction on the three-level laws.
+
+### Results
+- **The model.**
+  - `drawModel`: the reference mass is positive and totals `(1 + 1)/2 = 1`, the posterior lies in `[−1, 1]`, and `E[post] = Σ(Pⁿ − Qⁿ)/2 = 0`.
+  - `drawModel_joint_true`, `drawModel_joint_false`: `joint (drawModel P Q n) true ys = ∏ᵢ P(yᵢ)/2` and `joint … false ys = ∏ᵢ Q(yᵢ)/2`. The object is therefore the balanced source followed by `n` i.i.d. draws from that source's one-draw law.
+  - `drawModel_evidence`: `E_ref[1 − post²] = Σ_ys harm(∏P, ∏Q)`, the sum that `listening_bound` bounds.
+- **The bound.**
+  - `drawModel_listening`: for every linear response `R` on `Fin n → Y`, `risk(bayes) − oracleRisk ≤ A·(Σ_y √(P(y)Q(y)))ⁿ`.
+  - `coin_overlap`, `coin_listening`: take `Y = Bool`, `P = (9/10, 1/10)` and `Q = (1/10, 9/10)`. Then `ρ = 2√(9/100) = 3/5`, so the gap is at most `A·(3/5)ⁿ`.
+  - `revealResponse_linear`, `coin_listening_witness`: the response that reports the source (`T = S`, so `μ = 0` and `a = 1`), in one context (`A = 1`), has gap at most `(3/5)ⁿ`. So the hypothesis set is satisfiable with strictly positive laws.
+- **The support model.**
+  - `supportModel_joint_true`, `supportModel_joint_false`, `supportModel_evidence` give the same three identities on `Support P Q n`.
+  - The evidence over the support equals the full sum over sequences, since `harm` vanishes off the support.
+  - `levelModel_gap`: on the three-level laws of `listening_example` (the shared level is shared, the outer levels reveal), every linear response has gap exactly `A·2⁻ⁿ`.
+  - `levelModel_witness`: the response that reports the source gives exactly `2⁻ⁿ`.
+- **Sharpness with positive laws.**
+  - With strictly positive one-draw laws, no draw can reveal. So `listening_sharp`'s condition (every value shared or revealing) forces `P = Q`, where `ρ = 1` and the bound is the trivial `A`.
+  - Equality at a rate below one therefore needs zero masses, which is why the sharp case sits on the support model.
+  - It is not proved that the bound is strict for positive `P ≠ Q`.
+- **Trivial cases.**
+  - At `n = 0` the one empty sequence has `ref = 1` and `post = 0`. The gap is `A = A·ρ⁰`.
+  - At `P = Q`, `post ≡ 0` and `ρ = Σ P = 1`, so the gap and the bound are both `A`.
+
+### Methods
+
+**Sequence masses.** `Σ_ys ∏ᵢ P(yᵢ) = (Σ_y P(y))ⁿ = 1`, by expanding the power over `piFinset`. This gives the mixture's total and `E[post] = (1 − 1)/2`.
+
+**Mixture algebra.** Take `p, q ≥ 0` with `p + q > 0`.
+- `(p + q)/2 · (1 ± (p − q)/(p + q))/2` equals `p/2` or `q/2`, which are the joint masses.
+- `|p − q| ≤ p + q` puts the posterior in `[−1, 1]`.
+- `(p + q)/2 · (1 − ((p − q)/(p + q))²) = 2pq/(p + q)`, the harmonic summand.
+
+**The bound on the model.**
+- `oracle_gap` writes the gap as `A·E[1 − m²]`.
+- The evidence identity turns this into `A·Σ harm`.
+- `listening_bound`, multiplied by `A ≥ 0`, finishes it.
+
+**The support.**
+- A sum over the subtype equals the sum over the corresponding filter of `univ` (`Finset.sum_subtype`).
+- The filter can be dropped when the summand vanishes off it (`sum_filter_of_ne`).
+- Each summand used here vanishes when `p + q = 0`: the mixture mass, `(p − q)/2` and `harm`. This is because nonnegative `p, q` with `p + q = 0` are both zero.

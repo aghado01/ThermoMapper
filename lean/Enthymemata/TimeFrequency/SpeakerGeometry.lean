@@ -26,6 +26,10 @@ with positive weights; the measured response `T` has a finite conditional law wi
 * `oracle_gap`, `listening_bound`, `listening_sharp`: the gap to an oracle told the speaker is
   `A·E[1 − m_X²]`, and with `n` independent draws `E[1 − m_X²] ≤ ρⁿ`, with equality when each
   draw is shared or revealing.
+* `drawModel`, `drawModel_joint_true`, `drawModel_evidence`, `drawModel_listening`: the `n`-draw
+  two-source model as a `SourceModel`, whose oracle gap is at most `A·ρⁿ`; `coin_listening` gives
+  `ρ = 3/5` for strictly positive laws, and `levelModel_gap` the exact `A·2⁻ⁿ` on the support of
+  one-draw laws with zero masses.
 -/
 
 open Finset hiding expect
@@ -1018,6 +1022,248 @@ theorem listening_example (n : ℕ) :
   rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   norm_num
 
+/-! ### The `n`-draw two-source model -/
+
+section Draws
+
+variable {Y : Type*} [Fintype Y]
+
+theorem prod_mass_pos (P : Law Y) {n : ℕ} (ys : Fin n → Y) : 0 < ∏ i, P.mass (ys i) :=
+  prod_pos fun i _ => P.positive (ys i)
+
+/-- The `n`-draw sequence probabilities sum to one. -/
+theorem prod_mass_total (P : Law Y) (n : ℕ) : ∑ ys : Fin n → Y, ∏ i, P.mass (ys i) = 1 := by
+  have h : (∑ y, P.mass y) ^ n = ∑ ys : Fin n → Y, ∏ i, P.mass (ys i) := by
+    rw [sum_pow', Fintype.piFinset_univ]
+  rw [← h, P.total, one_pow]
+
+theorem mix_post_mem {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : 0 < p + q) :
+    (p - q) / (p + q) ∈ Set.Icc (-1 : ℝ) 1 := by
+  constructor
+  · rw [le_div_iff₀ hpq]
+    linarith
+  · rw [div_le_iff₀ hpq]
+    linarith
+
+theorem mix_balanced {p q : ℝ} (hpq : 0 < p + q) :
+    (p + q) / 2 * ((p - q) / (p + q)) = (p - q) / 2 := by
+  field_simp
+
+theorem mix_joint_true {p q : ℝ} (hpq : 0 < p + q) :
+    (p + q) / 2 * (1 + sgn true * ((p - q) / (p + q))) / 2 = p / 2 := by
+  rw [sgn_true]
+  field_simp
+  ring
+
+theorem mix_joint_false {p q : ℝ} (hpq : 0 < p + q) :
+    (p + q) / 2 * (1 + sgn false * ((p - q) / (p + q))) / 2 = q / 2 := by
+  rw [sgn_false]
+  field_simp
+  ring
+
+/-- **The `n`-draw two-source model.** The source is balanced and, given the source, the `n` draws
+are independent with one-draw law `P` (source `+`) or `Q` (source `−`): the reference law is the
+mixture `(Pⁿ + Qⁿ)/2` and the posterior mean is `(Pⁿ − Qⁿ)/(Pⁿ + Qⁿ)`. -/
+def drawModel (P Q : Law Y) (n : ℕ) : SourceModel (Fin n → Y) where
+  ref :=
+    { mass := fun ys => (∏ i, P.mass (ys i) + ∏ i, Q.mass (ys i)) / 2
+      positive := fun ys => div_pos (add_pos (prod_mass_pos P ys) (prod_mass_pos Q ys)) two_pos
+      total := by
+        rw [← sum_div, sum_add_distrib, prod_mass_total, prod_mass_total]
+        norm_num }
+  post ys := (∏ i, P.mass (ys i) - ∏ i, Q.mass (ys i)) / (∏ i, P.mass (ys i) + ∏ i, Q.mass (ys i))
+  post_mem ys := mix_post_mem (prod_mass_pos P ys).le (prod_mass_pos Q ys).le
+    (add_pos (prod_mass_pos P ys) (prod_mass_pos Q ys))
+  balanced := by
+    simp only [expect]
+    rw [sum_congr rfl fun ys _ => mix_balanced (add_pos (prod_mass_pos P ys) (prod_mass_pos Q ys)),
+      ← sum_div, sum_sub_distrib, prod_mass_total, prod_mass_total]
+    norm_num
+
+/-- The joint law of `drawModel`: source `+` with `n` draws from `P`. -/
+theorem drawModel_joint_true (P Q : Law Y) (n : ℕ) (ys : Fin n → Y) :
+    joint (drawModel P Q n) true ys = (∏ i, P.mass (ys i)) / 2 :=
+  mix_joint_true (add_pos (prod_mass_pos P ys) (prod_mass_pos Q ys))
+
+/-- The joint law of `drawModel`: source `−` with `n` draws from `Q`. -/
+theorem drawModel_joint_false (P Q : Law Y) (n : ℕ) (ys : Fin n → Y) :
+    joint (drawModel P Q n) false ys = (∏ i, Q.mass (ys i)) / 2 :=
+  mix_joint_false (add_pos (prod_mass_pos P ys) (prod_mass_pos Q ys))
+
+/-- The reference-weighted `1 − m_X²` of the `n`-draw model is the sum of harmonic means. -/
+theorem drawModel_evidence (P Q : Law Y) (n : ℕ) :
+    expect (drawModel P Q n).ref (fun ys => 1 - (drawModel P Q n).post ys ^ 2) =
+      ∑ ys : Fin n → Y, harm (∏ i, P.mass (ys i)) (∏ i, Q.mass (ys i)) :=
+  sum_congr rfl fun ys _ => harm_eq (add_pos (prod_mass_pos P ys) (prod_mass_pos Q ys))
+
+/-- **The listening bound on the model.** For any linear response on the `n`-draw model, the gap
+of the full-snippet Bayes predictor to the oracle told the speaker is at most `A·ρⁿ`,
+`ρ = Σ_y √(P(y) Q(y))`. -/
+theorem drawModel_listening (P Q : Law Y) (n : ℕ) (W : Law V) (R : Response (Fin n → Y) V T)
+    {μ a : V → ℝ} (hR : R.Linear μ a) :
+    risk (drawModel P Q n) W R (bayes (drawModel P Q n) μ a) -
+        oracleRisk (drawModel P Q n) W R μ a ≤
+      contrast W a * (∑ y, Real.sqrt (P.mass y * Q.mass y)) ^ n := by
+  rw [oracle_gap _ W R hR, drawModel_evidence]
+  exact mul_le_mul_of_nonneg_left (listening_bound P.mass Q.mass (fun y => (P.positive y).le)
+    (fun y => (Q.positive y).le) n) (contrast_nonneg W a)
+
+/-- Source `+`'s coin: heads with probability `9/10`. -/
+def coinP : Law Bool where
+  mass b := if b then 9 / 10 else 1 / 10
+  positive b := by cases b <;> norm_num
+  total := by norm_num [Fintype.sum_bool]
+
+/-- Source `−`'s coin: heads with probability `1/10`. -/
+def coinQ : Law Bool where
+  mass b := if b then 1 / 10 else 9 / 10
+  positive b := by cases b <;> norm_num
+  total := by norm_num [Fintype.sum_bool]
+
+theorem coin_overlap : ∑ y, Real.sqrt (coinP.mass y * coinQ.mass y) = 3 / 5 := by
+  have h : Real.sqrt (9 / 100) = 3 / 10 := by
+    rw [show (9 / 100 : ℝ) = (3 / 10) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  simp only [Fintype.sum_bool, coinP, coinQ, if_true, Bool.false_eq_true, if_false]
+  norm_num [h]
+
+/-- **The coin instance.** With strictly positive one-draw laws `(9/10, 1/10)` and `(1/10, 9/10)`,
+`ρ = 3/5` and the gap to the oracle is at most `A·(3/5)ⁿ`. -/
+theorem coin_listening (n : ℕ) (W : Law V) (R : Response (Fin n → Bool) V T) {μ a : V → ℝ}
+    (hR : R.Linear μ a) :
+    risk (drawModel coinP coinQ n) W R (bayes (drawModel coinP coinQ n) μ a) -
+        oracleRisk (drawModel coinP coinQ n) W R μ a ≤ contrast W a * (3 / 5) ^ n := by
+  have h := drawModel_listening coinP coinQ n W R hR
+  rwa [coin_overlap] at h
+
+/-- A response that reports the source: `T = S`, with mean `0 + S·1`. -/
+def revealResponse (X' V' : Type*) : Response X' V' Bool where
+  mass s _ _ t := if t = s then 1 else 0
+  nonneg s _ _ t := by split_ifs <;> norm_num
+  total s _ _ := by cases s <;> simp
+  value := sgn
+
+/-- The one-point context law. -/
+def oneContext : Law Unit where
+  mass _ := 1
+  positive _ := one_pos
+  total := by simp
+
+theorem revealResponse_linear {X' V' : Type*} :
+    (revealResponse X' V').Linear (fun _ => 0) (fun _ => 1) := by
+  intro s x v
+  cases s <;> simp [revealResponse]
+
+/-- **A witness for the coin instance.** The response that reports the source, in one context. -/
+theorem coin_listening_witness (n : ℕ) :
+    risk (drawModel coinP coinQ n) oneContext (revealResponse (Fin n → Bool) Unit)
+        (bayes (drawModel coinP coinQ n) (fun _ => 0) (fun _ => 1)) -
+      oracleRisk (drawModel coinP coinQ n) oneContext (revealResponse (Fin n → Bool) Unit)
+        (fun _ => 0) (fun _ => 1) ≤ (3 / 5) ^ n := by
+  have h := coin_listening n oneContext (revealResponse (Fin n → Bool) Unit) revealResponse_linear
+  have hA : contrast oneContext (fun _ : Unit => (1 : ℝ)) = 1 := by simp [contrast, oneContext]
+  rwa [hA, one_mul] at h
+
+/-! #### One-draw laws with zero masses: the model on the support -/
+
+/-- The draw sequences that either voice can produce. -/
+abbrev Support (P Q : Y → ℝ) (n : ℕ) : Type _ :=
+  {ys : Fin n → Y // 0 < ∏ i, P (ys i) + ∏ i, Q (ys i)}
+
+theorem support_sum {P Q : Y → ℝ} (hP : ∀ y, 0 ≤ P y) (hQ : ∀ y, 0 ≤ Q y) {n : ℕ}
+    (f : (Fin n → Y) → ℝ) (hf : ∀ ys, ∏ i, P (ys i) + ∏ i, Q (ys i) = 0 → f ys = 0) :
+    ∑ ys : Support P Q n, f ys = ∑ ys, f ys := by
+  rw [← sum_subtype (univ.filter fun ys : Fin n → Y => 0 < ∏ i, P (ys i) + ∏ i, Q (ys i))
+    (fun ys => by simp) f, sum_filter_of_ne]
+  intro ys _ hne
+  by_contra hle
+  exact hne (hf ys (le_antisymm (not_lt.1 hle)
+    (add_nonneg (prod_nonneg fun i _ => hP _) (prod_nonneg fun i _ => hQ _))))
+
+theorem prod_total {P : Y → ℝ} (hP1 : ∑ y, P y = 1) (n : ℕ) :
+    ∑ ys : Fin n → Y, ∏ i, P (ys i) = 1 := by
+  have h : (∑ y, P y) ^ n = ∑ ys : Fin n → Y, ∏ i, P (ys i) := by
+    rw [sum_pow', Fintype.piFinset_univ]
+  rw [← h, hP1, one_pow]
+
+/-- **The `n`-draw model on the support.** For one-draw laws with zero masses, the two-source
+model lives on the sequences of positive probability. -/
+def supportModel (P Q : Y → ℝ) (hP : ∀ y, 0 ≤ P y) (hQ : ∀ y, 0 ≤ Q y) (hP1 : ∑ y, P y = 1)
+    (hQ1 : ∑ y, Q y = 1) (n : ℕ) : SourceModel (Support P Q n) where
+  ref :=
+    { mass := fun ys => (∏ i, P (ys.1 i) + ∏ i, Q (ys.1 i)) / 2
+      positive := fun ys => div_pos ys.2 two_pos
+      total := by
+        rw [support_sum hP hQ (fun ys => (∏ i, P (ys i) + ∏ i, Q (ys i)) / 2)
+          (fun ys h => by rw [h, zero_div]), ← sum_div, sum_add_distrib, prod_total hP1,
+          prod_total hQ1]
+        norm_num }
+  post ys := (∏ i, P (ys.1 i) - ∏ i, Q (ys.1 i)) / (∏ i, P (ys.1 i) + ∏ i, Q (ys.1 i))
+  post_mem ys := mix_post_mem (prod_nonneg fun i _ => hP _) (prod_nonneg fun i _ => hQ _) ys.2
+  balanced := by
+    simp only [expect]
+    rw [sum_congr rfl fun ys _ => mix_balanced ys.2,
+      support_sum hP hQ (fun ys => (∏ i, P (ys i) - ∏ i, Q (ys i)) / 2) (fun ys h => by
+        have hp : ∏ i, P (ys i) = 0 := le_antisymm (by
+          linarith [prod_nonneg fun i (_ : i ∈ univ) => hQ (ys i)])
+          (prod_nonneg fun i _ => hP _)
+        have hq : ∏ i, Q (ys i) = 0 := by linarith
+        rw [hp, hq]
+        norm_num),
+      ← sum_div, sum_sub_distrib, prod_total hP1, prod_total hQ1]
+    norm_num
+
+theorem supportModel_joint_true {P Q : Y → ℝ} (hP : ∀ y, 0 ≤ P y) (hQ : ∀ y, 0 ≤ Q y)
+    (hP1 : ∑ y, P y = 1) (hQ1 : ∑ y, Q y = 1) {n : ℕ} (ys : Support P Q n) :
+    joint (supportModel P Q hP hQ hP1 hQ1 n) true ys = (∏ i, P (ys.1 i)) / 2 :=
+  mix_joint_true ys.2
+
+theorem supportModel_joint_false {P Q : Y → ℝ} (hP : ∀ y, 0 ≤ P y) (hQ : ∀ y, 0 ≤ Q y)
+    (hP1 : ∑ y, P y = 1) (hQ1 : ∑ y, Q y = 1) {n : ℕ} (ys : Support P Q n) :
+    joint (supportModel P Q hP hQ hP1 hQ1 n) false ys = (∏ i, Q (ys.1 i)) / 2 :=
+  mix_joint_false ys.2
+
+theorem supportModel_evidence {P Q : Y → ℝ} (hP : ∀ y, 0 ≤ P y) (hQ : ∀ y, 0 ≤ Q y)
+    (hP1 : ∑ y, P y = 1) (hQ1 : ∑ y, Q y = 1) (n : ℕ) :
+    expect (supportModel P Q hP hQ hP1 hQ1 n).ref
+        (fun ys => 1 - (supportModel P Q hP hQ hP1 hQ1 n).post ys ^ 2) =
+      ∑ ys : Fin n → Y, harm (∏ i, P (ys i)) (∏ i, Q (ys i)) := by
+  rw [← support_sum hP hQ (fun ys => harm (∏ i, P (ys i)) (∏ i, Q (ys i))) (fun ys h => by
+    unfold harm
+    rw [h, div_zero])]
+  exact sum_congr rfl fun ys _ => harm_eq ys.2
+
+theorem plusDraw_nonneg (l : Fin 3) : 0 ≤ plusDraw l := by unfold plusDraw; split_ifs <;> norm_num
+theorem minusDraw_nonneg (l : Fin 3) : 0 ≤ minusDraw l := by
+  unfold minusDraw; split_ifs <;> norm_num
+theorem plusDraw_total : ∑ l, plusDraw l = 1 := by
+  rw [Fin.sum_univ_three]; norm_num [plusDraw]
+theorem minusDraw_total : ∑ l, minusDraw l = 1 := by
+  rw [Fin.sum_univ_three]; norm_num [minusDraw]
+
+/-- The three-level listening model: each draw is shared or revealing. -/
+def levelModel (n : ℕ) : SourceModel (Support plusDraw minusDraw n) :=
+  supportModel plusDraw minusDraw plusDraw_nonneg minusDraw_nonneg plusDraw_total minusDraw_total n
+
+/-- **The sharp listening example on the model.** For any linear response on the three-level model
+with `n` draws, the gap to the oracle is exactly `A·2⁻ⁿ`. -/
+theorem levelModel_gap (n : ℕ) (W : Law V) (R : Response (Support plusDraw minusDraw n) V T)
+    {μ a : V → ℝ} (hR : R.Linear μ a) :
+    risk (levelModel n) W R (bayes (levelModel n) μ a) - oracleRisk (levelModel n) W R μ a =
+      contrast W a * (1 / 2) ^ n := by
+  rw [oracle_gap _ W R hR, levelModel, supportModel_evidence, listening_example]
+
+/-- **A witness for the three-level model.** The response that reports the source, in one context:
+the gap is exactly `2⁻ⁿ`. -/
+theorem levelModel_witness (n : ℕ) :
+    risk (levelModel n) oneContext (revealResponse (Support plusDraw minusDraw n) Unit)
+        (bayes (levelModel n) (fun _ => 0) (fun _ => 1)) -
+      oracleRisk (levelModel n) oneContext (revealResponse (Support plusDraw minusDraw n) Unit)
+        (fun _ => 0) (fun _ => 1) = (1 / 2) ^ n := by
+  rw [levelModel_gap n oneContext _ revealResponse_linear]
+  simp [contrast, oneContext]
+
+end Draws
+
 #print axioms risk_eq
 #print axioms bayes_optimal
 #print axioms bayes_risk
@@ -1055,6 +1301,19 @@ theorem listening_example (n : ℕ) :
 #print axioms scale_counterexample
 #print axioms nuisance_counterexample
 #print axioms listening_example
+#print axioms drawModel_joint_true
+#print axioms drawModel_joint_false
+#print axioms drawModel_evidence
+#print axioms drawModel_listening
+#print axioms coin_overlap
+#print axioms coin_listening
+#print axioms revealResponse_linear
+#print axioms coin_listening_witness
+#print axioms supportModel_joint_true
+#print axioms supportModel_joint_false
+#print axioms supportModel_evidence
+#print axioms levelModel_gap
+#print axioms levelModel_witness
 
 end
 
