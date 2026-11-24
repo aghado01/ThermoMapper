@@ -35,6 +35,7 @@ public static class SubcommandRouter
             "hdbscan"      => HdbscanCommand.Run(rest),
             "cumulative-field" => CumulativeFieldCommand.Run(rest),
             "extract"      => ExtractCommand.Run(rest),
+            "bars-read"    => BarsReadCommand.Run(rest),
             "graph-health" => GraphHealthCommand.Run(rest),
             _ => UnknownSubcommand(subcommand),
         };
@@ -59,6 +60,7 @@ public static class SubcommandRouter
         Console.WriteLine("  hdbscan   Run HDBSCAN on the same dataset shapes the SPC subcommand accepts");
         Console.WriteLine("  cumulative-field  Run the deterministic cumulative-field clusterer on a coupling graph");
         Console.WriteLine("  extract   Rebuild CSVs from an existing checkpoint directory without re-running the sampler");
+        Console.WriteLine("  bars-read  Inspect a saved thermal BARS fit or evaluate its joint draws at physical temperatures");
         Console.WriteLine("  graph-health  Re-evaluate and refresh <run-dir>/graph_health.json from manifest.json");
         Console.WriteLine();
         Console.WriteLine("Use 'userrepl <subcommand> --help' for subcommand-specific options.");

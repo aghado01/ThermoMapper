@@ -1,4 +1,5 @@
 using System;
+using Clustering.Graphical.SPC.Bars;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -56,6 +57,8 @@ public static class ExtractCommand
             RunManifest? manifest = TryLoadManifest(runDirectory);
 
             bool archived = manifest?.Output.SweepArchive is not null || File.Exists(Path.Combine(runDirectory, "archive.json"));
+            if (!archived && (options.BarsFile is not null || options.Replica.HasValue || options.SpinOccupancy))
+                throw new ArgumentException("Fit, replica and spin occupancy readouts require a published sweep archive.");
             var request = options.AnalysisFile is { } analysisFile
                 ? SweepAnalysisConfig.Parse(File.ReadAllText(analysisFile)) : manifest?.Sweep?.AnalysisRequest;
             if (request is not null || archived || options.Revision.HasValue)
@@ -67,8 +70,8 @@ public static class ExtractCommand
                 {
                     var archive = manifest?.Output.SweepArchive is not null ? SavedSweep.OpenArchive(runDirectory, manifest, options.Revision)
                         : SweepArchive.Open(runDirectory, options.Revision);
-                    SweepAnalysisExport.Write(runDirectory, archive.AnalyzeWithSavedCuts(request), archive.Manifest.Run.RunId,
-                        archive.Revision, archive.Manifest.Graph.Sha256);
+                    var bars = options.BarsFile is null ? null : ThermalFitArchive.ReadRequest(options.BarsFile);
+                    SweepAnalysisExport.WriteRevision(runDirectory, archive, request, bars, options.Replica, options.SpinOccupancy);
                 }
                 else
                 {
@@ -293,6 +296,9 @@ public static class ExtractCommand
                 case "--run-dir": options.RunDirectory = RequireValue(next, arg); i++; break;
                 case "--checkpoint-dir": options.CheckpointDir = RequireValue(next, arg); i++; break;
                 case "--analysis": options.AnalysisFile = RequireValue(next, arg); i++; break;
+                case "--bars-fit": options.BarsFile = RequireValue(next, arg); i++; break;
+                case "--replica": options.Replica = int.Parse(RequireValue(next, arg), CultureInfo.InvariantCulture); i++; break;
+                case "--spin-occupancy": options.SpinOccupancy = true; break;
                 case "--revision": options.Revision = int.Parse(RequireValue(next, arg), CultureInfo.InvariantCulture); i++; break;
                 case "--dataset-file": options.DatasetFile = RequireValue(next, arg); i++; break;
                 case "--label-column": options.LabelColumn = RequireValue(next, arg); i++; break;
@@ -337,6 +343,9 @@ public static class ExtractCommand
         Console.WriteLine("  --run-dir <path>              The original SPC run directory");
         Console.WriteLine("  --analysis <file>             Named series, cut definitions and size ranks. Defaults to the recorded request.");
         Console.WriteLine("  --revision <number>           Analyze a published archive revision. Defaults to the latest.");
+        Console.WriteLine("  --bars-fit <file>             Fit a named series on this revision and publish its posterior");
+        Console.WriteLine("  --replica <index>             Analyze series and cuts for one replica");
+        Console.WriteLine("  --spin-occupancy              Export the maximum spin-label count for each measured draw");
         Console.WriteLine();
         Console.WriteLine("Optional (overrides manifest.json):");
         Console.WriteLine("  --checkpoint-dir <path>       Override checkpoint location");
@@ -355,6 +364,9 @@ public static class ExtractCommand
         public bool ShowHelp { get; set; }
         public string? RunDirectory { get; set; }
         public string? AnalysisFile { get; set; }
+        public string? BarsFile { get; set; }
+        public int? Replica { get; set; }
+        public bool SpinOccupancy { get; set; }
         public int? Revision { get; set; }
         public string? CheckpointDir { get; set; }
         public string? DatasetFile { get; set; }

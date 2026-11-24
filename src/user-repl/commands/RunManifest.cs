@@ -139,7 +139,8 @@ public sealed record SweepSpec(
     SweepAnalysisConfig?                AnalysisRequest = null,
     AnalyzerSeries?                     AnalyzerInput = null,
     AccumulationSpec?                   Retention = null,
-    int?                                BaseSeed = null);
+    int?                                BaseSeed = null,
+    bool                                SurveyOnly = false);
 
 /// <summary>Cumulative-field configuration: the ladder, its reconciliation, the
 /// temperature grid, and the thermal-EOM resolution settings.</summary>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../../src/clustering/graphical/spc-bars/**/*.cs" />
+    <ProjectReference Include="../Clustering.Graphical.SPC/Clustering.Graphical.SPC.csproj" />
+    <ProjectReference Include="../Maths.Regression/Maths.Regression.csproj" />
+    <ProjectReference Include="../Maths.Regression.Export/Maths.Regression.Export.csproj" />
+    <ProjectReference Include="../Archivory.Jso/Archivory.Jso.csproj" />
+  </ItemGroup>
+</Project>

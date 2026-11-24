@@ -1,4 +1,5 @@
 using System;
+using Clustering.Graphical.SPC.Bars;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -49,21 +50,21 @@ public static class SpcCommand
             }
 
             string baseDirectory = options.BaseDirectory ?? "artifacts";
+            if (options.SurveyOnly) options.AnalysisRequest ??= new();
             var request = options.AnalysisRequest;
             request?.Validate();
+            var bars = options.BarsFile is null ? null : ThermalFitArchive.ReadRequest(options.BarsFile);
+            if (bars is not null && request?.Analysis.Series.ContainsKey(bars.Response) != true)
+                throw new ArgumentException($"Fit response '{bars.Response}' must be declared in analysis.series.");
+            if (options.SurveyOnly && options.Resolver != ResolverKind.None)
+                throw new ArgumentException("A clustering resolver requires the full clustering workflow.");
             if (request?.Partitions.Count > 0)
                 options.Accumulation = options.Accumulation with { CoMembership = true };
-            var analyzerInput = options.ResolveAnalyzerInput();
+            var analyzerInput = options.SurveyOnly ? null : options.ResolveAnalyzerInput();
 
             SpcUserDataset dataset = GraphRun.LoadDataset(options);
             var graphConfig = GraphRun.BuildGraphConfig(options);
             IDistanceMetric? distanceMetric = GraphRun.DistanceMetric(options);
-
-            ISignalAnalyzer analyzer = BuildAnalyzer(options.AnalyzerKind);
-            IPartitionStrategy partitionStrategy = BuildPartitionStrategy(
-                options.PartitionStrategyKind, options.Theta, options.PeripheralCapture);
-            IHierarchicalPartitionStrategy? hierarchicalStrategy = BuildHierarchicalStrategy(
-                options.HierarchicalStrategyKind);
 
             // One scope owns the whole run tree (artifacts/{family}/{stamp}/), created
             // once and threaded down — no second owner, no double run-directory.
@@ -104,27 +105,6 @@ public static class SpcCommand
             Console.WriteLine($"Checkpoint dir     : {checkpointDirectory ?? Path.Combine(runDirectory, "sweep-archive")}");
             GraphRun.PrintGraphSummary(options, graphConfig);
             Console.WriteLine($"Schedule           : {options.Schedule}");
-            Console.WriteLine($"Analyzer           : {analyzer.GetType().Name} ({analyzerInput.Name} = {analyzerInput.Expression})");
-            Console.WriteLine($"PartitionStrategy  : {partitionStrategy.GetType().Name} (theta={options.Theta})");
-            if (hierarchicalStrategy is not null)
-                Console.WriteLine($"HierarchicalStrategy: {hierarchicalStrategy.GetType().Name}");
-
-            IExternalClusterEvaluator[] externalEvaluators =
-            {
-                new Purity(),
-                new NormalizedMutualInformation(),
-                new AdjustedRandIndex(),
-                new Homogeneity(),
-                new Completeness(),
-                new VMeasure(),
-            };
-            IGraphPartitionEvaluator[] spcEvaluators =
-            {
-                new BondModularity(),
-                new BondCoverage(),
-                new BondConductance(),
-            };
-
             // Load the persisted graph artifact when available, else compile and cache it.
             (CsrGraph prebuiltGraph, ResolvedConstruction? resolvedGraph) =
                 GraphRun.LoadOrBuildGraph(options, dataset, graphConfig, baseDirectory, runDirectory);
@@ -148,10 +128,44 @@ public static class SpcCommand
                 new(runId.Family + "/" + Path.GetFileName(runDirectory), GraphConstructionPersistence.ComputeDatasetFingerprint(dataset, distanceMetric),
                     "input-row-order", options.Q, options.Accumulation), prebuiltGraph);
             var acquisition = writer is null ? null : new SweepArchiveAcquisition(writer, request!.Partitions);
-            ISweepStrategy sweepStrategy = BuildSweepStrategy(options, checkpointDirectory, temperatures, analyzerInput, acquisition);
+            var sweepStrategy = BuildSweepStrategy(options, checkpointDirectory, temperatures, analyzerInput, acquisition);
             Console.WriteLine($"Sweep strategy     : {sweepStrategy.GetType().Name} (temperatures: {temperaturesResolved})");
             if (SpanClusterSizeWarning(options) is string spanWarning)
                 Console.WriteLine($"Warning            : {spanWarning}");
+
+            if (options.SurveyOnly)
+            {
+                sweepStrategy.AcquireSurvey(prebuiltGraph);
+                SweepAnalysisExport.WriteRevision(runDirectory, SavedSweep.OpenArchive(runDirectory, manifest), request!, bars);
+                return 0;
+            }
+
+            ISignalAnalyzer analyzer = BuildAnalyzer(options.AnalyzerKind);
+            IPartitionStrategy partitionStrategy = BuildPartitionStrategy(
+                options.PartitionStrategyKind, options.Theta, options.PeripheralCapture);
+            IHierarchicalPartitionStrategy? hierarchicalStrategy = BuildHierarchicalStrategy(
+                options.HierarchicalStrategyKind);
+
+            Console.WriteLine($"Analyzer           : {analyzer.GetType().Name} ({analyzerInput!.Name} = {analyzerInput.Expression})");
+            Console.WriteLine($"PartitionStrategy  : {partitionStrategy.GetType().Name} (theta={options.Theta})");
+            if (hierarchicalStrategy is not null)
+                Console.WriteLine($"HierarchicalStrategy: {hierarchicalStrategy.GetType().Name}");
+
+            IExternalClusterEvaluator[] externalEvaluators =
+            {
+                new Purity(),
+                new NormalizedMutualInformation(),
+                new AdjustedRandIndex(),
+                new Homogeneity(),
+                new Completeness(),
+                new VMeasure(),
+            };
+            IGraphPartitionEvaluator[] spcEvaluators =
+            {
+                new BondModularity(),
+                new BondCoverage(),
+                new BondConductance(),
+            };
 
             var result = SpcUserSession.Run(
                 dataset,
@@ -182,8 +196,7 @@ public static class SpcCommand
             if (request is not null)
             {
                 var archive = SavedSweep.OpenArchive(runDirectory, manifest);
-                SweepAnalysisExport.Write(runDirectory, archive.AnalyzeWithSavedCuts(request), archive.Manifest.Run.RunId,
-                    archive.Revision, archive.Manifest.Graph.Sha256);
+                SweepAnalysisExport.WriteRevision(runDirectory, archive, request, bars);
             }
 
             if (options.Resolver != ResolverKind.None)
@@ -255,8 +268,8 @@ public static class SpcCommand
             Theta:             options.Theta,
             TemperaturesResolved: temperaturesResolved,
             PeripheralCapture: options.PeripheralCapture,
-            AnalysisRequest: options.AnalysisRequest, AnalyzerInput: options.ResolveAnalyzerInput(),
-            Retention: options.Accumulation, BaseSeed: options.Seed);
+            AnalysisRequest: options.AnalysisRequest, AnalyzerInput: options.SurveyOnly ? null : options.ResolveAnalyzerInput(),
+            Retention: options.Accumulation, BaseSeed: options.Seed, SurveyOnly: options.SurveyOnly);
 
         return new RunManifest(
             SchemaVersion: RunManifest.CurrentSchemaVersion,
@@ -316,8 +329,8 @@ public static class SpcCommand
               "longer than any span measured (primer §13.21). Set the reading's smallest cluster size."
             : null;
 
-    private static ISweepStrategy BuildSweepStrategy(Options options, string? checkpointDirectory, double[] temperatures,
-        AnalyzerSeries analyzerInput, SweepArchiveAcquisition? archive)
+    private static FixedGridSweepStrategy BuildSweepStrategy(Options options, string? checkpointDirectory, double[] temperatures,
+        AnalyzerSeries? analyzerInput, SweepArchiveAcquisition? archive)
     {
         var cfg = new FixedGridSweepConfig
         {
@@ -364,6 +377,8 @@ public static class SpcCommand
 
                 // Output
                 case "--no-guid": options.NoGuid = true; break;
+                case "--survey-only": options.SurveyOnly = true; break;
+                case "--bars-fit": options.BarsFile = RequireValue(next, arg); i++; break;
                 case "--analysis": options.AnalysisRequest = SweepAnalysisConfig.Parse(File.ReadAllText(RequireValue(next, arg))); i++; break;
                 case "--analyzer-series": options.AnalyzerSeriesName = RequireValue(next, arg); i++; break;
                 case "--checkpoint-dir": options.CheckpointDir = RequireValue(next, arg); i++; break;
@@ -657,6 +672,8 @@ public static class SpcCommand
     {
         // Output (SPC-only: run-folder GUID, checkpoint resume)
         public bool NoGuid { get; set; }
+        public bool SurveyOnly { get; set; }
+        public string? BarsFile { get; set; }
         public SweepAnalysisConfig? AnalysisRequest { get; set; }
         public string? AnalyzerSeriesName { get; set; }
         public AnalyzerSeries ResolveAnalyzerInput() => AnalyzerSeriesName is not { } name

@@ -7,6 +7,8 @@ using System.Linq;
 using Archivory;
 using Archivory.Jso;
 using Archivory.Tabular;
+using Clustering.Graphical.SPC.Bars;
+using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Profiling;
 
 namespace UserRepl.Commands;
@@ -16,7 +18,28 @@ internal sealed record SweepAnalysisReceipt(string RunId, int? Revision, string?
 
 internal static class SweepAnalysisExport
 {
-    public static string Write(string runDirectory, SweepAnalysisResult result, string runId, int? revision, string? graphSha256)
+    public static string WriteRevision(string runDirectory, SweepArchive archive, SweepAnalysisConfig analysis,
+        ThermalFitSpec? bars, int? replica = null, bool spinOccupancy = false)
+    {
+        if (replica.HasValue && bars is not null) throw new ArgumentException("Thermal fits consume pooled survey measurements.");
+        var fit = bars is null ? null : ThermalProfileFit.Build(archive, analysis, bars);
+        var measured = fit?.Measurements ?? (replica.HasValue ? archive.AnalyzeReplica(replica.Value, analysis) : archive.AnalyzeWithSavedCuts(analysis));
+        return Write(runDirectory, measured, archive.Manifest.Run.RunId, archive.Revision, archive.Manifest.Graph.Sha256,
+            fit, spinOccupancy ? Occupancies(archive, replica) : null);
+    }
+
+    private static IEnumerable<IReadOnlyList<object?>> Occupancies(SweepArchive archive, int? replica)
+    {
+        foreach (var (row, frame) in archive.ReadSurveyFrames(replica))
+        {
+            for (int i = 0; i < frame.DrawCount; i++)
+                yield return new object?[] { Number(row.Task.Temperature), row.Task.Replica, i, row.BatchId,
+                    frame.MaxSpinLabelCount(i), frame.MaxClusterSizePerDraw[i] };
+        }
+    }
+
+    public static string Write(string runDirectory, SweepAnalysisResult result, string runId, int? revision, string? graphSha256,
+        ThermalProfileFit? fit = null, IEnumerable<IReadOnlyList<object?>>? occupancies = null)
     {
         var parent = Directory.CreateDirectory(Path.Combine(runDirectory, "analysis"));
         string id = Guid.NewGuid().ToString("N");
@@ -66,6 +89,17 @@ internal static class SweepAnalysisExport
                 TabularData.WriteCsv(output, header, rows);
             }
             Table("sweep.csv", columns, Summary());
+            if (occupancies is not null)
+                Table("spin-occupancy.csv", ["temperature", "replica", "draw", "batch_id", "max_spin_label_count", "max_fk_component_size"], occupancies);
+            if (fit is not null)
+            {
+                ThermalFitArchive.Write(stage, fit);
+                var p = fit.Posterior;
+                Table("bars-curve.csv", ["temperature", "x", "mean", "sd", "rhat_state", "rhat", "peak_intensity", "span_coverage"],
+                    p.Grid.Select((x, i) => new object?[] { Number(fit.Receipt.EvaluationTemperatures[i]), Number(x),
+                        Number(p.Fit[i]), Number(p.FitSd[i]), p.RHatFit[i].State, Number(p.RHatFit[i].Value),
+                        Number(p.PeakIntensity[i]), Number(p.SpanCoverage[i]) }));
+            }
             if (result.Partitions.Count > 0)
                 Table("memberships.csv", ["temperature", "partition", "node_index", "cluster_label"], Memberships());
             if (series.Length > 0 || ranks is not null)

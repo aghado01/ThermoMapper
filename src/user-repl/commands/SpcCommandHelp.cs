@@ -29,6 +29,8 @@ internal static class SpcCommandHelp
         Console.WriteLine();
         Console.WriteLine("Schedule:");
         Console.WriteLine("  --schedule <fixed-grid>              Default: fixed-grid (adaptive is parked)");
+        Console.WriteLine("  --survey-only                        Publish the fixed-grid survey and its requested readouts");
+        Console.WriteLine("  --bars-fit <file>                    Fit a named measured response with a thermal BARS request");
         Console.WriteLine("  --temperatures <spec>                Required for fixed-grid. Formats:");
         Console.WriteLine("                                         auto  (48 levels, bracket from the graph's declared units)");
         Console.WriteLine("                                         span  (first break to last melt, up to 240 levels; bottom follows --min-cluster-size)");

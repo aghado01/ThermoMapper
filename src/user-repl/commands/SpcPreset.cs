@@ -45,6 +45,7 @@ public sealed record SpcPreset
     public bool?                                NoGuid            { get; init; }
     public ImmutableDictionary<string, TemperatureCutSpec>? Partitions { get; init; }
     public SweepReadoutSpec? Analysis { get; init; }
+    public bool? SurveyOnly { get; init; }
     public string? AnalyzerSeries { get; init; }
     public SweepRetentionSpec? Retention { get; init; }
     public string?                              CheckpointDir     { get; init; }
@@ -167,6 +168,7 @@ public sealed record SpcPreset
         if (Theta.HasValue)                   options.Theta                    = Theta.Value;
         if (PeripheralCapture.HasValue)       options.PeripheralCapture        = PeripheralCapture.Value;
         if (Retention is not null) options.Accumulation = Retention.Apply(options.Accumulation);
+        if (SurveyOnly.HasValue) options.SurveyOnly = SurveyOnly.Value;
         if (Partitions is not null || Analysis is not null)
         {
             var request = options.AnalysisRequest ?? new();

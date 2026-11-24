@@ -1,0 +1,16 @@
+{
+  "response": "magnetization_fluctuation",
+  "coordinate": "Log",
+  "evaluation_count": 361,
+  "retain_draws": true,
+  "regression": {
+    "chains": 4,
+    "master_seed": 112402,
+    "burn_in": 6000,
+    "max_samples": 8000
+  },
+  "peak_intervals": {
+    "cold": { "maximum": 0.0001 },
+    "warm": { "minimum": 0.0001 }
+  }
+}
