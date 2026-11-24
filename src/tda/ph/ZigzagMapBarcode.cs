@@ -38,13 +38,23 @@ public static class ZigzagMapBarcode
         int maxDimension = int.MaxValue)
     {
         int numSteps = steps.Count;
-        if (numSteps == 0 || complexes.Count == 0) return new Barcode(Array.Empty<Bar>(), "ZigzagMap");
+        if (numSteps == 0 || complexes.Count == 0 || maxDimension < 0) return new Barcode(Array.Empty<Bar>(), "ZigzagMap");
+
+        int maxPresentDim = -1;
+        for (int i = 0; i < complexes.Count; i++)
+        {
+            foreach (int cell in complexes[i])
+                if (dimOf[cell] > maxPresentDim)
+                    maxPresentDim = dimOf[cell];
+        }
+        if (maxPresentDim < 0) return new Barcode(Array.Empty<Bar>(), "ZigzagMap");
 
         var isForward = new bool[numSteps];
         for (int i = 0; i < numSteps; i++) isForward[i] = steps[i].IsForward;
 
+        int topDim = Math.Min(maxDimension, maxPresentDim);
         var bars = new List<Bar>();
-        for (int p = 0; p <= maxDimension; p++)
+        for (int p = 0; p <= topDim; p++)
         {
             var V = new List<List<bool[]>>();
             for (int i = 0; i <= numSteps; i++)

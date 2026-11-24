@@ -164,12 +164,57 @@ public sealed class DiagramMetricsTests
     }
 
     [Fact]
-    public void Bottleneck_ThrowsNotImplemented()
+    public void Bottleneck_ExactOnFiniteAndEssentialCases_AndAgreesWithHighPWasserstein()
     {
-        var a = new Barcode(Array.Empty<Bar>());
-        var b = new Barcode(Array.Empty<Bar>());
+        var empty = new Barcode(Array.Empty<Bar>());
+        Assert.Equal(0.0, DiagramMetrics.Bottleneck(empty, empty, dimension: 0));
 
-        Assert.Throws<NotImplementedException>(() =>
-            DiagramMetrics.Bottleneck(a, b, dimension: 0));
+        // Single finite bar vs empty -> diagonal distance (2 - 0)/2 = 1.0
+        var one = new Barcode(new[] { new Bar(0.0, 2.0, 0) });
+        Assert.Equal(1.0, DiagramMetrics.Bottleneck(one, empty, dimension: 0), precision: 12);
+
+        // Two close bars in A competing for one bar in B: one must project to diagonal at cost 2.0
+        var twoClose = new Barcode(new[] { new Bar(0.0, 4.0, 1), new Bar(0.1, 4.1, 1) });
+        var singleTarget = new Barcode(new[] { new Bar(0.0, 4.0, 1) });
+        Assert.Equal(2.0, DiagramMetrics.Bottleneck(twoClose, singleTarget, dimension: 1), precision: 12);
+
+        // Essential mismatch: +Infinity under default policy, max(|1 - 2|, perBar) under FinitePenalty
+        var essA = new Barcode(new[] { new Bar(1.0, double.PositiveInfinity, 1), new Bar(5.0, double.PositiveInfinity, 1) });
+        var essB = new Barcode(new[] { new Bar(2.0, double.PositiveInfinity, 1) });
+        Assert.True(double.IsPositiveInfinity(DiagramMetrics.Bottleneck(essA, essB, dimension: 1)));
+        Assert.Equal(3.5, DiagramMetrics.Bottleneck(essA, essB, dimension: 1, DiagramMetrics.EssentialPolicy.FinitePenalty(3.5)), precision: 12);
+        Assert.Equal(1.0, DiagramMetrics.Bottleneck(essA, essB, dimension: 1, DiagramMetrics.EssentialPolicy.FinitePenalty(0.5)), precision: 12);
+
+        // Random finite diagrams: d_B <= W_p <= (n + m)^(1/p) * d_B for every p >= 1
+        var rng = new Random(17);
+        for (int trial = 0; trial < 25; trial++)
+        {
+            int n = rng.Next(0, 10);
+            int m = rng.Next(0, 10);
+            var barsA = new Bar[n];
+            var barsB = new Bar[m];
+            for (int i = 0; i < n; i++)
+            {
+                double b = rng.NextDouble() * 5.0;
+                barsA[i] = new Bar(b, b + rng.NextDouble() * 4.0, 1);
+            }
+            for (int j = 0; j < m; j++)
+            {
+                double b = rng.NextDouble() * 5.0;
+                barsB[j] = new Bar(b, b + rng.NextDouble() * 4.0, 1);
+            }
+
+            var dgmA = new Barcode(barsA);
+            var dgmB = new Barcode(barsB);
+            double db = DiagramMetrics.Bottleneck(dgmA, dgmB, dimension: 1);
+            double dbSym = DiagramMetrics.Bottleneck(dgmB, dgmA, dimension: 1);
+            Assert.Equal(db, dbSym, precision: 12);
+
+            const double p = 32.0;
+            double wp = DiagramMetrics.Wasserstein(dgmA, dgmB, dimension: 1, p: p);
+            double factor = Math.Pow(Math.Max(1, n + m), 1.0 / p);
+            Assert.True(db <= wp + 1e-9, $"Expected d_B ({db}) <= W_{p} ({wp})");
+            Assert.True(wp <= factor * db + 1e-9, $"Expected W_{p} ({wp}) <= {factor} * d_B ({factor * db})");
+        }
     }
 }

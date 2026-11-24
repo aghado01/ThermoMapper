@@ -236,13 +236,38 @@ public static class DiagramMetrics
         return Math.Pow(transportSum, 1.0 / p);
     }
 
-    /// <summary>Bottleneck distance — deferred; gate uses <see cref="Wasserstein"/>.</summary>
+    /// <summary>
+    /// Exact bottleneck distance <c>d_B = W_∞</c> between two barcodes in the given homological
+    /// dimension under the <c>L_∞</c> ground metric. Finite bars are matched via binary search on
+    /// candidate distances and Hopcroft–Karp threshold matching (Mendelsohn–Dulmage decomposition
+    /// over points further from the diagonal than τ); essential bars are matched by birth under the
+    /// <see cref="EssentialPolicy"/>.
+    /// </summary>
     public static double Bottleneck(
         Barcode a,
         Barcode b,
         int dimension,
-        EssentialPolicy essential = default) =>
-        throw new NotImplementedException("Bottleneck (Hopcroft–Karp threshold matching) is P1.");
+        EssentialPolicy essential = default)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+
+        var essA = CollectEssentialBirths(a, dimension);
+        var essB = CollectEssentialBirths(b, dimension);
+        if (essential.Kind == EssentialKind.InfiniteOnMismatch && essA.Count != essB.Count)
+            return double.PositiveInfinity;
+
+        double essBottleneck = MatchEssentialBirthsBottleneck(essA, essB);
+        double surplusTerm = (essA.Count != essB.Count && essential.Kind == EssentialKind.FinitePenalty)
+            ? essential.PerBar
+            : 0.0;
+
+        var finiteA = CollectFinite(a, dimension);
+        var finiteB = CollectFinite(b, dimension);
+        double finBottleneck = FiniteBottleneck(finiteA, finiteB);
+
+        return Math.Max(finBottleneck, Math.Max(essBottleneck, surplusTerm));
+    }
 
     static void ValidateP(double p)
     {
@@ -486,5 +511,220 @@ public static class DiagramMetrics
         for (int j = 1; j <= n; j++)
             res += a[p[j] - 1, j - 1];
         return res;
+    }
+
+    static double MatchEssentialBirthsBottleneck(List<double> birthsA, List<double> birthsB)
+    {
+        int n = birthsA.Count, m = birthsB.Count;
+        if (n == 0 || m == 0)
+            return 0.0;
+
+        List<double> small = n <= m ? new List<double>(birthsA) : new List<double>(birthsB);
+        List<double> large = n <= m ? new List<double>(birthsB) : new List<double>(birthsA);
+        small.Sort();
+        large.Sort();
+
+        int k = small.Count, l = large.Count;
+        var dp = new double[k + 1, l + 1];
+        for (int i = 1; i <= k; i++)
+            for (int j = 0; j <= l; j++)
+                dp[i, j] = double.PositiveInfinity;
+
+        for (int i = 1; i <= k; i++)
+        {
+            for (int j = i; j <= l; j++)
+            {
+                double skip = j - 1 >= i ? dp[i, j - 1] : double.PositiveInfinity;
+                double take = Math.Max(dp[i - 1, j - 1], Math.Abs(small[i - 1] - large[j - 1]));
+                dp[i, j] = Math.Min(skip, take);
+            }
+        }
+
+        return dp[k, l];
+    }
+
+    static double FiniteBottleneck(IReadOnlyList<Bar> a, IReadOnlyList<Bar> b)
+    {
+        int n = a.Count, m = b.Count;
+        if (n == 0 && m == 0)
+            return 0.0;
+
+        var diagA = new double[n];
+        var diagB = new double[m];
+        var candidates = new SortedSet<double> { 0.0 };
+
+        for (int i = 0; i < n; i++)
+        {
+            diagA[i] = Diag(a[i]);
+            candidates.Add(diagA[i]);
+        }
+
+        for (int j = 0; j < m; j++)
+        {
+            diagB[j] = Diag(b[j]);
+            candidates.Add(diagB[j]);
+        }
+
+        var dinf = new double[n, m];
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < m; j++)
+            {
+                double d = Dinf(a[i], b[j]);
+                dinf[i, j] = d;
+                if (d < Math.Max(diagA[i], diagB[j]))
+                    candidates.Add(d);
+            }
+        }
+
+        var taus = new double[candidates.Count];
+        candidates.CopyTo(taus);
+
+        int lo = 0, hi = taus.Length - 1;
+        while (lo < hi)
+        {
+            int mid = lo + ((hi - lo) >> 1);
+            if (FeasibleFiniteBottleneck(diagA, diagB, dinf, taus[mid]))
+                hi = mid;
+            else
+                lo = mid + 1;
+        }
+
+        return taus[lo];
+    }
+
+    static bool FeasibleFiniteBottleneck(double[] diagA, double[] diagB, double[,] dinf, double tau)
+    {
+        int n = diagA.Length, m = diagB.Length;
+
+        var mandatoryA = new List<int>();
+        for (int i = 0; i < n; i++)
+            if (diagA[i] > tau)
+                mandatoryA.Add(i);
+
+        if (mandatoryA.Count > m)
+            return false;
+
+        if (mandatoryA.Count > 0)
+        {
+            var adjA = new List<int>[mandatoryA.Count];
+            for (int u = 0; u < mandatoryA.Count; u++)
+            {
+                int i = mandatoryA[u];
+                var list = new List<int>();
+                for (int j = 0; j < m; j++)
+                    if (dinf[i, j] <= tau)
+                        list.Add(j);
+                if (list.Count == 0)
+                    return false;
+                adjA[u] = list;
+            }
+
+            if (HopcroftKarp(mandatoryA.Count, m, adjA) < mandatoryA.Count)
+                return false;
+        }
+
+        var mandatoryB = new List<int>();
+        for (int j = 0; j < m; j++)
+            if (diagB[j] > tau)
+                mandatoryB.Add(j);
+
+        if (mandatoryB.Count > n)
+            return false;
+
+        if (mandatoryB.Count > 0)
+        {
+            var adjB = new List<int>[mandatoryB.Count];
+            for (int u = 0; u < mandatoryB.Count; u++)
+            {
+                int j = mandatoryB[u];
+                var list = new List<int>();
+                for (int i = 0; i < n; i++)
+                    if (dinf[i, j] <= tau)
+                        list.Add(i);
+                if (list.Count == 0)
+                    return false;
+                adjB[u] = list;
+            }
+
+            if (HopcroftKarp(mandatoryB.Count, n, adjB) < mandatoryB.Count)
+                return false;
+        }
+
+        return true;
+    }
+
+    static int HopcroftKarp(int leftCount, int rightCount, List<int>[] adj)
+    {
+        var pairU = new int[leftCount];
+        var pairV = new int[rightCount];
+        var dist = new int[leftCount];
+        Array.Fill(pairU, -1);
+        Array.Fill(pairV, -1);
+        var queue = new Queue<int>(leftCount);
+        int matched = 0;
+
+        while (Bfs())
+        {
+            for (int u = 0; u < leftCount; u++)
+                if (pairU[u] == -1 && Dfs(u))
+                    matched++;
+        }
+
+        return matched;
+
+        bool Bfs()
+        {
+            bool foundAugmenting = false;
+            for (int u = 0; u < leftCount; u++)
+            {
+                if (pairU[u] == -1)
+                {
+                    dist[u] = 0;
+                    queue.Enqueue(u);
+                }
+                else
+                {
+                    dist[u] = -1;
+                }
+            }
+
+            while (queue.Count > 0)
+            {
+                int u = queue.Dequeue();
+                foreach (int v in adj[u])
+                {
+                    int nextU = pairV[v];
+                    if (nextU == -1)
+                    {
+                        foundAugmenting = true;
+                    }
+                    else if (dist[nextU] == -1)
+                    {
+                        dist[nextU] = dist[u] + 1;
+                        queue.Enqueue(nextU);
+                    }
+                }
+            }
+
+            return foundAugmenting;
+        }
+
+        bool Dfs(int u)
+        {
+            foreach (int v in adj[u])
+            {
+                int nextU = pairV[v];
+                if (nextU == -1 || (dist[nextU] == dist[u] + 1 && Dfs(nextU)))
+                {
+                    pairU[u] = v;
+                    pairV[v] = u;
+                    return true;
+                }
+            }
+
+            dist[u] = -1;
+            return false;
+        }
     }
 }

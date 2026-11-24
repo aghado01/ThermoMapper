@@ -122,7 +122,7 @@ public sealed class UniformCover : ICover
         }
 
         double range = maxVal - minVal;
-        double intervalWidth = range / NumIntervals;
+        double intervalWidth = range / (1.0 + (NumIntervals - 1) * (1.0 - OverlapPercent));
         double overlapWidth = intervalWidth * OverlapPercent;
         double step = intervalWidth - overlapWidth;
 
@@ -132,7 +132,7 @@ public sealed class UniformCover : ICover
         {
             double lower = minVal + i * step;
             double upper = lower + intervalWidth;
-            if (i == NumIntervals - 1) upper = maxVal + 1e-9;
+            if (i == NumIntervals - 1) upper = Math.Max(upper, maxVal + 1e-9);
 
             var indices = new List<int>(filterValues.Length / NumIntervals + 8);
             for (int p = 0; p < filterValues.Length; p++)

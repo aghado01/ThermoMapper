@@ -15,8 +15,9 @@ public static class ZigzagBarcodeNaive
 {
     public static Barcode Compute(ZigzagFiltration f, int maxDimension = int.MaxValue)
     {
+        ArgumentNullException.ThrowIfNull(f);
         int numSteps = f.Count;
-        if (numSteps == 0) return new Barcode(Array.Empty<Bar>(), "Zigzag");
+        if (numSteps == 0 || maxDimension < 0) return new Barcode(Array.Empty<Bar>(), "Zigzag");
 
         // Determine universe of cells
         int maxCellId = -1;
@@ -35,6 +36,7 @@ public static class ZigzagBarcodeNaive
         // K_0 is empty. K_{i} is after step i-1.
         var K = new List<HashSet<int>>();
         K.Add(new HashSet<int>());
+        int maxPresentDim = 0;
         
         var currentK = new HashSet<int>();
         for (int i = 0; i < numSteps; i++)
@@ -43,16 +45,13 @@ public static class ZigzagBarcodeNaive
             if (step.Direction == ZigzagDirection.Add)
             {
                 currentK.Add(step.GlobalCellId);
-                // We assume dimension is derived from boundary length or we need to pass dimension.
-                // Wait, ZigzagStep doesn't include Dimension!
-                // Let's deduce dimension from boundary. If boundary is empty, dim 0.
-                // Else, dim is boundary_cell's dim + 1.
                 int dim = 0;
                 if (step.BoundaryAtAdd != null && step.BoundaryAtAdd.Length > 0)
                 {
                     dim = dimOf[step.BoundaryAtAdd[0]] + 1;
                 }
                 dimOf[step.GlobalCellId] = dim;
+                if (dim > maxPresentDim) maxPresentDim = dim;
                 bndOf[step.GlobalCellId] = step.BoundaryAtAdd ?? Array.Empty<int>();
             }
             else
@@ -66,8 +65,9 @@ public static class ZigzagBarcodeNaive
         for (int i = 0; i < numSteps; i++)
             isForward[i] = f[i].Direction == ZigzagDirection.Add;
 
+        int topDim = Math.Min(maxDimension, maxPresentDim);
         var bars = new List<Bar>();
-        for (int p = 0; p <= maxDimension; p++)
+        for (int p = 0; p <= topDim; p++)
         {
             // Homology bases H_p(K_i) for every complex.
             var V = new List<List<bool[]>>();

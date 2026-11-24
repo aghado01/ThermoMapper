@@ -133,4 +133,30 @@ public sealed class ZigzagBarcodeNaiveTests
         // Step 6: add e01 -> dies by Add -> Open.
         AssertBar(bc_oo, 0, 5, 6, IntervalEnd.Open, IntervalEnd.Open);
     }
+
+    [Fact]
+    public void DefaultMaxDimension_TerminatesAndMatchesFastZigzagAcrossOracles()
+    {
+        var f = new ZigzagFiltration();
+        f.Add(0, Array.Empty<int>());
+        f.Add(1, Array.Empty<int>());
+        f.Add(2, Array.Empty<int>());
+        f.Add(3, new[] { 0, 1 });
+        f.Add(4, new[] { 1, 2 });
+        f.Add(5, new[] { 0, 2 });
+        f.Delete(5);
+
+        Barcode fast = FastZigzag.Compute(f);
+        Barcode naive = ZigzagBarcodeNaive.Compute(f);
+        Barcode map = ZigzagMapBarcode.ComputeFromZigzag(f);
+        Barcode collapsed = StrongCollapseZigzag.Compute(f);
+
+        static List<(int Dim, double B, double D, IntervalEnd BE, IntervalEnd DE)> Canon(Barcode bc) =>
+            bc.Bars.Select(b => (b.Dimension, b.Birth, b.Death, b.BirthEnd, b.DeathEnd))
+                .OrderBy(x => x.Dimension).ThenBy(x => x.B).ThenBy(x => x.D).ToList();
+
+        Assert.Equal(Canon(fast), Canon(naive));
+        Assert.Equal(Canon(fast), Canon(map));
+        Assert.Equal(Canon(fast), Canon(collapsed));
+    }
 }
