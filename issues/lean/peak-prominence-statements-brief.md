@@ -1,6 +1,6 @@
 # Peak prominence statements: the barcode of a candidate list, with cut and closed ends
 
-Date: 2026-11-24. Status: **posed by the main session after the user's decisions of 2026-11-24**: prominence is superlevel persistence relative to the ends declared cut, and each end of the window is declared cut or closed, default cut. Not commissioned; no session is working it. Nothing here is compiled. It follows the [free-knot spline statements brief](free-knot-spline-statements-brief.md) and takes up rows of that brief's Waiting table.
+Date: 2026-11-24. Status: **posed by the main session after the user's decisions of 2026-11-24**: prominence is superlevel persistence relative to the ends declared cut, and each end of the window is declared cut or closed, default cut. **Commissioned by the user on 2026-11-24** ("Same chip, after stage 4"): the chip of the first brief works it once that brief's stage 4 has landed, then returns to that brief's stages 5 and 6. The main session supervises. Nothing here is compiled. It follows the [free-knot spline statements brief](free-knot-spline-statements-brief.md) and takes up rows of that brief's Waiting table.
 
 ## Why
 
@@ -84,7 +84,8 @@ Numbering continues the series at S67. Each is the main session's posing. Sharpe
 
 ## Scope and order
 
-- **Order.** S68, S69 and S74 first: they need only the Lemma modules. Then S70 to S73. S67 last, after S53 of the first brief lands.
+- **Order.** S68, S69 and S74 first: they need only the Lemma modules. Then S70 to S73. S67 last; it needs S53 of the first brief, which stage 4 lands before this brief starts.
+- **One stage,** ending in its commits, a report entry here, and one terse message to the supervising session naming both.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement** beside the persistence Lemma modules for S68, S69 and S74; the code's correspondence and the witnesses in namespace `BARS`. Name modules by what they state.
 - **Left alone:** `src/`, `tests/`, `docs/`, and the three Lemma modules, which are imported and not edited.
