@@ -42,14 +42,44 @@ Schumaker, *Spline Functions: Basic Theory*, third edition. Markdown at `D:\agha
 
 ## Where to look next
 
-From memory. None of these is held or checked, apart from what the Supplement itself names.
+### Held
 
-- **For the bridge.** De Boor and Höllig (1987), *B-splines without divided differences*: the Supplement names it ([BooH87]) as the development of every B-spline property from the recursion.
+Found on 2026-11-24 by a scan of the inventories under `D:\aghado01\codex-scientiae\supellex-private\PDFs` and `...\gauntlet` (588 records, titles and abstracts). Each was identified by its title; the three marked † also by their first page. None has been read for this work yet.
+
+| For | Source | Where | Why it is a lead |
+|---|---|---|---|
+| Prominence, the window's ends, the foundation (decisions 1, 2, 5; O3, B3, MP-3) | Edelsbrunner and Harer, *Computational Topology: An Introduction* † | `PDFs/textbooks/Edelsbrunner2008.pdf` | Its contents list Morse functions and Reeb graphs (VI), extended persistence (VII.3) and the stability theorems (VIII.2). The theory brief lists it as not on the shelf |
+| The same | Dey and Wang, *Computational Topology for Data Analysis* | `PDFs/textbooks/DeyWang2021.pdf` | Merge trees and their stability, as the theory brief notes |
+| D1's hypotheses (S66) | Cohen-Steiner, Edelsbrunner and Harer, *Stability of Persistence Diagrams* | `PDFs/other/s00454-006-1276-5.pdf`; an earlier version at `PDFs/textbooks/Cohen-Steiner2005.pdf` | The cited theorem behind the `diagram_stability` axiom. The theory brief has it as not checked |
+| Bands on a surface and on its derivatives (S66, D4, C6) | Yoo and Ghosal, *Supremum Norm Posterior Contraction and Credible Sets for Nonparametric Multivariate Regression*, arXiv 1411.6716 † | `PDFs/Bayesian/Ghosal2015-1411.6716v3.pdf` | Tensor-product B-splines; sup-norm contraction and credible sets for f and its mixed partial derivatives. The inventory lists the wrong authors |
+| The gate as a statistical threshold (D3) | AuToMATo, arXiv 2408.06958 | `gauntlet/mapper/2408.06958v3` | Persistence-based mode selection with a bootstrap that separates significant peaks of an estimated density from the rest |
+| The same, and modes across scales | Chazal and Michel (2021); Wasserman (2016); *Density Evolution*, arXiv 2606.00233 | `PDFs/textbooks/ChazalMichel2021.pdf`, `Wasserman2016.pdf`; `gauntlet/kisungyou/2606.00233v1` | Reviews: confidence sets for diagrams, modes, and a density followed across smoothing scales |
+| Peak sets as point processes (MP-4, C4) | Daley and Vere-Jones, *An Introduction to the Theory of Point Processes*, volume I | `PDFs/textbooks/Daley2003.pdf` | The intensity measure, of which λ's additivity is the definition |
+| Move mixtures and reversibility (S62, S64) | Tierney, *A Note on Metropolis–Hastings Kernels for General State Spaces* † | `PDFs/other/Tierney1998.pdf` | The measure-theoretic form. The theory brief has it as not checked |
+| The uniform birth (E3) | Denison, Mallick and Smith, *Automatic Bayesian Curve Fitting* | `PDFs/Bayesian/Denison_1998_ABCF.pdf` | The theory brief has it as not checked |
+| The count law's condition | Chen and Chen (2008), extended BIC † | `PDFs/Bayesian/ChenChen2008.pdf` | The BAMRS brief says it is not held and quotes its condition from memory |
+| A knot that costs a slice; the multiresolution candidate | Multivariate Lévy adaptive B-spline regression, arXiv 2108.11863 | `gauntlet/bayesian/2108.11863v4` | A random sum of low-order tensor-product B-splines, each with its own knots, under reversible jump: no full tensor grid |
+| The same | Li and Villani, *Efficient Bayesian Multivariate Surface Regression* | `PDFs/Bayesian/sjos.12022.pdf` | Free knot locations for surfaces, additive and interactive |
+| The same | Yuan, Chen and Zhou, knot selection from a multi-resolution basis; Bittner and Brachtendorf, free-knot approximation by nonuniform spline wavelets; Lyche and Schumaker, a multiresolution tensor spline method | `PDFs/Bayesian/0740817X.2012.726758.pdf`; `PDFs/SplineWavelets/14095354X.pdf`, `s1064827598344388.pdf` | Refinement and coarsening as operations on B-spline expansions |
+| Multivariate spline theory | *Multivariate Splines and Their Applications*, arXiv 2401.08423 | `gauntlet/bayesian/2401.08423v1` | A survey built on Schumaker's results |
+
+Also held and nearer the engines than the readout: the tensor-product and adaptive P-spline papers (arXiv 2211.16218, 2010.03828, 2109.04288), A-splines (1808.01770), Bigelow and Dunson (2007), Krivobokova (2008), MARS via LASSO (2111.11694), and the finite-rate-of-innovation papers under `PDFs/SplineWavelets`.
+
+### Not held
+
+From memory, and not found in either root by title.
+
+- **For the bridge.** De Boor and Höllig (1987), *B-splines without divided differences*: the Supplement names it ([BooH87]) as the development of every B-spline property from the recursion. De Boor's *Practical Guide* is not held either.
 - **For root finding in B-form.** Mørken and Reimers (2007), zeros of splines from the control polygon with knot insertion; Grandine (1989).
-- **For enclosures.** Reif (2000), and Lutterkort and Peters, and Peters and Wu, which are the Supplement's citations; Sederberg and Nishita (1990) on Bézier clipping.
-- **For prominence and the window's ends.** Cohen-Steiner, Edelsbrunner and Harer on extended persistence, which pairs the global maximum with the global minimum and may be the established name for the "closed end" convention; Edelsbrunner and Harer's book for the elder rule. Dey and Wang is on the shelf.
+- **For enclosures.** Reif (2000), Lutterkort and Peters, and Peters and Wu, which are the Supplement's citations; Sederberg and Nishita (1990) on Bézier clipping.
 - **For degree-1 surfaces.** Carr, Snoeyink and Axen (2003) on contour trees; Nielson and Hamann (1991) on the bilinear cell's saddle.
-- **For posterior probabilities of features.** Chaudhuri and Marron (1999), SiZer; Erästö and Holmström (2005), its Bayesian form; Bauer, Munk, Sieling and Wardetzky (2017), modes of one-dimensional signals by persistence.
+- **For posterior probabilities of features.** Chaudhuri and Marron (1999), SiZer; Erästö and Holmström (2005), its Bayesian form; Bauer, Munk, Sieling and Wardetzky (2017), modes of one-dimensional signals by persistence; Gasser and Kneip (1995).
+- **For the sampler.** Green (1995) and DiMatteo, Genovese and Kass (2001). The theory brief records them as held; neither root's inventory has them.
+
+### The inventories
+
+- `gauntlet/mapper` and `gauntlet/ph-zigzag` have no titles in their inventories (20 papers). Their titles above come from the TeX sources, and four of the zigzag papers gave none.
+- `PDFs/inventory.jsonl` repeats `PDFs/Bayesian.jsonl`.
 
 ## What it changes
 
