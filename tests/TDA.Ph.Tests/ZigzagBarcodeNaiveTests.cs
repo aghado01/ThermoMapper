@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -152,8 +153,8 @@ public sealed class ZigzagBarcodeNaiveTests
         Barcode collapsed = StrongCollapseZigzag.Compute(f);
 
         static List<(int Dim, double B, double D, IntervalEnd BE, IntervalEnd DE)> Canon(Barcode bc) =>
-            bc.Bars.Select(b => (b.Dimension, b.Birth, b.Death, b.BirthEnd, b.DeathEnd))
-                .OrderBy(x => x.Dimension).ThenBy(x => x.B).ThenBy(x => x.D).ToList();
+            bc.Bars.Select(b => (Dim: b.Dimension, B: b.Birth, D: b.Death, BE: b.BirthEnd, DE: b.DeathEnd))
+                .OrderBy(x => x.Dim).ThenBy(x => x.B).ThenBy(x => x.D).ToList();
 
         Assert.Equal(Canon(fast), Canon(naive));
         Assert.Equal(Canon(fast), Canon(map));
