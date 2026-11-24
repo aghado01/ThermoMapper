@@ -98,6 +98,13 @@ public sealed class SweepArchiveWriter : IDisposable
         }
     }
 
+    internal void VerifySampler(CsrGraph graph, int q)
+    {
+        if (q != _manifest.Run.Q ||
+            SweepArchiveFiles.Digest(stream => SweepArchiveFiles.WriteGraph(graph, stream)) != _manifest.Graph.Sha256)
+            throw new InvalidDataException("The sampler q or ordered graph differs from the sweep archive.");
+    }
+
     internal SweepRoundPlan? ReadPlanIfPresent(int revision)
     {
         lock (_gate)
@@ -191,8 +198,7 @@ public sealed class SweepArchiveWriter : IDisposable
             var plan = Current();
             if (!_tasks.TryGetValue(task.Id, out var planned) || planned != task)
                 throw new InvalidDataException($"Unplanned or conflicting task {task.Id}.");
-            if (SweepArchiveFiles.Digest(s => SweepArchiveFiles.WriteGraph(result.Graph, s)) != _manifest.Graph.Sha256)
-                throw new InvalidDataException($"Task {task.Id} used a different graph.");
+            VerifySampler(result.Graph, result.Accumulator.Q);
             SweepArchive.CheckFrame(_manifest, task, result.Accumulator);
             var serializer = AccumulatorSerializer.Instance;
             string digest = SweepArchiveFiles.Digest(s => serializer.WriteTo(result.Accumulator, s));

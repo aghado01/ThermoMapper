@@ -13,6 +13,8 @@ public sealed class SweepArchiveAcquisition(SweepArchiveWriter writer, IReadOnly
     internal SpcBatchResult RunBatch(SpcExecutor executor, CsrGraph graph, IReadOnlyList<SpcTaskSpec> tasks,
         SpcExecutionOptions options, MeasurementRole role)
     {
+        // A fully resumed round may never call Store, so verify its sampler inputs before any cache hit.
+        foreach (int q in tasks.Select(t => t.Q).Distinct()) writer.VerifySampler(graph, q);
         var cache = options.FrameSink ?? NullFrameSink.Instance;
         int revision = role == MeasurementRole.Sweep ? 1 : 2;
         var existing = writer.ReadPlanIfPresent(revision)?.Tasks.ToDictionary(b => (b.Temperature, b.Replica));

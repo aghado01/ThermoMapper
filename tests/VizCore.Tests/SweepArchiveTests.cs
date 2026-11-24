@@ -6,6 +6,7 @@ using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Profiling;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using Clustering.Graphical.SPC.Runtime.Execution;
+using Clustering.Graphical.SPC.Runtime.Execution.Sinks;
 using Graphs.Primitives;
 using Xunit;
 
@@ -95,6 +96,25 @@ public sealed class SweepArchiveTests : IDisposable
             File.AppendAllText(Path.Combine(moved, vector.Path), "changed");
             Assert.Throws<InvalidDataException>(() => latest.ReadPartitions().ToArray());
         }
+    }
+
+    [Fact]
+    public void FullyCachedAcquisitionChecksTheSuppliedGraphAndQ()
+    {
+        var batch = Batch(0.75);
+        using var writer = Create();
+        writer.BeginRound(1, [batch], Request.Partitions);
+        writer.Store(batch, Acquire(batch));
+        writer.Publish();
+        var acquisition = new SweepArchiveAcquisition(writer, Request.Partitions);
+        var task = new SpcTaskSpec { Temperature = batch.Temperature, Q = 4, ReplicaIndex = batch.Replica,
+            Budget = batch.Budget, Accumulation = Retention, BaseSeed = batch.Seed };
+        var options = new SpcExecutionOptions { FrameSink = NullFrameSink.Instance };
+        Assert.Throws<InvalidDataException>(() => acquisition.RunBatch(new(), SwAccumulatorProbeTests.Random16(),
+            [task], options, MeasurementRole.Sweep));
+        Assert.Throws<InvalidDataException>(() => acquisition.RunBatch(new(), _graph,
+            [task with { Q = 5 }], options, MeasurementRole.Sweep));
+        Assert.Single(acquisition.RunBatch(new(), _graph, [task], options, MeasurementRole.Sweep).AlignedRuns);
     }
 
     [Fact]
