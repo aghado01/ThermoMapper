@@ -325,10 +325,10 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, after stage 1.
-- **Uncommitted:** nothing.
+Updated 2026-11-24, after stage 2.
+- **Uncommitted:** the draft of the carrier, `lean/Enthymemata/Spline/PiecewisePoly.lean` (S52), not yet elaborating.
 - **Running:** nothing.
-- **Next:** stage 2, Part 1's remainder and Part 4: S48 to S50, S51a, S51b, S59 to S65.
+- **Next:** stage 3: S52, then the checkpoint (the carrier's definition and the reasons for its shape go here), then S56 and S57.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 
@@ -390,3 +390,93 @@ Updated 2026-11-24, after stage 1.
 **O1.** If a maximiser t is strictly inside [a, b], the closed span is a neighbourhood of t, so a maximum on it is a local maximum, and MP-1 applies. The ends are the other two disjuncts. A constant polynomial satisfies the third everywhere, which is why no hypothesis is needed. Finiteness of the candidates needs p′ ≠ 0.
 
 **The two parabolas.** The identity (a + b)(a(y − s)² + b(y − t)²) = ((a + b)y − (as + bt))² + ab(s − t)² writes the mean as −[(a + b)(y − m)² + ab(s − t)²/(a + b)]/2 with m = (as + bt)/(a + b). For a + b > 0 it is maximised exactly at m. Then m = (s + t)/2 ⟺ 2(as + bt) = (a + b)(s + t) ⟺ (a − b)(s − t) = 0.
+
+### 2026-11-24 — Stage 2: S48 to S50, S51a, S51b, S59 to S65 proved, none false as posed
+
+**Landed:** `7938ea5b` (ten modules, the aggregate's import lines, the theory brief's statuses), and the commit that adds this entry.
+
+**Per statement.** Every declaration prints only `propext`, `Classical.choice` and `Quot.sound` (102 declarations; the list is `artifacts/free-knot-spline/axioms-stage2.lean`). All ten modules are PROOF-CLOSED in meta-CI. Part 1's modules are in namespace `BARS` under `lean/Enthymemata/BARS/`; Part 4's are in namespace `ReversibleJump` under `lean/Enthymemata/ReversibleJump/`, beside SC-1.
+
+| | Module | Status | Changes from the posed form, and why |
+|---|---|---|---|
+| S48 | `BARS/CubicFold.lean` | proved | **The cubic is written by its derivative,** `cubicOf A B C d` with `quadOf A B C = f′`; `eval_eq_cubicOf` and `derivative_eval_eq_quadOf` put every polynomial of degree at most three in that form. **(b)** is an iff for Δ ≥ 0 (`quadOf_eq_zero_iff`), with the roots distinct for Δ > 0 (`halfGap_pos`); the gap is stated signed, left minus right `Δ√Δ/(6A·|A|)` (`cubicOf_root_gap`), and in absolute value, `Δ√Δ/(6A²)`. **(d)** adds the two kinds directly: `steepest_of_discrim_pos` (`|f′|` has a local maximum at u*) and `flattest_of_discrim_neg` (its global minimum). |
+| S49 | `BARS/DerivativeReading.lean` | proved | **(a)** with its antitone dual. **(b)** adds the sufficiency it names, `strictMonoOn_or_strictAntiOn_of_no_critical`, beside the witness `cube_witness`. **(c)** is stated for every ε > 0 and every slope M (`no_band_on_derivative`); sin(nx)/n is an example. |
+| S50 | `BARS/ConvexHull.lean` | proved | **Bernstein form** is Mathlib's `bernstein` on the unit interval, and the products on the unit square (`bernsteinForm`, `bernsteinForm₂`). A cell [c, d] is read through t ↦ c + (d − c)t (`no_zero_on_cell`, `no_global_max_on_cell`). The B-spline instance waits for the bridge, as posed. |
+| S51a | `BARS/CountInstability.lean` | proved, sharpened | **Strict maxima** (`IsStrictLocalMax`), which imply weak ones. Witness x + sin x/2 and −x + sin x/2, whose mean sin x/2 peaks strictly at π/2 + 2πj, N of them in (0, 2πN) (`count_of_mean_unbounded`). |
+| S51b | `BARS/CountInstability.lean` | proved, sharpened | **f continuous on [a, b]** in place of C¹, and **strict maxima** (`peakCount_unstable`). Reason: under the weak predicate any plateau is a continuum of local maxima, so the weak form is cheap; the strict form is the content. g is continuous. |
+| S59 | `ReversibleJump/ReadoutRule.lean` | proved | **(a)** in two forms: a continuous linear readout of a curve in a Banach space (`integral_affine_readout`), and a readout whose rows are fixed by the knots (a sub-σ-algebra) and bounded (`condExp_readout`, `integral_readout_eq_integral_condMean`); the second is C6. **(b)** C1′ concludes "affine" under continuity (`commutes_with_averages_iff`); without it, midpoint-affinity is the hypothesis itself. **(d)** is the unconditional identity (`integral_quadForm_readout`), read under the conditional law for the conditional form. `secondMoments` in `GaussianQuadraticVariance.lean` is E[xₚx_q]; the mean of the quadratic form is computed inside `variance_quadForm`'s proof and not exported, so it is proved here. |
+| S60 | `ReversibleJump/TargetForm.lean` | proved | **(a)** E1 as the volume of the ordered simplex, t^k/k! (`volume_orderedSimplex`), with the density (`lintegral_orderedDensity`) and the count marginal (`count_marginal`). **(c)** is general in the placement space; the product of axes is `restricted_count_marginal_prod`; dependence after admission is the iff `count_law_product_iff` on two axes, with a gate that does not factor (`sumGate_not_factor`). **(d)** defines each scheme's output law as its geometric series over refused rounds (`wholeStateLaw`, `partialRedrawLaw`). |
+| S61 | `ReversibleJump/CountSchedule.lean` | proved | **(b)** needs the law positive at k and k + 1 only, since He, Yang and Kang's law vanishes past C. |
+| S62 | `ReversibleJump/MovePairs.lean` | proved | **No positivity is assumed.** With Lean's y/0 = 0, x·min(1, y/x) = min(x, y) holds at x = 0 too, so a zero target (d, E6) is the same theorem. **(c)** is the kernel with its stays, `moveKernel`, with row sums, nonnegativity when the selection and proposals are subprobabilities, and stationarity. **(a)** E3 and E4 are instances of SC-1 on a two-state birth–death pair. |
+| S63 | `ReversibleJump/MovePairs.lean` | proved | General form `kzero_pair_not_mh` (any b₀ ≠ 1, L ≠ 0) and the source's instance at c = 0.3, `source_kzero_pair_not_mh`. |
+| S64 | `ReversibleJump/AcceptOnly.lean` | proved | Adds the accept-only kernel's row sums (`acceptOnlyKernel_row_sum`). |
+| S65 | `ReversibleJump/CornerMass.lean` | proved | **(b)** integrates over Πₐ (0, hₐ] under the product of restricted Lebesgue measures. **(c)** with the BAMRS brief's admission arithmetic checked: 0.3125, 2.5 and 0.421875. |
+
+**Witnesses.** Each module ends with `example`s that instantiate its results' hypotheses:
+- *S48:* f′ = u² − 1 (Δ = 4, roots ±1, gap 4/3, distinct roots); f′ = −u² + 1 (A < 0, steepest); f′ = u² + 1 (Δ = −4, least |f′| = 1); the bridge on x³ − 3x.
+- *S49:* x³ + x monotone on [−1, 1]; −x antitone; x² on [1, 2] with no critical point; sin(nx)/n.
+- *S50:* a degree-2 form with coefficients 1, 3, 2; a square form with negative coefficients; the cell [0, ½] of the identity on [0, 2].
+- *S51:* `peakCount_unstable` on f = 0 over [0, 1], ε = 1/10, three maxima; the strict tool on −x².
+- *S59:* a fair coin (`coin`) carrying two sampled curves: C1, C1 with C6 at m = ⊥, C1′ on v₀ + 2v₁, C2, and S59d with β = ±1.
+- *S60:* the triangle 0 < ξ₁ < ξ₂ < 1 has area ½; E2 with Z = (1), ỹ = (2), m = 1; E7 with geometric axis laws and the sum gate; item 6 by `rejection_schemes_differ`.
+- *S61:* r = 4; the EBIC law at C = 10, γ = ½, k = 3 with c = 0.3; the ratio (7/4)^(1−γ).
+- *S62, S63:* a three-state chain with a forward and a backward move, state-dependent selection, and a target zero at one state (balance and nonnegativity); E3 at π = (1, 2); S63 at C = 10, γ = ½, L = 2.
+- *S64:* the two-state chain of the brief: its balance, the accept-only kernel `0 → 1 → 0`, and the uniform law.
+- *S65:* ∫₀² (1 − x/2) dx = 1; the bicubic corner on the square of side ½, 1/64; the three divisors.
+
+**Gates:**
+- `lean` on each file while drafting; `lake build` of the ten modules by name with the linter set: no warnings after fixes.
+- `#print axioms` on all 102 declarations: only the three standard axioms.
+- `scripts/meta-ci.ps1` with its build gate: the build passed and all ten modules are PROOF-CLOSED; the run failed on one closure violation outside this brief, an untracked `Enthymemata/HiddenState/TargetDirectedState.lean` from another session, not yet imported by the aggregate. It was left alone.
+- `scripts/verify-lean.ps1`'s procedure on `7938ea5b` from a clean archive, building the ten modules by name: build exit 0, all 102 declarations on the three standard axioms, meta-CI `-NoBuild` PASS. The script takes one module, so a copy that takes a list was run from the scratchpad; the snapshot, junction and cleanup steps are unchanged.
+
+**Notes.** The theory brief's statuses read PROVED for B4.2, B5.1 to B5.3, `peakCount_unstable`, C1, C1′, C2, C6, D4 and E1 to E8, each with its declaration. The BAMRS note under `lean/Protolemmata/BAMRS/` opens in stage 3 with the surface statements; S60c, S60d and S65 will be listed there.
+
+**Follow-ups:**
+- *Promotion review* of the ten modules, all PROOF-CLOSED.
+- *`IsStrictLocalMax`* is defined in `BARS/CountInstability.lean`. O3 asks for a strict predicate on curves, and S56 for surfaces; when either lands it may want this definition moved to a shared module.
+- *Unformalized by scope:* the conditional form of S59d as a statement about a regular conditional law; the Gaussian convolution behind E2's marginal, which S4 also leaves as a premise.
+
+#### Methods
+
+**S48, the cubic.** Write f(u) = d + Cu + (B/2)u² + (A/3)u³, so f′(u) = Au² + Bu + C. At u* = −B/(2A), f″(u*) = 2Au* + B = 0, so Taylor's expansion of a cubic about u* has no quadratic term: f(u) = f(u*) + m(u − u*) + (A/3)(u − u*)³ with m = f′(u*) = C − B²/(4A) = −Δ/(4A).
+- *Roots.* Mathlib's quadratic formula with s = √Δ gives (−B ± √Δ)/(2A), which are u* ∓ √Δ/(2|A|) in an order fixed by the sign of A.
+- *The gap.* By the normal form, f(u* − h) − f(u* + h) = −2h(m + Ah²/3). With h² = Δ/(4A²) this is −2h(−Δ/(4A) + Δ/(12A)) = hΔ/(3A) = Δ√Δ/(6A|A|).
+- *Kinds.* The identity A·f′(u) = (Au + B/2)² − Δ/4 carries the rest without dividing by A. For Δ < 0, A·f′ ≥ −Δ/4 > 0, so f′ has no root and |A|·|f′| ≥ |Δ|/4, with equality at u*. For Δ > 0, on the open set where (Au + B/2)² < Δ/4, a neighbourhood of u*, A·f′ lies in (−Δ/4, 0], so |A|·|f′(u)| ≤ Δ/4 = |A|·|f′(u*)|: |f′| peaks at the inflection. Finally f′(u*)·(A/3) = −Δ/12, and f‴ = 2A.
+
+**S49, the derivative.**
+- *(a), ⇐* is the mean value theorem.
+- *(a), ⇒.* Suppose p′(x) < 0 at some x ∈ [a, b]. Continuity keeps p′ < 0 on a ball of radius δ. The interval [max(a, x − δ/2), min(b, x + δ/2)] lies in [a, b] and in the ball, and it is nondegenerate because a < b. p falls strictly on it, which contradicts monotonicity. The ends of [a, b] are covered because the interval takes its room on whichever side has it. The dual is (a) for −p.
+- *(b).* If p′ took both signs inside (a, b), the intermediate value theorem on the segment between two such points, which lies inside the open span, would give an interior zero. So p′ keeps one sign, and stage 1's tools give strict monotonicity. (T − ½)³ is an odd power after a translation, so it is strictly increasing, while its derivative 3(T − ½)² vanishes at ½.
+- *(c).* ε·sin(Mx/ε) stays within ε of 0, and its slope at 0 is ε·cos 0·(M/ε) = M.
+
+**S50, the hull.** With Σwᵢ = 1 and wᵢ ≥ 0, Σwᵢcᵢ − L = Σwᵢ(cᵢ − L) ≥ 0 and U − Σwᵢcᵢ = Σwᵢ(U − cᵢ) ≥ 0. The Bernstein polynomials of degree n are nonnegative on [0, 1] and sum to one. On the square, Σₖₗ bₖ(x)bₗ(y) = (Σₖbₖ(x))(Σₗbₗ(y)) = 1. Coefficients of one strict sign put f inside [min β, max β], an interval that misses 0. On a cell whose greatest coefficient is below f(y₀), f ≤ max β < f(y₀), so no point of the cell maximises f.
+
+**S51, counts.** A strict local maximum follows from a strict rise on [c, x] and a strict fall on [x, d].
+- *(a).* By |sin y − sin x| ≤ |y − x|, f(y) − f(x) ≥ (y − x)/2 > 0 for f = x + sin x/2, and g = −x + sin x/2 falls likewise. Their mean is sin x/2. sin y = 1 forces y = π/2 + 2πm, so within 2π of x_k = π/2 + 2πk only x_k itself reaches 1: a strict maximum. The points x_0, …, x_{N−1} lie in (0, 2πN).
+- *(b).* Weierstrass gives a polynomial P within ε/2 of f on [a, b]. P′ is bounded by some D on the compact interval, so P is D-Lipschitz there by the mean value inequality. Put N apexes m_j = a + (j + 1)L with L = (b − a)/(N + 1), and tents of height h = ε/2 and half-width w ≤ min(L/4, h/(2(D + 1))), so the tent slope h/w exceeds D. Apexes at least L apart and w ≤ L/4 make the supports disjoint, so the comb of tents lies in [0, 1] and equals one tent near each apex. Then g = P + h·comb is within ε/2 + h = ε of f. On [m_j − w, m_j], g(v) − g(u) ≥ (h/w − D)(v − u) > 0, and symmetrically g falls after m_j, so each apex is a strict maximum.
+
+**S59, the readout rule.**
+- *(a).* The Bochner integral commutes with a continuous linear map, and a constant integrates to itself under a probability. Given the knots, E[Σaᵢβᵢ | m] = ΣE[aᵢβᵢ | m] by finite additivity, = Σaᵢ·E[βᵢ | m] by the pull-out property of a bounded m-measurable factor. The tower property then gives the pooled mean as the mean of the conditional-mean readouts.
+- *(b).* Commuting with two-point averages is mapping midpoints to midpoints. With continuity Mathlib builds an affine map from that (additivity at 0, then ℚ-homogeneity, then ℝ by continuity). Affine maps preserve midpoints, which is the converse.
+- *(c)* is the law of total variance.
+- *(d).* βᵀQβ = Σₚ,qQₚqβₚβ_q, integrated term by term, is ΣQₚqE[βₚβ_q]. Then E[βₚβ_q] = β̄ₚβ̄_q + Covₚq, and tr(Q·Cov) = ΣQₚqCov_qp = ΣQₚqCovₚq, since E[β_qβₚ] = E[βₚβ_q].
+
+**S60, the target.**
+- *(a).* Induction on k. With no knots, the space of 0-tuples is a point of measure 1. For the step, split off the last coordinate by the measure-preserving map `piFinSuccAbove` at `Fin.last`. A (k + 1)-tuple lies in the simplex below t exactly when its last coordinate z lies in (0, t) and the first k lie in the k-simplex below z. Tonelli on the product gives the volume ∫₀ᵗ z^k/k! dz = t^{k+1}/(k + 1)!. So k!/t^k integrates to one over the simplex, and integrating the knots out of p(k)·k!/t^k leaves p(k).
+- *(b).* Gβ̂ = b gives ‖Zβ̂‖² = β̂ᵀZᵀZβ̂ = β̂ᵀb = bᵀG⁻¹b and (Zβ̂)ᵀỹ = β̂ᵀb, so ‖ỹ − Zβ̂‖² = ỹᵀỹ − β̂ᵀb. Then ỹᵀỹ − (m/(m + 1))β̂ᵀb = (ỹᵀỹ − β̂ᵀb) + β̂ᵀb/(m + 1). Both terms are nonnegative. Their sum is zero only if ỹ − Zβ̂ = 0 and Zβ̂ = 0, that is ỹ = 0, and ỹ = 0 makes b = 0.
+- *(c).* Summing the restricted joint p(k)·u_k(ξ)·1_adm over placements pulls out p(k) and leaves the admitted share s(k). On two axes, p₁p₂s/Z = q₁q₂ holds exactly when s = (Zq₁/p₁)(q₂/p₂), that is when s factors. The gate 1{k₁ + k₂ ≤ 1} does not: s(1, 0)s(0, 1) = 1 and s(1, 1)s(0, 0) = 0, while a product s₁s₂ makes both equal s₁(1)s₁(0)s₂(0)s₂(1).
+- *(d).* Whole-state rejection draws x with probability P(x) each round and returns it if admitted. x returns after n refusals with probability (1 − P(A))ⁿP(x)1_A(x), and the geometric sum is P(x)1_A(x)/P(A), the restricted law. Redrawing only the second axis keeps x₁ at its prior mass, giving P₁(x₁)P₂(x₂)1_A/P₂(A_{x₁}). With two fair bits and (1, 1) refused, the restricted law puts ⅓ on each admitted state, while the partial redraw puts ½ on (1, 0): x₁ = 1 keeps its mass ½, and only x₂ = 0 is admitted after it.
+
+**S61, the schedule.** r·min(1, 1/r) = min(r, 1). b_k·p(k) = c·min(p(k), p(k + 1)) = d_{k+1}·p(k + 1). For He, Yang and Kang's law, C(C, k + 1)·(k + 1) = C(C, k)·(C − k), and (xy)^α = x^α·y^α for x, y ≥ 0.
+
+**S62, move pairs.** The flow of move j from s to t is x·min(1, y/x) with x = π(s)w_j(s)q_j(s, t) and y = π(t)w_{j′}(t)q_{j′}(t, s). For x, y ≥ 0 it equals min(x, y), at x = 0 as well, since Lean's y/0 = 0 gives 0 = min(0, y). min(x, y) is symmetric under (s, j) ↔ (t, j′). Summing over j and reindexing by the involution j ↦ j′ gives π(s)P(s, t) = π(t)P(t, s).
+- *Stays.* The stay mass 1 − Σ_{u≠s}P(s, u) absorbs rejections, empty moves and unselected selection mass. It is nonnegative because Σ_uP(s, u) ≤ Σ_jw_j(s)Σ_uq_j(s, u) ≤ 1. Balance and unit row sums give stationarity.
+- *E6.* A zero target at t zeros y, so every flow into t vanishes. Constant weights are E8.
+- *E3, E4.* On the pair of states with k and k + 1 knots, with proposals b·q(ξ*∣ξ) and d/(k + 1), the ratio's proposal part d/((k + 1)·b·q) carries −log(k + 1) − log q. SC-1 gives the reciprocity and the balance.
+
+**S63, the source's pair.** The factors b₀L and 1/L multiply to b₀ ≤ c·1 = 0.3 < 1, so by SC-1's contrapositive no target and proposal, nonzero both ways, produce them.
+
+**S64, accept-only.** π(s)(1 − h(s))·P(s, t)/(1 − h(s)) = π(s)P(s, t) = π(t)P(t, s), and the rows sum to Σ_{t≠s}P(s, t)/(1 − P(s, s)) = 1.
+
+**S65, the corner.** (1 − x/h)ᵖ = h^{−p}(h − x)ᵖ, and the substitution u = h − x gives ∫₀ʰuᵖdu = h^{p+1}/(p + 1), so the integral is h/(p + 1). Over a product of axes, Fubini for a product integrand under a product measure factors the integral.
