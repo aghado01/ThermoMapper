@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using Clustering.Graphical.SPC.Profiling;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 using Graphs.Primitives;
 
 namespace Clustering.Graphical.SPC.Export;
@@ -27,6 +28,31 @@ public sealed class SweepArchive
     internal ImmutableArray<ArchiveFile> Segments => _revision?.MeasurementSegments ?? [];
 
     public static SweepArchive Open(string directory, int? revision = null) => new(new(directory), revision);
+
+    internal CsrGraph ReadGraph() => _files.Graph(Manifest);
+
+    private SurveyGridDefinition? StoredGrid => Plan?.Grid ?? Manifest.Run.Grid;
+    public SurveyGridDefinition? RecordedGrid => StoredGrid?.Enclose(SurveyWindow());
+
+    public TemperatureWindow SurveyWindow()
+    {
+        var (lo, hi) = StoredGrid?.Window ?? InitialWindow();
+        foreach (var row in Measurements.Where(m => m.Task.Role == MeasurementRole.Sweep))
+        {
+            lo = Math.Min(lo, row.Task.Temperature);
+            hi = Math.Max(hi, row.Task.Temperature);
+        }
+        return new(lo, hi);
+
+        TemperatureWindow InitialWindow()
+        {
+            var (minimum, maximum) = InitialSurveyWindow();
+            return new(minimum, maximum);
+        }
+    }
+
+    public ImmutableArray<MeasuredGridPoint> MeasuredGrid() => SweepGroups(Measurements)
+        .Select(g => new MeasuredGridPoint(g.Key, g.Select(m => m.Task.Replica).ToImmutableArray())).ToImmutableArray();
 
     /// <summary>Physical extent of the first declared survey grid, including for archives predating fit readouts.</summary>
     public (double Minimum, double Maximum) InitialSurveyWindow()

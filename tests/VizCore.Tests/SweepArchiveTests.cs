@@ -1,12 +1,14 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Profiling;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using Clustering.Graphical.SPC.Runtime.Execution;
 using Clustering.Graphical.SPC.Runtime.Execution.Sinks;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 using Graphs.Primitives;
 using Xunit;
 
@@ -36,6 +38,48 @@ public sealed class SweepArchiveTests : IDisposable
         Accumulator = SwRunner.Run(new SwRunSpec { Graph = _graph, Temperature = task.Temperature,
             Q = 4, ReplicaIndex = task.Replica, Seed = task.Seed, Budget = task.Budget, Accumulation = Retention }).Accumulator
     };
+
+    [Fact]
+    public void ADetachedArchiveRetriesItsReservedBudgetAndSeedsWithoutRepeatingOverrides()
+    {
+        using (var writer = Create())
+        {
+            var tasks = new[] { Batch(.5), Batch(2) };
+            writer.BeginRound(1, tasks);
+            foreach (var task in tasks) writer.Store(task, Acquire(task));
+            writer.Publish();
+        }
+        var basis = SweepArchive.Open(Root, 1);
+        var window = basis.SurveyWindow();
+        var grid = new SurveyGridDefinition("unrecorded", "unrecorded", window, window, TemperatureCoordinate.Log);
+        var plan = SurveyGridPlanner.Preview(grid, basis.MeasuredGrid(), new(ReplicasPerNewTemperature: 2));
+        var receipt = new SurveyGridReceipt("run", 1, basis.RevisionSha256, basis.Manifest.Graph.Sha256, "measured", "measured", plan);
+        Assert.Throws<InvalidDataException>(() => SurveyRefinement.Acquire(basis, receipt with { RevisionSha256 = "different" }));
+        Assert.Throws<InvalidDataException>(() => SurveyRefinement.Acquire(basis, receipt with { Plan = plan with { Proposed = [1.5] } }));
+        using var stop = new CancellationTokenSource();
+        var budget = new RunBudget(8, 31);
+        Assert.ThrowsAny<OperationCanceledException>(() => SurveyRefinement.Acquire(basis, receipt,
+            new(budget, 555, new() { MaxWorkers = 1 }), stop.Token, _ => stop.Cancel()));
+        var resumed = SurveyRefinement.Acquire(basis, receipt);
+        Assert.Equal(1, resumed.ExecutedTasks);
+        Assert.All(resumed.Archive.Plan!.Tasks, task =>
+        {
+            Assert.Equal(budget, task.Budget);
+            Assert.Equal(SpcSeedHelper.Derive(555, task.Temperature, task.Replica), task.Seed);
+        });
+        Assert.Equal(0, SurveyRefinement.Acquire(basis, receipt).ExecutedTasks);
+        // A wider transform can be published without sampling when both gap filling and endpoints are disabled.
+        var next = resumed.Archive;
+        var wider = SurveyGridPlanner.Preview(next.RecordedGrid!, next.MeasuredGrid(),
+            new(Window: new(.5, 4), IncludeWindowEndpoints: false, BisectMeasuredGaps: false));
+        var metadata = receipt with { BaseRevision = next.Revision, RevisionSha256 = next.RevisionSha256, Plan = wider };
+        var expanded = SurveyRefinement.Acquire(next, metadata);
+        Assert.Equal(0, expanded.PlannedTasks);
+        Assert.Equal(3, expanded.Archive.Revision);
+        Assert.Equal(new TemperatureWindow(.5, 4), expanded.Archive.SurveyWindow());
+        Assert.Equal(next.Measurements.Length, expanded.Archive.Measurements.Length);
+        Assert.Equal(window, SweepArchive.Open(Root, 2).SurveyWindow());
+    }
 
     [Theory]
     [InlineData(null)]

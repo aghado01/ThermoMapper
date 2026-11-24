@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Archivory;
 using Clustering.Graphical.SPC.Profiling;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using Clustering.Graphical.SPC.Runtime.Execution;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 using Graphs.Primitives;
 
 namespace Clustering.Graphical.SPC.Export;
@@ -27,6 +29,7 @@ public sealed class SweepArchiveWriter : IDisposable
     public static SweepArchiveWriter Create(string directory, SweepArchiveSpec spec, CsrGraph graph) =>
         new(directory, spec, graph);
     public static SweepArchiveWriter Open(string directory) => new(directory, null, default);
+    internal int LatestRevision => SweepArchive.Latest(_files);
 
     private SweepArchiveWriter(string directory, SweepArchiveSpec? spec, CsrGraph graph)
     {
@@ -60,7 +63,8 @@ public sealed class SweepArchiveWriter : IDisposable
     }
 
     /// <summary>Reserve task identities before dispatch. Omitted cuts inherit the preceding revision's definitions.</summary>
-    public void BeginRound(int revision, IEnumerable<SweepBatch> tasks, IReadOnlyDictionary<string, TemperatureCutSpec>? cuts = null)
+    public void BeginRound(int revision, IEnumerable<SweepBatch> tasks, IReadOnlyDictionary<string, TemperatureCutSpec>? cuts = null,
+        SurveyRoundSource? refinement = null, SurveyGridDefinition? grid = null)
     {
         lock (_gate)
         {
@@ -71,12 +75,13 @@ public sealed class SweepArchiveWriter : IDisposable
             var definitions = cuts?.ToImmutableDictionary(StringComparer.Ordinal) ?? parent.Plan?.Cuts
                 ?? ImmutableDictionary<string, TemperatureCutSpec>.Empty;
             var plan = new SweepRoundPlan(revision, _manifest.Run.RunId, _manifest.Graph.Sha256,
-                tasks.OrderBy(t => t.Id, StringComparer.Ordinal).ToImmutableArray(), definitions);
+                tasks.OrderBy(t => t.Id, StringComparer.Ordinal).ToImmutableArray(), definitions, refinement, grid ?? parent.RecordedGrid);
             string path = PlanPath(revision);
             if (File.Exists(_files.Resolve(path)))
             {
                 var existing = _files.Document<SweepRoundPlan>(path);
                 if (existing.Revision != revision || existing.RunId != plan.RunId || existing.GraphSha256 != plan.GraphSha256 ||
+                    (grid != null && existing.Grid != grid) || !SameRefinement(existing.Refinement, plan.Refinement) ||
                     !existing.Tasks.SequenceEqual(plan.Tasks) || existing.Cuts.Count != plan.Cuts.Count ||
                     plan.Cuts.Any(c => !existing.Cuts.TryGetValue(c.Key, out var cut) || c.Value != cut))
                     throw new InvalidDataException($"Conflicting acquisition plan for revision {revision}.");
@@ -84,6 +89,11 @@ public sealed class SweepArchiveWriter : IDisposable
             Activate(plan, parent, persistPlan: true);
         }
     }
+
+    // Deserialized immutable arrays have new backing stores. Compare the recorded request by value.
+    private static bool SameRefinement(SurveyRoundSource? left, SurveyRoundSource? right) =>
+        left == right || JsonElement.DeepEquals(JsonSerializer.SerializeToElement(left, SweepArchiveFiles.Options),
+            JsonSerializer.SerializeToElement(right, SweepArchiveFiles.Options));
 
     public void ResumeRound(int revision)
     {
@@ -119,6 +129,8 @@ public sealed class SweepArchiveWriter : IDisposable
 
     private void Activate(SweepRoundPlan plan, SweepArchive parent, bool persistPlan = false)
     {
+        if (plan.Refinement is { } source && (parent.Revision < 1 || parent.RevisionSha256 != source.BaseRevisionSha256))
+            throw new InvalidDataException("Refinement refers to a different base revision.");
         foreach (var (name, spec) in plan.Cuts)
         {
             ArgumentNullException.ThrowIfNull(spec);

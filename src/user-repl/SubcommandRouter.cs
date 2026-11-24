@@ -33,6 +33,7 @@ public static class SubcommandRouter
         {
             "spc"          => SpcCommand.Run(rest),
             "spc-grid"     => SpcGridCommand.Run(rest),
+            "spc-acquire"  => SpcAcquireCommand.Run(rest),
             "hdbscan"      => HdbscanCommand.Run(rest),
             "cumulative-field" => CumulativeFieldCommand.Run(rest),
             "extract"      => ExtractCommand.Run(rest),
@@ -59,6 +60,7 @@ public static class SubcommandRouter
         Console.WriteLine("Subcommands:");
         Console.WriteLine("  spc       Run an SPC clustering session (adaptive or fixed-grid sweep)");
         Console.WriteLine("  spc-grid  Preview an initial or refined SPC temperature grid");
+        Console.WriteLine("  spc-acquire  Apply a saved refinement preview to its base survey");
         Console.WriteLine("  hdbscan   Run HDBSCAN on the same dataset shapes the SPC subcommand accepts");
         Console.WriteLine("  cumulative-field  Run the deterministic cumulative-field clusterer on a coupling graph");
         Console.WriteLine("  extract   Rebuild CSVs from an existing checkpoint directory without re-running the sampler");

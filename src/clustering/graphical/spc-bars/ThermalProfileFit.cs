@@ -91,7 +91,7 @@ public sealed record ThermalProfileFit(SweepAnalysisResult Measurements, Thermal
         var measured = archive.AnalyzeWithSavedCuts(analysis);
         if (!measured.Series.TryGetValue(request.Response, out var series))
             throw new ArgumentException($"Unknown measured response '{request.Response}'.");
-        var (lo, hi) = archive.InitialSurveyWindow();
+        var (lo, hi) = archive.SurveyWindow();
         var axis = new ThermalAxis(lo, hi, request.Coordinate);
         var ids = archive.Measurements.Where(m => m.Task.Role == MeasurementRole.Sweep)
             .OrderBy(m => m.Task.Replica).ToLookup(m => m.Task.Temperature, m => m.BatchId);

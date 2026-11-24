@@ -11,6 +11,8 @@ namespace UserRepl.Commands;
 internal sealed record SavedSurveyGrid(SurveyGridDefinition Definition, ImmutableArray<MeasuredGridPoint> Points,
     string RunId, int? Revision, string? RevisionSha256, string? GraphSha256, int Replicas, bool Legacy)
 {
+    internal SweepArchive? Archive { get; init; }
+    internal SurveySamplingSpec? RunManifestSampling { get; init; }
     public static SavedSurveyGrid Open(string path, int? revision)
     {
         string directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
@@ -40,14 +42,16 @@ internal sealed record SavedSurveyGrid(SurveyGridDefinition Definition, Immutabl
         if (archive != null)
         {
             if (archive.Revision < 1) throw new InvalidDataException("Select a published survey revision.");
-            var (lo, hi) = archive.InitialSurveyWindow();
-            var typed = archive.Manifest.Run.Grid ?? sweep?.Grid;
-            var definition = typed ?? RecoverDefinition(sweep, new(lo, hi));
-            var points = archive.Measurements.Where(m => m.Task.Role == MeasurementRole.Sweep)
-                .GroupBy(m => m.Task.Temperature).OrderBy(g => g.Key)
-                .Select(g => new MeasuredGridPoint(g.Key, g.Select(m => m.Task.Replica).Order().ToImmutableArray())).ToImmutableArray();
+            var typed = archive.RecordedGrid ?? sweep?.Grid;
+            var definition = typed ?? RecoverDefinition(sweep, archive.SurveyWindow());
+            var points = archive.MeasuredGrid();
             return new(definition, points, archive.Manifest.Run.RunId, archive.Revision, archive.RevisionSha256,
-                archive.Manifest.Graph.Sha256, sweep?.Replicas ?? points.Select(p => p.Replicas.Length).DefaultIfEmpty(1).Max(), typed == null);
+                archive.Manifest.Graph.Sha256, archive.Plan?.Refinement?.Request.ReplicasPerNewTemperature ??
+                    sweep?.Replicas ?? points.Select(p => p.Replicas.Length).DefaultIfEmpty(1).Max(), typed == null)
+            {
+                Archive = archive,
+                RunManifestSampling = sweep == null ? null : new(sweep.SweepBudget, sweep.BaseSeed)
+            };
         }
         if (revision != null) throw new ArgumentException("A checkpoint-only run has no numbered revisions.");
         if (sweep == null) throw new InvalidDataException("The manifest must describe an SPC sweep.");

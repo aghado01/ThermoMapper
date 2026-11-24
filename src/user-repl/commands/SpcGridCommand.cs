@@ -3,12 +3,10 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Text.Json;
 using Archivory.Jso;
+using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Runtime.Scheduling;
 
 namespace UserRepl.Commands;
-
-internal sealed record SurveyGridReceipt(string? RunId, int? BaseRevision, string? RevisionSha256, string? GraphSha256,
-    string ColdEndpointCoverage, string HotEndpointCoverage, SurveyGridPreview Plan);
 
 internal static class SpcGridCommand
 {
@@ -31,6 +29,7 @@ internal static class SpcGridCommand
                     --coordinate log|linear    Declare a missing interpolation coordinate
                     --no-endpoints             Disable automatic endpoint proposals
                     --replicas N               Replicas requested per proposed new temperature
+                    --add-replica T[,count]    Additional independent replicas at a measured T (repeatable)
                     --output file.json         Write a new receipt (default: JSON on stdout)
                     """);
                 return 0;
@@ -43,6 +42,7 @@ internal static class SpcGridCommand
             bool? endpoints = null;
             bool bisect = false;
             var gaps = ImmutableArray.CreateBuilder<SurveyGap>();
+            var additions = ImmutableArray.CreateBuilder<(double Temperature, int Count)>();
             for (int i = 0; i < args.Length; i++)
             {
                 string flag = args[i];
@@ -60,6 +60,11 @@ internal static class SpcGridCommand
                     case "--max-gap-fraction": fraction = GraphRun.ParseDouble(Value()); break;
                     case "--bisect": bisect = true; break;
                     case "--no-endpoints": endpoints = false; break;
+                    case "--add-replica":
+                        var extra = Value().Split(',');
+                        if (extra.Length > 2) throw new ArgumentException("Use --add-replica T[,count].");
+                        additions.Add((GraphRun.ParseDouble(extra[0]), extra.Length == 2 ? GraphRun.ParseInt(extra[1]) : 1));
+                        break;
                     case "--window":
                         if (Value().Split(',') is not [var lo, var hi]) throw new ArgumentException("Use --window Tmin,Tmax.");
                         window = new(GraphRun.ParseDouble(lo), GraphRun.ParseDouble(hi));
@@ -112,22 +117,23 @@ internal static class SpcGridCommand
                     throw new ArgumentException("An initial preview requires a preset or an explicit window and spacing rule.");
                 grid = new("explicit-window", "explicit", window, window, coordinate);
             }
-            if ((bisect || gaps.Count > 0) && saved == null)
-                throw new ArgumentException("Selecting measured gaps requires a saved survey.");
+            if ((bisect || gaps.Count > 0 || additions.Count > 0) && saved == null)
+                throw new ArgumentException("Selecting measured gaps or additional replicas requires a saved survey.");
             if (coordinate.HasValue && grid.Coordinate.HasValue && coordinate != grid.Coordinate)
                 throw new ArgumentException($"This grid declares {grid.Coordinate} interpolation.");
             grid = grid with { Coordinate = grid.Coordinate ?? coordinate };
             var plan = SurveyGridPlanner.Preview(grid, saved?.Points ?? [], new(count, fraction, gaps.ToImmutable(), window,
-                endpoints, replicas ?? 1, explicitTemperatures));
+                endpoints, replicas ?? 1, explicitTemperatures, additions.Count > 0 && !bisect && !spacingRequested ? false : null));
             string Coverage(double t) => plan.Reused.Any(p => p.Temperature == t) ? "measured" :
                 saved?.Legacy == true && (t == grid.Window.Minimum || t == grid.Window.Maximum) ? "unknown" : "unmeasured";
             var receipt = new SurveyGridReceipt(saved?.RunId, saved?.Revision, saved?.RevisionSha256, graphSha,
-                Coverage(plan.ActiveWindow.Minimum), Coverage(plan.ActiveWindow.Maximum), plan);
+                Coverage(plan.ActiveWindow.Minimum), Coverage(plan.ActiveWindow.Maximum), plan, SurveyGridPlanner.NextReplicas(plan, additions));
             if (output == null) Console.WriteLine(JsonSerializer.Serialize(receipt, RunManifest.JsonOptions));
             else
             {
                 new JsonArtifactWriter(RunManifest.JsonOptions).WriteDocumentToFile(receipt, output, overwrite: false);
-                Console.WriteLine($"{plan.Reused.Length} measured temperatures reused, {plan.Proposed.Length} proposed. Receipt: {output}");
+                Console.WriteLine($"{plan.Reused.Length} measured temperatures reused, {plan.Proposed.Length} new temperatures, " +
+                    $"{receipt.AdditionalReplicas!.Value.Length} additional replicas at measured temperatures. Receipt: {output}");
             }
             return 0;
         }

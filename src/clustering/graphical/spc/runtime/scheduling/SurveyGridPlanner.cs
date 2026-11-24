@@ -21,14 +21,26 @@ public sealed record TemperatureWindow(double Minimum, double Maximum)
 
 /// <summary>Declared physical bounds and exact sampler anchors can differ in an older recording.</summary>
 public sealed record SurveyGridDefinition(string Rule, string Basis, TemperatureWindow DeclaredWindow,
-    TemperatureWindow Window, TemperatureCoordinate? Coordinate, bool IncludeWindowEndpoints = true);
+    TemperatureWindow Window, TemperatureCoordinate? Coordinate, bool IncludeWindowEndpoints = true)
+{
+    /// <summary>Extend the survey bounds while retaining the declared aliases of previously measured endpoints.</summary>
+    internal SurveyGridDefinition Enclose(TemperatureWindow other)
+    {
+        double lo = Math.Min(Window.Minimum, other.Minimum);
+        double hi = Math.Max(Window.Maximum, other.Maximum);
+        if (lo == Window.Minimum && hi == Window.Maximum) return this;
+        return this with { Window = new(lo, hi), DeclaredWindow = new(
+            lo == Window.Minimum ? DeclaredWindow.Minimum : lo, hi == Window.Maximum ? DeclaredWindow.Maximum : hi) };
+    }
+}
 
 public sealed record SurveyGap(double Left, double Right, int Intervals = 2);
 public sealed record SurveyGridRequest(int? InitialCount = null, double? MaximumGapFraction = null,
     ImmutableArray<SurveyGap> SelectedGaps = default, TemperatureWindow? Window = null,
     bool? IncludeWindowEndpoints = null, int ReplicasPerNewTemperature = 1,
-    ImmutableArray<double> ExplicitTemperatures = default);
+    ImmutableArray<double> ExplicitTemperatures = default, bool? BisectMeasuredGaps = null);
 public sealed record MeasuredGridPoint(double Temperature, ImmutableArray<int> Replicas);
+public sealed record SurveyReplica(double Temperature, int Replica);
 public sealed record GridSubdivision(SurveyGap Gap, ImmutableArray<double> Interior)
 {
     public bool Complete => Interior.Length == Gap.Intervals - 1;
@@ -43,6 +55,20 @@ public sealed record SurveyGridPreview(SurveyGridDefinition Grid, TemperatureWin
 /// <summary>Deterministic physical grid geometry. Identities of existing measurements are exact doubles.</summary>
 public static class SurveyGridPlanner
 {
+    public static ImmutableArray<SurveyReplica> NextReplicas(SurveyGridPreview plan, IEnumerable<(double Temperature, int Count)> additions)
+    {
+        var measured = plan.Reused.ToDictionary(p => p.Temperature);
+        var replicas = ImmutableArray.CreateBuilder<SurveyReplica>();
+        foreach (var (t, count) in additions.OrderBy(a => a.Temperature))
+        {
+            if (count < 1 || !measured.Remove(t, out var point))
+                throw new ArgumentException("Specify each measured temperature once with a positive additional replica count.");
+            int last = point.Replicas.Max();
+            for (int i = 0; i < count; i++) replicas.Add(new(t, checked(last + i + 1)));
+        }
+        return replicas.ToImmutable();
+    }
+
     // Subtracting two large, nearly equal logarithms can erase a representable cold gap.
     private static double Width(double left, double right, TemperatureCoordinate coordinate) => coordinate switch
     {
@@ -157,7 +183,7 @@ public static class SurveyGridPlanner
                 Split(gap);
             }
         }
-        else
+        else if (request.MaximumGapFraction.HasValue || request.BisectMeasuredGaps != false)
         {
             double? fraction = request.MaximumGapFraction;
             if (fraction.HasValue && !(fraction > 0 && fraction <= 1))

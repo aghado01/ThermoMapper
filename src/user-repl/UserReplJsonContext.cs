@@ -8,6 +8,7 @@ using Graphs.Diagnostics;
 using Graphs.Observables;
 using Graphs.Distance;
 using Clustering.Graphical.SPC;
+using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Runtime.Execution;
 using Clustering.Graphical.SPC.Partitions.Hierarchical;
 using UserRepl.Commands;

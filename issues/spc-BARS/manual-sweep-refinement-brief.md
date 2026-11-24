@@ -1,6 +1,6 @@
 # Manual SPC sweep refinement with BARS
 
-5A fitting and 5B grid preview are implemented. This brief expands [slice 5 of the SPC and Archivory plan](../spc/sweep-analysis-and-archival-brief.md#implementation-sequence). The deliverable is a manual experiment that can span processes. Acquire an initial temperature grid, fit a named response with BARS, inspect the curve and measured partitions, choose the next measurements, and fit again to the accumulated observations. Every fit should reopen against the evidence that produced it. The operator decides when to stop. Acquiring a previewed refinement and refitting its new revision belong to 5C. [Original workflow](discussions/sol-bars-workflow-notes.md) · [Thermal profile refinement design](thermal-profile-refinement-design.md)
+5A fitting, 5B grid preview and 5C acquisition and refitting are implemented. This brief expands [slice 5 of the SPC and Archivory plan](../spc/sweep-analysis-and-archival-brief.md#implementation-sequence). The operator can acquire an initial temperature grid, fit a named response with BARS, inspect the curve and measured partitions, choose the next measurements, and fit again to the accumulated observations. Each fit reopens against its published revision. The operator decides when to stop. The held-out Iris scoring experiment in 5D remains open. [Original workflow](discussions/sol-bars-workflow-notes.md) · [Thermal profile refinement design](thermal-profile-refinement-design.md)
 
 ## 5A. Fit one archived revision
 
@@ -130,6 +130,39 @@ The 25 targeted scheduling and thermal-fit tests passed. Across SPC/VizCore, 733
 ### Doc changes owed
 
 Add `spc-grid`, the `auto:count` and `span:count` forms, and the measured-versus-proposed fields of the preview receipt to the SPC command guide.
+
+## 5C acquisition and refitting
+
+Pass a revision-backed preview to `spc-acquire`. The archive writer reserves the exact survey tasks under its exclusive lease before dispatch. Seeds use the same physical temperature and replica ID as a direct fixed-grid survey. On restart, the reserved plan supplies its budget and seeds. A conflicting plan fails before SW dispatch. Replaying a published plan returns its revision and reports zero executed tasks. [Acquisition implementation](../../src/clustering/graphical/spc/export/archive/SurveyRefinement.cs)
+
+```text
+UserRepl spc-grid --run-dir <run> --revision 1 --bisect --output bisect.json
+UserRepl spc-acquire --run-dir <run> --plan bisect.json
+UserRepl extract --run-dir <run> --revision 2 --bars-fit <fit-request.json>
+UserRepl spc-grid --run-dir <run> --revision 2 --add-replica 0.15 --output replica.json
+UserRepl spc-acquire --run-dir <run> --plan replica.json
+```
+
+In this example `0.15` is an exact measured temperature. Repeat `--add-replica T[,count]` for other measured locations. Use `--bisect` alongside it to request both kinds of work. The preview lists the new replica IDs. Acquisition accepts `--sweep`, `--seed` and `--workers` overrides. The published revision names its base digest, records its active planning window and carries the cumulative physical bounds for fitting. A narrow planning window selects where to spend measurements. Widening it can extend the transform of the new fit. Earlier fits keep their own transforms.
+
+### Iris qualification
+
+The test used the Iris graph preset, root seed 927, two replicas, 80 burn-in and 800 measured cycles per task. The initial survey comprised ten log-spaced temperatures between `1e-7` and `0.15`. Bisection requested nine new temperatures. After one of the eighteen new checkpoints was committed, the qualification runner killed its own acquisition process. Revision 1 was still the latest visible revision. A fresh process reused that checkpoint byte-for-byte, ran seventeen tasks, and published revision 2. Repeating the acquisition ran zero tasks.
+
+| Revision | Measurements added | Temperatures in fit |
+| --- | --- | ---: |
+| 1 | Initial survey, two replicas per temperature | 10 |
+| 2 | Nine midpoints, two replicas each | 19 |
+| 3 | Third replica at `0.15`, bringing its pooled draw count to 2,400 | 19 |
+| 4 | Hot endpoint `0.3`, two replicas | 20 |
+
+The final fit included 41 survey batches on the expanded window. A separate Iris run acquired the same 20 physical temperatures up front and added the same third replica. Both fits used the same BARS settings and seed. Their observations and batch IDs agreed exactly, and both the fitted-curve and membership files matched byte-for-byte. The initial fit reopened with its original axis and revision digest. A sampler fixture also checked the updated magnetization variance against the retained draws and compared the refit with an independent single-round acquisition of the entire task union. The short BARS chains served the integration comparison. Scoring peaks and splits on held-out Iris measurements is the next scientific experiment. [Live qualification receipt](../../artifacts/spc-refinement-5c/qualification.json) · [Restart and direct-fit test](../../tests/VizCore.Tests/SurveyRefinementTests.cs)
+
+A preview saved by 5B acquired all sixteen requested tasks on a private copy of its original run. The final build also replayed each of the three published Iris refinements with zero extra tasks and reproduced the direct fit again. The SPC/VizCore suite passed 735 tests with all saved-Iris checks enabled. The two existing Möbius fixtures were skipped. [Replay receipt](../../artifacts/spc-refinement-5c/final-replay.json) · [Test results](../../artifacts/spc-refinement-5c/viz-final.trx)
+
+### Doc changes owed
+
+Add the preview, acquire, resume and refit example to the SPC command guide, including replica-only refinements and per-revision fit bounds.
 
 ## Experiments enabled by the manual workflow
 
