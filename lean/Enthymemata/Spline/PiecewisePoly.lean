@@ -34,6 +34,13 @@ carrier every later curve statement is stated on.
 * **(c)** `lincomb a b f g`: on the merged breaks, the piece `a·f + b·g`; it keeps a common
   agreement order and the greater degree. `affineComb` (a pooled mean) and `sub` (the difference
   of two draws) are instances.
+* **Schumaker's form.** `InSpace m μ` is membership in his `𝒮(𝒫_m; 𝔐; Δ)` (Definition 4.1): an
+  order `m`, a multiplicity `μ b ∈ [1, m]` at each break, and agreement of the derivatives of
+  orders `0, …, m − 1 − μ b` across it (`AgreeMult`). `InSpace.derivCurve` is his Theorem 4.49:
+  `D₊s` is in `𝒮(𝒫_{m−1}; min(m − 1, mᵢ); Δ)`, and `hasDerivWithinAt_Ici` is the right
+  derivative `D₊` that the half-open pieces make exist everywhere. `AgreeOrder r` is the case of
+  one order for every break; `agreeOrder_of_agreeMult`, `agreeMult_of_agreeOrder` and
+  `inSpace_simple_iff` convert.
 
 ## Why this shape
 
@@ -424,6 +431,89 @@ noncomputable def sub (f g : PiecewisePoly) : PiecewisePoly := lincomb 1 (-1) f 
 theorem eval_sub (x : ℝ) : (sub f g).eval x = f.eval x - g.eval x := by
   rw [sub, eval_lincomb]; ring
 
+/-! ### Schumaker's parametrization (Definition 4.1, Theorem 4.49)
+
+Schumaker, *Spline Functions: Basic Theory*, Definition 4.1: the spline space
+`𝒮(𝒫_m; 𝔐; Δ)` of order `m` has one polynomial of order `m` (degree below `m`) on each
+`[xᵢ, xᵢ₊₁)`, and at the knot `xᵢ` of multiplicity `mᵢ ∈ [1, m]` the derivatives of orders
+`0, …, m − 1 − mᵢ` agree across it. `mᵢ = m` leaves the two pieces unrelated; `mᵢ = 1` for every
+knot is the simple-knot space `𝒮_m(Δ)` (his Example 4.3). -/
+
+/-- Agreement with multiplicities: at each point `b`, derivatives of the orders `j` with
+`j + μ b < m` agree across it. -/
+def AgreeMult (m : ℕ) (μ : ℝ → ℕ) : Prop :=
+  ∀ x b, x < b → f.NoBreakBetween x b → ∀ j, j + μ b < m →
+    (derivative^[j] (f.piece x)).eval b = (derivative^[j] (f.piece b)).eval b
+
+/-- Membership in `𝒮(𝒫_m; 𝔐; Δ)` with `Δ = f.breaks` and multiplicity `μ b` at the break `b`:
+pieces of order `m`, multiplicities in `[1, m]`, and Definition 4.1's agreement. -/
+def InSpace (m : ℕ) (μ : ℝ → ℕ) : Prop :=
+  (∀ x, (f.piece x).natDegree < m) ∧ (∀ b ∈ f.breaks, 1 ≤ μ b ∧ μ b ≤ m) ∧ f.AgreeMult m μ
+
+/-- Uniform order from multiplicities: if every break has `μ b + r + 1 ≤ m`, the curve has
+agreement order `r`. -/
+theorem agreeOrder_of_agreeMult {m r : ℕ} {μ : ℝ → ℕ} (h : f.AgreeMult m μ)
+    (hμ : ∀ b ∈ f.breaks, μ b + r + 1 ≤ m) : f.AgreeOrder r := by
+  intro x b hxb hgap j hj
+  by_cases hb : b ∈ f.breaks
+  · exact h x b hxb hgap j (by have := hμ b hb; omega)
+  · rw [f.piece_eq_of_notMem hb hxb.le hgap]
+
+/-- Multiplicities from a uniform order: with `m ≤ μ b + r + 1` everywhere, order `r` gives
+Definition 4.1's agreement. -/
+theorem agreeMult_of_agreeOrder {m r : ℕ} {μ : ℝ → ℕ} (h : f.AgreeOrder r)
+    (hμ : ∀ b, m ≤ μ b + r + 1) : f.AgreeMult m μ :=
+  fun x b hxb hgap j hj => h x b hxb hgap j (by have := hμ b; omega)
+
+/-- Simple knots: order `m ≥ 2` with every multiplicity one is degree `m − 1` with agreement
+order `m − 2`. -/
+theorem inSpace_simple_iff {m : ℕ} (hm : 2 ≤ m) :
+    f.InSpace m (fun _ => 1) ↔ f.DegreeLE (m - 1) ∧ f.AgreeOrder (m - 2) := by
+  constructor
+  · rintro ⟨hdeg, -, hag⟩
+    exact ⟨fun x => by have := hdeg x; omega,
+      f.agreeOrder_of_agreeMult hag fun _ _ => show 1 + (m - 2) + 1 ≤ m by omega⟩
+  · rintro ⟨hdeg, hag⟩
+    exact ⟨fun x => by have := hdeg x; omega, fun _ _ => ⟨le_rfl, show 1 ≤ m by omega⟩,
+      f.agreeMult_of_agreeOrder hag fun _ => show m ≤ 1 + (m - 2) + 1 by omega⟩
+
+/-- **Theorem 4.49, existence.** The right derivative `D₊` exists everywhere, breaks included,
+with no smoothness assumed, and it is the derivative curve. -/
+theorem hasDerivWithinAt_Ici (b : ℝ) :
+    HasDerivWithinAt f.eval (f.derivCurve.eval b) (Ici b) b :=
+  ((f.piece b).hasDerivAt b).hasDerivWithinAt.congr_of_eventuallyEq
+    (f.eval_eventuallyEq_right b) rfl
+
+/-- Every curve of the carrier is right continuous; so `D₊s`, a curve, is too. -/
+theorem continuousWithinAt_Ici (b : ℝ) : ContinuousWithinAt f.eval (Ici b) b :=
+  (f.piece b).continuous.continuousWithinAt.congr_of_eventuallyEq
+    (f.eval_eventuallyEq_right b) rfl
+
+/-- **Theorem 4.49.** `D₊s ∈ 𝒮(𝒫_{m−1}; 𝔐′; Δ)` with `m′ᵢ = min(m − 1, mᵢ)`. -/
+theorem InSpace.derivCurve {f : PiecewisePoly} {m : ℕ} {μ : ℝ → ℕ} (h : f.InSpace m μ)
+    (hm : 2 ≤ m) :
+    f.derivCurve.InSpace (m - 1) (fun b => min (m - 1) (μ b)) := by
+  obtain ⟨hdeg, hμ, hag⟩ := h
+  refine ⟨fun x => ?_, fun b hb => ?_, fun x b hxb hgap j hj => ?_⟩
+  · have h1 := natDegree_derivative_le (f.piece x)
+    have h2 := hdeg x
+    change (derivative (f.piece x)).natDegree < m - 1
+    omega
+  · have := hμ b hb
+    exact ⟨le_min (by omega) this.1, min_le_left _ _⟩
+  · have hj0 : j + min (m - 1) (μ b) < m - 1 := hj
+    have hj' : j + 1 + μ b < m := by
+      rcases le_total (m - 1) (μ b) with hle | hle
+      · rw [min_eq_left hle] at hj0; omega
+      · rw [min_eq_right hle] at hj0; omega
+    have := hag x b hxb hgap (j + 1) hj'
+    simpa only [PiecewisePoly.derivCurve, Function.iterate_succ_apply] using this
+
+/-- A1 in Schumaker's terms: if every multiplicity is at most `m − 1 − r`, the spline is `C^r`. -/
+theorem InSpace.contDiff {f : PiecewisePoly} {m r : ℕ} {μ : ℝ → ℕ} (h : f.InSpace m μ)
+    (hμ : ∀ b ∈ f.breaks, μ b + r + 1 ≤ m) : ContDiff ℝ r f.eval :=
+  contDiff_eval r f (f.agreeOrder_of_agreeMult h.2.2 hμ)
+
 /-! ### Witnesses -/
 
 /-- `|x|`: one break at `0`, degree 1, order 0. -/
@@ -498,6 +588,28 @@ example : absCurve.antiderivative.DegreeLE 2 ∧ absCurve.antiderivative.AgreeOr
       simp only [absCurve]; split_ifs <;> simp),
     absCurve.agreeOrder_antiderivative absCurve_agreeOrder,
     absCurve.hasDerivAt_antiderivative absCurve_agreeOrder⟩
+
+/-- Definition 4.1 on the witnesses: `|x| ∈ 𝒮(𝒫₂; (1); {0})` and
+`max(0, x)² ∈ 𝒮(𝒫₃; (1); {0})`, the simple-knot linear and quadratic spaces; Theorem 4.49 puts
+the second's `D₊` in `𝒮(𝒫₂; (1); {0})`. -/
+example : absCurve.InSpace 2 (fun _ => 1) ∧ rampSq.InSpace 3 (fun _ => 1) ∧
+    rampSq.derivCurve.InSpace 2 (fun _ => min 2 1) := by
+  have habs : absCurve.InSpace 2 (fun _ => 1) :=
+    (absCurve.inSpace_simple_iff le_rfl).2 ⟨fun x => by
+      simp only [absCurve]; split_ifs <;> simp, absCurve_agreeOrder⟩
+  have hramp : rampSq.InSpace 3 (fun _ => 1) :=
+    (rampSq.inSpace_simple_iff (by norm_num)).2 ⟨fun x => by
+      simp only [rampSq]; split_ifs <;> simp, rampSq_agreeOrder⟩
+  exact ⟨habs, hramp, hramp.derivCurve (by norm_num)⟩
+
+/-- Example 4.2's case `mᵢ = m`: a jump is in `𝒮(𝒫₁; (1); {0})`, the piecewise constants. -/
+example : PiecewisePoly.InSpace
+    ⟨{0}, fun x => if x < 0 then 0 else 1, fun x y hxy h => by
+      rcases h 0 (Finset.mem_singleton_self 0) with h0 | h0
+      · simp [not_lt.2 h0, not_lt.2 (h0.trans hxy)]
+      · simp [h0, lt_of_le_of_lt hxy h0]⟩ 1 (fun _ => 1) :=
+  ⟨fun x => by simp only; split_ifs <;> simp, fun _ _ => ⟨le_rfl, le_rfl⟩,
+    fun _ _ _ _ j hj => by simp at hj⟩
 
 /-- S52c: the difference of the two witnesses keeps order 0, on the merged breaks. -/
 example : (sub absCurve rampSq).AgreeOrder 0 ∧ ∀ x,

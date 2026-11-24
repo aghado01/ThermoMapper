@@ -8,9 +8,12 @@ import Mathlib.Tactic.NormNum
 
 Statement S65 of `issues/lean/free-knot-spline-statements-brief.md`, the divisor in item 2 of the
 BAMRS brief. A clamped boundary B-spline of degree `p` equals `(1 − x/h)ᵖ` on its first interval,
-of width `h`; that identity belongs to the B-spline bridge and is not stated here. Its integral
-there is `h/(p + 1)`, and over a product of axes the corner column's integral is
-`Πₐ hₐ/(pₐ + 1)`.
+of width `h`: Schumaker, *Spline Functions: Basic Theory*, Theorem 4.13, (4.19), for an `m`-fold
+end knot (`m = p + 1`; his `Qᵢᵐ` normalized to `Nᵢᵐ`). That identity belongs to the B-spline
+bridge and is not stated here. Its integral there is `h/(p + 1)`, which is his Theorem 4.23,
+(4.40), `∫ Nᵢᵐ = (y_{i+m} − yᵢ)/m`, at the corner. Over a product of axes the corner column's
+integral is `Πₐ hₐ/(pₐ + 1)`. The mass of every column, not only the corner's, is (4.40) itself
+and is owed to the bridge.
 
 * `integral_corner`: `∫₀ʰ (1 − x/h)ᵖ dx = h/(p + 1)` for `h > 0`.
 * `integral_corner_prod`: over `Πₐ (0, hₐ]`, `∫ Πₐ (1 − xₐ/hₐ)^{pₐ} = Πₐ hₐ/(pₐ + 1)`.
