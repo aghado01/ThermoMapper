@@ -20,10 +20,9 @@ internal sealed class DynamicMsf
 {
     readonly EulerTourTree _tree;
     readonly LinkCutTree _lct;
-    readonly Dictionary<int, Dictionary<int, int>> _nonTree = new();   // x -> (y -> weight)
-    readonly HashSet<(int, int)> _treeEdges = new();
-    readonly Dictionary<(int, int), int> _weight = new();
-    readonly Dictionary<int, (int U, int V)> _byWeight = new();         // tree-edge weight -> endpoints
+    readonly Dictionary<int, HashSet<(int Neighbor, int Weight)>> _nonTree = new(); // x -> incident non-tree edges
+    readonly HashSet<int> _treeWeights = new();                                     // weights currently in the MSF
+    readonly Dictionary<int, (int U, int V)> _endpoints = new();                    // weight -> canonical (min, max)
 
     public DynamicMsf(int n)
     {
@@ -31,9 +30,9 @@ internal sealed class DynamicMsf
         _lct = new LinkCutTree(Math.Max(1, n));
     }
 
-    static (int, int) Key(int u, int v) => u < v ? (u, v) : (v, u);
+    static (int U, int V) Key(int u, int v) => u < v ? (u, v) : (v, u);
 
-    public bool Connected(int u, int v) => _tree.Connected(u, v);
+    public bool Connected(int u, int v) => u == v || _tree.Connected(u, v);
 
     /// <summary>Max edge weight on the u–v MSF path (caller ensures they are connected).</summary>
     public int PathMax(int u, int v) => _lct.PathMax(u, v);
@@ -42,55 +41,61 @@ internal sealed class DynamicMsf
     /// zigzag's distinct add-step weights, each maps back to a unique edge.</summary>
     public List<int> PathEdgeWeights(int u, int v) => _lct.PathEdgeWeights(u, v);
 
-    Dictionary<int, int> Bag(int x)
+    HashSet<(int Neighbor, int Weight)> Bag(int x)
     {
-        if (!_nonTree.TryGetValue(x, out var d)) { d = new Dictionary<int, int>(); _nonTree[x] = d; }
-        return d;
+        if (!_nonTree.TryGetValue(x, out var set)) { set = new HashSet<(int Neighbor, int Weight)>(); _nonTree[x] = set; }
+        return set;
     }
 
-    void Mark(int x) => _tree.SetVertexMark(x, _nonTree.TryGetValue(x, out var d) && d.Count > 0);
+    void Mark(int x) => _tree.SetVertexMark(x, _nonTree.TryGetValue(x, out var set) && set.Count > 0);
 
-    void AddNonTree(int u, int v, int w) { Bag(u)[v] = w; Bag(v)[u] = w; Mark(u); Mark(v); }
+    void AddNonTree(int u, int v, int w) { Bag(u).Add((v, w)); Bag(v).Add((u, w)); Mark(u); Mark(v); }
 
-    void RemoveNonTree(int u, int v)
+    void RemoveNonTree(int u, int v, int w)
     {
-        if (_nonTree.TryGetValue(u, out var du)) du.Remove(v);
-        if (_nonTree.TryGetValue(v, out var dv)) dv.Remove(u);
+        if (_nonTree.TryGetValue(u, out var du)) du.Remove((v, w));
+        if (_nonTree.TryGetValue(v, out var dv)) dv.Remove((u, w));
         Mark(u); Mark(v);
     }
 
     void AddTree(int u, int v, int w)
     {
         _tree.Link(u, v); _lct.LinkEdge(u, v, w);
-        _treeEdges.Add(Key(u, v)); _byWeight[w] = (u, v);
+        _treeWeights.Add(w);
     }
 
     void RemoveTree(int u, int v, int w)
     {
         _tree.Cut(u, v); _lct.CutEdge(u, v);
-        _treeEdges.Remove(Key(u, v)); _byWeight.Remove(w);
+        _treeWeights.Remove(w);
     }
 
     public void Insert(int u, int v, int w)
     {
-        _weight[Key(u, v)] = w;
-        if (!_tree.Connected(u, v)) { AddTree(u, v, w); return; }
-        int heaviest = _lct.PathMax(u, v);
+        var (lo, hi) = Key(u, v);
+        _endpoints[w] = (lo, hi);
+        if (lo == hi) return; // Self-loop never enters a spanning forest.
+
+        if (!_tree.Connected(lo, hi)) { AddTree(lo, hi, w); return; }
+        int heaviest = _lct.PathMax(lo, hi);
         if (w < heaviest)
         {
-            var (mu, mv) = _byWeight[heaviest];
+            var (mu, mv) = _endpoints[heaviest];
             RemoveTree(mu, mv, heaviest);
             AddNonTree(mu, mv, heaviest);
-            AddTree(u, v, w);
+            AddTree(lo, hi, w);
         }
-        else AddNonTree(u, v, w);
+        else AddNonTree(lo, hi, w);
     }
 
-    public void Delete(int u, int v)
+    /// <summary>Deletes the specific edge identified by its unique weight <paramref name="w"/> (multigraph- and self-loop-safe).</summary>
+    public void DeleteEdge(int w)
     {
-        var k = Key(u, v);
-        int w = _weight[k]; _weight.Remove(k);
-        if (!_treeEdges.Contains(k)) { RemoveNonTree(u, v); return; }
+        var (u, v) = _endpoints[w];
+        _endpoints.Remove(w);
+        if (u == v) return;
+
+        if (!_treeWeights.Contains(w)) { RemoveNonTree(u, v, w); return; }
 
         RemoveTree(u, v, w);
         // Reconnect with the minimum-weight non-tree edge crossing the cut (scan the smaller side).
@@ -99,13 +104,42 @@ internal sealed class DynamicMsf
         foreach (int x in _tree.CollectMarkedVertices(a))
         {
             if (!_nonTree.TryGetValue(x, out var dx)) continue;
-            foreach (var kv in dx)
-                if (!_tree.Connected(x, kv.Key) && kv.Value < bestW) { bestW = kv.Value; bestU = x; bestV = kv.Key; }
+            foreach (var (neighbor, nw) in dx)
+                if (!_tree.Connected(x, neighbor) && nw < bestW) { bestW = nw; bestU = x; bestV = neighbor; }
         }
         if (bestU >= 0)
         {
-            RemoveNonTree(bestU, bestV);
-            AddTree(bestU, bestV, bestW);
+            var (blo, bhi) = Key(bestU, bestV);
+            RemoveNonTree(blo, bhi, bestW);
+            AddTree(blo, bhi, bestW);
         }
+    }
+
+    /// <summary>Deletes an edge between <paramref name="u"/> and <paramref name="v"/> (the lightest live instance if parallel edges exist).</summary>
+    public void Delete(int u, int v)
+    {
+        var (lo, hi) = Key(u, v);
+        int chosenW = int.MaxValue;
+        bool found = false;
+
+        if (lo == hi)
+        {
+            foreach (var (w, ep) in _endpoints)
+                if (ep == (lo, hi) && (!found || w < chosenW)) { chosenW = w; found = true; }
+        }
+        else
+        {
+            foreach (int tw in _treeWeights)
+                if (_endpoints[tw] == (lo, hi) && (!found || tw < chosenW)) { chosenW = tw; found = true; }
+
+            if (_nonTree.TryGetValue(lo, out var bag))
+                foreach (var (neighbor, nw) in bag)
+                    if (neighbor == hi && (!found || nw < chosenW)) { chosenW = nw; found = true; }
+        }
+
+        if (!found)
+            throw new KeyNotFoundException($"No live edge between {u} and {v}.");
+
+        DeleteEdge(chosenW);
     }
 }

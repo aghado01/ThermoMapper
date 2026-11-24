@@ -125,8 +125,7 @@ public static class GraphZigzag
         // H0 birth 0-chains, write-once per birth level (entrance singleton / split kernel), plus the
         // present-interval of each vertex cell so a rep is only emitted when present across its whole bar.
         var birthChain = representatives ? new Dictionary<int, int[]>() : null;
-        var vAdd = representatives ? new Dictionary<int, int>() : null;
-        var vDel = representatives ? new Dictionary<int, int>() : null;
+        var vSpans = representatives ? new Dictionary<int, List<(int AddStep, int DelStep)>>() : null;
 
         // Continuation: every component not directly touched by the step copies its leaf up to level+1,
         // keeping all paths dense (a node at every level, so merge gluing always finds level-j ancestors).
@@ -154,13 +153,23 @@ public static class GraphZigzag
                     compNode[c] = new Node(s + 1, null);
                     vertexComp[id] = c;
                     adjacency[id] = new Dictionary<int, int>();
-                    if (birthChain != null) { birthChain[s + 1] = new[] { id }; vAdd![id] = s; }   // entrance: singleton class
+                    if (birthChain != null)
+                    {
+                        birthChain[s + 1] = new[] { id }; // entrance: singleton class
+                        if (!vSpans!.TryGetValue(id, out var spans)) { spans = new List<(int, int)>(); vSpans[id] = spans; }
+                        spans.Add((s, m));
+                    }
                 }
                 else
                 {
                     isVertexCell[id] = false;
                     int u = bnd[0], w = bnd[1];
                     edgeEndpoints[id] = (u, w);
+                    if (u == w)
+                    {
+                        CopyUpExcept(none, s + 1);
+                        continue;
+                    }
                     adjacency[u][w] = adjacency[u].GetValueOrDefault(w) + 1;
                     adjacency[w][u] = adjacency[w].GetValueOrDefault(u) + 1;
                     int cu = vertexComp[u], cw = vertexComp[w];
@@ -206,7 +215,8 @@ public static class GraphZigzag
             else if (isVertexCell[id])
             {
                 // Departure (the vertex is isolated -> a singleton component leaves).
-                vDel?.Add(id, s);
+                if (vSpans != null && vSpans.TryGetValue(id, out var spans) && spans.Count > 0)
+                    spans[^1] = (spans[^1].AddStep, s);
                 int c = vertexComp[id];
                 CopyUpExcept(new HashSet<int> { c }, s + 1);
                 Node u = compNode[c];
@@ -234,6 +244,11 @@ public static class GraphZigzag
             {
                 // Delete edge.
                 var (u, w) = edgeEndpoints[id];
+                if (u == w)
+                {
+                    CopyUpExcept(none, s + 1);
+                    continue;
+                }
                 if (--adjacency[u][w] == 0) adjacency[u].Remove(w);
                 if (--adjacency[w][u] == 0) adjacency[w].Remove(u);
                 if (Connected(u, w, adjacency))
@@ -283,7 +298,7 @@ public static class GraphZigzag
                 // [b,d]; a vertex deleted mid-interval would make the chain a wrong representative (that
                 // case needs the full evolving 0-chain reduction — left to FastZigzag for now).
                 int[] chain = birthChain[b];
-                bool ok = chain.All(v => vAdd![v] < b && (!vDel!.TryGetValue(v, out int del) || del >= d));
+                bool ok = chain.All(v => vSpans!.TryGetValue(v, out var spans) && spans.Any(sp => sp.AddStep < b && sp.DelStep >= d));
                 if (!ok && strictRepresentatives)
                     throw new NotSupportedException(
                         $"H0 representative for the bar born at level {b} cannot be formed as a single " +

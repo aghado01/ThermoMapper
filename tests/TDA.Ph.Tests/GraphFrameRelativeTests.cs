@@ -103,6 +103,104 @@ public sealed class GraphFrameRelativeTests
     }
 
     [Fact]
+    public void BuildRelativeQuotient_ReadsDirectlyWithGraphZigzagAndEqualsConedRelativeAcrossChurn()
+    {
+        var rng = new Random(20261124);
+        int totalFrameBars = 0;
+        int totalTransients = 0;
+
+        for (int trial = 0; trial < 120; trial++)
+        {
+            int n = rng.Next(4, 10);
+            int frameCount = rng.Next(2, 7);
+
+            // Sample arbitrary K₀ shapes: disjoint trees (SPC daughter scaffolds), spanning trees, cycles, or empty.
+            var k0Verts = new List<int>();
+            for (int v = 0; v < n; v++)
+                if (rng.NextDouble() < 0.65)
+                    k0Verts.Add(v);
+
+            var k0Edges = new List<(int i, int j)>();
+            for (int a = 0; a < k0Verts.Count; a++)
+                for (int b = a + 1; b < k0Verts.Count; b++)
+                    if (rng.NextDouble() < 0.35)
+                        k0Edges.Add((k0Verts[a], k0Verts[b]));
+
+            var k0 = new GraphFrame(k0Verts, k0Edges);
+
+            // Generate non-monotone frames that all contain K₀, allowing exterior vertices to enter, leave, and re-enter.
+            var frames = new GraphFrame[frameCount];
+            for (int t = 0; t < frameCount; t++)
+            {
+                var fVerts = new HashSet<int>(k0Verts);
+                for (int v = 0; v < n; v++)
+                    if (rng.NextDouble() < 0.8)
+                        fVerts.Add(v);
+
+                var fEdges = new List<(int i, int j)>(k0Edges);
+                int[] vArr = fVerts.OrderBy(x => x).ToArray();
+                for (int a = 0; a < vArr.Length; a++)
+                    for (int b = a + 1; b < vArr.Length; b++)
+                        if (rng.NextDouble() < 0.35)
+                            fEdges.Add((vArr[a], vArr[b]));
+
+                frames[t] = new GraphFrame(vArr, fEdges);
+            }
+
+            foreach (FrameTransition transition in Transitions)
+            {
+                GraphFrameFiltration coned = GraphFrameZigzag.BuildRelative(n, frames, k0, transition, FrameComplex.Graph);
+                GraphFrameFiltration quotient = GraphFrameZigzag.BuildRelativeQuotient(n, frames, k0, transition);
+
+                Assert.True(quotient.IsRelative);
+                if (k0Verts.Count + k0Edges.Count > 0)
+                    Assert.True(quotient.Filtration.Count < coned.Filtration.Count);
+
+                Barcode bcCone = FastZigzag.Compute(coned.Filtration, maxDimension: 1, representatives: true);
+                Barcode bcFast = GraphZigzag.Compute(quotient.Filtration, maxDimension: 1, representatives: true, algorithm: GraphZigzagAlgorithm.Fast);
+                Barcode bcRef = GraphZigzag.Compute(quotient.Filtration, maxDimension: 1, representatives: true, algorithm: GraphZigzagAlgorithm.Reference);
+
+                var expectedFrames = FrameKeys(coned, bcCone);
+                var expectedTransients = TransientKeys(coned, bcCone);
+
+                Assert.Equal(expectedFrames, FrameKeys(quotient, bcFast));
+                Assert.Equal(expectedFrames, FrameKeys(quotient, bcRef));
+                Assert.Equal(expectedTransients, TransientKeys(quotient, bcFast));
+                Assert.Equal(expectedTransients, TransientKeys(quotient, bcRef));
+
+                // Every H1 frame bar from GraphZigzag(Fast) carries a non-empty relative 1-cycle whose boundary cancels modulo V(K₀).
+                var k0VertSet = new HashSet<int>(k0Verts);
+                foreach (FrameBar fb in quotient.FrameBars(bcFast))
+                {
+                    if (fb.Dimension != 1) continue;
+                    int[] relEdges = quotient.RelativeCycle(fb.StepBar);
+                    Assert.NotEmpty(relEdges);
+
+                    var parityOutsideK0 = new HashSet<int>();
+                    foreach (int cellId in relEdges)
+                    {
+                        IReadOnlyList<int> endpoints = quotient.VerticesOf(cellId);
+                        Assert.Equal(2, endpoints.Count);
+                        foreach (int ep in endpoints)
+                        {
+                            if (!k0VertSet.Contains(ep) && !parityOutsideK0.Add(ep))
+                                parityOutsideK0.Remove(ep);
+                        }
+                    }
+
+                    Assert.Empty(parityOutsideK0);
+                }
+
+                totalFrameBars += expectedFrames.Length;
+                totalTransients += expectedTransients.Length;
+            }
+        }
+
+        Assert.True(totalFrameBars > 100);
+        Assert.True(totalTransients > 5);
+    }
+
+    [Fact]
     public void AbsoluteFiltration_HasNoRelativeCycle()
     {
         GraphFrameFiltration absolute = GraphFrameZigzag.Build(2, new[] { new GraphFrame(new[] { 0, 1 }, Array.Empty<(int, int)>()) });

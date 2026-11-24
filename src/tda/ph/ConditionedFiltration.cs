@@ -227,6 +227,40 @@ public static class ConditionedFiltration
         return GraphFrameZigzag.BuildRelative(n, frames, new GraphFrame(new List<int>(endpoints), backbone), transition, complex);
     }
 
+    /// <summary>
+    /// Quotient counterpart of <see cref="BuildRelativeSweep"/> for 1-skeleton sweeps
+    /// (<see cref="GraphFrameZigzag.BuildRelativeQuotient"/>): collapses the backbone <c>K₀</c>
+    /// into a single supernode so <see cref="GraphZigzag"/> (<c>Fast</c> and <c>Reference</c>)
+    /// reads relative <c>H₀</c> and <c>H₁</c> directly without triangle coning.
+    /// </summary>
+    public static GraphFrameFiltration BuildRelativeGraphSweep(
+        int n,
+        IReadOnlyList<(int i, int j)> backbone,
+        IReadOnlyList<IReadOnlyList<(int i, int j, double d)>> content,
+        IReadOnlyList<double> slack,
+        FrameTransition transition = FrameTransition.Union)
+    {
+        if (n < 0) throw new ArgumentOutOfRangeException(nameof(n));
+        IReadOnlyList<(int i, int j)>[] edgeSets = SweepEdgeSets(backbone, content, slack);
+
+        var all = new int[n];
+        for (int v = 0; v < n; v++) all[v] = v;
+
+        var frames = new GraphFrame[edgeSets.Length];
+        for (int t = 0; t < frames.Length; t++)
+            frames[t] = new GraphFrame(all, edgeSets[t]);
+
+        var endpoints = new HashSet<int>();
+        foreach (var (i, j) in backbone)
+            if (i != j)
+            {
+                endpoints.Add(i);
+                endpoints.Add(j);
+            }
+
+        return GraphFrameZigzag.BuildRelativeQuotient(n, frames, new GraphFrame(new List<int>(endpoints), backbone), transition);
+    }
+
     static IReadOnlyList<(int i, int j)>[] SweepEdgeSets(
         IReadOnlyList<(int i, int j)> backbone,
         IReadOnlyList<IReadOnlyList<(int i, int j, double d)>> content,

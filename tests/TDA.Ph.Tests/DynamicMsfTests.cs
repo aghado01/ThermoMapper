@@ -107,4 +107,73 @@ public sealed class DynamicMsfTests
             }
         }
     }
+
+    [Fact]
+    public void ParallelEdgesAndSelfLoops_DeleteEdgeMatchesMultigraphKruskal()
+    {
+        var rng = new Random(20261124);
+        const int n = 8;
+        var dmsf = new DynamicMsf(n);
+        var live = new Dictionary<int, (int U, int V)>(); // weight -> endpoints
+        int nextW = 1;
+
+        for (int step = 0; step < 400; step++)
+        {
+            bool doInsert = live.Count == 0 || (live.Count < 24 && rng.NextDouble() < 0.62);
+            if (doInsert)
+            {
+                int u = rng.Next(n);
+                int v = rng.NextDouble() < 0.15 ? u : rng.Next(n); // include self-loops and parallel edges
+                int w = rng.Next(1, 100000) * 1000 + (nextW++);
+                dmsf.Insert(u, v, w);
+                live[w] = (u, v);
+            }
+            else
+            {
+                int w = live.Keys.ElementAt(rng.Next(live.Count));
+                live.Remove(w);
+                dmsf.DeleteEdge(w);
+            }
+
+            // Multigraph Kruskal oracle
+            var parent = Enumerable.Range(0, n).ToArray();
+            int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+            var adj = Enumerable.Range(0, n).ToDictionary(i => i, _ => new List<(int to, int w)>());
+            foreach (var (w, (u, v)) in live.OrderBy(kv => kv.Key))
+            {
+                int ru = Find(u), rv = Find(v);
+                if (ru == rv) continue;
+                parent[ru] = rv;
+                adj[u].Add((v, w));
+                adj[v].Add((u, w));
+            }
+
+            for (int q = 0; q < 6; q++)
+            {
+                int a = rng.Next(n), b = rng.Next(n);
+                bool conn = Find(a) == Find(b);
+                Assert.Equal(conn, dmsf.Connected(a, b));
+                if (conn && a != b)
+                {
+                    var prev = new Dictionary<int, (int from, int w)> { [a] = (-1, int.MinValue) };
+                    var queue = new Queue<int>();
+                    queue.Enqueue(a);
+                    int expectedMax = int.MinValue;
+                    while (queue.Count > 0)
+                    {
+                        int x = queue.Dequeue();
+                        if (x == b)
+                        {
+                            for (int c = b; c != a; c = prev[c].from)
+                                expectedMax = Math.Max(expectedMax, prev[c].w);
+                            break;
+                        }
+                        foreach (var (y, ew) in adj[x])
+                            if (!prev.ContainsKey(y)) { prev[y] = (x, ew); queue.Enqueue(y); }
+                    }
+                    Assert.Equal(expectedMax, dmsf.PathMax(a, b));
+                }
+            }
+        }
+    }
 }

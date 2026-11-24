@@ -141,4 +141,49 @@ public sealed class GraphZigzagH1FastTests
     [InlineData(1)] [InlineData(3)] [InlineData(8)] [InlineData(21)] [InlineData(55)]
     [InlineData(144)] [InlineData(7)] [InlineData(99)] [InlineData(2024)] [InlineData(512)]
     public void RandomVertexChurn_FastEqualsSlowAndOracles(int seed) => AssertParity(BuildVertexChurn(seed));
+
+    [Theory]
+    [InlineData(5)] [InlineData(19)] [InlineData(77)] [InlineData(404)] [InlineData(9001)]
+    public void MultigraphAndSelfLoopChurn_FastMatchesReferenceInH0AndH1(int seed)
+    {
+        var rng = new Random(seed);
+        const int V = 5;
+        var f = new ZigzagFiltration();
+        for (int v = 0; v < V; v++) f.Add(v, Array.Empty<int>());
+
+        int nextId = V;
+        var liveEdges = new List<int>();
+        for (int s = 0; s < 40; s++)
+        {
+            if (liveEdges.Count == 0 || (liveEdges.Count < 14 && rng.NextDouble() < 0.6))
+            {
+                int u = rng.Next(V);
+                int w = rng.NextDouble() < 0.2 ? u : rng.Next(V); // self-loops + parallel edges allowed
+                int eid = nextId++;
+                liveEdges.Add(eid);
+                f.Add(eid, new[] { u, w });
+            }
+            else
+            {
+                int idx = rng.Next(liveEdges.Count);
+                int eid = liveEdges[idx];
+                liveEdges.RemoveAt(idx);
+                f.Delete(eid);
+            }
+        }
+
+        static List<(int Dim, double B, double D, int BE, int DE)> SigAll(Barcode bc) =>
+            bc.Bars.Select(b => (b.Dimension, b.Birth, b.Death, (int)b.BirthEnd, (int)b.DeathEnd))
+                .OrderBy(x => x.Dimension).ThenBy(x => x.Birth).ThenBy(x => x.Death).ThenBy(x => x.Item4).ThenBy(x => x.Item5)
+                .ToList();
+
+        Barcode refNoRep = GraphZigzag.Compute(f, maxDimension: 1, representatives: false, algorithm: GraphZigzagAlgorithm.Reference);
+        Barcode fastNoRep = GraphZigzag.Compute(f, maxDimension: 1, representatives: false, algorithm: GraphZigzagAlgorithm.Fast);
+        Barcode refWithRep = GraphZigzag.Compute(f, maxDimension: 1, representatives: true, algorithm: GraphZigzagAlgorithm.Reference);
+        Barcode fastWithRep = GraphZigzag.Compute(f, maxDimension: 1, representatives: true, algorithm: GraphZigzagAlgorithm.Fast);
+
+        Assert.Equal(SigAll(refNoRep), SigAll(fastNoRep));
+        Assert.Equal(SigAll(refWithRep), SigAll(fastWithRep));
+        Assert.Equal(SigAll(refNoRep), SigAll(fastWithRep));
+    }
 }

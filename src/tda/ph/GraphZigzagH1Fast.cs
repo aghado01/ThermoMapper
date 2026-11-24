@@ -77,7 +77,7 @@ public static class GraphZigzagH1Fast
             {
                 if (!present.TryGetValue(id, out var e)) continue;   // vertex deletion — no H1 change
                 present.Remove(id);
-                msf.Delete(e.U, e.V);                                 // now MSF of G_{s+1}
+                msf.DeleteEdge(e.W);                                  // now MSF of G_{s+1}
                 if (!msf.Connected(e.U, e.V)) continue;               // bridge — carried no cycle
 
                 int jStar = -1;

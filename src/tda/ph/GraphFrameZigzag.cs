@@ -270,6 +270,75 @@ public static class GraphFrameZigzag
         return Assemble(n, frames, subcomplex, transition, complex);
     }
 
+    /// <summary>
+    /// Quotient counterpart of <see cref="BuildRelative"/> for 1-dimensional frames (<see cref="FrameComplex.Graph"/>):
+    /// collapses all of <c>K₀</c> into a single persistent supernode <c>q₀</c> (cell <paramref name="n"/>) rather than
+    /// coning <c>K₀</c> with triangles. Because <c>C_*(K_t, K₀) ≅ C̃_*(K_t / K₀)</c> is an exact chain isomorphism for
+    /// graphs (with chords inside <c>V(K₀)</c> becoming self-loops on <c>q₀</c> and multi-attachments becoming parallel
+    /// edges), the multigraph-safe <see cref="GraphZigzag"/> engines (<c>Fast</c> and <c>Reference</c>) read both <c>H₀</c>
+    /// and <c>H₁</c> directly in near-linear time with <c>|K₀| − 1</c> fewer cells and zero triangles.
+    /// </summary>
+    public static GraphFrameFiltration BuildRelativeQuotient(
+        int n,
+        IReadOnlyList<GraphFrame> frames,
+        GraphFrame subcomplex,
+        FrameTransition transition = FrameTransition.Union)
+    {
+        ArgumentNullException.ThrowIfNull(frames);
+        ArgumentNullException.ThrowIfNull(subcomplex);
+        if (n < 0) throw new ArgumentOutOfRangeException(nameof(n));
+
+        var filtration = new ZigzagFiltration();
+        var frameLevels = new int[frames.Count];
+        var betweenLevels = new int[Math.Max(0, frames.Count - 1)];
+        int q0 = n;
+        var ids = new CellIds(n + 1);
+
+        FrameCells k0 = Normalize(subcomplex, n, "K₀", FrameComplex.Graph);
+        filtration.Add(q0, Array.Empty<int>());
+
+        if (frames.Count == 0)
+        {
+            filtration.Delete(q0);
+            return new GraphFrameFiltration(
+                filtration, transition, FrameComplex.Graph, frameLevels, betweenLevels, ids.CellVertices(), new HashSet<int> { q0 });
+        }
+
+        var cells = FrameCells.Empty;
+        for (int t = 0; t < frames.Count; t++)
+        {
+            FrameCells nextRaw = Normalize(frames[t], n, $"Frame {t}", FrameComplex.Graph);
+            if (!(k0.Vertices.IsSubsetOf(nextRaw.Vertices) && k0.Edges.IsSubsetOf(nextRaw.Edges)))
+                throw new ArgumentException($"Frame {t} does not hold K₀.", nameof(frames));
+
+            FrameCells next = nextRaw.Except(k0);
+            if (t == 0)
+            {
+                EnterQuotient(filtration, next, ids, k0.Vertices, q0);
+            }
+            else if (transition == FrameTransition.Union)
+            {
+                EnterQuotient(filtration, next.Except(cells), ids, k0.Vertices, q0);
+                betweenLevels[t - 1] = filtration.Count;
+                Leave(filtration, cells.Except(next), ids);
+            }
+            else
+            {
+                Leave(filtration, cells.Except(next), ids);
+                betweenLevels[t - 1] = filtration.Count;
+                EnterQuotient(filtration, next.Except(cells), ids, k0.Vertices, q0);
+            }
+
+            frameLevels[t] = filtration.Count;
+            cells = next;
+        }
+
+        Leave(filtration, cells, ids);
+        filtration.Delete(q0);
+        return new GraphFrameFiltration(
+            filtration, transition, FrameComplex.Graph, frameLevels, betweenLevels, ids.CellVertices(), new HashSet<int> { q0 });
+    }
+
     static GraphFrameFiltration Assemble(
         int n,
         IReadOnlyList<GraphFrame> frames,
@@ -570,6 +639,19 @@ public static class GraphFrameZigzag
 
         foreach (var (a, b, c, d) in cells.Tetrahedra)
             filtration.Add(ids.Tetrahedron((a, b, c, d)), new[] { ids.Triangle((a, b, c)), ids.Triangle((a, b, d)), ids.Triangle((a, c, d)), ids.Triangle((b, c, d)) });
+    }
+
+    static void EnterQuotient(ZigzagFiltration filtration, FrameCells cells, CellIds ids, SortedSet<int> k0Vertices, int q0)
+    {
+        foreach (int v in cells.Vertices)
+            filtration.Add(v, Array.Empty<int>());
+
+        foreach (var edge in cells.Edges)
+        {
+            int u = k0Vertices.Contains(edge.Lo) ? q0 : edge.Lo;
+            int v = k0Vertices.Contains(edge.Hi) ? q0 : edge.Hi;
+            filtration.Add(ids.Edge(edge), new[] { u, v });
+        }
     }
 
     static void Leave(ZigzagFiltration filtration, FrameCells cells, CellIds ids)

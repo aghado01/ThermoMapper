@@ -87,8 +87,7 @@ public static class GraphZigzagFast
         var intervals = new List<(int B, int D)>();
         // H0 birth 0-chains (original cell ids) + per-vertex present-interval, as in GraphZigzag.
         var birthChain = representatives ? new Dictionary<int, int[]>() : null;
-        var vAdd = representatives ? new Dictionary<int, int>() : null;
-        var vDel = representatives ? new Dictionary<int, int>() : null;
+        var vSpans = representatives ? new Dictionary<int, List<(int AddStep, int DelStep)>>() : null;
 
         for (int s = 0; s < m; s++)
         {
@@ -104,7 +103,12 @@ public static class GraphZigzagFast
                     isVertexCell[id] = true;
                     int v = vid[id];
                     compLeaf[hdt.ComponentToken(v)] = new FNode(s + 1, null);
-                    if (birthChain != null) { birthChain[s + 1] = new[] { id }; vAdd![id] = s; }
+                    if (birthChain != null)
+                    {
+                        birthChain[s + 1] = new[] { id };
+                        if (!vSpans!.TryGetValue(id, out var spans)) { spans = new List<(int, int)>(); vSpans[id] = spans; }
+                        spans.Add((s, m));
+                    }
                 }
                 else
                 {
@@ -112,6 +116,7 @@ public static class GraphZigzagFast
                     int u = vid[bnd[0]], w = vid[bnd[1]];
                     edgeEnds[id] = (u, w);
                     if (edgeOrig != null) edgeOrig[id] = (bnd[0], bnd[1]);
+                    if (u == w) continue; // self-loop — no H0 change
                     var pair = u < w ? (u, w) : (w, u);
                     int prior = edgeMult.GetValueOrDefault(pair);
                     edgeMult[pair] = prior + 1;
@@ -137,7 +142,8 @@ public static class GraphZigzagFast
             else if (isVertexCell[id])
             {
                 // Departure of an isolated vertex.
-                vDel?.Add(id, s);
+                if (vSpans != null && vSpans.TryGetValue(id, out var spans) && spans.Count > 0)
+                    spans[^1] = (spans[^1].AddStep, s);
                 int v = vid[id];
                 object tok = hdt.ComponentToken(v);
                 FNode leaf = compLeaf[tok];
@@ -148,6 +154,7 @@ public static class GraphZigzagFast
             {
                 // Delete edge.
                 var (u, w) = edgeEnds[id];
+                if (u == w) continue; // self-loop — no H0 change
                 var pair = u < w ? (u, w) : (w, u);
                 int prior = edgeMult[pair];
                 edgeMult[pair] = prior - 1;
@@ -195,7 +202,7 @@ public static class GraphZigzagFast
             if (birthChain != null)
             {
                 int[] chain = birthChain[b];
-                bool ok = chain.All(v => vAdd![v] < b && (!vDel!.TryGetValue(v, out int del) || del >= d));
+                bool ok = chain.All(v => vSpans!.TryGetValue(v, out var spans) && spans.Any(sp => sp.AddStep < b && sp.DelStep >= d));
                 if (!ok && strictRepresentatives)
                     throw new NotSupportedException(
                         $"H0 representative for the bar born at level {b} cannot be formed as a single " +
