@@ -156,6 +156,8 @@ All NEW.
 
 B4.3 is Rolle and counting on f′, which vanishes at both ends of the stretch (`exists_deriv_eq_zero`).
 
+Status 2026-11-24: B4.2 PROVED in `Enthymemata/BARS/CubicFold.lean` (S48): `quadOf_vertex_mul`, with `steepest_of_discrim_pos` and `flattest_of_discrim_neg` for the two kinds. B4.1, B4.3 and B4.4 are S54's.
+
 ### B5. The cubic normal form and the fold
 
 All NEW; algebra on one polynomial.
@@ -167,6 +169,7 @@ All NEW; algebra on one polynomial.
 | B5.3 | For Δ < 0 there is no critical point and the least \|f′\| is \|Δ\|/(4\|A\|) |
 | B5.4 | A pair born at Δ = 0 on a monotone stretch has prominence equal to the height difference of B5.2, which is 0 at birth. So for θ > 0 the gated count is unchanged across the fold |
 
+- Status 2026-11-24: B5.1 to B5.3 PROVED in `Enthymemata/BARS/CubicFold.lean` (S48): `cubicOf_normal_form`, `quadOf_eq_zero_iff`, `cubicOf_root_gap`, `abs_quadOf_ge`. B5.4 waits on a prominence definition.
 - B5.1 is the depressed cubic of Cardano's method, so the crossing solver and the feature reading share one normal form.
 - B5.4 corrects MP-3's event (a). One feature then has two posterior probabilities: that the pair exists, and that its peak passes the gate.
 - MP-3's `sigCount_locally_constant` stays an OBLIGATION, with the regular set now: no prominence on the threshold, no tie between candidate values, and the boundary case of B3. `catastrophe_set_null` stays CITED.
@@ -206,20 +209,20 @@ These are the statements that keep the engine free of any application's units. T
 | | Statement | Status |
 |---|---|---|
 | | `count_of_mean_unconstrained (m n k)`: any three counts are attainable by two curves and their mean | OBLIGATION (revisions note) |
-| | `peakCount_unstable`: a sup-norm perturbation of any size can add any number of peaks | OBLIGATION |
+| | `peakCount_unstable`: a sup-norm perturbation of any size can add any number of peaks | PROVED (S51b), for strict maxima and any continuous curve |
 | | The gated count is sandwiched between gated counts at θ ± 2δ under a δ perturbation | OBLIGATION, downstream of D1, and subject to B3 |
 
 ## Layer C: pooling over draws
 
 | | Statement | Status |
 |---|---|---|
-| C1 | A readout affine in the curve commutes with the posterior mean, and its conditional mean given the knots is exact | NEW. Linearity of the integral, tower property |
-| C1′ | A readout that commutes with every two-point average is midpoint-affine | NEW. The converse that justifies "all others use the draw" |
-| C2 | Var f(x) = Var(conditional mean) + E(conditional variance) | NEW as an instance. Mathlib has it: `integral_condVar_add_variance_condExp`. This is `FitSd` (`BarsEnsemble.cs:560`) |
+| C1 | A readout affine in the curve commutes with the posterior mean, and its conditional mean given the knots is exact | PROVED (S59a): `integral_affine_readout`, `condExp_readout` |
+| C1′ | A readout that commutes with every two-point average is midpoint-affine | PROVED (S59b) with continuity: such a readout is affine (`commutes_with_averages_iff`) |
+| C2 | Var f(x) = Var(conditional mean) + E(conditional variance) | PROVED (S59c) as the instance `readout_total_variance`. This is `FitSd` (`BarsEnsemble.cs:560`) |
 | C3 | Argmax, count and width do not commute with averaging | See below |
 | C4 | Intensity and coverage | See below |
 | C5 | A count of one in every draw does not imply a unimodal location posterior | OBLIGATION (MP-2′, measure form) |
-| C6 | f′(x) and f″(x) are affine in β, so C1 and C2 apply with derivative design rows | NEW. `ConditionalVariance` already takes any rows (`BarsEnsemble.cs:974`) |
+| C6 | f′(x) and f″(x) are affine in β, so C1 and C2 apply with derivative design rows | PROVED (S59a): `condExp_readout` takes any rows fixed by the knots. `ConditionalVariance` already takes any rows (`BarsEnsemble.cs:974`) |
 
 - **C3, the witnesses.**
   - Argmax: f = −a(x − u)², g = −b(x − v)². The mean peaks at (au + bv)/(a + b), which is not (u + v)/2 when a ≠ b and u ≠ v. PROVED (`isMaxOn_mean_parabolas_iff`, `parabola_argmax_eq_midpoint_iff`).
@@ -240,7 +243,7 @@ These are the statements that keep the engine free of any application's units. T
 | D1 | `diagram_stability`: the diagram moves no further in bottleneck distance than the curve in sup-norm | AXIOM, to be restated |
 | D2 | `stability_event_subset`, `confidence_pushforward` | PROVED |
 | D3 | The gated-count sandwich of B9 | OBLIGATION |
-| D4 | A band on f gives no band on f′; features of f′ need a band on f′ itself | NEW, one witness (a small fast oscillation) |
+| D4 | A band on f gives no band on f′; features of f′ need a band on f′ itself | PROVED (S49c): `no_band_on_derivative` |
 | D5 | `landscape_stable` | Open; an AXIOM by the estate's own policy until the landscape is defined |
 
 - **D1 needs three repairs.**
@@ -256,14 +259,14 @@ The obligations ledger left the sampler out. This is the map, taken from [BARS.m
 
 | | Statement | Status |
 |---|---|---|
-| E1 | Given k, the knots are the order statistics of k uniforms: density k! on the ordered simplex. The target is log p(k) + log k! + the marginal, so p(k) is the count law | NEW |
-| E2 | The Normal marginal's scale satisfies a = ‖ỹ − Zβ̂‖² + bᵀG⁻¹b/(m + 1), so a > 0 unless ỹ = 0 | NEW, linear algebra |
-| E3 | The birth and death ratios multiply to one: −log(k + 1) − log q(ξ*∣ξ) and +log(k + 1) + log q(ξ*∣ξ) | NEW; an instance of `mhRatio_mul_swap` |
-| E4 | Each move pair satisfies detailed balance | NEW; instances of `mh_detailed_balance` |
-| E5 | The DMGK schedule gives b_k p(k) = d_{k+1} p(k + 1) | NEW; r·min(1, 1/r) = min(1, r) |
-| E6 | Setting the target to −∞ off an admissible set keeps each pair reversible for the restricted target | NEW |
-| E7 | Under the support gate the count law is p(k)s(k)/Z, with s(k) the chance that k uniform knots pass | NEW; `CountLawTests` checks it by sampling |
-| E8 | A mixture of reversible kernels with a common target is reversible for it | NEW |
+| E1 | Given k, the knots are the order statistics of k uniforms: density k! on the ordered simplex. The target is log p(k) + log k! + the marginal, so p(k) is the count law | PROVED (S60a): `volume_orderedSimplex`, `count_marginal` |
+| E2 | The Normal marginal's scale satisfies a = ‖ỹ − Zβ̂‖² + bᵀG⁻¹b/(m + 1), so a > 0 unless ỹ = 0 | PROVED (S60b): `unitInfo_scale_eq`, `unitInfo_scale_pos_iff` |
+| E3 | The birth and death ratios multiply to one: −log(k + 1) − log q(ξ*∣ξ) and +log(k + 1) + log q(ξ*∣ξ) | PROVED (S62a): `birthDeath_mul_swap` |
+| E4 | Each move pair satisfies detailed balance | PROVED (S62a): `birthDeath_detailed_balance` |
+| E5 | The DMGK schedule gives b_k p(k) = d_{k+1} p(k + 1) | PROVED (S61): `birth_mul_eq_death_mul` |
+| E6 | Setting the target to −∞ off an admissible set keeps each pair reversible for the restricted target | PROVED (S62d): `moveKernel_eq_zero_of_target_zero`, with balance needing no positivity |
+| E7 | Under the support gate the count law is p(k)s(k)/Z, with s(k) the chance that k uniform knots pass | PROVED (S60c): `restricted_count_marginal`; `CountLawTests` checks it by sampling |
+| E8 | A mixture of reversible kernels with a common target is reversible for it | PROVED (S62e) for constant weights; with state-dependent selection the weights enter the ratio (S62b, `offKernel_detailed_balance`) |
 
 CITED, no Lean target: the Gaussian integral behind the marginal, the swap acceptance and the stepping-stone identity of tempering, ergodicity and mixing, posterior contraction, and the approximation rate of splines.
 

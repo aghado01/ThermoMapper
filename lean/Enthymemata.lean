@@ -1,6 +1,10 @@
 import Enthymemata.ActiveSubspace
 import Enthymemata.Ascent
 import Enthymemata.BARS
+import Enthymemata.BARS.ConvexHull
+import Enthymemata.BARS.CountInstability
+import Enthymemata.BARS.CubicFold
+import Enthymemata.BARS.DerivativeReading
 import Enthymemata.BassContractionCover
 import Enthymemata.BassIntegrals
 import Enthymemata.BassSensitivity
@@ -20,5 +24,11 @@ import Enthymemata.HiddenState
 import Enthymemata.PartialSupportRecovery
 import Enthymemata.PenalizedAdmission
 import Enthymemata.PottsPK
+import Enthymemata.ReversibleJump.AcceptOnly
+import Enthymemata.ReversibleJump.CornerMass
+import Enthymemata.ReversibleJump.CountSchedule
+import Enthymemata.ReversibleJump.MovePairs
+import Enthymemata.ReversibleJump.ReadoutRule
+import Enthymemata.ReversibleJump.TargetForm
 import Enthymemata.Stability
 import Enthymemata.TimeFrequency
