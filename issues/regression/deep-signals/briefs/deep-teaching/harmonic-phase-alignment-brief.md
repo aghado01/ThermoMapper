@@ -194,3 +194,93 @@ The TimeFrequency barrel imports it.
 - For the label error, use `|cos x − cos y| ≤ |x − y|` on representatives within `r`. The second harmonic doubles the phase error and adds the offset.
 - The projection identity writes the student's excess as `E[(E[Y|U] − E[T|U])²]`. A conditional mean of a function bounded by `b` is bounded by `b`.
 - In the slip contrast the code `U = x[0]` is injective, since the two phases give `±a₁ + a₂`. Each fiber holds one record, so the conditional bias is the bias itself, `±2a₁`, and its mean square `4a₁²` equals `b²`.
+
+## Report: from the block to its bins (Lean chip, 2026-11-24)
+
+This join was returned in the review of ae972bf1 and 20fe0ed8: the theorems started from the readings `zⱼ = aⱼe^{iθⱼ} + eⱼ`, and nothing derived a reading from samples. The join is now proved without `sorry`, for a general block length with `ω = 2π/N`, and `N = 24` is the instance that matches `slipBlock`. No posed statement was false. The first bin's identity needs only `N ≥ 4`. This closes the earlier report's open item on the DFT derivation of the bins.
+
+**Module.** `lean/Enthymemata/TimeFrequency/HarmonicPhase.lean`, new Section 4. It adds one import, Mathlib's `SpecialFunctions.Complex.Log`, for `Complex.exp_eq_one_iff`.
+
+**Checks.** The module has 44 results, all printing `[propext, Classical.choice, Quot.sound]`. The 15 new ones are:
+- `root_sum_zero`, `root_sum_dvd`, `bin_tone`, `bin_tone_self`, `bin_tone_other`;
+- `bin_one_clean`, `bin_two_clean`, `bin_two_aliased`, `bin_noise`;
+- `block_readings`, `block_gate`, `block_teacher_error`;
+- `slip_bins`, `slip_bins_phase`, `block_example`.
+
+The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`.
+
+### Changes from the posed form
+- **The bin.** `bin N j x = (2/N) Σ_{q<N} x[q] e^{−ijωq}` is as posed, with `x : ℕ → ℝ`. The clean block is `cleanBlock N a₁ a₂ φ ξ q = synth a₁ a₂ (2π/N) q φ ξ`.
+- **Block length.**
+  - `bin_one_clean` holds for `N ≥ 4`, weaker than the posed `N ≥ 5`. Its cross sums sit at `|k| ∈ {1, 2, 3}`.
+  - `bin_two_clean` needs `N ≥ 5`, with cross sums at `|k| ∈ {1, 3, 4}`.
+  - `bin_two_aliased` shows that `N ≥ 5` cannot be lowered to `4` for the second bin.
+- **Noise.** `bin_noise` is as posed: it takes `|w q| ≤ η` for `q < N`, and needs `0 < N`. It is stated as a bound, not as sharp.
+- **End to end.**
+  - The hypotheses are `N ≥ 5` and `2η < aⱼ`. `η ≥ 0` follows from the block's first sample.
+  - `block_gate` and `block_teacher_error` discharge the reading hypotheses of `gate_certifies` and `teacher_error`, which have the same form.
+  - The readings enter as equations `c = arg(bin N 1 y)` and `γ = arg(bin N 2 y)`, with `E = arcsin(2η/a₁)` and `α₂ = arcsin(2η/a₂)`.
+
+### Results
+- **Root sums.**
+  - `root_sum_zero`, `root_sum_dvd`: `Σ_{q<N} e^{i(kωq + c)}` is `0` when `N ∤ k`, and `N e^{ic}` when `N ∣ k`.
+  - `bin_tone`: bin `j` of `cos(hωq + θ)` is `(1/N)` times the root sum at `h − j` (phase `θ`) plus the root sum at `−(h + j)` (phase `−θ`).
+  - `bin_tone_self`: when `N ∤ 2h`, the tone's own bin is `e^{iθ}`.
+  - `bin_tone_other`: when `N ∤ h − j` and `N ∤ h + j`, bin `j` is `0`.
+- **The clean block.**
+  - `bin_one_clean`: `bin N 1 (cleanBlock N a₁ a₂ φ ξ) = a₁e^{iφ}` for `N ≥ 4`.
+  - `bin_two_clean`: `bin N 2 (…) = a₂e^{i(2φ+ξ)}` for `N ≥ 5`.
+  - `bin_two_aliased`: at `N = 4` the second bin reads the real number `2a₂cos(2φ + ξ)`.
+    - For `a₂ ≠ 0` this differs from `a₂e^{i(2φ+ξ)}` by `a₂e^{−i(2φ+ξ)}`.
+    - Its argument is `0` or `π`, so the bin keeps only the sign of `cos(2φ + ξ)`.
+- **Noise.** `bin_noise`: if `|w q| ≤ η` for `q < N`, then `‖bin N j (x + w) − bin N j x‖ ≤ 2η` for every `j`.
+- **End to end.**
+  - `block_readings`: assume `N ≥ 5`, every sample within `η` of the clean block, and `2η < aⱼ`. Then `cdist(arg bin₁, φ) ≤ arcsin(2η/a₁)` and `cdist(arg bin₂, 2φ + ξ) ≤ arcsin(2η/a₂)`.
+  - `block_gate`: when the gate `arcsin(2η/a₁) + (arcsin(2η/a₂) + Δ)/2 < π − dist(c, β)` holds, the block's root `β` is within `(arcsin(2η/a₂) + Δ)/2` of `φ`.
+  - `block_teacher_error`: `teacher_error`'s finite-iterate bound with the block's readings and `α₂ = arcsin(2η/a₂)`.
+- **The slip example.**
+  - `slip_bins`: `bin 24 1 (slipBlock a₁ a₂ φ) = a₁e^{iφ}` and `bin 24 2 (…) = a₂e^{2iφ}`.
+  - `slip_bins_phase`: on the two phases `φ ∈ {0, π}`, the first bin reads `±a₁` and the second `a₂`. The slip flips the first bin and leaves the second, which is `slip_contrast` seen in the bins.
+- **The 24-sample instance** (`block_example`).
+  - Take `a₁ = 1`, `a₂ = 2`, `|ξ| ≤ π/48`, and every sample within `sin(π/48) ≈ 0.065` of the clean block.
+  - Then the block's own bins satisfy `example_improvement`'s conclusions:
+    - every record passes the gate;
+    - the branch root errs by at most `π/48`;
+    - two joint steps err by at most `π/48 + (1/8 + (9/17)²)·5π/48 < π/12`.
+  - The second bin's budget `σ₂ = 2 sin(π/48)` is met exactly. For the first, `2 sin(π/48) ≤ π/24 ≤ 1/6 ≤ sin(π/12) = σ₁`.
+  - Witnesses: `w = 0`, or any `w` with `|w q| ≤ sin(π/48)`.
+- **Not sharp.** `bin_noise` is the triangle inequality. The worst-case noise aligns with the kernel, `w_q = η·sgn cos(ψ⋆ − jωq)`, and gives the sharp constant `(2/N)·max_ψ Σ_q |cos(ψ − jωq)|`. This tends to `4/π ≈ 1.27` as `N` grows. None of this is formalized.
+- **Trivial cases.**
+  - At `η = 0`, `block_readings` gives exact phases, since `arcsin 0 = 0`.
+  - At `N = 4`, the second bin aliases (`bin_two_aliased`).
+  - At `N = 0` every bin is `0`, which is why `bin_noise` assumes `0 < N`.
+
+### Methods
+
+**Roots of unity.**
+- With `r = e^{ikω}`, each term is `e^{i(kωq + c)} = e^{ic}r^q`, and `r^N = e^{2πik} = 1`.
+- `r = 1` exactly when `kω ∈ 2πℤ`. Comparing imaginary parts of `kω·i = m·2πi` gives `k = Nm`, so this happens exactly when `N ∣ k`.
+- For `N ∤ k`, the geometric sum `(r^N − 1)/(r − 1)` vanishes. For `N ∣ k`, every term equals `e^{ic}`.
+
+**Tones.**
+- `cos α · e^{is} = (e^{i(α+s)} + e^{i(−α+s)})/2`.
+- So bin `j` of `cos(hωq + θ)` is `(1/N)` times the root sums at `h − j` (phase `θ`) and `−(h + j)` (phase `−θ`).
+
+**The clean block.**
+- The block is `a₁·tone(1, φ) + a₂·tone(2, 2φ + ξ)`, and the bin is linear.
+- Bin 1 meets the frequencies `0, −2` from the fundamental and `1, −3` from the harmonic.
+- Bin 2 meets `−1, −3` and `0, −4`.
+- Only frequency zero survives once `N` divides none of the others: `N ∤ 1, 2, 3` for bin 1, and `N ∤ 1, 3, 4` for bin 2.
+- At `N = 4`, the harmonic's conjugate at `−4` survives as well, so `bin₂ = a₂(e^{iψ} + e^{−iψ}) = 2a₂ cos ψ`.
+
+**Noise.**
+- Linearity gives `bin(x + w) − bin(x) = bin(w)`.
+- Every kernel term has modulus one, so `‖bin w‖ ≤ (2/N)·N·η`.
+
+**End to end.**
+- `bin₁ = a₁e^{iφ} + e₁` with `‖e₁‖ ≤ 2η < a₁`, so `angle_error` bounds the phase error by `arcsin(2η/a₁)`. The same holds for bin 2.
+- These two bounds are exactly the reading hypotheses `h1` and `h2` of `gate_certifies` and `teacher_error`.
+
+**The instance.**
+- Jordan's inequality `sin x ≥ (2/π)x` on `[0, π/2]` gives `sin(π/12) ≥ 1/6`.
+- `sin x ≤ x` gives `2 sin(π/48) ≤ π/24 ≤ 1/6`.

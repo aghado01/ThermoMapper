@@ -1,6 +1,7 @@
 import Enthymemata.TimeFrequency.PredictiveActivityProjection
 import Lemmas.TimeFrequency.Contraction
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -26,6 +27,10 @@ Two bins of a 24-sample voiced block read `z₁ = a₁e^{iφ} + e₁` and `z₂ 
   `Δ ≥ 2E` the two-bin minimax error is `E`), `drift_in_block` (time variation within the block).
 * Section 3, the targets: `teacher_sample_error`, `student_excess`, `slip_contrast`,
   `slip_student`, `slip_fraction`.
+* Section 4, the block and its bins: `bin_one_clean`, `bin_two_clean` (the clean block of length
+  `N ≥ 5` reads `a₁e^{iφ}` and `a₂e^{i(2φ+ξ)}`), `bin_two_aliased` (`N = 4` fails), `bin_noise`,
+  `block_readings`, `block_gate`, `block_teacher_error`, `slip_bins`, `slip_bins_phase`,
+  `block_example`.
 -/
 
 open Real
@@ -1173,6 +1178,318 @@ theorem slip_fraction (a1 a2 ω φ : ℝ) (n : ℕ) :
   · rw [show 2 * ω * n + 2 * (φ + π) = (2 * ω * n + 2 * φ) + (1 : ℤ) * (2 * π) by push_cast; ring,
       cos_add_int_mul_two_pi]
 
+/-! ### Section 4: the block and its bins -/
+
+/-- The `j`-th bin of an `N`-sample block, `(2/N) Σ_{q<N} x[q] e^{−ijωq}` with `ω = 2π/N`. -/
+def bin (N j : ℕ) (x : ℕ → ℝ) : ℂ :=
+  (2 / N : ℂ) * ∑ q ∈ range N,
+    (x q : ℂ) * Complex.exp (((-(j * (2 * π / N) * q) : ℝ) : ℂ) * Complex.I)
+
+/-- A tone at harmonic `h` of the block's fundamental `ω = 2π/N`. -/
+def tone (N h : ℕ) (θ : ℝ) (q : ℕ) : ℝ := cos (h * (2 * π / N) * q + θ)
+
+/-- The clean voiced block of length `N`: `synth` at `ω = 2π/N`. -/
+def cleanBlock (N : ℕ) (a1 a2 φ ξ : ℝ) (q : ℕ) : ℝ := synth a1 a2 (2 * π / N) q φ ξ
+
+theorem cleanBlock_eq (N : ℕ) (a1 a2 φ ξ : ℝ) :
+    cleanBlock N a1 a2 φ ξ = fun q => a1 * tone N 1 φ q + a2 * tone N 2 (2 * φ + ξ) q := by
+  funext q
+  simp only [cleanBlock, synth, tone, Nat.cast_one, one_mul, Nat.cast_ofNat, add_assoc]
+
+/-- **Sums of roots of unity.** `Σ_{q<N} e^{i(kωq + c)}` vanishes unless `N ∣ k`. -/
+theorem root_sum_zero {N : ℕ} {k : ℤ} (hk : ¬ (N : ℤ) ∣ k) (c : ℝ) :
+    ∑ q ∈ range N, Complex.exp ((((k : ℝ) * (2 * π / N) * q + c : ℝ) : ℂ) * Complex.I) = 0 := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  have hNc : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  obtain ⟨r, hr⟩ : ∃ r, r = Complex.exp ((((k : ℝ) * (2 * π / N) : ℝ) : ℂ) * Complex.I) :=
+    ⟨_, rfl⟩
+  have hterm : ∀ q : ℕ, Complex.exp ((((k : ℝ) * (2 * π / N) * q + c : ℝ) : ℂ) * Complex.I) =
+      Complex.exp ((c : ℂ) * Complex.I) * r ^ q := by
+    intro q
+    rw [hr, ← Complex.exp_nat_mul, ← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  have hrN : r ^ N = 1 := by
+    rw [hr, ← Complex.exp_nat_mul]
+    convert Complex.exp_int_mul_two_pi_mul_I k using 2
+    push_cast
+    field_simp
+  have hr1 : r ≠ 1 := by
+    rw [hr]
+    intro h
+    obtain ⟨m, hm⟩ := Complex.exp_eq_one_iff.1 h
+    have him : (k : ℝ) * (2 * π / N) = m * (2 * π) := by
+      simpa using congrArg Complex.im hm
+    have hNr : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
+    rw [mul_div_assoc', div_eq_iff hNr] at him
+    have h4 : (k : ℝ) = N * m :=
+      mul_right_cancel₀ two_pi_ne (him.trans (by ring))
+    exact hk ⟨m, by exact_mod_cast h4⟩
+  rw [sum_congr rfl fun q _ => hterm q, ← mul_sum, geom_sum_eq hr1, hrN, sub_self, zero_div,
+    mul_zero]
+
+/-- `Σ_{q<N} e^{i(kωq + c)} = N e^{ic}` when `N ∣ k`. -/
+theorem root_sum_dvd {N : ℕ} {k : ℤ} (hk : (N : ℤ) ∣ k) (c : ℝ) :
+    ∑ q ∈ range N, Complex.exp ((((k : ℝ) * (2 * π / N) * q + c : ℝ) : ℂ) * Complex.I) =
+      N * Complex.exp ((c : ℂ) * Complex.I) := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  have hNc : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  obtain ⟨m, rfl⟩ := hk
+  have hterm : ∀ q : ℕ,
+      Complex.exp (((((N * m : ℤ) : ℝ) * (2 * π / N) * q + c : ℝ) : ℂ) * Complex.I) =
+        Complex.exp ((c : ℂ) * Complex.I) := by
+    intro q
+    have e : (((((N * m : ℤ) : ℝ) * (2 * π / N) * q + c : ℝ) : ℂ) * Complex.I) =
+        ((m * q : ℤ) : ℂ) * (2 * π * Complex.I) + (c : ℂ) * Complex.I := by
+      push_cast
+      field_simp
+    rw [e, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, one_mul]
+  rw [sum_congr rfl fun q _ => hterm q, sum_const, card_range, nsmul_eq_mul]
+
+theorem cos_mul_exp (θ s : ℝ) :
+    (cos θ : ℂ) * Complex.exp ((s : ℂ) * Complex.I) =
+      (Complex.exp (((θ + s : ℝ) : ℂ) * Complex.I) +
+        Complex.exp (((-θ + s : ℝ) : ℂ) * Complex.I)) / 2 := by
+  have h1 : Complex.exp (((θ + s : ℝ) : ℂ) * Complex.I) =
+      Complex.exp ((θ : ℂ) * Complex.I) * Complex.exp ((s : ℂ) * Complex.I) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  have h2 : Complex.exp (((-θ + s : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (-(θ : ℂ) * Complex.I) * Complex.exp ((s : ℂ) * Complex.I) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  rw [h1, h2, ← add_mul, ← Complex.two_cos, Complex.ofReal_cos]
+  ring
+
+/-- The bin of a tone: two root-of-unity sums, at `h − j` and at `−(h + j)`. -/
+theorem bin_tone (N h j : ℕ) (θ : ℝ) :
+    bin N j (tone N h θ) = (1 / N : ℂ) *
+      (∑ q ∈ range N,
+          Complex.exp (((((h - j : ℤ) : ℝ) * (2 * π / N) * q + θ : ℝ) : ℂ) * Complex.I) +
+        ∑ q ∈ range N,
+          Complex.exp (((((-(h + j : ℤ) : ℤ) : ℝ) * (2 * π / N) * q + -θ : ℝ) : ℂ) *
+            Complex.I)) := by
+  have hq : ∀ q : ℕ,
+      ((tone N h θ q : ℝ) : ℂ) * Complex.exp (((-(j * (2 * π / N) * q) : ℝ) : ℂ) * Complex.I) =
+        (Complex.exp (((((h - j : ℤ) : ℝ) * (2 * π / N) * q + θ : ℝ) : ℂ) * Complex.I) +
+          Complex.exp (((((-(h + j : ℤ) : ℤ) : ℝ) * (2 * π / N) * q + -θ : ℝ) : ℂ) *
+            Complex.I)) / 2 := by
+    intro q
+    have e1 : (h * (2 * π / N) * q + θ + -(j * (2 * π / N) * q) : ℝ) =
+        ((h - j : ℤ) : ℝ) * (2 * π / N) * q + θ := by
+      push_cast
+      ring
+    have e2 : (-(h * (2 * π / N) * q + θ) + -(j * (2 * π / N) * q) : ℝ) =
+        ((-(h + j : ℤ) : ℤ) : ℝ) * (2 * π / N) * q + -θ := by
+      push_cast
+      ring
+    rw [tone, cos_mul_exp, e1, e2]
+  unfold bin
+  rw [sum_congr rfl fun q _ => hq q, ← sum_div, sum_add_distrib]
+  ring
+
+/-- A tone read at its own bin returns its phasor `e^{iθ}`, provided `N ∤ 2h`. -/
+theorem bin_tone_self {N h : ℕ} (hN : 0 < N) (hh : ¬ (N : ℤ) ∣ 2 * h) (θ : ℝ) :
+    bin N h (tone N h θ) = Complex.exp ((θ : ℂ) * Complex.I) := by
+  have hNc : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  have h2 : ¬ (N : ℤ) ∣ -((h : ℤ) + h) := fun hd => hh (by rw [two_mul]; exact dvd_neg.1 hd)
+  rw [bin_tone, root_sum_dvd (k := (h : ℤ) - h) (by simp) θ, root_sum_zero h2 (-θ), add_zero,
+    ← mul_assoc, one_div, inv_mul_cancel₀ hNc, one_mul]
+
+/-- A tone read at another bin returns zero, provided `N ∤ h − j` and `N ∤ h + j`. -/
+theorem bin_tone_other {N h j : ℕ} (h1 : ¬ (N : ℤ) ∣ ((h : ℤ) - j))
+    (h2 : ¬ (N : ℤ) ∣ ((h : ℤ) + j)) (θ : ℝ) : bin N j (tone N h θ) = 0 := by
+  rw [bin_tone, root_sum_zero h1, root_sum_zero (fun hd => h2 (dvd_neg.1 hd)), add_zero, mul_zero]
+
+theorem bin_lin (N j : ℕ) (c d : ℝ) (u v : ℕ → ℝ) :
+    bin N j (fun q => c * u q + d * v q) = c * bin N j u + d * bin N j v := by
+  simp only [bin, mul_sum]
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun q _ => ?_
+  push_cast
+  ring
+
+theorem bin_add (N j : ℕ) (x w : ℕ → ℝ) : bin N j (x + w) = bin N j x + bin N j w := by
+  have e : x + w = fun q => 1 * x q + 1 * w q := by
+    funext q
+    simp
+  rw [e, bin_lin]
+  push_cast
+  ring
+
+theorem not_dvd_small {N : ℕ} {k : ℤ} (hk0 : k ≠ 0) (hk : |k| < N) : ¬ (N : ℤ) ∣ k :=
+  fun h => hk0 (Int.eq_zero_of_abs_lt_dvd h hk)
+
+/-- **The first bin of the clean block** is `a₁e^{iφ}` for every `N ≥ 4`. -/
+theorem bin_one_clean {N : ℕ} (hN : 4 ≤ N) (a1 a2 φ ξ : ℝ) :
+    bin N 1 (cleanBlock N a1 a2 φ ξ) = a1 * Complex.exp ((φ : ℂ) * Complex.I) := by
+  rw [cleanBlock_eq, bin_lin,
+    bin_tone_self (by omega) (not_dvd_small (by norm_num) (by norm_num; omega)),
+    bin_tone_other (not_dvd_small (by norm_num) (by norm_num; omega))
+      (not_dvd_small (by norm_num) (by norm_num; omega))]
+  ring
+
+/-- **The second bin of the clean block** is `a₂e^{i(2φ+ξ)}` for every `N ≥ 5`. -/
+theorem bin_two_clean {N : ℕ} (hN : 5 ≤ N) (a1 a2 φ ξ : ℝ) :
+    bin N 2 (cleanBlock N a1 a2 φ ξ) = a2 * Complex.exp (((2 * φ + ξ : ℝ) : ℂ) * Complex.I) := by
+  rw [cleanBlock_eq, bin_lin,
+    bin_tone_other (not_dvd_small (by norm_num) (by norm_num; omega))
+      (not_dvd_small (by norm_num) (by norm_num; omega)),
+    bin_tone_self (by omega) (not_dvd_small (by norm_num) (by norm_num; omega))]
+  ring
+
+/-- **`N = 4` aliases the second harmonic.** Its conjugate lands in the same bin, and the second
+bin reads the real number `2a₂cos(2φ + ξ)`. -/
+theorem bin_two_aliased (a1 a2 φ ξ : ℝ) :
+    bin 4 2 (cleanBlock 4 a1 a2 φ ξ) = ((2 * a2 * cos (2 * φ + ξ) : ℝ) : ℂ) := by
+  rw [cleanBlock_eq, bin_lin, bin_tone_other (by norm_num) (by norm_num), bin_tone,
+    root_sum_dvd (by norm_num), root_sum_dvd (by norm_num)]
+  have h := Complex.two_cos (2 * (φ : ℂ) + ξ)
+  push_cast
+  linear_combination (-(a2 : ℂ)) * h
+
+/-- **Sample noise moves a bin by at most `2η`.** This is the triangle inequality; it is not
+sharp. -/
+theorem bin_noise {N : ℕ} (hN : 0 < N) (j : ℕ) (x w : ℕ → ℝ) {η : ℝ}
+    (hw : ∀ q < N, |w q| ≤ η) : ‖bin N j (x + w) - bin N j x‖ ≤ 2 * η := by
+  rw [bin_add, add_sub_cancel_left]
+  unfold bin
+  rw [norm_mul]
+  have hNr : (0 : ℝ) < N := by exact_mod_cast hN
+  have h2N : ‖(2 / N : ℂ)‖ = 2 / N := by
+    rw [norm_div, Complex.norm_natCast, Complex.norm_ofNat]
+  have hsum : ‖∑ q ∈ range N,
+      (w q : ℂ) * Complex.exp (((-(j * (2 * π / N) * q) : ℝ) : ℂ) * Complex.I)‖ ≤ N * η := by
+    refine (norm_sum_le _ _).trans ?_
+    have hterm : ∀ q ∈ range N,
+        ‖(w q : ℂ) * Complex.exp (((-(j * (2 * π / N) * q) : ℝ) : ℂ) * Complex.I)‖ ≤ η :=
+      fun q hq => by
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+          Real.norm_eq_abs]
+        exact hw q (mem_range.1 hq)
+    refine (sum_le_sum hterm).trans ?_
+    rw [sum_const, card_range, nsmul_eq_mul]
+  rw [h2N]
+  calc 2 / (N : ℝ) * ‖∑ q ∈ range N,
+        (w q : ℂ) * Complex.exp (((-(j * (2 * π / N) * q) : ℝ) : ℂ) * Complex.I)‖
+      ≤ 2 / N * (N * η) := mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ = 2 * η := by field_simp
+
+/-- **From the block to the phase readings.** If every sample of the block is within `η` of the
+clean block, `N ≥ 5` and `2η < aⱼ`, then the first bin's phase is within `arcsin(2η/a₁)` of `φ`
+and the second's within `arcsin(2η/a₂)` of `2φ + ξ`. -/
+theorem block_readings {N : ℕ} (hN : 5 ≤ N) {a1 a2 φ ξ η : ℝ} {w : ℕ → ℝ}
+    (hw : ∀ q < N, |w q| ≤ η) (ha1 : 2 * η < a1) (ha2 : 2 * η < a2) :
+    cdist (Complex.arg (bin N 1 (cleanBlock N a1 a2 φ ξ + w))) φ ≤ arcsin (2 * η / a1) ∧
+      cdist (Complex.arg (bin N 2 (cleanBlock N a1 a2 φ ξ + w))) (2 * φ + ξ) ≤
+        arcsin (2 * η / a2) := by
+  have hN0 : 0 < N := by omega
+  have hη : 0 ≤ η := (abs_nonneg _).trans (hw 0 hN0)
+  have hn1 := bin_noise hN0 1 (cleanBlock N a1 a2 φ ξ) w hw
+  have hn2 := bin_noise hN0 2 (cleanBlock N a1 a2 φ ξ) w hw
+  rw [bin_one_clean (by omega)] at hn1
+  rw [bin_two_clean hN] at hn2
+  constructor
+  · convert angle_error (θ := φ) (by linarith) ha1 hn1 using 3
+    ring
+  · convert angle_error (θ := 2 * φ + ξ) (by linarith) ha2 hn2 using 3
+    ring
+
+/-- **The block discharges the gate.** With the readings taken from the block, the gate's
+certificate holds with `E = arcsin(2η/a₁)` and `α₂ = arcsin(2η/a₂)`. -/
+theorem block_gate {N : ℕ} (hN : 5 ≤ N) {a1 a2 φ ξ η Δ c γ β : ℝ} {w : ℕ → ℝ}
+    (hw : ∀ q < N, |w q| ≤ η) (ha1 : 2 * η < a1) (ha2 : 2 * η < a2) (hξ : |ξ| ≤ Δ)
+    (hc : c = Complex.arg (bin N 1 (cleanBlock N a1 a2 φ ξ + w)))
+    (hγ : γ = Complex.arg (bin N 2 (cleanBlock N a1 a2 φ ξ + w)))
+    (hβ : β = γ / 2 ∨ β = γ / 2 + π)
+    (hgate : arcsin (2 * η / a1) + (arcsin (2 * η / a2) + Δ) / 2 < π - cdist c β) :
+    cdist β φ ≤ (arcsin (2 * η / a2) + Δ) / 2 := by
+  obtain ⟨h1, h2⟩ := block_readings (φ := φ) (ξ := ξ) hN hw ha1 ha2
+  subst hc hγ
+  exact gate_certifies h1 h2 hξ hβ hgate
+
+/-- **The block discharges the teacher's bound.** `teacher_error` with the readings taken from the
+block. -/
+theorem block_teacher_error {N : ℕ} (hN : 5 ≤ N) {a1 a2 φ ξ η Δ w1 w2 c γ : ℝ} {w : ℕ → ℝ}
+    (hw : ∀ q < N, |w q| ≤ η) (ha1 : 2 * η < a1) (ha2 : 2 * η < a2) (hξ : |ξ| ≤ Δ)
+    (hc : c = Complex.arg (bin N 1 (cleanBlock N a1 a2 φ ξ + w)))
+    (hγ : γ = Complex.arg (bin N 2 (cleanBlock N a1 a2 φ ξ + w)))
+    (hw1 : 0 < w1) (hw2 : 0 < w2) (hd4 : cdist c (nearestRoot c γ) < π / 4)
+    (hgate : arcsin (2 * η / a1) + (arcsin (2 * η / a2) + Δ) / 2 <
+      π - cdist c (nearestRoot c γ)) (k : ℕ) :
+    cdist (descent (dloss w1 w2 c γ) (1 / (w1 + 4 * w2)) c k) φ ≤
+      (arcsin (2 * η / a2) + Δ) / 2 + min (cdist c (nearestRoot c γ))
+        (w1 * sin (cdist c (nearestRoot c γ)) /
+          (w1 * cos (cdist c (nearestRoot c γ)) + 4 * w2 * cos (2 * cdist c (nearestRoot c γ)))) +
+      (1 - (w1 * cos (cdist c (nearestRoot c γ)) + 4 * w2 * cos (2 * cdist c (nearestRoot c γ))) /
+        (w1 + 4 * w2)) ^ k * cdist c (nearestRoot c γ) := by
+  obtain ⟨h1, h2⟩ := block_readings (φ := φ) (ξ := ξ) hN hw ha1 ha2
+  subst hc hγ
+  exact teacher_error hw1 hw2 h1 h2 hξ hd4 hgate k
+
+/-- **The slip example's bins.** The 24-sample block of the slip contrast reads `a₁e^{iφ}` and
+`a₂e^{2iφ}`. -/
+theorem slip_bins (a1 a2 φ : ℝ) :
+    bin 24 1 (slipBlock a1 a2 φ) = a1 * Complex.exp ((φ : ℂ) * Complex.I) ∧
+      bin 24 2 (slipBlock a1 a2 φ) = a2 * Complex.exp (((2 * φ : ℝ) : ℂ) * Complex.I) := by
+  have e : slipBlock a1 a2 φ = cleanBlock 24 a1 a2 φ 0 := by
+    funext n
+    simp only [slipBlock, cleanBlock, Nat.cast_ofNat]
+  rw [e, bin_one_clean (by norm_num), bin_two_clean (by norm_num), add_zero]
+  exact ⟨rfl, rfl⟩
+
+/-- **The slip in the bins.** On the slip contrast's two phases the first bin reads `±a₁` and the
+second `a₂`: the slip `φ ↦ φ + π` flips the first bin and leaves the second. -/
+theorem slip_bins_phase (a1 a2 : ℝ) (b : Bool) :
+    bin 24 1 (slipBlock a1 a2 (phaseOf b)) = ((if b then -a1 else a1 : ℝ) : ℂ) ∧
+      bin 24 2 (slipBlock a1 a2 (phaseOf b)) = a2 := by
+  rw [(slip_bins a1 a2 (phaseOf b)).1, (slip_bins a1 a2 (phaseOf b)).2]
+  cases b <;> simp [phaseOf, Complex.exp_pi_mul_I, Complex.exp_two_pi_mul_I]
+
+/-- **The example from the block.** A 24-sample block with `a₁ = 1`, `a₂ = 2`, `|ξ| ≤ π/48` and
+every sample within `sin(π/48)` of the clean block meets `example_improvement`'s reading budgets:
+two joint steps from its own bins err by less than `π/12`. -/
+theorem block_example (φ ξ : ℝ) {w : ℕ → ℝ} (hw : ∀ q < 24, |w q| ≤ sin (π / 48))
+    (hξ : |ξ| ≤ π / 48) :
+    let c := Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w))
+    let γ := Complex.arg (bin 24 2 (cleanBlock 24 1 2 φ ξ + w))
+    (cdist c (nearestRoot c γ) < π / 4 ∧
+      π / 12 + (π / 48 + π / 48) / 2 < π - cdist c (nearestRoot c γ)) ∧
+    cdist (nearestRoot c γ) φ ≤ π / 48 ∧
+    cdist (descent (dloss 1 4 c γ) (1 / (1 + 4 * 4)) c 2) φ ≤
+      π / 48 + (1 / 8 + (9 / 17) ^ 2) * (5 * π / 48) ∧
+    π / 48 + (1 / 8 + (9 / 17) ^ 2) * (5 * π / 48) < π / 12 := by
+  intro c γ
+  have hpi := pi_pos
+  have hs : 2 * sin (π / 48) ≤ sin (π / 12) := by
+    have h1 := sin_le_self (x := π / 48) (by positivity)
+    have h2 := mul_le_sin (x := π / 12) (by positivity) (by linarith)
+    have h3 : 2 / π * (π / 12) = 1 / 6 := by field_simp; ring
+    linarith [pi_le_four]
+  have hn1 := bin_noise (N := 24) (by norm_num) 1 (cleanBlock 24 1 2 φ ξ) w hw
+  have hn2 := bin_noise (N := 24) (by norm_num) 2 (cleanBlock 24 1 2 φ ξ) w hw
+  rw [bin_one_clean (by norm_num), Complex.ofReal_one] at hn1
+  rw [bin_two_clean (by norm_num), Complex.ofReal_ofNat] at hn2
+  have h := example_improvement φ ξ _ _ hξ (hn1.trans hs) hn2
+  have hz1 : z1 φ (bin 24 1 (cleanBlock 24 1 2 φ ξ + w) - 1 * Complex.exp ((φ : ℂ) * Complex.I)) =
+      bin 24 1 (cleanBlock 24 1 2 φ ξ + w) := by
+    unfold z1
+    ring
+  have hz2 : z2 φ ξ (bin 24 2 (cleanBlock 24 1 2 φ ξ + w) -
+      2 * Complex.exp (((2 * φ + ξ : ℝ) : ℂ) * Complex.I)) =
+      bin 24 2 (cleanBlock 24 1 2 φ ξ + w) := by
+    unfold z2
+    ring
+  simp only [hz1, hz2] at h
+  exact h
+
 #print axioms clean_dloss
 #print axioms clean_loss
 #print axioms clean_global_min
@@ -1202,6 +1519,21 @@ theorem slip_fraction (a1 a2 ω φ : ℝ) (n : ℕ) :
 #print axioms conditionalMean_injective
 #print axioms slip_student
 #print axioms slip_fraction
+#print axioms root_sum_zero
+#print axioms root_sum_dvd
+#print axioms bin_tone
+#print axioms bin_tone_self
+#print axioms bin_tone_other
+#print axioms bin_one_clean
+#print axioms bin_two_clean
+#print axioms bin_two_aliased
+#print axioms bin_noise
+#print axioms block_readings
+#print axioms block_gate
+#print axioms block_teacher_error
+#print axioms slip_bins
+#print axioms slip_bins_phase
+#print axioms block_example
 
 end
 
