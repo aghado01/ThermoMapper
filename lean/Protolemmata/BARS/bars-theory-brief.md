@@ -64,10 +64,10 @@ All NEW. These are the guarantees about derivatives, stated so the readout can u
 
 | | Statement | Route |
 |---|---|---|
-| A1 | A curve with agreement order r is r times continuously differentiable | Pieces are polynomials; agreement at breaks glues one-sided derivatives |
-| A2 | The derivative of a curve of degree p and order r is a curve of degree p − 1 and order r − 1 on the same breaks | Differentiate each piece (`Polynomial.derivative`); `natDegree_derivative_lt` |
-| A2′ | The p-th derivative is constant on each span and the (p + 1)-th vanishes there | `iterate_derivative_eq_zero` |
-| A3 | An antiderivative of a curve is a curve of degree p + 1 and order r + 1 | Integrate each piece; fix constants by continuity |
+| A1 | A curve with agreement order r is r times continuously differentiable | PROVED (S52): `PiecewisePoly.contDiff_eval` in `Enthymemata/Spline/PiecewisePoly.lean` |
+| A2 | The derivative of a curve of degree p and order r is a curve of degree p − 1 and order r − 1 on the same breaks | PROVED (S52): `hasDerivAt_eval`, `degreeLE_derivCurve`, `agreeOrder_derivCurve` |
+| A2′ | The p-th derivative is constant on each span and the (p + 1)-th vanishes there | PROVED (S52): `eval_iterate_derivCurve_eq`, `iterate_derivative_piece_eq_zero` |
+| A3 | An antiderivative of a curve is a curve of degree p + 1 and order r + 1 | PROVED (S52): `antiderivative`, `agreeOrder_antiderivative`, `hasDerivAt_antiderivative` |
 | A4 | In B-spline form the derivative's coefficients are β′ⱼ = p(βⱼ₊₁ − βⱼ)/(tⱼ₊ₚ₊₁ − tⱼ₊₁) on the knot vector without its two end knots | CITED to de Boor; bridge module |
 | A5 | The r-fold knot-aware difference of β is zero exactly when the curve is a polynomial of degree below r | From A4 and linear independence of B-splines |
 | A6 | B-splines are nonnegative and sum to one, so min β ≤ f ≤ max β and the sup-norm of f is at most max \|β\| | Bridge; gives a sup-norm band from a coefficient band |
