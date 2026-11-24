@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../../src/maths/regression-export/**/*.cs" />
+    <ProjectReference Include="../Maths.Regression/Maths.Regression.csproj" />
+    <ProjectReference Include="../Archivory.Jso/Archivory.Jso.csproj" />
+  </ItemGroup>
+</Project>

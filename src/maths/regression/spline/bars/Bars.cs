@@ -10,10 +10,10 @@ namespace Maths.Regression.Spline.Bars;
 /// sensible defaults; the ensemble and stopping knobs follow. A fluent/chained surface, if wanted, belongs at
 /// the REPL boundary, not here.
 /// </summary>
-public sealed record BarsConfig
+public sealed record BarsConfig : BarsSamplingSettings
 {
-    /// <summary>Spline degree (3 = cubic) — used when <see cref="Basis"/> is null.</summary>
-    public int Degree { get; init; } = 3;
+    public BarsConfig() { }
+    internal BarsConfig(BarsSamplingSettings settings) : base(settings) { }
 
     /// <summary>Carrier realization; null = cubic <see cref="SplineBasis"/>(<see cref="Degree"/>). Use a <see cref="StepBasis"/> for step-function fits.</summary>
     public IBasis? Basis { get; init; }
@@ -37,6 +37,13 @@ public sealed record BarsConfig
     /// <summary>Optional variance-mean noise (<see cref="BarsNoise"/>, OQ20): skewed or quantile BARS, or a scale mixture with its latents
     /// kept; in place of <see cref="Robustness"/>, on <see cref="WeightEvery"/>'s cadence.</summary>
     public BarsNoise? Noise { get; init; }
+}
+
+/// <summary>Value settings shared by live and serializable BARS specifications.</summary>
+public abstract record BarsSamplingSettings
+{
+    /// <summary>Spline degree (3 = cubic).</summary>
+    public int Degree { get; init; } = 3;
 
     public int Chains { get; init; } = 4;
     public int MasterSeed { get; init; }
