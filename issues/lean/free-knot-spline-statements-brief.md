@@ -325,10 +325,33 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, after stage 2.
-- **Uncommitted:** the draft of the carrier, `lean/Enthymemata/Spline/PiecewisePoly.lean` (S52), not yet elaborating.
+Updated 2026-11-24, at the stage 3 checkpoint.
+- **Uncommitted:** nothing.
 - **Running:** nothing.
-- **Next:** stage 3: S52, then the checkpoint (the carrier's definition and the reasons for its shape go here), then S56 and S57.
+- **Next:** S56 and S57, which need only polynomials. S53 is not started, so a correction to the carrier below costs nothing yet.
+
+**The carrier, for review before S53 is built on it.** Landed in `cafc328d` as `lean/Enthymemata/Spline/PiecewisePoly.lean`, namespace `Spline`, proof-closed:
+
+```lean
+structure PiecewisePoly where
+  breaks : Finset ℝ
+  piece : ℝ → ℝ[X]
+  piece_eq : ∀ x y, x ≤ y → (∀ b ∈ breaks, b ≤ x ∨ y < b) → piece y = piece x
+
+noncomputable def eval (x : ℝ) : ℝ := (f.piece x).eval x
+def DegreeLE (p : ℕ) : Prop := ∀ x, (f.piece x).natDegree ≤ p
+def NoBreakBetween (x b : ℝ) : Prop := ∀ c ∈ f.breaks, c ≤ x ∨ b ≤ c
+def AgreeOrder (r : ℕ) : Prop :=
+  ∀ x b, x < b → f.NoBreakBetween x b → ∀ j ≤ r,
+    (derivative^[j] (f.piece x)).eval b = (derivative^[j] (f.piece b)).eval b
+```
+
+- **Pieces as a function of the point.** `piece x` is the polynomial in force at x. It may change only at a break: across an interval (x, y] holding no break it is constant. So each span is half-open on the right, and at a break the right piece is in force. A list indexed by span would need re-indexing whenever two break sets merge. Here the merged curve's piece at x is the combination of the two pieces at x (`lincomb`), and S52c's proof is two lines. S55's restriction to an oblique line merges two break sets the same way. The brief's ascending sequence t₀ < … < t_n is the sorted enumeration of `breaks`.
+- **The whole line.** The pieces at either end continue past the last break, so the curve is a function on ℝ and A1 holds globally. A readout takes a window [lo, hi] as its own argument. Breaks outside the window do no harm, and the window's ends are candidates in S53.
+- **Degree and order are predicates, not fields.** A spline of degree p with simple knots is `DegreeLE p ∧ AgreeOrder (p − 1)`. The derivative curve, the antiderivative and a combination change both numbers, and the results say how.
+- **Agreement is stated against any point to the left with no break in between,** in place of a chosen left piece. It is automatic at a point that is not a break (`piece_eq_of_notMem`), so it constrains only the breaks. `agreeOrder_of_breaks` checks it at each break against one such point.
+- **Order 0 is continuity** (`continuous_eval`). The right-piece convention shows only in derivatives above the agreement order: on a C⁰ curve, `derivCurve` reports the right slope at a break.
+- **What S53 will use:** `eval_eventuallyEq_of_notMem` (away from the breaks the curve is locally one polynomial), `eval_eventuallyEq_right` and `eval_eventuallyEq_left` (one-sided at a break), and `exists_gap_left` and `exists_gap_right`. On a window the pieces take finitely many values, so the candidate set will be finite when no piece in force is flat.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 
