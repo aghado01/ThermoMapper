@@ -1,6 +1,8 @@
 
 ## Lean
 
+Posed on 2026-11-24 as statements S46 to S66 in the [free-knot spline statements brief](../../../lean/free-knot-spline-statements-brief.md), which is the working record; this slice is its source. That brief's check found two things out of date here: the Kronecker identity is proved (S5, `lean/Lemmas/BamrsKroneckerGram.lean`), and the curve and sampler items overlap the [BARS theory brief](../../../../lean/Protolemmata/BARS/bars-theory-brief.md), which this slice does not cite.
+
 Everything here is at the protolemma stage: candidate statements, none compiled. Their home, once worked, is a note under `lean/Protolemmata/` beside the BARS ones.
 
 **Where the estate stands.**

@@ -11,6 +11,17 @@ Splits in the module's language (symbols, identifiers, terms), logged as session
 
 ## Entries
 
+### θ and δ around the peak gate (2026-11-24)
+
+- **Kind:** one name for several concepts, and one concept under several names.
+- **Readings:**
+  - θ, the relative prominence: `lean/Protolemmata/BARS/bars-theory-brief.md` ("How to read it", B3, B9). The code's parameter is `relativeProminence` (`src/maths/regression/spline/bars/SplineExtrema.cs:48`), and BARS.md writes the setting `PeakProminence` ("Significant peaks and spans").
+  - θ, a surface's second coordinate, f(T, θ): the BAMRS slices (`readouts.md`, "Tier 1"; `lean-brief.md`, "Surfaces").
+  - The drop fraction: δ in BARS.md ("Significant peaks and spans", `SpanDropFraction`); ρ in `spc-bars-readout-obligations.md` (O3) and in the theory brief.
+  - δ, the size of a sup-norm perturbation: the theory brief (B9, "θ ± 2δ").
+- **Found:** 2026-11-24, posing S46 to S66 (`issues/lean/free-knot-spline-statements-brief.md`), which keeps θ for the surface and writes "the gate" in words.
+- **Note:** the theory brief says θ and ρ are BARS.md's symbols. BARS.md uses neither.
+
 ### Q, the fitted energy, beside Q, the output inner product (2026-11-16)
 
 - **Kind:** one name for several concepts.

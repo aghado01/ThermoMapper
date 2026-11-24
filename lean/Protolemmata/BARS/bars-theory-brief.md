@@ -2,6 +2,8 @@
 
 Status: protolemma brief, 2026-11-13. Nothing here is compiled.
 
+Queued on 2026-11-24 as statements S46 to S66 in the [free-knot spline statements brief](../../../issues/lean/free-knot-spline-statements-brief.md), which sets the working order, adds the BAMRS statements, and lists what waits on a decision. The statement text stays here.
+
 This brief gathers every mathematical claim the BARS engine rests on, says where each one stands in the Lean estate, and adds the ones that are missing. It covers one method. BAPS and BAMRS have their own theory and are out of scope, so that an application can lean on one set of guarantees.
 
 BARS is a general curve engine. Nothing below assumes what the curve measures.
