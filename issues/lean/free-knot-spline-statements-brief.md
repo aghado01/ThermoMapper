@@ -333,10 +333,10 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, after stage 3.
-- **Uncommitted:** nothing.
+Updated 2026-11-24, during stage 4.
+- **Committed, not yet reported:** S53 in `1b0bf218` (`Enthymemata/Spline/Enumeration.lean`, `Enthymemata/Spline/ZeroCount.lean`). Theorem 4.53 is carried as the named premise `Theorem453`; Rolle for splines (Theorem 4.50) and the knot smoothing behind it (Lemmas 4.51 and 4.52) were not formalized.
 - **Running:** nothing.
-- **Next:** stage 4: S53 with Schumaker's zero count (Definitions 4.45 to 4.47) and Theorem 4.53, by Rolle for continuous splines if it closes and as a named premise otherwise; then S54 and S51c.
+- **Next:** S54, then S51c, then the stage 4 report. After that, `issues/lean/peak-prominence-statements-brief.md` as one stage, then stages 5 and 6.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 
