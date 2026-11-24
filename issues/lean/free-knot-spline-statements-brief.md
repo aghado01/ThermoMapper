@@ -325,12 +325,12 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, at the stage 3 checkpoint.
+Updated 2026-11-24, at the stage 3 checkpoint, after the supervising session's two steers of the same day (Schumaker's forms for S52, S53 and S65; the user's decisions with the surface-carrier steer).
 - **Uncommitted:** nothing.
 - **Running:** nothing.
 - **Next:** S56 and S57, which need only polynomials. S53 is not started, so a correction to the carrier below costs nothing yet.
 
-**The carrier, for review before S53 is built on it.** Landed in `cafc328d` as `lean/Enthymemata/Spline/PiecewisePoly.lean`, namespace `Spline`, proof-closed:
+**The carrier, for review before S53 is built on it.** Landed in `cafc328d` as `lean/Enthymemata/Spline/PiecewisePoly.lean`, namespace `Spline`, proof-closed, and put in Schumaker's Definition 4.1 form in `08e75da4`:
 
 ```lean
 structure PiecewisePoly where
@@ -351,6 +351,8 @@ def AgreeOrder (r : ℕ) : Prop :=
 - **Degree and order are predicates, not fields.** A spline of degree p with simple knots is `DegreeLE p ∧ AgreeOrder (p − 1)`. The derivative curve, the antiderivative and a combination change both numbers, and the results say how.
 - **Agreement is stated against any point to the left with no break in between,** in place of a chosen left piece. It is automatic at a point that is not a break (`piece_eq_of_notMem`), so it constrains only the breaks. `agreeOrder_of_breaks` checks it at each break against one such point.
 - **Order 0 is continuity** (`continuous_eval`). The right-piece convention shows only in derivatives above the agreement order: on a C⁰ curve, `derivCurve` reports the right slope at a break.
+- **Schumaker's parametrization** (`08e75da4`), at the steer's request: `InSpace m μ` is membership in 𝒮(𝒫_m; 𝔐; Δ), with pieces of order m (degree below m), a multiplicity μ b ∈ [1, m] at each break, and agreement of the derivatives of orders 0, …, m − 1 − μ b across it (`AgreeMult`). `hasDerivWithinAt_Ici` is D₊: it exists everywhere with no smoothness assumed, and it is `derivCurve`. `InSpace.derivCurve` is Theorem 4.49.
+- **One order or one per break.** Both are kept, and they convert (`agreeOrder_of_agreeMult`, `agreeMult_of_agreeOrder`, `inSpace_simple_iff`). Membership in the space is stated per break, as Definition 4.1 states it. That is what Theorem 4.49's multiplicities min(m − 1, mᵢ), and later Theorem 4.53's K = Σmᵢ, are written in, and a merged curve or a knot of higher multiplicity needs it. `AgreeOrder r` stays because smoothness is a global property: A1's conclusion Cʳ is set by the worst break, so A1, A2 and A3 are stated in it and reach the space through the conversion (`InSpace.contDiff`). Nothing already proved changed.
 - **What S53 will use:** `eval_eventuallyEq_of_notMem` (away from the breaks the curve is locally one polynomial), `eval_eventuallyEq_right` and `eval_eventuallyEq_left` (one-sided at a break), and `exists_gap_left` and `exists_gap_right`. On a window the pieces take finitely many values, so the candidate set will be finite when no piece in force is flat.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
