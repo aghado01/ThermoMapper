@@ -24,3 +24,29 @@ For two independently drawn snippets and independent balanced source draws, the 
 **Learning consequence.** The first theorem applies to every encoder attaining a specified population excess. To claim a finite recording budget, fix a constrained encoder/head class and attainable approximation error, bound estimation and optimization errors, and count the recordings used for teacher or pair construction. Name the fixed observation and code budget when comparing a wavelet frontend to a learned frontend. [Related evidence contracts](../deep-teaching/evidence-for-memory-depth-brief.md)
 
 **Closure.** Supply the decomposition, a physical example with informative contexts, the induced distance and a same-speaker prediction bound. Record the label-exchange symmetry and the counterexample to Euclidean shape identification. The model predicts an acoustic response conditional on source and context. Extending the identifiable profile to more speakers, continuous articulation or overlapping sources requires its own observation model.
+
+## Queued for the Lean chip (2026-11-23)
+
+Status: **queued at the user's request on 2026-11-23** (asked "Queue the two leftover single slices (wavelet-speakers 04, harmonic-phase alignment) next?", the user answered "Yes, queue both"). The coordinating session derived each stated formula by hand before queuing; all of them hold.
+
+| Claim | Check |
+| --- | --- |
+| Excess loss = A·E[(m_X − m_Z)²] + E[(g_V(Z) − μ_V − a_V·m_Z)²] | The cross term vanishes because E[m_X given Z, V] = m_Z, and V is independent of (S, X). |
+| Decoded distance = √A·\|m_Z(z) − m_Z(z′)\| | Direct from the optimal heads μ_v + a_v·m_Z. |
+| Match probability (1 + m_X·m_X′)/2 | E[S·S′ given X, X′] = m_X·m_X′ for independent draws. |
+| Excess Brier risk (K² − L²)/4 ≤ η/(2A) | E[m_X·m_Z] = L gives the identity; K − L = E[(m_X − m_Z)²] ≤ η/A and K + L ≤ 2 give the bound. |
+| Gap to the oracle ≤ A·ρⁿ | The gap is A·E[1 − m_X²], and 1 − m_X² weighted by the reference law is the harmonic mean of the two product laws, at most their geometric mean. Equality holds when each draw is either shared or revealing. |
+
+**Order.** After anything already queued, and before the harmonic-phase slice. It stands on slices 1–3 of this family (the `Haar…` and `Profile…` modules) and on the predictive-information modules.
+
+**Done.**
+- Proved without `sorry`, with a witness for every statement and `#print axioms` for every closed result, or returned with a counterexample and the corrected form proved. Read each hypothesis set for satisfiability, and give witnesses where something is random.
+- The follow-up corollary on listening time and the Euclidean-margin statement may be returned open with what they lack; the decomposition, the distance, the match bound and the two shape counterexamples are required.
+- A report appended below this section: the module, status, axioms and each change from the posed form. It ends in a **Methods** section that documents the logic of the proof concisely, with exposition and the key mathematical points, like a dense methods paper. It carries no pointers into `docs/`.
+
+**Working rules.**
+- Commits land on `main` by pathspec, each one informative about its work, with no co-author trailer; nothing stays staged.
+- `lake build` runs at below-normal priority with capped threads, and the committed sources are the ones built: rebuild after the last edit and report the warning count.
+- A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example A = 0, a code that keeps everything, or n = 0 draws).
+- Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
+- Messages are terse events; results travel in the report.

@@ -59,3 +59,31 @@ Assume the modeled parameters persist to a declared later query sample \(q\). Th
 For a sharp contrast between targets, take equally likely \(\phi=0,\pi\), zero offset and clean samples, \(U=x[0]\) and \(q=36\). A teacher that always selects \(\phi+\pi\) introduces conditional signed-sample bias of magnitude \(2a_1\) and student excess risk \(4a_1^2\). The fraction of clean power carried by the fundamental has zero error under the same slip. It is constant in this fixed-amplitude control. This exhibits exactly when a branch mistake matters to the teaching objective. [Existing conditional projection identity](../../../../../lean/Enthymemata/TimeFrequency/PredictiveActivityProjection.lean)
 
 **Closure.** Deliver the clean stationary-point classification, a certificate evaluated from the observed bins, a finite-iterate improvement over the sharp single-bin baseline, the common-reading drift obstruction, and the two target consequences. Record declarations, scoped builds and axiom checks in this brief under the [Lean harness conventions](../../../../../lean/README.md). This slice uses a frozen two-harmonic generator and known frequency. Learning the generator or inferring a changing pitch from speech requires further hypotheses.
+
+## Queued for the Lean chip (2026-11-23)
+
+Status: **queued at the user's request on 2026-11-23** (asked "Queue the two leftover single slices (wavelet-speakers 04, harmonic-phase alignment) next?", the user answered "Yes, queue both"). The brief calls its constants drafting targets. The coordinating session checked each of them by hand before queuing; all of them hold.
+
+| Section | Check |
+| --- | --- |
+| 1 | F′(t) = sin t·(w₁ + 4w₂·cos t). At π the second derivative is 4w₂ − w₁ and the excess loss is 2w₁. At w₁ = 4w₂, F′ = 4w₂·sin t·(1 + cos t), so π is a flat maximum. |
+| 2, gate | The far root is π − d from c. If it were the root near the truth, then π − d ≤ E + B, which the gate excludes. |
+| 2, iteration | On the arc, w₁·cos d + 4w₂·cos 2d ≤ F″ ≤ w₁ + 4w₂. F′ has opposite signs at the two ends, and \|F′(β)\| = w₁·sin d. |
+| 2, example | B = π/48 and d ≤ 5π/48. At d = 5π/48, μ ≈ 13.64 > 8, so ρ < 9/17. The two-step bound is (π/48)·(1 + 5·(1/8 + 81/289)) ≈ 0.0631π, below π/12 ≈ 0.0833π. |
+| 2, lower bounds | For one bin, phases ±E share the reading a₁·cos E. For two bins, φ = ±B with ξ = ∓Δ share both readings, since B ≤ E and 2B − Δ = α₂. With Δ ≥ 2E, phases ±E with ξ = ∓2E share both readings, so the two-bin minimax error is E. |
+| 2, drift in the block | Each bin moves by at most 2a₂v. |
+| 3 | \|T − Y\| ≤ (a₁ + 2a₂)·r + a₂·Δ. In the contrast, x[36] = −a₁·cos φ + a₂, the slipped teacher gives a₁·cos φ + a₂, the bias is 2a₁ and the student's excess risk is 4a₁². |
+
+**Order.** After the wavelet-speakers slice 4. It uses `HaarHarmonics`, the contraction lemma in `lean/Lemmas/TimeFrequency/Contraction.lean` and `PredictiveActivityProjection`, all of which exist under those names.
+
+**Done.**
+- Proved without `sorry`, with a witness for every statement and `#print axioms` for every closed result, or returned with a counterexample and the corrected form proved. Read each hypothesis set for satisfiability.
+- The five deliverables of the closure paragraph are required. The extension to drift within the block may be returned open with what it lacks.
+- A report appended below this section: the module, status, axioms and each change from the posed form. It ends in a **Methods** section that documents the logic of the proof concisely, with exposition and the key mathematical points, like a dense methods paper. It carries no pointers into `docs/`.
+
+**Working rules.**
+- Commits land on `main` by pathspec, each one informative about its work, with no co-author trailer; nothing stays staged.
+- `lake build` runs at below-normal priority with capped threads, and the committed sources are the ones built: rebuild after the last edit and report the warning count.
+- A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example d = 0, w₁ = 0, or zero noise).
+- Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
+- Messages are terse events; results travel in the report.
