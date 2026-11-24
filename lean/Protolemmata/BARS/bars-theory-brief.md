@@ -27,8 +27,8 @@ In quoted Lean, `p` is a polynomial, as the estate writes it. In prose, p is the
 
 | File | Holds | Status |
 |---|---|---|
-| [`Enthymemata/BARS.lean`](../../Enthymemata/BARS.lean) | First statements of MP-1, MP-2, SP-1, SP-2, SP-3 | Six open proofs; superseded by the draft below |
-| [`BARS.v2.lean.md`](BARS.v2.lean.md) | Interval-free MP-1, SP-2 with its dual, bracket width, SP-3 split, MP-2′ witness | DRAFTED. Blocked by one renamed lemma and two measure rewrites |
+| [`Enthymemata/BARS.lean`](../../Enthymemata/BARS.lean) | The draft below, landed as S46 on 2026-11-24, with O1 and the two-parabola witness (S47) | PROVED; no open proof. The first statements are in `Archeion/BARS-v1-2026-11-24/` |
+| [`BARS.v2.lean.md`](BARS.v2.lean.md) | Interval-free MP-1, SP-2 with its dual, bracket width, SP-3 split, MP-2′ witness | Landed as `Enthymemata/BARS.lean`; kept as revision source |
 | [`spc-bars-readout-obligations.md`](spc-bars-readout-obligations.md) | O1 argmax, O2 globalization, O3 policy-bearing readout, a six-step discharge order | OBLIGATION |
 | [`Fable5-BARS-revisions.md`](Fable5-BARS-revisions.md) | Audit of the first file; `count_of_mean_unconstrained`, `peakCount_unstable`; merge tree as the carrier | OBLIGATION |
 | [`bars-multipeak-lemmas.md`](bars-multipeak-lemmas.md), [`bars-span-lemmas.md`](bars-span-lemmas.md) | MP-1 to MP-4, SP-1 to SP-3 in prose | Source notes |
@@ -95,9 +95,9 @@ NEW. A feature defined by zeros of the j-th derivative needs that derivative con
 
 | | Statement | Status |
 |---|---|---|
-| MP-1 | `local_max_is_critical`: a local maximiser of a polynomial is a derivative root, with no interval hypothesis | DRAFTED |
-| | `finite_local_max` | DRAFTED (name fix) |
-| O1 | `argmax_in_closed_form_set`: a maximiser on a closed span is an end or a derivative root; no non-constant hypothesis | OBLIGATION. Route: `IsMaxOn.isLocalMax` on the interior, then MP-1 |
+| MP-1 | `local_max_is_critical`: a local maximiser of a polynomial is a derivative root, with no interval hypothesis | PROVED |
+| | `finite_local_max` | PROVED |
+| O1 | `argmax_in_closed_form_set`: a maximiser on a closed span is an end or a derivative root; no non-constant hypothesis | PROVED, with `argmaxCandidates_finite` |
 | O2.1 | The candidate set (ends, breaks, per-span interior derivative roots) is finite when no span is flat | OBLIGATION |
 | O2.2 | Every local maximum of a continuous curve lies in it | OBLIGATION |
 | O2.3 | Between consecutive candidates the curve is strictly monotone | OBLIGATION. `strictMonoOn_of_deriv_pos`, `strictAntiOn_of_deriv_neg` |
@@ -112,10 +112,10 @@ A flat span is a stated degeneracy with its own result, as O2 says.
 
 | | Statement | Status |
 |---|---|---|
-| SP-1 | `level_set_finite` | DRAFTED (name fix) |
-| SP-2 | `unique_crossing_in_monotone_bracket` and its antitone dual | DRAFTED, complete |
-| | `superlevel_of_peak_bracket`: on a rise-then-fall bracket the superlevel set is the interval between the two crossings | DRAFTED, one open proof |
-| | `peak_width_eq_bracket_roots` | DRAFTED, measure rewrite open |
+| SP-1 | `level_set_finite` | PROVED |
+| SP-2 | `unique_crossing_in_monotone_bracket` and its antitone dual | PROVED |
+| | `superlevel_of_peak_bracket`: on a rise-then-fall bracket the superlevel set is the interval between the two crossings | PROVED |
+| | `peak_width_eq_bracket_roots` | PROVED |
 | B2.5 | With ℓ = h − ρ(h − c) and 0 < ρ < 1, c < ℓ < h. Scanning outward from the peak, the first candidate at or below ℓ and its inward neighbour form a monotone bracket straddling ℓ | NEW. From O2.3; this is the step `SignificantPeakSpans` relies on before it calls the crossing solver |
 | B2.6 | If no candidate on a side is at or below ℓ, the curve stays above ℓ to the domain end: the span is clipped there, and no crossing exists | NEW |
 
@@ -222,9 +222,9 @@ These are the statements that keep the engine free of any application's units. T
 | C6 | f′(x) and f″(x) are affine in β, so C1 and C2 apply with derivative design rows | NEW. `ConditionalVariance` already takes any rows (`BarsEnsemble.cs:974`) |
 
 - **C3, the witnesses.**
-  - Argmax, NEW: f = −a(x − u)², g = −b(x − v)². The mean peaks at (au + bv)/(a + b), which is not (u + v)/2 when a ≠ b and u ≠ v.
-  - Count: MP-2 (`mp2F`, `mp2G`) and MP-2′ (tilted corners), both DRAFTED with routes.
-  - Width: `levelWidth_not_affine` (DRAFTED) and `fwhm_of_mean_ne_mean_of_fwhm` (DRAFTED, route given). The branch-relative form with ℓ = h − ρ(h − c) is an OBLIGATION, restricted to the carrier (ledger step 5).
+  - Argmax: f = −a(x − u)², g = −b(x − v)². The mean peaks at (au + bv)/(a + b), which is not (u + v)/2 when a ≠ b and u ≠ v. PROVED (`isMaxOn_mean_parabolas_iff`, `parabola_argmax_eq_midpoint_iff`).
+  - Count: MP-2 (`mp2F`, `mp2G`) and MP-2′ (tilted corners), both PROVED.
+  - Width: `levelWidth_not_affine` and `fwhm_of_mean_ne_mean_of_fwhm`, both PROVED; the second on two tents of half-base 1 and 2. The branch-relative form with ℓ = h − ρ(h − c) is an OBLIGATION, restricted to the carrier (ledger step 5).
 - **C4, as coded** (`PeakCounts`, `CoveredGridPoints`).
   - λ at a grid cell is the mean number of significant peaks whose location is nearest that cell. Summed over the grid it equals the mean count exactly, since each peak lands in one cell. NEW, a finite identity.
   - λ is additive over disjoint sets (`peak_intensity_additive`, OBLIGATION, MP-4).

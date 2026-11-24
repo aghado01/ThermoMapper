@@ -6,6 +6,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Topology.Order.IntermediateValue
 
 /-
+  LANDED (2026-11-24) as `Enthymemata/BARS.lean`, statement S46 of
+  `issues/lean/free-knot-spline-statements-brief.md`, with every proof closed. This copy is the
+  revision source and is not maintained; read the active module.
+
   PROTOLEMMA STATUS (2026-08-08)
 
   Preserved here rather than under Enthymemata because a standalone Lean 4.32.2
