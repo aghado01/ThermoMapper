@@ -98,6 +98,16 @@ public sealed class SweepArchiveWriter : IDisposable
         }
     }
 
+    internal SweepRoundPlan? ReadPlanIfPresent(int revision)
+    {
+        lock (_gate)
+        {
+            EnsureOpen();
+            string path = PlanPath(revision);
+            return File.Exists(_files.Resolve(path)) ? _files.Document<SweepRoundPlan>(path) : null;
+        }
+    }
+
     private static string PlanPath(int revision) => SweepArchiveFiles.Round(revision) + "/plan.json";
 
     private void Activate(SweepRoundPlan plan, SweepArchive parent, bool persistPlan = false)
@@ -165,6 +175,15 @@ public sealed class SweepArchiveWriter : IDisposable
             return Current().Tasks.Where(t => !_prior.ContainsKey(t.Id) && !_staged.ContainsKey(t.Id)).ToImmutableArray();
     }
 
+    internal Accumulator LoadCompleted(SweepBatch task)
+    {
+        lock (_gate)
+        {
+            if (_prior.TryGetValue(task.Id, out var committed)) return _parent!.ReadCheckpoint(committed);
+            return ReadStaged(task, _staged[task.Id]);
+        }
+    }
+
     public void Store(SweepBatch task, SpcRunResult result)
     {
         lock (_gate)
@@ -206,10 +225,19 @@ public sealed class SweepArchiveWriter : IDisposable
             }).ToArray();
             string measurements = prefix + "/measurements.jsonl";
             SweepArchiveFiles.Writer.WriteRecords(added, _files.Resolve(measurements));
-            string partitions = prefix + "/partitions.jsonl";
-            SweepArchiveFiles.Writer.WriteRecords(ExtractCuts(plan, _parent!.Measurements.Concat(added)), _files.Resolve(partitions));
+            var parent = _parent!;
+            ArchiveFile partitions;
+            if (parent.PartitionSegment is { } previous && added.All(m => m.Task.Role == MeasurementRole.Equilibrium) &&
+                plan.Cuts.Count == parent.Plan!.Cuts.Count && plan.Cuts.All(c => parent.Plan.Cuts.TryGetValue(c.Key, out var d) && d == c.Value))
+                partitions = previous;
+            else
+            {
+                string path = prefix + "/partitions.jsonl";
+                SweepArchiveFiles.Writer.WriteRecords(ExtractCuts(plan, parent.Measurements.Concat(added)), _files.Resolve(path));
+                partitions = _files.Reference(path);
+            }
             var revision = new ArchiveRevision(plan.Revision, _files.Reference("archive.json").Sha256,
-                _files.Reference(PlanPath(plan.Revision)), _parent.Segments.Add(_files.Reference(measurements)), _files.Reference(partitions));
+                _files.Reference(PlanPath(plan.Revision)), parent.Segments.Add(_files.Reference(measurements)), partitions);
             SweepArchiveFiles.Writer.WriteDocumentToFile(revision, _files.Resolve(marker), overwrite: false);
             return new(_files, plan.Revision);
         }

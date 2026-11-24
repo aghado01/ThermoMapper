@@ -196,7 +196,7 @@ double variance = result.Series["variance"].Values[0];
 var labels = result.Partitions["cores"][0].Labels;
 ```
 
-Expressions accept products and quotients of `chi_m`, `chi_fk`, `C_v`, `T` and `N`. Each
+Expressions accept products and quotients of `chi_m`, `chi_fk`, `chi_fk_reduced`, `C_v`, `T` and `N`. Each
 series reports its expression and resolved definition. `N` is the site count. Omit `partitions`
 for a scalar-only request. The dataset and graph are loaded only to extract a cut. When the run
 provides a graph fingerprint, replay verifies the reconstructed CSR graph against it. All cuts
@@ -244,33 +244,31 @@ After an interruption, open the writer with `SweepArchiveWriter.Open(directory)`
 
 The archive uses relative paths and SHA-256 digests for binary graph, checkpoint and label payloads. Labels are inline by default. Set `InlineLabelLimit` to store vectors longer than a caller-chosen site count as little-endian 32-bit integers. `ReadPartitions()` resolves either encoding. Task and publication semantics live in SPC. Archivory supplies the atomic file and streaming JSONL operations.
 
-### BWD susceptibility density and cluster sizes
+### Running the Iris analysis and revisiting a cut
 
-For the paired susceptibility and size plots in BWD (1997), Figs. 7 and 9, run
-`userrepl spc --config presets/spc/bwd1997-iris-profile.json` from the repository root.
-On another dataset, add `--bwd-profile` to its SPC command. Peripheral capture defaults on for this
-profile and can be disabled with `--no-peripheral-capture`. In the C# API,
-`BwdTemperatureProfile.Build(graph, frames, theta, peripheralCapture)` takes measured sweep accumulators
-with edge co-membership counts. Both the CLI and API pool counts across replicas at each temperature.
-The CLI enables collection of the required counts. The preset uses raw Iris features, mutual 5-NN with
-MST repair, a Gaussian interaction scaled after repair, and a log grid. The repair, scale, sampling budget
-and grid are explicit ThermoMapper choices. See the [source comparison](../../issues/spc-BARS/stopping-theory-primer.md#1216-why-iris-reads-differently-and-how-bwd-and-domany-read-it).
+Run the Figure 7 comparison from the repository root with `userrepl spc --config presets/spc/bwd1997-iris-profile.json`. The preset specifies the raw Iris features, mutual five-nearest-neighbor graph with MST repair, Gaussian coupling and 451 log-spaced temperatures. Its `analyzer_series` names the magnetization fluctuation `chi_m * T / N` as the input to the plateau detector. It also reports `chi_m / N`. The plotted cut pools FK co-memberships from the survey replicas at each temperature, applies a strict spin-correlation threshold of 0.5 and links each point to its strongest neighbor. Five size ranks reproduce the figure legend. The chosen-temperature partition has its own peripheral-capture setting. [Methodological comparison](../../issues/spc-BARS/stopping-theory-primer.md#1216-why-iris-reads-differently-and-how-bwd-and-domany-read-it)
 
-The run's `csv/` directory contains paired linear and log-temperature SVGs, `spc_bwd_profile.csv`
-and `spc_bwd_memberships.csv`. The density is the pooled variance of normalized Potts magnetization
-(χT/N). At every temperature the lower panel ranks the sizes of the components extracted from the
-pooled spin correlations, using the configured threshold and peripheral capture. Missing ranks are
-blank. The default is four ranks, as in the captions of Figs. 7 and 9. The Iris preset uses
-five to match the actual legend in Fig. 7b (`--bwd-ranks 5`). Node indices are zero-based
-input rows and cluster labels apply within one temperature.
-The membership table supports later comparisons across temperatures. The resolver's selected
-partition and any nesting correction are separate outputs.
+Supply the same `partitions` and `analysis` blocks for another dataset, either inline in its preset or in a file passed with `--analysis`. Live acquisition takes the union of the requested cuts' edge statistics and the explicit retention. A named `--analyzer-series` must appear in `analysis.series`. The existing `--susceptibility` choices independently select a built-in detector response.
 
-Use `userrepl extract --run-dir <run> --bwd-profile` to regenerate these outputs from the recorded
-sweep grid and its co-membership checkpoints. The chosen-temperature equilibrium pass is excluded.
-The extract command checks the reconstructed graph against the CSR fingerprint recorded by a profile run
-and honors the manifest's threshold and capture setting. For an older manifest that
-omits capture it defaults to the paper's capture rule, with `--no-peripheral-capture` available for core-only cuts.
+Each analysis run writes `sweep-archive/`. Revision 1 contains the survey and its cuts. A separately sampled equilibrium task creates revision 2. Explicit shared checkpoint directories continue to support native SPCX resume. Each analysis invocation publishes its own directory under `analysis/`, containing:
+
+- `sweep.csv` with a row per measured temperature, the pooled draw count, named observable columns and any requested size ranks. An absent rank has an empty cell.
+- `memberships.csv` for requested cuts, with the temperature, cut name, input row index and local cluster label.
+- `sweep.svg` and `sweep_log.svg` with a panel per named series and a panel for requested ranks.
+- `analysis.json` with the request, formula definitions, site count, graph fingerprint when available, contributing replicas and draw counts, and the input revision for archived data.
+
+Run `userrepl extract --run-dir <run>` to repeat its recorded analysis. Use `--analysis <file>` for another request and `--revision 1` to select an earlier archive revision. For example, this request joins heat capacity per site to the three largest saved clusters at each temperature:
+
+```json
+{
+  "analysis": {
+    "series": { "heat_capacity_per_site": "C_v / N" },
+    "cluster_sizes": { "partition": "spin_correlation_cut", "take": 3 }
+  }
+}
+```
+
+A matching saved cut reads its labels directly. A changed definition loads the verified graph and sweep-role edge counts. A scalar-only request reads the measurement index. The same command accepts a standalone revision archive or a historical run directory with a manifest and SPCX files. The historical Figure 7 switch is decoded on read so its original cut can be reconstructed. Legacy inputs retain their original filenames and the new analysis products are written alongside them.
 
 ### Dense T-stack and resolvers
 

@@ -20,6 +20,7 @@ public sealed class SweepArchive
     public int Revision => _revision?.Number ?? 0;
     public SweepRoundPlan? Plan { get; }
     public ImmutableArray<ArchiveMeasurement> Measurements { get; }
+    internal ArchiveFile? PartitionSegment => _revision?.Partitions;
     internal ImmutableArray<ArchiveFile> Segments => _revision?.MeasurementSegments ?? [];
 
     public static SweepArchive Open(string directory, int? revision = null) => new(new(directory), revision);
@@ -75,6 +76,32 @@ public sealed class SweepArchive
         return new MeasuredSweep(Manifest.SiteCount, Manifest.Run.Q, levels).Analyze(config);
     }
 
+    /// <summary>Reuse published cuts by name and definition. Changed definitions use verified checkpoints.</summary>
+    public SweepAnalysisResult AnalyzeWithSavedCuts(SweepAnalysisConfig request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var definitions = request.Partitions;
+        if (request.Analysis.ClusterSizes is { } sizes && !definitions.ContainsKey(sizes.Partition) &&
+            Plan?.Cuts.TryGetValue(sizes.Partition, out var saved) == true)
+            definitions = definitions.Add(sizes.Partition, saved);
+        var config = request with { Partitions = definitions };
+        config.Validate();
+        var reuse = definitions.Where(pair => Plan?.Cuts.TryGetValue(pair.Key, out var spec) == true && pair.Value == spec)
+            .Select(pair => pair.Key).ToHashSet(StringComparer.Ordinal);
+        if (reuse.Count == 0) return Analyze(config);
+        var result = Analyze(config with { Partitions = definitions.RemoveRange(reuse),
+            Analysis = config.Analysis with { ClusterSizes = null } });
+        var assignments = result.Partitions.ToBuilder();
+        foreach (var group in ReadPartitions().Where(c => reuse.Contains(c.Name)).GroupBy(c => c.Name))
+            assignments.Add(group.Key, group.OrderBy(c => c.Temperature)
+                .Select(c => Clustering.Primitives.Assignment.FromLabels(c.Labels!)).ToImmutableArray());
+        result = result with { Config = config, Partitions = assignments.ToImmutable() };
+        return config.Analysis.ClusterSizes is { } ranks ? result with { RankedSizes = result.RankSizes(ranks) } : result;
+    }
+
+    public MeasuredSweep ReadMeasuredSweep() =>
+        new(SweepGroups(Measurements).Select(group => group.Select(ReadCheckpoint)));
+
     internal static IGrouping<double, ArchiveMeasurement>[] SweepGroups(IEnumerable<ArchiveMeasurement> measurements) =>
         measurements.Where(m => m.Task.Role == MeasurementRole.Sweep).OrderBy(m => m.Task.Replica)
             .GroupBy(m => m.Task.Temperature).OrderBy(g => g.Key).ToArray();
@@ -99,7 +126,7 @@ public sealed class SweepArchive
         if (f.Temperature != task.Temperature || f.ReplicaIndex != task.Replica || f.DrawCount != task.Budget.Cycles ||
             f.Spins.Length != manifest.SiteCount || f.Q != manifest.Run.Q)
             throw new InvalidDataException($"Checkpoint identity differs from task {task.Id}.");
-        var r = manifest.Run.Retention;
+        var r = task.Role == MeasurementRole.Equilibrium ? task.Retention ?? manifest.Run.Retention : manifest.Run.Retention;
         static bool Missing(Array? array, long length) => array?.LongLength != length;
         long KeptLength(int interval) => (1L + (f.DrawCount - 1) / interval) * manifest.SiteCount;
         if (!double.IsFinite(f.RunningSumMag) || !double.IsFinite(f.RunningSumMagSq) ||

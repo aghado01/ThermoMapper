@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Collections.Immutable;
+using Clustering.Graphical.SPC.Profiling;
+using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using System.Text.Json;
 
 namespace UserRepl.Commands;
@@ -40,8 +43,10 @@ public sealed record SpcPreset
     public string?                              BaseDir           { get; init; }
     public string?                              RunName           { get; init; }
     public bool?                                NoGuid            { get; init; }
-    public bool?                                BwdProfile        { get; init; }
-    public int?                                 BwdRanks          { get; init; }
+    public ImmutableDictionary<string, TemperatureCutSpec>? Partitions { get; init; }
+    public SweepReadoutSpec? Analysis { get; init; }
+    public string? AnalyzerSeries { get; init; }
+    public SweepRetentionSpec? Retention { get; init; }
     public string?                              CheckpointDir     { get; init; }
 
     // ── Graph topology ───────────────────────────────────────────────────
@@ -161,8 +166,14 @@ public sealed record SpcPreset
         if (HierarchicalStrategy is not null) options.HierarchicalStrategyKind = SpcCommand.ParseHierarchicalStrategyKind(HierarchicalStrategy);
         if (Theta.HasValue)                   options.Theta                    = Theta.Value;
         if (PeripheralCapture.HasValue)       options.PeripheralCapture        = PeripheralCapture.Value;
-        if (BwdProfile.HasValue)              options.BwdProfile               = BwdProfile.Value;
-        if (BwdRanks.HasValue)                options.BwdRanks                 = BwdRanks.Value;
+        if (Retention is not null) options.Accumulation = Retention.Apply(options.Accumulation);
+        if (Partitions is not null || Analysis is not null)
+        {
+            var request = options.AnalysisRequest ?? new();
+            options.AnalysisRequest = request with { Partitions = Partitions ?? request.Partitions, Analysis = Analysis ?? request.Analysis };
+        }
+        if (Susceptibility is not null) options.AnalyzerSeriesName = null;
+        if (AnalyzerSeries is not null) options.AnalyzerSeriesName = AnalyzerSeries;
     }
 
     private static readonly JsonSerializerOptions JsonOptions = new()

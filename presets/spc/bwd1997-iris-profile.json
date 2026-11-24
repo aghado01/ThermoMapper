@@ -16,10 +16,25 @@
   "temperatures": "logspace:1e-12,0.2,451",
   "replicas": 4,
   "sweep": "burnin=400,cycles=1000",
-  "susceptibility": "magnetization-variance",
+  "analyzer_series": "magnetization_fluctuation",
   "partition_strategy": "co-membership",
   "theta": 0.5,
   "peripheral_capture": true,
-  "bwd_profile": true,
-  "bwd_ranks": 5
+  "retention": { "edge_statistics": ["fk_co_membership"] },
+  "partitions": {
+    "spin_correlation_cut": {
+      "at": "each_measured_temperature",
+      "replicas": "pool_measured_draws",
+      "edge_statistic": "spin_agreement_from_fk_connectivity",
+      "threshold": { "greater_than": 0.5 },
+      "periphery": "link_to_strongest_neighbor"
+    }
+  },
+  "analysis": {
+    "series": {
+      "magnetization_fluctuation": "chi_m * T / N",
+      "susceptibility_per_site": "chi_m / N"
+    },
+    "cluster_sizes": { "partition": "spin_correlation_cut", "rank_order": "descending", "take": 5 }
+  }
 }

@@ -28,6 +28,7 @@ namespace UserRepl.Commands;
 [JsonSerializable(typeof(DiagnosticMessage))]
 [JsonSerializable(typeof(HdbscanPreset))]
 [JsonSerializable(typeof(SpcPreset))]
+[JsonSerializable(typeof(SweepAnalysisReceipt))]
 [JsonSerializable(typeof(PartitionHierarchy))]
 [JsonSerializable(typeof(SpcRunSummary))]
 [JsonSerializable(typeof(SpcSummaryPartition))]

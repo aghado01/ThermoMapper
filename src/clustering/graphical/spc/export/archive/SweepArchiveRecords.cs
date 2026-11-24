@@ -13,7 +13,8 @@ public sealed record SweepArchiveSpec(string RunId, string DatasetId, string Nod
 public enum MeasurementRole { Sweep, Equilibrium }
 
 /// <summary>One independently acquired task. Seed is the resolved sampler seed, or null for unknown provenance.</summary>
-public sealed record SweepBatch(double Temperature, int Replica, MeasurementRole Role, int? Seed, RunBudget Budget)
+public sealed record SweepBatch(double Temperature, int Replica, MeasurementRole Role, int? Seed, RunBudget Budget,
+    AccumulationSpec? Retention = null)
 {
     [JsonIgnore]
     public string Id => FormattableString.Invariant($"{Role}-{BitConverter.DoubleToInt64Bits(Temperature):X16}-{Replica}");

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using Clustering.Graphical.SPC.Profiling;
 using System.IO;
 using System.Text.Json;
 using Archivory.Jso;
@@ -39,7 +41,7 @@ public sealed record RunManifest(
     OutputSpec                Output,
     RunIdentitySpec?          Identity = null)  // null in pre-Phase-C manifests
 {
-    public const string CurrentSchemaVersion = "1.0";
+    public const string CurrentSchemaVersion = "1.1";
     public const string FileName = "manifest.json";
 
     public static string PathFor(string runDirectory) => Path.Combine(runDirectory, FileName);
@@ -57,8 +59,35 @@ public sealed record RunManifest(
         if (!File.Exists(path))
             throw new FileNotFoundException($"No manifest at {path}.", path);
         string json = File.ReadAllText(path);
-        return JsonSerializer.Deserialize<RunManifest>(json, JsonOptions)
+        var manifest = JsonSerializer.Deserialize<RunManifest>(json, JsonOptions)
             ?? throw new InvalidDataException($"Manifest at {path} deserialized to null.");
+        return ImportLegacySweep(manifest, json);
+    }
+
+    // Read the method encoded by the historical Figure 7 switch without rewriting the source recording.
+    private static RunManifest ImportLegacySweep(RunManifest manifest, string json)
+    {
+        if (manifest.SchemaVersion != "1.0" || manifest.Sweep is not { } sweep) return manifest;
+        using var document = JsonDocument.Parse(json);
+        var record = document.RootElement.GetProperty("sweep");
+        if (record.TryGetProperty("bwd_graph_sha256", out var digest))
+            sweep = sweep with { GraphSha256 = digest.GetString() };
+        if (record.TryGetProperty("bwd_profile", out var flag) && flag.GetBoolean())
+        {
+            const string name = "spin_correlation_cut";
+            int ranks = record.TryGetProperty("bwd_ranks", out var count) ? count.GetInt32() : 4;
+            sweep = sweep with { AnalysisRequest = new SweepAnalysisConfig
+            {
+                Partitions = ImmutableDictionary<string, TemperatureCutSpec>.Empty.Add(name, new()
+                {
+                    Threshold = new(sweep.Theta),
+                    Periphery = (sweep.PeripheralCapture ?? true) ? "link_to_strongest_neighbor" : "none"
+                }),
+                Analysis = new() { Series = ImmutableDictionary<string, string>.Empty.Add("magnetization_fluctuation", "chi_m * T / N"),
+                    ClusterSizes = new(name, ranks) }
+            } };
+        }
+        return manifest with { Sweep = sweep };
     }
 
     public static readonly JsonSerializerOptions JsonOptions =
@@ -106,9 +135,11 @@ public sealed record SweepSpec(
     string?                             TemperaturesResolved = null,
     string?                             TemperatureBasis = null,
     bool?                               PeripheralCapture = null,
-    bool                                BwdProfile = false,
-    string?                             BwdGraphSha256 = null,
-    int                                 BwdRanks = 4);
+    string?                             GraphSha256 = null,
+    SweepAnalysisConfig?                AnalysisRequest = null,
+    AnalyzerSeries?                     AnalyzerInput = null,
+    AccumulationSpec?                   Retention = null,
+    int?                                BaseSeed = null);
 
 /// <summary>Cumulative-field configuration: the ladder, its reconciliation, the
 /// temperature grid, and the thermal-EOM resolution settings.</summary>
@@ -134,7 +165,8 @@ public sealed record HdbscanSpec(
 /// <summary>Run-directory layout (where the artifacts live).</summary>
 public sealed record OutputSpec(
     string                              RunDirectory,
-    string?                             CheckpointDirectory);
+    string?                             CheckpointDirectory,
+    string?                             SweepArchive = null);
 
 /// <summary>How the run's family folder name was chosen — requested-vs-resolved
 /// provenance mirroring the <c>Archivory.RunIdentity</c> resolution.</summary>

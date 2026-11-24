@@ -101,6 +101,61 @@ public sealed class SavedIrisSweepTests
         VerifyReference(root, result);
     }
 
+    private sealed class IrisCommandFactAttribute : FactAttribute
+    {
+        public IrisCommandFactAttribute()
+        {
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(ReferenceVariable)) ||
+                string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SPC_IRIS_COMMAND_RUN")))
+                Skip = "Set SPC_IRIS_REFERENCE_RUN and SPC_IRIS_COMMAND_RUN to compare the migrated CLI products.";
+        }
+    }
+
+    [IrisCommandFact]
+    [Trait("Tier", "Qualification")]
+    public void FreshPresetAndReopenedCommandProductsRecoverTheReference()
+    {
+        string reference = Environment.GetEnvironmentVariable(ReferenceVariable)!;
+        string run = Environment.GetEnvironmentVariable("SPC_IRIS_COMMAND_RUN")!;
+        var manifest = RunManifest.ReadFrom(run);
+        Assert.Equal("magnetization_fluctuation", manifest.Sweep!.AnalyzerInput!.Name);
+        var archive = SweepArchive.Open(Path.Combine(run, manifest.Output.SweepArchive!));
+        Assert.Equal(1804, archive.Measurements.Count(m => m.Task.Role == MeasurementRole.Sweep));
+        Assert.Single(archive.Measurements.Where(m => m.Task.Role == MeasurementRole.Equilibrium));
+        var measured = archive.Analyze(Request);
+        VerifyReference(reference, measured);
+
+        var products = Directory.GetDirectories(Path.Combine(run, "analysis"));
+        Assert.True(products.Length >= 2, "Run extract on the completed preset to qualify the reopened products.");
+        foreach (var file in new[] { "sweep.csv", "memberships.csv", "sweep.svg", "sweep_log.svg" })
+        {
+            byte[] live = File.ReadAllBytes(Path.Combine(products[0], file));
+            Assert.All(products.Skip(1), p => Assert.Equal(live, File.ReadAllBytes(Path.Combine(p, file))));
+        }
+        var rows = File.ReadAllLines(Path.Combine(products[0], "sweep.csv"));
+        Assert.Equal("temperature,draws,series.magnetization_fluctuation,series.susceptibility_per_site,cluster_count,rank_1,rank_2,rank_3,rank_4,rank_5", rows[0]);
+        Assert.Equal(measured.Inputs.Length + 1, rows.Length);
+        using var members = File.ReadLines(Path.Combine(products[0], "memberships.csv")).Skip(1).GetEnumerator();
+        for (int i = 0; i < measured.Inputs.Length; i++)
+        {
+            var row = rows[i + 1].Split(',');
+            double t = measured.Inputs[i].Temperature;
+            Assert.Equal(t, double.Parse(row[0], CultureInfo.InvariantCulture));
+            Assert.Equal("4000", row[1]);
+            Assert.Equal(measured.Series["variance"].Values[i], double.Parse(row[2], CultureInfo.InvariantCulture));
+            Assert.Equal(measured.Series["per_site"].Values[i], double.Parse(row[3], CultureInfo.InvariantCulture));
+            var cut = measured.Partitions["cores"][i];
+            Assert.Equal(cut.Count, int.Parse(row[4], CultureInfo.InvariantCulture));
+            Assert.Equal(measured.RankedSizes[i], row.Skip(5).Where(s => s.Length > 0).Select(s => int.Parse(s, CultureInfo.InvariantCulture)));
+            for (int node = 0; node < cut.PointCount; node++)
+            {
+                Assert.True(members.MoveNext());
+                Assert.Equal(FormattableString.Invariant($"{t:R},spin_correlation_cut,{node},{cut.Labels[node]}"), members.Current);
+            }
+        }
+        Assert.False(members.MoveNext());
+    }
+
     private static void VerifyReference(string root, SweepAnalysisResult result)
     {
         string[] summary = File.ReadAllLines(Path.Combine(root, "csv", "spc_bwd_profile.csv"));

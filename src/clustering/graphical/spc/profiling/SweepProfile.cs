@@ -42,7 +42,7 @@ public sealed record SweepProfile(
 
     public static SweepProfile From(
         IReadOnlyList<SpcRunResult> runs,
-        SusceptibilityKind kind = SusceptibilityKind.FkCluster)
+        SusceptibilityKind kind = SusceptibilityKind.FkCluster, AnalyzerSeries? analyzerSeries = null)
     {
         ArgumentNullException.ThrowIfNull(runs);
         if (runs.Count == 0)
@@ -188,7 +188,7 @@ public sealed record SweepProfile(
 
         return new SweepProfile(
             temperatures,
-            primaryChi,
+            analyzerSeries?.Evaluate(frames) ?? primaryChi,
             cv,
             labelEntropy.Entropy,
             bondEntropyCurve,

@@ -5,12 +5,12 @@ using System.Text.RegularExpressions;
 
 namespace Clustering.Graphical.SPC.Profiling;
 
-internal readonly record struct SweepMoments(double MagnetizationVariance, double EnergyVariance, double FkSusceptibility);
+internal readonly record struct SweepMoments(double MagnetizationVariance, double EnergyVariance, double FkSusceptibility, double FkReduced);
 
 /// <summary>A product or quotient of named Potts observables and the known scales T and N.</summary>
 internal sealed class SweepFormula
 {
-    private enum Moment { MagnetizationVariance, EnergyVariance, FkSusceptibility }
+    private enum Moment { MagnetizationVariance, EnergyVariance, FkSusceptibility, FkReduced }
     private readonly List<(Moment Moment, bool Divide)> _moments = [];
     private int _sitesPower;
     private int _temperaturePower;
@@ -40,9 +40,12 @@ internal sealed class SweepFormula
                 case "chi_fk":
                     AddMoment(Moment.FkSusceptibility, "(mean(sum(FK_size²)) / N)", divide);
                     break;
+                case "chi_fk_reduced":
+                    AddMoment(Moment.FkReduced, "(mean(sum(non_giant_FK_size²)) / N)", divide);
+                    break;
                 case "T": _temperaturePower += power; break;
                 case "N": _sitesPower += power; break;
-                default: throw new FormatException($"Unexpected symbol '{symbol}' in '{expression}'. Use chi_m, C_v, chi_fk, T or N with * and /.");
+                default: throw new FormatException($"Unexpected symbol '{symbol}' in '{expression}'. Use chi_m, C_v, chi_fk, chi_fk_reduced, T or N with * and /.");
             }
         }
         AddScale("N", _sitesPower);
@@ -76,6 +79,7 @@ internal sealed class SweepFormula
                 Moment.MagnetizationVariance => moments.MagnetizationVariance,
                 Moment.EnergyVariance => moments.EnergyVariance,
                 Moment.FkSusceptibility => moments.FkSusceptibility,
+                Moment.FkReduced => moments.FkReduced,
                 _ => throw new InvalidOperationException()
             };
             result = divide ? result / value : result * value;

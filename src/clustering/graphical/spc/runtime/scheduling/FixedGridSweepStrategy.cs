@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Clustering.Graphical.SPC.Profiling;
+using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Profiling.Signals;
 using Clustering.Graphical.SPC.Runtime.Execution;
 using Clustering.Graphical.SPC.Runtime.Execution.Sinks;
@@ -81,6 +82,11 @@ public sealed class FixedGridSweepConfig
     public SusceptibilityKind SusceptibilityKind { get; init; } = SusceptibilityKind.FkCluster;
 
     /// <summary>
+    /// Named pooled response used by the temperature detector.
+    /// </summary>
+    public AnalyzerSeries? AnalyzerInput { get; init; }
+
+    /// <summary>
     /// Root seed for reproducible per-task RNG derivation. Null draws
     /// from OS entropy (non-reproducible).
     /// </summary>
@@ -132,13 +138,16 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
 {
     private readonly FixedGridSweepConfig _config;
 
-    public FixedGridSweepStrategy(FixedGridSweepConfig config)
+    private readonly SweepArchiveAcquisition? _archive;
+
+    public FixedGridSweepStrategy(FixedGridSweepConfig config, SweepArchiveAcquisition? archive = null)
     {
         ArgumentNullException.ThrowIfNull(config);
         if (config.Temperatures.Count == 0)
             throw new ArgumentException(
                 "FixedGridSweepConfig.Temperatures must be non-empty.", nameof(config));
         _config = config;
+        _archive = archive;
     }
 
     /// <inheritdoc />
@@ -181,11 +190,12 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
 
         var stageTimings = new Dictionary<string, TimeSpan>(StringComparer.Ordinal);
         var stageSw = Stopwatch.StartNew();
-        SpcBatchResult sweepBatch = executor.RunBatch(graph, sweepTasks, default, execOptions);
+        SpcBatchResult sweepBatch = _archive?.RunBatch(executor, graph, sweepTasks, execOptions, MeasurementRole.Sweep)
+            ?? executor.RunBatch(graph, sweepTasks, default, execOptions);
         var sweepRuns = HydrateAlignedRuns(sweepBatch, sweepTasks, "sweep");
         stageTimings["sweep"] = stageSw.Elapsed;
 
-        var profile = SweepProfile.From(sweepRuns, cfg.SusceptibilityKind);
+        var profile = SweepProfile.From(sweepRuns, cfg.SusceptibilityKind, cfg.AnalyzerInput);
         SpPlateauResult plateau = SpcProfileAnalysis.SpPlateau(profile);
         double chosenT  = plateau.TClus;
         double stability = SpcProfileAnalysis.ComputeStability(profile);
@@ -201,7 +211,7 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
         {
             // Rich sweep — find replica-0 run at chosenT.
             SpcRunResult? richRun = sweepRuns
-                .FirstOrDefault(r => Math.Abs(r.Accumulator.Temperature - chosenT) < 1e-9
+                .FirstOrDefault(r => r.Accumulator.Temperature == chosenT
                                   && r.Accumulator.ReplicaIndex == 0);
 
             if (richRun is null)
@@ -271,7 +281,8 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
             BaseSeed       = SpcSeedHelper.Derive(cfg.BaseSeed, chosenT, replica: 0, round: -1),
             CheckpointPath = CheckpointFor(cfg.CheckpointDirectory, chosenT, replica: 0, schedule: 1),
         };
-        SpcBatchResult eqBatch = executor.RunBatch(graph, new[] { eqTask }, default, execOptions);
+        SpcBatchResult eqBatch = _archive?.RunBatch(executor, graph, [eqTask], execOptions, MeasurementRole.Equilibrium)
+            ?? executor.RunBatch(graph, [eqTask], default, execOptions);
         SpcRunResult eqRun = eqBatch.AlignedRuns[0]
             ?? throw new InvalidOperationException(
                 "Chosen-T equilibrium task produced no result. This indicates a sink " +

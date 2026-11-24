@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
+using System.Linq;
+using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Profiling;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using Clustering.Graphical.SPC.Runtime.Execution;
@@ -12,13 +15,15 @@ namespace UserRepl.Commands;
 public sealed class SavedSweep
 {
     public RunManifest Manifest { get; }
-    public MeasuredSweep Measurements { get; }
-    private readonly Lazy<CsrGraph> _graph;
+    private readonly Lazy<MeasuredSweep> _measurements;
+    private readonly SweepArchive? _archive;
+    public MeasuredSweep Measurements => _measurements.Value;
+    private readonly Lazy<CsrGraph>? _graph;
 
     private SavedSweep(RunManifest manifest, MeasuredSweep measurements)
     {
         Manifest = manifest;
-        Measurements = measurements;
+        _measurements = new(() => measurements);
         _graph = new Lazy<CsrGraph>(() =>
         {
             var spec = manifest.Graph ?? throw new InvalidDataException("Partition extraction requires the recorded graph.");
@@ -28,27 +33,54 @@ public sealed class SavedSweep
         });
     }
 
+    private SavedSweep(RunManifest manifest, SweepArchive archive)
+    {
+        Manifest = manifest;
+        _archive = archive;
+        _measurements = new(archive.ReadMeasuredSweep);
+    }
+
     public static SavedSweep Open(string runDirectory, string? checkpointDirectory = null, bool requireComplete = true)
     {
         var manifest = RunManifest.ReadFrom(runDirectory);
         var sweep = manifest.Sweep ?? throw new InvalidDataException("Expected an SPC sweep manifest.");
+        if (checkpointDirectory is null && manifest.Output.SweepArchive is not null)
+            return new(manifest, OpenArchive(runDirectory, manifest));
+        string directory = checkpointDirectory ?? CheckpointDirectory(manifest, runDirectory);
+        return new(manifest, new MeasuredSweep(ReadGroups(sweep, directory, requireComplete)));
+    }
+
+    internal static SweepArchive OpenArchive(string runDirectory, RunManifest manifest, int? revision = null)
+    {
+        string relative = manifest.Output.SweepArchive ?? throw new InvalidDataException("Missing sweep archive reference.");
+        if (Path.IsPathRooted(relative) || relative != Path.GetFileName(relative) || relative is "." or "..")
+            throw new InvalidDataException($"Invalid run-relative archive reference '{relative}'.");
+        var archive = SweepArchive.Open(Path.Combine(runDirectory, relative), revision);
+        if (manifest.Sweep is not { } sweep || sweep.Q != archive.Manifest.Run.Q ||
+            sweep.GraphSha256 != archive.Manifest.Graph.Sha256 ||
+            manifest.Identity?.Family + "/" + Path.GetFileName(manifest.Output.RunDirectory) != archive.Manifest.Run.RunId)
+            throw new InvalidDataException("The sweep archive differs from the recorded run, q or ordered graph.");
+        return archive;
+    }
+
+    internal static string CheckpointDirectory(RunManifest manifest, string runDirectory)
+    {
         string recorded = manifest.Output.CheckpointDirectory ?? Path.Combine(manifest.Output.RunDirectory, "checkpoints");
         // The default checkpoint subdirectory moves with the run. Honor an explicitly shared directory.
-        string directory = checkpointDirectory ?? (Path.GetFullPath(recorded) ==
+        return Path.GetFullPath(recorded) ==
             Path.GetFullPath(Path.Combine(manifest.Output.RunDirectory, "checkpoints"))
-                ? Path.Combine(runDirectory, "checkpoints") : recorded);
-        return new(manifest, new MeasuredSweep(ReadGroups(sweep, directory, requireComplete)));
+                ? Path.Combine(runDirectory, "checkpoints") : recorded;
     }
 
     public SweepAnalysisResult Analyze(SweepAnalysisConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return Measurements.Analyze(config, config.Partitions is { Count: > 0 } ? _graph.Value : null);
+        return _archive?.AnalyzeWithSavedCuts(config) ?? Measurements.Analyze(config, config.Partitions is { Count: > 0 } ? _graph!.Value : null);
     }
 
     internal static void VerifyGraph(SweepSpec sweep, CsrGraph graph)
     {
-        if (sweep.BwdGraphSha256 is { } expected && expected != GraphConstructionPersistence.ComputeGraphFingerprint(graph))
+        if (sweep.GraphSha256 is { } expected && expected != GraphConstructionPersistence.ComputeGraphFingerprint(graph))
             throw new InvalidDataException("The reconstructed graph differs from the recorded sweep graph. Checkpoint edge counts require the original CSR slot order and couplings.");
     }
 
@@ -57,7 +89,29 @@ public sealed class SavedSweep
         if (!Directory.Exists(directory)) throw new DirectoryNotFoundException($"Checkpoint directory not found: {directory}");
         string grid = sweep.TemperaturesResolved ?? sweep.TemperaturesSpec
             ?? throw new InvalidDataException("The sweep manifest has no recorded temperature grid.");
-        foreach (double t in TemperatureGridSpec.Parse(grid))
+        var temperatures = TemperatureGridSpec.Parse(grid);
+        // Older auto manifests rounded their bracket endpoints to six significant digits. Recover the
+        // actual survey coordinates from native filenames, rejecting ambiguity in shared directories.
+        if (string.Equals(sweep.TemperaturesSpec, "auto", StringComparison.OrdinalIgnoreCase) &&
+            grid.StartsWith("logspace:", StringComparison.OrdinalIgnoreCase))
+        {
+            var actual = new SortedSet<double>();
+            foreach (string path in Directory.EnumerateFiles(directory, "T_*_rep_*_s0.spcx"))
+            {
+                string name = Path.GetFileName(path);
+                int end = name.IndexOf("_rep_", StringComparison.Ordinal);
+                if (end > 2 && double.TryParse(name.AsSpan(2, end - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out double t))
+                    actual.Add(t);
+            }
+            for (int i = 0; i < temperatures.Length; i++)
+            {
+                double t = temperatures[i];
+                var candidates = actual.GetViewBetween(t * (1 - 5.1e-6), t * (1 + 5.1e-6));
+                if (candidates.Count > 1) throw new InvalidDataException($"Ambiguous legacy auto grid near T={t:R}.");
+                if (candidates.Count == 1) temperatures[i] = candidates.Min;
+            }
+        }
+        foreach (double t in temperatures)
         {
             var frames = new List<Accumulator>();
             for (int replica = 0; replica < sweep.Replicas; replica++)

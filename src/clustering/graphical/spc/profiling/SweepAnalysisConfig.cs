@@ -18,6 +18,26 @@ public sealed record SweepAnalysisConfig
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
 
+    public void Validate()
+    {
+        ArgumentNullException.ThrowIfNull(Analysis);
+        ArgumentNullException.ThrowIfNull(Analysis.Series);
+        ArgumentNullException.ThrowIfNull(Partitions);
+        foreach (var (name, expression) in Analysis.Series)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            _ = new SweepFormula(expression);
+        }
+        foreach (var (name, cut) in Partitions)
+        {
+            ArgumentNullException.ThrowIfNull(cut);
+            cut.ResolvePeripheralCapture(name);
+        }
+        if (Analysis.ClusterSizes is { } sizes && (sizes.Take <= 0 || sizes.RankOrder != "descending" ||
+            !Partitions.ContainsKey(sizes.Partition)))
+            throw new ArgumentException("Cluster sizes require a named partition, descending order and a positive rank count.");
+    }
+
     public static SweepAnalysisConfig Parse(string json) =>
         JsonSerializer.Deserialize<SweepAnalysisConfig>(json, Options) ?? throw new JsonException("Expected a sweep analysis object.");
 }

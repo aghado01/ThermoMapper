@@ -44,6 +44,20 @@ public sealed class GraphCompilerConfigWiringTests
         Assert.False(projection.LmpRescale);
     }
 
+    [Theory]
+    [InlineData("bwd1995-toy", "chi_fk_reduced", false)]
+    [InlineData("bwd1996-iris", "chi_fk_reduced", false)]
+    [InlineData("domany1999-iris", "chi_fk_reduced", true)]
+    [InlineData("bwd1997-iris-profile", "chi_m * T / N", true)]
+    public void PresetsResolveTheirDetectorAndChosenCut(string name, string expression, bool capture)
+    {
+        var options = new SpcCommand.Options();
+        SpcPreset.Load(PresetPath(name)).ApplyTo(options);
+        Assert.Equal(expression, options.ResolveAnalyzerInput().Expression);
+        Assert.Equal(capture, options.PeripheralCapture);
+        options.AnalysisRequest?.Validate();
+    }
+
     [Fact]
     public void TheNewFlags_ReachTheProjection()
     {

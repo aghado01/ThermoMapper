@@ -55,13 +55,41 @@ public static class ExtractCommand
             // explicitly overrides it.
             RunManifest? manifest = TryLoadManifest(runDirectory);
 
+            bool archived = manifest?.Output.SweepArchive is not null || File.Exists(Path.Combine(runDirectory, "archive.json"));
+            var request = options.AnalysisFile is { } analysisFile
+                ? SweepAnalysisConfig.Parse(File.ReadAllText(analysisFile)) : manifest?.Sweep?.AnalysisRequest;
+            if (request is not null || archived || options.Revision.HasValue)
+            {
+                if (options.HasGraphOverride || options.DatasetFile is not null || (archived && options.CheckpointDir is not null))
+                    throw new ArgumentException("Sweep analysis uses its recorded graph and archive inputs.");
+                if (request is null) throw new ArgumentException("Supply --analysis <file> for this archive.");
+                if (archived)
+                {
+                    var archive = manifest?.Output.SweepArchive is not null ? SavedSweep.OpenArchive(runDirectory, manifest, options.Revision)
+                        : SweepArchive.Open(runDirectory, options.Revision);
+                    SweepAnalysisExport.Write(runDirectory, archive.AnalyzeWithSavedCuts(request), archive.Manifest.Run.RunId,
+                        archive.Revision, archive.Manifest.Graph.Sha256);
+                }
+                else
+                {
+                    if (options.Revision.HasValue) throw new ArgumentException("--revision requires a published sweep archive.");
+                    var saved = SavedSweep.Open(runDirectory, options.CheckpointDir, requireComplete: false);
+                    if (request.Analysis.ClusterSizes is { } sizes && !request.Partitions.ContainsKey(sizes.Partition) &&
+                        manifest?.Sweep?.AnalysisRequest?.Partitions.TryGetValue(sizes.Partition, out var definition) == true)
+                        request = request with { Partitions = request.Partitions.Add(sizes.Partition, definition) };
+                    request.Validate();
+                    SweepAnalysisExport.Write(runDirectory, saved.Analyze(request), manifest!.Output.RunDirectory,
+                        null, manifest.Sweep!.GraphSha256);
+                }
+                return 0;
+            }
+
             SpcUserDataset   dataset = LoadDataset(options, manifest);
             GraphBuildResult build   = BuildGraphResult(options, manifest, dataset);
             CsrGraph         graph   = build.Graph;
 
             string checkpointDirectory = options.CheckpointDir
-                ?? manifest?.Output.CheckpointDirectory
-                ?? Path.Combine(runDirectory, "checkpoints");
+                ?? (manifest is null ? Path.Combine(runDirectory, "checkpoints") : SavedSweep.CheckpointDirectory(manifest, runDirectory));
 
             if (!Directory.Exists(checkpointDirectory))
                 throw new DirectoryNotFoundException(
@@ -71,22 +99,10 @@ public static class ExtractCommand
             Console.WriteLine($"Manifest           : {(manifest is null ? "(not found — using CLI flags)" : "loaded")}");
             Console.WriteLine($"Checkpoint dir     : {checkpointDirectory}");
 
-            if (options.BwdProfile)
-            {
-                var sweep = manifest?.Sweep ?? throw new InvalidDataException("BWD profile replay needs the run's sweep manifest.");
-                if (sweep.BwdGraphSha256 is null)
-                    Console.WriteLine("The original manifest has no CSR fingerprint to verify the reconstructed graph.");
-                SavedSweep.VerifyGraph(sweep, graph);
-                var frames = SavedSweep.ReadGroups(sweep, checkpointDirectory, requireComplete: true).SelectMany(group => group).ToArray();
-                bool capture = options.PeripheralCapture ?? sweep.PeripheralCapture ?? true;
-                var levels = BwdTemperatureProfile.Build(graph, frames, sweep.Theta, capture);
-                var csv = SpcOutputPathHelper.GetCsvDirectory(runDirectory);
-                BwdProfileExport.Write(csv, levels, sweep.Theta, capture, options.BwdRanks ?? sweep.BwdRanks);
-                Console.WriteLine($"BWD profile        : {Path.Combine(csv, BwdProfileExport.FigureName)} (capture={capture})");
-                return 0;
-            }
-
-            List<SpcRunResult> hydrated = HydrateAllCheckpoints(graph, checkpointDirectory);
+            List<SpcRunResult> hydrated = manifest?.Sweep is { } recorded
+                ? SavedSweep.ReadGroups(recorded, checkpointDirectory, requireComplete: false)
+                    .SelectMany(group => group.Select(frame => new SpcRunResult { Graph = graph, Accumulator = frame })).ToList()
+                : HydrateAllCheckpoints(graph, checkpointDirectory);
             Console.WriteLine($"Hydrated runs      : {hydrated.Count}");
             if (hydrated.Count == 0)
             {
@@ -94,7 +110,7 @@ public static class ExtractCommand
                 return 1;
             }
 
-            SweepProfile profile = SweepProfile.From(hydrated);
+            SweepProfile profile = SweepProfile.From(hydrated, analyzerSeries: manifest?.Sweep?.AnalyzerInput);
             ISignalAnalyzer analyzer = BuildAnalyzer(manifest?.Sweep?.Analyzer);
             ProfileCriteria criteria = analyzer.Analyze(profile);
 
@@ -110,19 +126,13 @@ public static class ExtractCommand
             string replicaTracesPath = SpcOutputPathHelper.GetReplicaTracesCsvPath(runDirectory);
             SpcCsvWriter.WriteReplicaTraces(hydrated, replicaTracesPath);
 
-            // Edge dump anchored on the PARTITION TEMPERATURE — re-derived from the
-            // rebuilt profile exactly as the live run picks it (PickPeakTemperature),
-            // not inferred from a cycle-count proxy. The result the partition is taken
-            // at is the edge-bearing one at that T (cycle count breaks ties among
-            // co-located runs). If no edge-bearing result exists at the partition T —
-            // a pure scan, or that T was never run at the edge tier — final-edges is
-            // inapplicable by construction, so we skip it rather than guess a "final".
-            double partitionT = SpcProfileAnalysis.PickPeakTemperature(profile);
-            SpcRunResult? partitionResult = hydrated
-                .Where(r => r.Accumulator.BondFormedCount is not null
-                         && Math.Abs(r.Accumulator.Temperature - partitionT) < 1e-9)
-                .OrderByDescending(r => r.Accumulator.DrawCount)
-                .FirstOrDefault();
+            // The fixed-grid strategy acquires equilibrium currencies at the plateau's refined temperature.
+            double partitionT = criteria.RefinedTemperature;
+            string equilibriumFile = Path.Combine(checkpointDirectory, SpcExecutor.GetCheckpointFileName(partitionT, 0, 1));
+            SpcRunResult? partitionResult = File.Exists(equilibriumFile)
+                ? new() { Graph = graph, Accumulator = AccumulatorSerializer.Instance.ReadFromFile(equilibriumFile) }
+                : hydrated.FirstOrDefault(r => r.Accumulator.BondFormedCount is not null &&
+                    r.Accumulator.Temperature == partitionT && r.Accumulator.ReplicaIndex == 0);
             string equilibriumEdgesPath = SpcOutputPathHelper.GetEquilibriumEdgesCsvPath(runDirectory);
             string? equilibriumEdgesWritten = null;
             if (partitionResult is not null)
@@ -282,10 +292,8 @@ public static class ExtractCommand
                 case "--help": case "-h": options.ShowHelp = true; return options;
                 case "--run-dir": options.RunDirectory = RequireValue(next, arg); i++; break;
                 case "--checkpoint-dir": options.CheckpointDir = RequireValue(next, arg); i++; break;
-                case "--bwd-profile": options.BwdProfile = true; break;
-                case "--bwd-ranks": options.BwdRanks = GraphRun.ParseInt(RequireValue(next, arg)); i++; break;
-                case "--peripheral-capture": options.PeripheralCapture = true; break;
-                case "--no-peripheral-capture": options.PeripheralCapture = false; break;
+                case "--analysis": options.AnalysisFile = RequireValue(next, arg); i++; break;
+                case "--revision": options.Revision = int.Parse(RequireValue(next, arg), CultureInfo.InvariantCulture); i++; break;
                 case "--dataset-file": options.DatasetFile = RequireValue(next, arg); i++; break;
                 case "--label-column": options.LabelColumn = RequireValue(next, arg); i++; break;
                 case "--delimiter": options.Delimiter = ParseDelimiter(RequireValue(next, arg)); i++; break;
@@ -316,7 +324,7 @@ public static class ExtractCommand
     {
         Console.WriteLine("Usage: userrepl extract --run-dir <path> [options]");
         Console.WriteLine();
-        Console.WriteLine("Walks the checkpoint files (.spcx + .spce) in a run directory, hydrates");
+        Console.WriteLine("Reads a revision archive or the native SPCX checkpoints in a run directory, hydrates");
         Console.WriteLine("them, and rebuilds spc_sweep.csv + spc_criteria.csv without re-running");
         Console.WriteLine("the sampler. Partial sweeps are fine — the output reflects only what's");
         Console.WriteLine("on disk.");
@@ -327,9 +335,8 @@ public static class ExtractCommand
         Console.WriteLine();
         Console.WriteLine("Required:");
         Console.WriteLine("  --run-dir <path>              The original SPC run directory");
-        Console.WriteLine("  --bwd-profile                 Rebuild only the paired BWD figures and tables from the recorded sweep.");
-        Console.WriteLine("  --bwd-ranks <1..5>            Override the number of ranked sizes in the figure and summary.");
-        Console.WriteLine("  --[no-]peripheral-capture     Override the recorded BWD capture rule (older manifests default to on).");
+        Console.WriteLine("  --analysis <file>             Named series, cut definitions and size ranks. Defaults to the recorded request.");
+        Console.WriteLine("  --revision <number>           Analyze a published archive revision. Defaults to the latest.");
         Console.WriteLine();
         Console.WriteLine("Optional (overrides manifest.json):");
         Console.WriteLine("  --checkpoint-dir <path>       Override checkpoint location");
@@ -347,9 +354,8 @@ public static class ExtractCommand
     {
         public bool ShowHelp { get; set; }
         public string? RunDirectory { get; set; }
-        public bool BwdProfile { get; set; }
-        public int? BwdRanks { get; set; }
-        public bool? PeripheralCapture { get; set; }
+        public string? AnalysisFile { get; set; }
+        public int? Revision { get; set; }
         public string? CheckpointDir { get; set; }
         public string? DatasetFile { get; set; }
         public string? LabelColumn { get; set; }

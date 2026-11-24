@@ -20,12 +20,11 @@ internal static class SpcCommandHelp
         Console.WriteLine();
         GraphRun.PrintHelp();
         Console.WriteLine("SPC output:");
-        Console.WriteLine("  --bwd-profile                 Export χT/N, ranked sizes, per-T memberships and linear/log SVGs.");
-        Console.WriteLine("                                Uses pooled FK correlations and --theta. Capture defaults on for this profile.");
-        Console.WriteLine("  --bwd-ranks <1..5>            Number of ranked sizes to display (default 4, Iris Fig. 7 legend 5).");
+        Console.WriteLine("  --analysis <file>             Archive the sweep and export the requested series, cuts and ranks.");
+        Console.WriteLine("  --analyzer-series <name>      Use this named analysis.series entry to select the equilibrium temperature.");
         Console.WriteLine("  --no-guid                     Don't append a GUID to the run folder");
-        Console.WriteLine("  --checkpoint-dir <path>       Persist per-task .spcx/.spce here for resume.");
-        Console.WriteLine("                                Defaults to <runDir>/checkpoints. Pointing at an");
+        Console.WriteLine("  --checkpoint-dir <path>       Persist per-task .spcx here for resume.");
+        Console.WriteLine("                                Analysis runs use <runDir>/sweep-archive. Pointing at an");
         Console.WriteLine("                                existing dir resumes any completed work.");
         Console.WriteLine();
         Console.WriteLine("Schedule:");
@@ -56,7 +55,7 @@ internal static class SpcCommandHelp
         Console.WriteLine("  --partition-strategy <co-membership|spin-agreement|bond-frequency>  Default: co-membership");
         Console.WriteLine("  --peripheral-capture                              Union each node with its max-G neighbor");
         Console.WriteLine("                                                    post-threshold (Domany1999 step 2).");
-        Console.WriteLine("                                                    Defaults on with --bwd-profile, off otherwise.");
+        Console.WriteLine("                                                    Defaults to off for the chosen-temperature cut.");
         Console.WriteLine("  --hierarchical-strategy <none|blatt>              Opt-in cross-T partition tree.");
         Console.WriteLine("                                                    'blatt' detects pseudo-transitions on");
         Console.WriteLine("                                                    χ_m, cuts at each stable phase, and");

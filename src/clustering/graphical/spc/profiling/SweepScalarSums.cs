@@ -17,5 +17,6 @@ public readonly record struct SweepScalarSums(double MagnetizationSum, double Ma
     internal SweepMoments Reduce(long draws, int sites) => new(
         Magnetization.Reduce(MagnetizationSum, MagnetizationSquaredSum, draws).Variance,
         SpecificHeat.EnergyVariance(EnergySum, EnergySquaredSum, draws),
-        Susceptibility.Reduce(FkSizeSquaredSum, draws, sites));
+        Susceptibility.Reduce(FkSizeSquaredSum, draws, sites),
+        Susceptibility.Reduce(FkSizeSquaredExcludingGiantSum, draws, sites));
 }
