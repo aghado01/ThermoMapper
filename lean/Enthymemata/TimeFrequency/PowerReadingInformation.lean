@@ -3,6 +3,14 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.NumberTheory.Harmonic.GammaDeriv
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Information about log-power in one reading (speech-hearing slice 2)
@@ -18,8 +26,11 @@ and the log-likelihood is `ℓ(ρ) = −Mρ − T e^{−ρ}`. The probability sp
   `log T − E[log G]` is unbiased for `ρ` with variance `Var(log G)`, free of `v`;
   `E[G log G] − M·E[log G] = 1`; hence `Var(log G) > 1/M`. `unit_moments` gives `E[log G] = −γ`
   and `E[G log G] = 1 − γ` at `M = 1`.
-* Part 3 (reach, not closed): `unit_log_var_reduction` reduces `Var(log G) = π²/6` at `M = 1` to
-  `∫₀^∞ e^{−x} log² x dx = γ² + π²/6`, that is `Γ″(1) = γ² + π²/6`.
+* Part 3: `unit_log_var`: `Var(log G) = π²/6` at `M = 1`, through `doubling` (2·Var is the double
+  integral of `e^{−x−y}(log x − log y)²`), `double_eq_ratio` (it is `∫₀^∞ log²r/(1 + r)² dr`),
+  `ratio_fold` (twice the integral of `u²e^{−u}/(1 + e^{−u})²`) and `series_value` (that is `π²/6`);
+  `unit_log_sq_integral` gives `∫₀^∞ e^{−x} log² x dx = γ² + π²/6`, and `unit_efficiency` the
+  efficiency `6/π² < 1`.
 
 The gamma integrals are carried by `Real.Gamma_eq_integral`, `Real.GammaIntegral_convergent`,
 `Real.Gamma_add_one` and the derivative of the complex Gamma integral
@@ -517,6 +528,375 @@ theorem unit_log_var_reduction :
   rw [hw]
   ring
 
+/-! ### Part 3: the exact value at one channel -/
+
+/-- `∫₀^∞ u² e^{−nu} du = 2/n³` for `n ≥ 1`. -/
+theorem integral_sq_exp_neg_mul {n : ℕ} (hn : 0 < n) :
+    ∫ u in Ioi (0 : ℝ), u ^ 2 * exp (-(n * u)) = 2 / (n : ℝ) ^ 3 := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have h := integral_rpow_mul_exp_neg_mul_Ioi (a := 3) (r := n) (by norm_num) hn'
+  have hG : Gamma 3 = 2 := by
+    rw [show (3 : ℝ) = (2 : ℕ) + 1 by norm_num, Gamma_nat_eq_factorial]
+    norm_num
+  have hcongr : ∫ u in Ioi (0 : ℝ), u ^ 2 * exp (-(n * u)) =
+      ∫ u in Ioi (0 : ℝ), u ^ ((3 : ℝ) - 1) * exp (-(n * u)) :=
+    setIntegral_congr_fun measurableSet_Ioi fun u _ => by
+      rw [show (3 : ℝ) - 1 = 2 by norm_num, rpow_two]
+  rw [hcongr, h, hG, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, rpow_natCast]
+  field_simp
+
+/-- The summands `(−1)^{n+1}·n·u²·e^{−nu}` of `u²e^{−u}/(1 + e^{−u})²`. -/
+def seriesTerm (n : ℕ) (u : ℝ) : ℝ := (-1) ^ (n + 1) * n * (u ^ 2 * exp (-(n * u)))
+
+theorem seriesTerm_zero : seriesTerm 0 = fun _ => 0 := funext fun u => by simp [seriesTerm]
+
+theorem seriesTerm_integral (n : ℕ) :
+    ∫ u in Ioi (0 : ℝ), seriesTerm n u = (-1) ^ (n + 1) * (2 / (n : ℝ) ^ 2) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [seriesTerm_zero]
+  · have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    simp only [seriesTerm]
+    rw [integral_const_mul, integral_sq_exp_neg_mul hn]
+    field_simp
+
+theorem seriesTerm_integrable (n : ℕ) : IntegrableOn (seriesTerm n) (Ioi 0) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [seriesTerm_zero]
+    exact integrableOn_zero
+  · have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+    refine Integrable.of_integral_ne_zero ?_
+    rw [seriesTerm_integral]
+    exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (by positivity)
+
+theorem seriesTerm_norm_integral (n : ℕ) :
+    ∫ u in Ioi (0 : ℝ), ‖seriesTerm n u‖ = 2 / (n : ℝ) ^ 2 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [seriesTerm_zero]
+  · have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    have h : ∀ u ∈ Ioi (0 : ℝ), ‖seriesTerm n u‖ = n * (u ^ 2 * exp (-(n * u))) := fun u _ => by
+      rw [seriesTerm, Real.norm_eq_abs, abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow,
+        one_mul, abs_of_nonneg (Nat.cast_nonneg n), abs_of_nonneg (by positivity)]
+    rw [setIntegral_congr_fun measurableSet_Ioi h, integral_const_mul, integral_sq_exp_neg_mul hn]
+    field_simp
+
+/-- **The power series:** `u²e^{−u}/(1 + e^{−u})² = Σ_n (−1)^{n+1}·n·u²·e^{−nu}` for `u > 0`. -/
+theorem seriesTerm_hasSum {u : ℝ} (hu : 0 < u) :
+    HasSum (fun n => seriesTerm n u) (u ^ 2 * (exp (-u) / (1 + exp (-u)) ^ 2)) := by
+  have hz0 : 0 < exp (-u) := exp_pos _
+  have hz1 : exp (-u) < 1 := exp_lt_one_iff.2 (by linarith)
+  have h := hasSum_coe_mul_geometric_of_norm_lt_one (𝕜 := ℝ) (r := -exp (-u))
+    (by rw [Real.norm_eq_abs, abs_neg, abs_of_pos hz0]; exact hz1)
+  have h2 := h.mul_left (-u ^ 2)
+  have e1 : (fun n => seriesTerm n u) =
+      fun i : ℕ => -u ^ 2 * ((i : ℝ) * (-exp (-u)) ^ i) := funext fun n => by
+    rw [seriesTerm, neg_pow (exp (-u)), ← exp_nat_mul, show (n : ℝ) * -u = -(n * u) by ring,
+      pow_succ]
+    ring
+  have e2 : u ^ 2 * (exp (-u) / (1 + exp (-u)) ^ 2) =
+      -u ^ 2 * (-exp (-u) / (1 - -exp (-u)) ^ 2) := by
+    rw [show (1 : ℝ) - -exp (-u) = 1 + exp (-u) by ring]
+    ring
+  rw [e1, e2]
+  exact h2
+
+/-- **The alternating `ζ(2)`:** `Σ_n (−1)^{n+1}·2/n² = π²/6`. -/
+theorem alt_zeta_two :
+    HasSum (fun n : ℕ => (-1) ^ (n + 1) * (2 / (n : ℝ) ^ 2)) (π ^ 2 / 6) := by
+  have hz := hasSum_zeta_two
+  set g : ℕ → ℝ := fun n => if Even n then 1 / (n : ℝ) ^ 2 else 0 with hg
+  have hge : HasSum g (π ^ 2 / 24) := by
+    have hinj : Function.Injective (fun k : ℕ => 2 * k) := fun a b h => by simpa using h
+    rw [← hinj.hasSum_iff (fun x hx => by
+      simp only [hg]
+      rw [if_neg]
+      rintro ⟨k, hk⟩
+      exact hx ⟨k, by simp only; omega⟩)]
+    have : (g ∘ fun k : ℕ => 2 * k) = fun k : ℕ => 1 / 4 * (1 / (k : ℝ) ^ 2) := funext fun k => by
+      simp only [Function.comp, hg, even_two_mul, if_true]
+      push_cast
+      rcases Nat.eq_zero_or_pos k with rfl | hk
+      · simp
+      · field_simp
+        ring
+    rw [this, show π ^ 2 / 24 = 1 / 4 * (π ^ 2 / 6) by ring]
+    exact hz.mul_left (1 / 4)
+  have hf := (hz.mul_left 2).sub (hge.mul_left 4)
+  have e1 : (fun n : ℕ => (-1) ^ (n + 1) * (2 / (n : ℝ) ^ 2)) =
+      fun n : ℕ => 2 * (1 / (n : ℝ) ^ 2) - 4 * g n := funext fun n => by
+    simp only [hg]
+    rcases Nat.even_or_odd n with he | ho
+    · rw [if_pos he, pow_succ, he.neg_one_pow]
+      ring
+    · rw [if_neg (Nat.not_even_iff_odd.2 ho), pow_succ, ho.neg_one_pow]
+      ring
+  rw [e1, show π ^ 2 / 6 = 2 * (π ^ 2 / 6) - 4 * (π ^ 2 / 24) by ring]
+  exact hf
+
+/-- **Link 4, the series.** `∫₀^∞ u²·e^{−u}/(1 + e^{−u})² du = π²/6`. -/
+theorem series_value :
+    ∫ u in Ioi (0 : ℝ), u ^ 2 * (exp (-u) / (1 + exp (-u)) ^ 2) = π ^ 2 / 6 := by
+  have hsumm : Summable fun n : ℕ => ∫ u in Ioi (0 : ℝ), ‖seriesTerm n u‖ := by
+    simp_rw [seriesTerm_norm_integral]
+    have := (summable_one_div_nat_pow (p := 2)).2 (by norm_num)
+    rw [show (fun n : ℕ => 2 / (n : ℝ) ^ 2) = fun n : ℕ => 2 * (1 / (n : ℝ) ^ 2) from
+      funext fun n => by ring]
+    exact this.mul_left 2
+  have hsum := integral_tsum_of_summable_integral_norm (μ := volume.restrict (Ioi 0))
+    (F := seriesTerm) (fun n => seriesTerm_integrable n) hsumm
+  have hcongr : ∫ u in Ioi (0 : ℝ), (∑' n, seriesTerm n u) =
+      ∫ u in Ioi (0 : ℝ), u ^ 2 * (exp (-u) / (1 + exp (-u)) ^ 2) :=
+    setIntegral_congr_fun measurableSet_Ioi fun u hu => (seriesTerm_hasSum hu).tsum_eq
+  rw [← hcongr, ← hsum]
+  simp_rw [seriesTerm_integral]
+  exact alt_zeta_two.tsum_eq
+
+/-! #### Link 3: the fold and the logarithmic substitution -/
+
+/-- The ratio integrand `log² r/(1 + r)²`. -/
+def ratioDens (r : ℝ) : ℝ := log r ^ 2 / (1 + r) ^ 2
+
+/-- The series integrand `u²·e^{−u}/(1 + e^{−u})²`. -/
+def logisticSq (u : ℝ) : ℝ := u ^ 2 * (exp (-u) / (1 + exp (-u)) ^ 2)
+
+theorem logisticSq_integrableOn : IntegrableOn logisticSq (Ioi 0) := by
+  refine (weight_integrableOn (s := 3) (by norm_num)).mono' ?_ ?_
+  · exact (by unfold logisticSq; fun_prop : Measurable logisticSq).aestronglyMeasurable
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    have hz := exp_pos (-u)
+    rw [Real.norm_eq_abs, abs_of_nonneg (by unfold logisticSq; positivity)]
+    unfold logisticSq weight
+    rw [show (3 : ℝ) - 1 = 2 by norm_num, rpow_two]
+    have h : exp (-u) / (1 + exp (-u)) ^ 2 ≤ exp (-u) :=
+      div_le_self hz.le (by nlinarith)
+    nlinarith [sq_nonneg u]
+
+theorem image_exp_Ioi : exp '' Ioi (0 : ℝ) = Ioi 1 := by
+  ext r
+  constructor
+  · rintro ⟨u, hu, rfl⟩
+    have := exp_lt_exp.2 (mem_Ioi.1 hu)
+    rwa [exp_zero] at this
+  · intro hr
+    exact ⟨log r, log_pos hr, exp_log (by linarith [mem_Ioi.1 hr])⟩
+
+theorem image_exp_neg_Ioi : (fun u => exp (-u)) '' Ioi (0 : ℝ) = Ioo 0 1 := by
+  ext r
+  constructor
+  · rintro ⟨u, hu, rfl⟩
+    exact ⟨exp_pos _, exp_lt_one_iff.2 (by linarith [mem_Ioi.1 hu])⟩
+  · rintro ⟨h0, h1⟩
+    exact ⟨-log r, by simpa using log_neg h0 h1, by simp [exp_log h0]⟩
+
+theorem exp_neg_injOn : Set.InjOn (fun u : ℝ => exp (-u)) (Ioi 0) :=
+  fun _ _ _ _ h => neg_injective (Real.exp_injective h)
+
+theorem logisticSq_eq_exp (u : ℝ) :
+    |exp u| • ratioDens (exp u) = logisticSq u := by
+  have he := exp_pos u
+  rw [smul_eq_mul, abs_of_pos he, ratioDens, log_exp, logisticSq, exp_neg]
+  field_simp
+  ring
+
+theorem logisticSq_eq_exp_neg (u : ℝ) :
+    |exp (-u) * -1| • ratioDens (exp (-u)) = logisticSq u := by
+  have he := exp_pos (-u)
+  rw [smul_eq_mul, mul_neg_one, abs_neg, abs_of_pos he, ratioDens, log_exp, logisticSq, neg_sq]
+  ring
+
+theorem ratio_Ioi_one : ∫ r in Ioi 1, ratioDens r = ∫ u in Ioi 0, logisticSq u := by
+  rw [← image_exp_Ioi, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
+    (fun u _ => (Real.hasDerivAt_exp u).hasDerivWithinAt) Real.exp_injective.injOn]
+  exact setIntegral_congr_fun measurableSet_Ioi fun u _ => logisticSq_eq_exp u
+
+theorem ratio_Ioo : ∫ r in Ioo 0 1, ratioDens r = ∫ u in Ioi 0, logisticSq u := by
+  rw [← image_exp_neg_Ioi, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
+    (fun u _ => ((hasDerivAt_neg u).exp).hasDerivWithinAt) exp_neg_injOn]
+  exact setIntegral_congr_fun measurableSet_Ioi fun u _ => logisticSq_eq_exp_neg u
+
+theorem ratioDens_integrableOn_Ioi_one : IntegrableOn ratioDens (Ioi 1) := by
+  rw [← image_exp_Ioi, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi
+    (fun u _ => (Real.hasDerivAt_exp u).hasDerivWithinAt) Real.exp_injective.injOn]
+  exact logisticSq_integrableOn.congr_fun (fun u _ => (logisticSq_eq_exp u).symm)
+    measurableSet_Ioi
+
+theorem ratioDens_integrableOn_Ioo : IntegrableOn ratioDens (Ioo 0 1) := by
+  rw [← image_exp_neg_Ioi, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi
+    (fun u _ => ((hasDerivAt_neg u).exp).hasDerivWithinAt) exp_neg_injOn]
+  exact logisticSq_integrableOn.congr_fun (fun u _ => (logisticSq_eq_exp_neg u).symm)
+    measurableSet_Ioi
+
+theorem ratioDens_integrableOn : IntegrableOn ratioDens (Ioi 0) := by
+  rw [← Ioo_union_Ici_eq_Ioi (show (0 : ℝ) < 1 by norm_num)]
+  exact ratioDens_integrableOn_Ioo.union
+    (Iff.mpr integrableOn_Ici_iff_integrableOn_Ioi ratioDens_integrableOn_Ioi_one)
+
+/-- **Link 3.** `∫₀^∞ log²r/(1 + r)² dr = 2·∫₀^∞ u²e^{−u}/(1 + e^{−u})² du`: the pieces `(0, 1)` and
+`(1, ∞)` both become the `u`-integral, by `r = e^{−u}` and `r = e^{u}`. -/
+theorem ratio_fold :
+    ∫ r in Ioi 0, ratioDens r = 2 * ∫ u in Ioi 0, logisticSq u := by
+  have hdisj : Disjoint (Ioo (0 : ℝ) 1) (Ici 1) :=
+    Set.disjoint_left.2 fun x hx hx' => by linarith [hx.2, mem_Ici.1 hx']
+  have h := setIntegral_union hdisj measurableSet_Ici ratioDens_integrableOn_Ioo
+    (Iff.mpr integrableOn_Ici_iff_integrableOn_Ioi ratioDens_integrableOn_Ioi_one)
+  rw [Ioo_union_Ici_eq_Ioi (show (0 : ℝ) < 1 by norm_num), integral_Ici_eq_integral_Ioi] at h
+  rw [h, ratio_Ioo, ratio_Ioi_one]
+  ring
+
+/-! #### Link 2: the ratio -/
+
+theorem inner_subst {y : ℝ} (hy : 0 < y) :
+    ∫ x in Ioi (0 : ℝ), exp (-x) * (log x - log y) ^ 2 =
+      y * ∫ r in Ioi (0 : ℝ), exp (-(y * r)) * log r ^ 2 := by
+  have h := integral_comp_mul_left_Ioi (fun x => exp (-x) * (log x - log y) ^ 2) 0 hy
+  rw [mul_zero, smul_eq_mul] at h
+  have hc : ∫ r in Ioi (0 : ℝ), (fun x => exp (-x) * (log x - log y) ^ 2) (y * r) =
+      ∫ r in Ioi (0 : ℝ), exp (-(y * r)) * log r ^ 2 :=
+    setIntegral_congr_fun measurableSet_Ioi fun r hr => by
+      simp only
+      rw [log_mul hy.ne' (ne_of_gt hr), add_sub_cancel_left]
+  rw [hc] at h
+  rw [h]
+  field_simp
+
+theorem gamma_two_scaled {r : ℝ} (hr : 0 < r) :
+    ∫ y in Ioi (0 : ℝ), y * exp (-((1 + r) * y)) = 1 / (1 + r) ^ 2 := by
+  have h := integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := 1 + r) (by norm_num) (by linarith)
+  rw [show (2 : ℝ) - 1 = 1 by norm_num, Gamma_two, mul_one] at h
+  simp only [rpow_one] at h
+  rw [h, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, rpow_natCast]
+  field_simp
+
+theorem ratio_integrand_integrable {r : ℝ} (hr : 0 < r) :
+    IntegrableOn (fun y => y * exp (-((1 + r) * y))) (Ioi 0) := by
+  refine Integrable.of_integral_ne_zero ?_
+  rw [gamma_two_scaled hr]
+  positivity
+
+theorem double_integrable :
+    Integrable (Function.uncurry fun y r : ℝ => y * exp (-((1 + r) * y)) * log r ^ 2)
+      ((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) := by
+  have hmeas : Measurable
+      (Function.uncurry fun y r : ℝ => y * exp (-((1 + r) * y)) * log r ^ 2) := by
+    unfold Function.uncurry
+    fun_prop
+  rw [integrable_prod_iff' hmeas.aestronglyMeasurable]
+  constructor
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
+    change Integrable (fun y => y * exp (-((1 + r) * y)) * log r ^ 2) (volume.restrict (Ioi 0))
+    exact (ratio_integrand_integrable hr).mul_const _
+  · refine ratioDens_integrableOn.congr_fun (fun r hr => ?_) measurableSet_Ioi
+    change ratioDens r = ∫ y in Ioi 0, ‖y * exp (-((1 + r) * y)) * log r ^ 2‖
+    have h : ∀ y ∈ Ioi (0 : ℝ), ‖y * exp (-((1 + r) * y)) * log r ^ 2‖ =
+        y * exp (-((1 + r) * y)) * log r ^ 2 := fun y hy => by
+      rw [Real.norm_eq_abs, abs_of_nonneg]
+      have := mem_Ioi.1 hy
+      positivity
+    rw [setIntegral_congr_fun measurableSet_Ioi h, integral_mul_const, gamma_two_scaled hr,
+      ratioDens]
+    ring
+
+/-- **Link 2.** The double integral `∫∫ e^{−x−y}(log x − log y)²` over `(0, ∞)²` equals
+`∫₀^∞ log²r/(1 + r)² dr`: substitute `x = r·y`, swap, and use `∫₀^∞ y e^{−(1+r)y} dy = 1/(1+r)²`. -/
+theorem double_eq_ratio :
+    ∫ y in Ioi (0 : ℝ), exp (-y) * ∫ x in Ioi (0 : ℝ), exp (-x) * (log x - log y) ^ 2 =
+      ∫ r in Ioi (0 : ℝ), ratioDens r := by
+  have h1 : ∫ y in Ioi (0 : ℝ), exp (-y) * ∫ x in Ioi (0 : ℝ), exp (-x) * (log x - log y) ^ 2 =
+      ∫ y in Ioi (0 : ℝ), ∫ r in Ioi (0 : ℝ), y * exp (-((1 + r) * y)) * log r ^ 2 :=
+    setIntegral_congr_fun measurableSet_Ioi fun y hy => by
+      rw [inner_subst hy, ← mul_assoc, ← integral_const_mul]
+      congr 1
+      funext r
+      rw [show -((1 + r) * y) = -y + -(y * r) by ring, exp_add]
+      ring
+  rw [h1, integral_integral_swap double_integrable]
+  refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+  change ∫ y in Ioi 0, y * exp (-((1 + r) * y)) * log r ^ 2 = ratioDens r
+  rw [integral_mul_const, gamma_two_scaled hr, ratioDens]
+  ring
+
+/-! #### Link 1: the doubling -/
+
+theorem expNeg_integrableOn : IntegrableOn (fun x => exp (-x)) (Ioi 0) :=
+  (weight_integrableOn (s := 1) one_pos).congr_fun (fun x _ => by
+    rw [weight, sub_self, rpow_zero, one_mul]) measurableSet_Ioi
+
+theorem expNeg_log_integrableOn : IntegrableOn (fun x => exp (-x) * log x) (Ioi 0) :=
+  (log_integrableOn (s := 1) one_pos).congr_fun (fun x _ => by
+    simp only [weight, sub_self, rpow_zero, one_mul]) measurableSet_Ioi
+
+theorem expNeg_log_sq_integrableOn : IntegrableOn (fun x => exp (-x) * log x ^ 2) (Ioi 0) :=
+  (log_sq_integrableOn (s := 1) one_pos).congr_fun (fun x _ => by
+    simp only [weight, sub_self, rpow_zero, one_mul]) measurableSet_Ioi
+
+theorem integral_expNeg_log : ∫ x in Ioi (0 : ℝ), exp (-x) * log x = -eulerMascheroniConstant := by
+  have h := unit_moments.1
+  rw [integral_gammaLaw one_pos, Gamma_one, div_one] at h
+  rw [← h]
+  exact setIntegral_congr_fun measurableSet_Ioi fun x _ => by
+    simp only [weight, sub_self, rpow_zero, one_mul]
+
+/-- **Link 1.** `∫∫ e^{−x−y}(log x − log y)² = 2·Var(log G)` at one channel. -/
+theorem doubling :
+    ∫ y in Ioi (0 : ℝ), exp (-y) * ∫ x in Ioi (0 : ℝ), exp (-x) * (log x - log y) ^ 2 =
+      2 * ∫ x, (log x - ∫ y, log y ∂gammaLaw 1) ^ 2 ∂gammaLaw 1 := by
+  set A := ∫ x in Ioi (0 : ℝ), exp (-x) * log x ^ 2 with hA
+  set γ' := eulerMascheroniConstant with hγ
+  have h0 : ∫ x in Ioi (0 : ℝ), exp (-x) = 1 := by rw [integral_exp_neg_Ioi, neg_zero, exp_zero]
+  have h1 := integral_expNeg_log
+  have inner : ∀ y : ℝ, ∫ x in Ioi (0 : ℝ), exp (-x) * (log x - log y) ^ 2 =
+      A - 2 * log y * (-γ') + log y ^ 2 := fun y => by
+    have e : (fun x => exp (-x) * (log x - log y) ^ 2) = fun x =>
+        (exp (-x) * log x ^ 2 - (2 * log y) * (exp (-x) * log x)) + log y ^ 2 * exp (-x) :=
+      funext fun x => by ring
+    have hS : IntegrableOn (fun x => exp (-x) * log x ^ 2 - (2 * log y) * (exp (-x) * log x))
+        (Ioi 0) := expNeg_log_sq_integrableOn.sub (expNeg_log_integrableOn.const_mul _)
+    have hL : IntegrableOn (fun x => (2 * log y) * (exp (-x) * log x)) (Ioi 0) :=
+      expNeg_log_integrableOn.const_mul _
+    have hE : IntegrableOn (fun x => log y ^ 2 * exp (-x)) (Ioi 0) :=
+      expNeg_integrableOn.const_mul _
+    rw [e, integral_add hS hE, integral_sub expNeg_log_sq_integrableOn hL, integral_const_mul,
+      integral_const_mul, h0, h1]
+    ring
+  simp_rw [inner]
+  have e2 : (fun y => exp (-y) * (A - 2 * log y * (-γ') + log y ^ 2)) = fun y =>
+      (A * exp (-y) + (2 * γ') * (exp (-y) * log y)) + exp (-y) * log y ^ 2 :=
+    funext fun y => by ring
+  have hE : IntegrableOn (fun y => A * exp (-y)) (Ioi 0) := expNeg_integrableOn.const_mul _
+  have hL : IntegrableOn (fun y => (2 * γ') * (exp (-y) * log y)) (Ioi 0) :=
+    expNeg_log_integrableOn.const_mul _
+  have hS : IntegrableOn (fun y => A * exp (-y) + (2 * γ') * (exp (-y) * log y)) (Ioi 0) :=
+    hE.add hL
+  rw [e2, integral_add hS expNeg_log_sq_integrableOn, integral_add hE hL, integral_const_mul,
+    integral_const_mul, h0, h1, unit_log_var_reduction]
+  ring
+
+/-- **The exact value at one channel:** `Var(log G) = π²/6`. -/
+theorem unit_log_var :
+    ∫ x, (log x - ∫ y, log y ∂gammaLaw 1) ^ 2 ∂gammaLaw 1 = π ^ 2 / 6 := by
+  have h1 := doubling
+  have h2 := double_eq_ratio
+  have h3 := ratio_fold
+  have h4 := series_value
+  unfold logisticSq at h3
+  linarith
+
+/-- **`Γ″(1)` as an integral:** `∫₀^∞ e^{−x}·log²x dx = γ² + π²/6`. -/
+theorem unit_log_sq_integral :
+    ∫ x in Ioi (0 : ℝ), exp (-x) * log x ^ 2 = eulerMascheroniConstant ^ 2 + π ^ 2 / 6 := by
+  have h := unit_log_var_reduction
+  rw [unit_log_var] at h
+  linarith
+
+/-- **The efficiency of one reading's logarithm** is `(1/M)/Var(log G) = 6/π² < 1` at one
+channel. -/
+theorem unit_efficiency :
+    1 / ∫ x, (log x - ∫ y, log y ∂gammaLaw 1) ^ 2 ∂gammaLaw 1 = 6 / π ^ 2 ∧ 6 / π ^ 2 < 1 := by
+  rw [unit_log_var]
+  have hpi := pi_gt_three
+  refine ⟨by field_simp, ?_⟩
+  rw [div_lt_one (by positivity)]
+  nlinarith
+
 #print axioms integral_gammaLaw
 #print axioms integrable_gammaLaw
 #print axioms moment
@@ -537,6 +917,16 @@ theorem unit_log_var_reduction :
 #print axioms unit_moments
 #print axioms unit_log_var_gt
 #print axioms unit_log_var_reduction
+#print axioms integral_sq_exp_neg_mul
+#print axioms seriesTerm_hasSum
+#print axioms alt_zeta_two
+#print axioms series_value
+#print axioms ratio_fold
+#print axioms double_eq_ratio
+#print axioms doubling
+#print axioms unit_log_var
+#print axioms unit_log_sq_integral
+#print axioms unit_efficiency
 
 end
 

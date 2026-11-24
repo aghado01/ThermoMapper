@@ -104,3 +104,48 @@ Parts 1 and 2 are proved without `sorry` for every channel count `M > 0`, not on
   - Hence the mean square is positive.
 
 **One channel.** `Γ(1) = 1`, `Γ′(1) = −γ`, and `Γ′(2) = Γ(1) + Γ′(1) = 1 − γ`. Then `Var(log G) = E[log² G] − γ² = ∫₀^∞ e^{−x} log² x dx − γ²`.
+
+### Addendum: the exact value at one channel (Lean chip, 2026-11-24)
+
+This was returned on f3d2d916, to close by the ratio route. It is closed without `sorry`:
+- `unit_log_var`: `Var(log G) = π²/6` at `M = 1`;
+- `unit_log_sq_integral`: `∫₀^∞ e^{−x}·log²x dx = γ² + π²/6`, which is `Γ″(1)`;
+- `unit_efficiency`: the efficiency of one reading's logarithm is `6/π² < 1`.
+
+No link needed a named hypothesis.
+
+**Checks.** The module now has 30 results (10 new), all printing `[propext, Classical.choice, Quot.sound]`. The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED` and passes.
+
+**The chain.** Each link is a separate lemma.
+1. `doubling`: `∫∫_{(0,∞)²} e^{−x−y}(log x − log y)² = 2·Var(log G)`. It is written as an iterated integral, `∫_y e^{−y} ∫_x e^{−x}(log x − log y)²`.
+2. `double_eq_ratio`: that iterated integral is `∫₀^∞ log²r/(1 + r)² dr`.
+3. `ratio_fold`: `∫₀^∞ log²r/(1 + r)² dr = 2·∫₀^∞ u²e^{−u}/(1 + e^{−u})² du`.
+4. `series_value`: `∫₀^∞ u²e^{−u}/(1 + e^{−u})² du = π²/6`.
+
+So `2·Var = 2·π²/6`.
+
+**Changes from the posed route.**
+- **Link 3.** It is taken to `u = −log r` instead of to `(0, 1)`. Both pieces `(0, 1)` and `(1, ∞)` become the same `u`-integral, by `r = e^{−u}` and `r = e^{u}`.
+- **Link 4.** It is therefore a series on `(0, ∞)`, whose termwise integrals are scaled Gamma integrals, `∫₀^∞ u²e^{−nu} du = 2/n³`. This replaces `∫₀¹ r^{k−1}log²r dr = 2/k³`.
+- The posed unit-interval statement `∫₀¹ log²r/(1 + r)² dr = π²/6` is the `(0, 1)` half of `ratio_fold` together with `series_value` (`ratio_Ioo`). It is not stated as a separate theorem.
+
+**Methods.**
+- **Doubling.**
+  - Expand `(log x − log y)²`. The inner integral is `A + 2γ·log y + log²y`, where `A = ∫ e^{−x}log²x`, `∫ e^{−x}log x = −γ` (from `Γ′(1)`) and `∫ e^{−x} = 1`.
+  - The outer integral gives `2A − 2γ²`.
+  - `unit_log_var_reduction` identifies `A − γ²` with `Var(log G)`.
+  - The integrability is that of the `s = 1` gamma weights already in the module.
+- **Ratio.**
+  - For fixed `y > 0`, substitute `x = r·y` on `(0, ∞)` (`integral_comp_mul_left_Ioi`). Since `log(ry) − log y = log r`, this gives `∫_x e^{−x}(log x − log y)² = y·∫_r e^{−ry}log²r`.
+  - With the outer `e^{−y}` the integrand is `y·e^{−(1+r)y}·log²r`, so the iterated integral is swapped by `integral_integral_swap`.
+  - Product integrability comes from `integrable_prod_iff'`. For each `r` the slice is a Gamma integrand. The slice norms integrate to `log²r/(1 + r)²`, which is integrable by link 3's change of variables.
+  - `∫₀^∞ y·e^{−(1+r)y} dy = Γ(2)/(1 + r)² = 1/(1 + r)²` (`integral_rpow_mul_exp_neg_mul_Ioi`).
+- **Fold.**
+  - `(0, ∞) = (0, 1) ∪ [1, ∞)`. On `(1, ∞)` the change of variables `r = e^u` (`integral_image_eq_integral_abs_deriv_smul`) gives `e^u·u²/(1 + e^u)²`, and on `(0, 1)` the change `r = e^{−u}` gives `e^{−u}·u²/(1 + e^{−u})²`.
+  - These are the same function, since `e^u/(1 + e^u)² = e^{−u}/(1 + e^{−u})²`.
+  - The same change of variables carries integrability (`integrableOn_image_iff_integrableOn_abs_deriv_smul`), with `u²e^{−u}/(1 + e^{−u})² ≤ u²e^{−u}`.
+- **Series.**
+  - For `0 < z < 1`, `Σ_n n(−z)ⁿ = −z/(1 + z)²` (`hasSum_coe_mul_geometric_of_norm_lt_one`). At `z = e^{−u}` this gives `u²e^{−u}/(1 + e^{−u})² = Σ_n (−1)^{n+1}·n·u²·e^{−nu}`.
+  - Termwise, `∫ u²e^{−nu} = 2/n³`. So the terms integrate to `(−1)^{n+1}·2/n²` and their norms to `2/n²`, a summable sequence. `integral_tsum_of_summable_integral_norm` then exchanges sum and integral.
+  - `Σ (−1)^{n+1}·2/n² = 2·Σ 1/n² − 4·Σ_{n even} 1/n² = 2·π²/6 − 4·π²/24 = π²/6`. This uses `hasSum_zeta_two`, with the even terms reindexed by `k ↦ 2k` (`Function.Injective.hasSum_iff`).
+- **Corollaries.** `Γ″(1) = A = Var + γ² = γ² + π²/6`. The efficiency is `(1/M)/Var = 6/π²`, and `6/π² < 1` because `π > 3`.
