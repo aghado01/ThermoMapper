@@ -48,8 +48,9 @@ Found on 2026-11-24 by a scan of the inventories under `D:\aghado01\codex-scient
 
 | For | Source | Where | Why it is a lead |
 |---|---|---|---|
-| Prominence, the window's ends, the foundation (decisions 1, 2, 5; O3, B3, MP-3) | Edelsbrunner and Harer, *Computational Topology: An Introduction* † | `PDFs/textbooks/Edelsbrunner2008.pdf` | Its contents list Morse functions and Reeb graphs (VI), extended persistence (VII.3) and the stability theorems (VIII.2). The theory brief lists it as not on the shelf |
-| The same | Dey and Wang, *Computational Topology for Data Analysis* | `PDFs/textbooks/DeyWang2021.pdf` | Merge trees and their stability, as the theory brief notes |
+| Prominence, the window's ends, the foundation (decisions 1, 2, 5; O3, B3, MP-3) | Edelsbrunner and Harer, *Computational Topology: An Introduction* † | `PDFs/textbooks/Edelsbrunner2008.pdf` | By section, with the page of the PDF file: piecewise linear functions (VI.3, 174), Reeb graphs (VI.4, 180), persistent homology (VII.1, 190), extended persistence (VII.3, 204), how a diagram changes along a path of functions (VIII.1, 222), the stability theorems (VIII.2, 228). The theory brief lists it as not on the shelf |
+| The same | Dey and Wang, *Computational Topology for Data Analysis* | `PDFs/textbooks/DeyWang2021.pdf` | By its contents: levelset zigzag persistence and its correspondence to sublevel and to extended persistence (§ 4.5, page 129 of the PDF file), Reeb graphs and their distances (Chapter 7, from page 185) |
+| The bridge's premise, as statisticians state it | Ghosal and van der Vaart, *Fundamentals of Nonparametric Bayesian Inference*, Appendix E, "Polynomials, Splines and Wavelets" | `PDFs/textbooks/Ghosal2017/9781139029834.020.pdf` | The B-spline facts the Bayesian theory uses. All appendices A to L are present |
 | D1's hypotheses (S66) | Cohen-Steiner, Edelsbrunner and Harer, *Stability of Persistence Diagrams* | `PDFs/other/s00454-006-1276-5.pdf`; an earlier version at `PDFs/textbooks/Cohen-Steiner2005.pdf` | The cited theorem behind the `diagram_stability` axiom. The theory brief has it as not checked |
 | Bands on a surface and on its derivatives (S66, D4, C6) | Yoo and Ghosal, *Supremum Norm Posterior Contraction and Credible Sets for Nonparametric Multivariate Regression*, arXiv 1411.6716 † | `PDFs/Bayesian/Ghosal2015-1411.6716v3.pdf` | Tensor-product B-splines; sup-norm contraction and credible sets for f and its mixed partial derivatives. The inventory lists the wrong authors |
 | The gate as a statistical threshold (D3) | AuToMATo, arXiv 2408.06958 | `gauntlet/mapper/2408.06958v3` | Persistence-based mode selection with a bootstrap that separates significant peaks of an estimated density from the rest |
@@ -57,13 +58,33 @@ Found on 2026-11-24 by a scan of the inventories under `D:\aghado01\codex-scient
 | Peak sets as point processes (MP-4, C4) | Daley and Vere-Jones, *An Introduction to the Theory of Point Processes*, volume I | `PDFs/textbooks/Daley2003.pdf` | The intensity measure, of which λ's additivity is the definition |
 | Move mixtures and reversibility (S62, S64) | Tierney, *A Note on Metropolis–Hastings Kernels for General State Spaces* † | `PDFs/other/Tierney1998.pdf` | The measure-theoretic form. The theory brief has it as not checked |
 | The uniform birth (E3) | Denison, Mallick and Smith, *Automatic Bayesian Curve Fitting* | `PDFs/Bayesian/Denison_1998_ABCF.pdf` | The theory brief has it as not checked |
-| The count law's condition | Chen and Chen (2008), extended BIC † | `PDFs/Bayesian/ChenChen2008.pdf` | The BAMRS brief says it is not held and quotes its condition from memory |
+| The count law's condition | Chen and Chen (2008), extended BIC † | `PDFs/Bayesian/ChenChen2008.pdf` | Held since 2026-11-21: all 13 pages of *Biometrika* 95(3), 759–771. The BAMRS brief says it is not held and quotes its condition from memory. The text layer drops the Greek letters. With κ and γ restored, Theorem 1 assumes pₙ = O(n^κ) and concludes consistency if γ > 1 − 1/(2κ), "under the asymptotic identifiability condition". That is the brief's form, with one hypothesis the brief does not name |
 | A knot that costs a slice; the multiresolution candidate | Multivariate Lévy adaptive B-spline regression, arXiv 2108.11863 | `gauntlet/bayesian/2108.11863v4` | A random sum of low-order tensor-product B-splines, each with its own knots, under reversible jump: no full tensor grid |
 | The same | Li and Villani, *Efficient Bayesian Multivariate Surface Regression* | `PDFs/Bayesian/sjos.12022.pdf` | Free knot locations for surfaces, additive and interactive |
 | The same | Yuan, Chen and Zhou, knot selection from a multi-resolution basis; Bittner and Brachtendorf, free-knot approximation by nonuniform spline wavelets; Lyche and Schumaker, a multiresolution tensor spline method | `PDFs/Bayesian/0740817X.2012.726758.pdf`; `PDFs/SplineWavelets/14095354X.pdf`, `s1064827598344388.pdf` | Refinement and coarsening as operations on B-spline expansions |
 | Multivariate spline theory | *Multivariate Splines and Their Applications*, arXiv 2401.08423 | `gauntlet/bayesian/2401.08423v1` | A survey built on Schumaker's results |
 
 Also held and nearer the engines than the readout: the tensor-product and adaptive P-spline papers (arXiv 2211.16218, 2010.03828, 2109.04288), A-splines (1808.01770), Bigelow and Dunson (2007), Krivobokova (2008), MARS via LASSO (2111.11694), and the finite-rate-of-innovation papers under `PDFs/SplineWavelets`.
+
+### What a first look gave
+
+Prose only, from the PDFs' text layers on 2026-11-24. The layers drop the mathematical symbols, so no statement is taken from them.
+
+- **Extended persistence is the "closed end".** Edelsbrunner and Harer (VII.3) run the sublevel sets up and the relative homology of the superlevel sets back down, so that every class that is born also dies. In their example the dimension-0 class born at the lowest critical value is paired with the highest. For peaks, read on −f, that pairs the global maximum with the global minimum: the range, which is the value the code gives an end maximum with no higher ground.
+- **The "cut end" is persistence relative to a subcomplex that comes first.** That is what `Lemmas/RelativeHomology.lean` and `RelativePersistence.lean` already verify (`IsInitial`, `RelHomology`, `relative_barcode`), with `exists_intervalDecomposition` and `barcode_unique` behind them and `SimplicialFiltration.toComplex` to build one. By their signatures, a path complex on the candidate list with the cut ends ordered first is an instance. Decision 5's default stands: no merge tree is needed for the barcode.
+- **VIII.1 is about a path of functions,** not about one-variable signals: the diagram changes only where two cells exchange order. That is the established form of MP-3's regular set (no tie between candidate values).
+
+### To convert
+
+Asked of the user on 2026-11-24, who converts PDFs to markdown. In order of need:
+
+1. Edelsbrunner and Harer: VII.1 and VII.3 (pages 190–197 and 204–210 of the PDF file), then VIII.1 and VIII.2 (pages 222–234).
+2. Dey and Wang: § 4.5 (pages 129–134 of the PDF file), and § 7.1 (pages 185–186).
+3. Ghosal and van der Vaart, Appendix E, its splines part.
+4. Cohen-Steiner, Edelsbrunner and Harer, if VIII.2 leaves D1's hypotheses unclear.
+5. Tierney (1998). S62 and S64 are posed pointwise and do not wait on it.
+
+Yoo and Ghosal is arXiv 1411.6716, so its TeX can be procured. The gauntlet items already have TeX.
 
 ### Not held
 
