@@ -87,3 +87,104 @@ Status: **queued at the user's request on 2026-11-23** (asked "Queue the two lef
 - A sharpness or impossibility statement is checked against its own trivial cases before it is reported (for example d = 0, w₁ = 0, or zero noise).
 - Each step ends with a fresh-eyes review of its own output, fixed before it is reported.
 - Messages are terse events; results travel in the report.
+
+## Report (Lean chip, 2026-11-23)
+
+All five closure deliverables are proved without `sorry`:
+- the clean stationary-point classification;
+- a certificate evaluated from the observed bins;
+- a finite-iterate improvement over the sharp single-bin baseline;
+- the common-reading drift obstruction;
+- the two target consequences.
+
+The optional drift within the block is also proved. No drafting constant was false.
+
+**Module.** `lean/Enthymemata/TimeFrequency/HarmonicPhase.lean`, namespace `TimeFrequency.HarmonicPhase`. It imports:
+- `PredictiveActivityProjection`, for finite laws and the projection identity;
+- `Lemmas/TimeFrequency/Contraction`, for the iteration `descent`;
+- Mathlib's complex argument, trigonometric derivatives, `AddCircle` norm, mean value theorem and intermediate value theorem.
+
+The TimeFrequency barrel imports it.
+
+**Checks.** All 27 results print `[propext, Classical.choice, Quot.sound]`. The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`.
+
+### Changes from the posed form
+- **Circular distance.** `cdist s t` is the norm of `s − t` in `ℝ/2πℤ` (`AddCircle (2π)`), the shortest circular distance in radians.
+- **The readings.** The bins enter as `zⱼ = aⱼe^{iθⱼ} + eⱼ`. The 24-point DFT computation that turns the block into these two bins is not formalized. The theorems start from the reading model. The fact that clean magnitudes `|zⱼ| = aⱼ` carry no phase is not stated separately either.
+- **The basins.** They are identified by the sign of `F′` on each arc. The facts that downhill gradient flow trajectories are monotone and converge to the stationary point `−F′` points toward are standard for one-dimensional autonomous flow, and are not formalized.
+- **The iteration.** It uses `descent` from the contraction module, with `v = F′` and `α = 1/M`. That module's regularity lemma needs a contraction factor of at most `1/2`, and here `ρ` reaches `9/17`. So the contraction is proved directly in one dimension (`step_toward`, `iterate_bound`). The case `d = 0` needs no separate treatment.
+- **Fallback.** Every admissible record in the example passes the gate, so its teacher needs no fallback. In general a rejected record falls back to `c`, whose error is at most `E`. The teacher's uniform error is then the larger of `E` and the accepted bound, and that uniform `r` enters `teacher_sample_error`. This combination is stated in prose, not as a theorem.
+
+### Results
+- **Section 1, the clean landscape** (`c = γ = 0`).
+  - `clean_dloss`: `F′ = sin t·(w₁ + 4w₂ cos t)`.
+  - `clean_loss`: `F = (1 − cos t)(w₁ + 2w₂(1 + cos t))`.
+  - `clean_global_min`: for `w₁ > 0`, `F ≥ 0`, with equality exactly at `t ∈ 2πℤ`.
+  - `pi_excess`: `F(π) − F(0) = 2w₁`.
+  - `pi_shift`: `F(π + u) − F(π) = (1 − cos u)(2w₂(1 + cos u) − w₁)`.
+  - `pi_strict_local_min`: for `0 ≤ w₁ < 4w₂`, every `0 < |u| < arccos(w₁/(2w₂) − 1)` raises the loss, so `π` is a strict local minimum.
+  - With `t_c = arccos(−w₁/(4w₂))`, `basin_zero` gives `t·F′(t) > 0` on `0 < |t| < t_c`, and `basin_pi` gives `t·F′(t) < 0` on `t_c < |t| < π`. So `F′` changes sign at `±t_c`, which are the intervening maxima, and the basin of zero is `(−t_c, t_c)`, its boundary points excluded.
+  - `flat_maximum`: at `w₁ = 4w₂`, `F(π + u) − F(π) = −2w₂(1 − cos u)²`, which is flat to fourth order, and `F′ = 4w₂ sin t(1 + cos t)`.
+  - `strict_maximum`: above the threshold, `π` is a strict maximum.
+  - `half_period_symmetry`: at `w₁ = 0` the half-period shift is an exact symmetry.
+  - `hasDerivAt_loss`: `F′` is the derivative of `F`.
+- **Section 2, the certificate.**
+  - `angle_error`: `|e| ≤ σ < a` gives `cdist(arg(ae^{iθ} + e), θ) ≤ arcsin(σ/a)`.
+  - `single_bin_minimax`: the phase of `z₁` errs by at most `E = α₁`. Every estimator reading only `z₁` errs by at least `E` on one of `φ = ±E`, whose disks share the reading `a₁ cos E`. The single-bin minimax error is exactly `E`.
+  - `root_near`: one root of `2t ≡ γ` is within `B = (α₂ + Δ)/2` of `φ`.
+  - `far_root`: the other root is at distance `π − d` from `c`.
+  - `gate_certifies`: when `E + B < π − d`, the nearest root `β` satisfies `dist(β, φ) ≤ B`, across the phase wrap. This is the branch-only benchmark.
+  - `iterate_bound`: on the lifted arc of length `d < π/4`, `μ ≤ F″ ≤ M`, and the iterates from `c` satisfy `|t_k − β̃| ≤ min(d, w₁ sin d/μ) + ρᵏd`.
+  - `teacher_error`: on accepted records, `dist(t_k, φ) ≤ B + min(d, w₁ sin d/μ) + ρᵏd`.
+  - `example_improvement`: take `a₁ = 1`, `a₂ = 2`, `w₁ = 1`, `w₂ = 4`, `E = π/12`, `α₂ = Δ = π/48` and `σⱼ = aⱼ sin αⱼ`.
+    - Every admissible record passes the gate, since `d ≤ E + B = 5π/48`.
+    - The branch root errs by at most `π/48`.
+    - Inside the proof, `μ > 8` and `ρ < 9/17`.
+    - Two joint steps err by at most `π/48 + (1/8 + (9/17)²)·5π/48 < π/12`.
+  - `example_two_bin_lower`: the records `φ = ±π/48`, `ξ = ∓π/48` share `z₁ = cos(π/48)` and `z₂ = 2cos(π/48)` within the budgets. Every two-reading estimator errs by at least `π/48`, and the branch root attains it. The best two-reading error is exactly `π/48`, below the `≈ 0.0631π` of two joint steps. So the model separates the gain from unwrapping the second harmonic from what finite joint descent achieves.
+  - `drift_obstruction`: with `Δ ≥ 2E`, the records `φ = ±E`, `ξ = ∓2E` give the same `z₁ = a₁ cos E` and the exact `z₂ = a₂`. Every two-bin estimator errs by at least `E`, while `c` attains `E`. The two-bin minimax error is `E`, an impossibility for every estimator. The gate is sufficient and need not be necessary.
+  - `drift_in_block`: a per-sample wobble `|vₙ| ≤ v` of the second harmonic's phase moves each normalized bin by at most `2a₂v`. Enlarged budgets `σⱼ + 2a₂v` apply only where they stay below `aⱼ` and the angular hypotheses hold.
+- **Section 3, the targets.**
+  - `teacher_sample_error`: a phase estimate within `r`, synthesized at `q` with zero offset, errs against the clean `x[q]` by at most `(a₁ + 2a₂)r + a₂Δ`.
+  - `student_excess`: on a finite population, the student trained on `T` has excess squared risk exactly `E[(E[T − Y | U])²]`, which is at most `b²` when `|T − Y| ≤ b`.
+  - `slip_contrast`: take `φ ∈ {0, π}`, `U = x[0]` and `q = 36`.
+    - The clean label is `x[36] = −a₁ cos φ + a₂`, and the slipped teacher gives `a₁ cos φ + a₂`, a bias of magnitude `2a₁`.
+    - `U` separates the two phases (`x[0] = ±a₁ + a₂`), so the student learns each label itself, and its excess risk is the mean squared bias `4a₁²`.
+  - `slip_fraction`: the slip flips the fundamental's sign and leaves the second harmonic. Each component's power, and so the fraction of clean power the fundamental carries, is unchanged. The phase slip matters to the signed-sample target and not to the power-fraction target.
+- **Trivial cases.**
+  - At `d = 0` the bound is `B + ρᵏ·0 = B`.
+  - At `w₁ = 0`, `half_period_symmetry` holds.
+  - With zero noise, `E = α₂ = 0`, and at `Δ = 0` the certificate gives the exact phase.
+  - At `Δ ≥ 2E` the two-bin and one-bin minimax errors agree.
+
+### Methods
+
+**The landscape.**
+- `1 − cos 2t = 2(1 − cos t)(1 + cos t)` factors `F` and its shift about `π`.
+- The signs of `1 − cos u` and of the bracket `2w₂(1 + cos u) − w₁` give each classification.
+- The bracket is positive near `u = 0` exactly when `w₁ < 4w₂`, identically `−2w₂(1 − cos u)` at `w₁ = 4w₂`, and negative above.
+
+**The disk.**
+- Rotate by `e^{−iθ}`: `w = a + e′`, with `|e′| ≤ σ` and `Re w ≥ a − σ > 0`.
+- The identity `(a·Im w)² + (Re w(Re w − a) + Im w²)² = |w|²|w − a|²` gives `a|Im w| ≤ σ|w|`.
+- So `|arg w| = |arcsin(Im w/|w|)| ≤ arcsin(σ/a)`.
+- The argument of a product adds as an angle, so `arg z ≡ θ + arg w`.
+
+**The gate.**
+- Reading the second bin to within `α₂` and the drift to within `Δ` places `φ` within `B` of `γ/2 + πk`, and the parity of `k` picks the root.
+- If the near root were the far one, its distance from `c` would be `π − d ≤ E + B`, which the gate excludes.
+
+**The iteration.**
+- Lift `β` to `β̃` with `|β̃ − c| = d`. Then `2β̃ − γ ∈ 2πℤ`.
+- On the arc, `cos(t − c) ≥ cos d` and `cos(2t − γ) = cos 2(t − β̃) ≥ cos 2d`. So `μ ≤ F″ ≤ M`, and by the mean value theorem every slope of `F′` lies in `[μ, M]`.
+- `F′(c) = 2w₂ sin 2(c − β̃)` and `F′(β̃) = w₁ sin(β̃ − c)` have opposite signs, so the intermediate value theorem gives `t⋆` on the arc.
+- A step `t − F′(t)/M` from either side lands between `t` and `t⋆`, with `|t′ − t⋆| ≤ ρ|t − t⋆|`.
+- Strong monotonicity gives `μ|β̃ − t⋆| ≤ |F′(β̃)| = w₁ sin d`.
+
+**Lower bounds.**
+- `a cos θ − ae^{±iθ} = ∓i·a sin θ`, so the real reading `a cos θ` lies on both disks of radius `a sin θ`.
+- Two records with equal readings and phases `2b` apart force any estimate to err by at least `b` on one, by the triangle inequality.
+
+**Targets.**
+- For the label error, use `|cos x − cos y| ≤ |x − y|` on representatives within `r`. The second harmonic doubles the phase error and adds the offset.
+- The projection identity writes the student's excess as `E[(E[Y|U] − E[T|U])²]`. A conditional mean of a function bounded by `b` is bounded by `b`.

@@ -37,5 +37,7 @@ import Enthymemata.TimeFrequency.EarlyStartRisk
 import Enthymemata.TimeFrequency.ConversationAlarm
 import Enthymemata.TimeFrequency.LatentTransport
 import Enthymemata.TimeFrequency.AlarmFromScores
+import Enthymemata.TimeFrequency.SpeakerGeometry
+import Enthymemata.TimeFrequency.HarmonicPhase
 
 /-! Phaseless audio recovery statements. -/
