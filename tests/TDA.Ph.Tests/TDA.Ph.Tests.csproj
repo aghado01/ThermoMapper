@@ -62,6 +62,7 @@
     <Compile Include="ReflectionZigzagTests.cs" Link="ReflectionZigzagTests.cs" />
     <Compile Include="RuVineyardTests.cs" Link="RuVineyardTests.cs" />
     <Compile Include="MagneticLaplacianWeightedTests.cs" Link="MagneticLaplacianWeightedTests.cs" />
+    <Compile Include="PersistentGraphLaplacianTests.cs" Link="PersistentGraphLaplacianTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
