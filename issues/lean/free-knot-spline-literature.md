@@ -50,6 +50,8 @@ Found on 2026-11-24 by a scan of the inventories under `D:\aghado01\codex-scient
 |---|---|---|---|
 | Prominence, the window's ends, the foundation (decisions 1, 2, 5; O3, B3, MP-3) | Edelsbrunner and Harer, *Computational Topology: An Introduction* † | `PDFs/textbooks/Edelsbrunner2008.pdf` | By section, with the page of the PDF file: piecewise linear functions (VI.3, 174), Reeb graphs (VI.4, 180), persistent homology (VII.1, 190), extended persistence (VII.3, 204), how a diagram changes along a path of functions (VIII.1, 222), the stability theorems (VIII.2, 228). The theory brief lists it as not on the shelf |
 | The same | Dey and Wang, *Computational Topology for Data Analysis* | `PDFs/textbooks/DeyWang2021.pdf` | By its contents: levelset zigzag persistence and its correspondence to sublevel and to extended persistence (§ 4.5, page 129 of the PDF file), Reeb graphs and their distances (Chapter 7, from page 185) |
+| The closed end, with its algebra, in TeX | *One Diamond to Rule Them All: Old and new topics about zigzag, levelsets and extended persistence*, arXiv 2210.00916 | `gauntlet/ph-zigzag/2210.00916v2` | Its abstract calls it a self-contained introduction to the foundations of extended and zigzag persistence. It has TeX, so it can be read now, ahead of the conversions |
+| The barcode of a path complex, and its updates (MP-3) | *Revisiting Graph Persistence for Updates and Efficiency*, arXiv 2302.12796; also 2112.02352 and 2307.07462 on updating zigzag barcodes and vineyards | `gauntlet/ph-zigzag` | Persistence on graphs, which a curve's candidate list is, and how a barcode changes when the function does |
 | The bridge's premise, as statisticians state it | Ghosal and van der Vaart, *Fundamentals of Nonparametric Bayesian Inference*, Appendix E, "Polynomials, Splines and Wavelets" | `PDFs/textbooks/Ghosal2017/9781139029834.020.pdf` | The B-spline facts the Bayesian theory uses. All appendices A to L are present |
 | D1's hypotheses (S66) | Cohen-Steiner, Edelsbrunner and Harer, *Stability of Persistence Diagrams* | `PDFs/other/s00454-006-1276-5.pdf`; an earlier version at `PDFs/textbooks/Cohen-Steiner2005.pdf` | The cited theorem behind the `diagram_stability` axiom. The theory brief has it as not checked |
 | Bands on a surface and on its derivatives (S66, D4, C6) | Yoo and Ghosal, *Supremum Norm Posterior Contraction and Credible Sets for Nonparametric Multivariate Regression*, arXiv 1411.6716 † | `PDFs/Bayesian/Ghosal2015-1411.6716v3.pdf` | Tensor-product B-splines; sup-norm contraction and credible sets for f and its mixed partial derivatives. The inventory lists the wrong authors |
@@ -99,7 +101,7 @@ From memory, and not found in either root by title.
 
 ### The inventories
 
-- `gauntlet/mapper` and `gauntlet/ph-zigzag` have no titles in their inventories (20 papers). Their titles above come from the TeX sources, and four of the zigzag papers gave none.
+- `gauntlet/mapper` and `gauntlet/ph-zigzag` are fully populated: 9 and 11 papers, each with its PDF, TeX and manifest. Their inventory records carry a null title, no authors and a null abstract, so a search of the inventories skips all 20. The first scan here missed them for that reason, and the user pointed the zigzag shelf out. Their titles above come from the TeX sources and the PDFs' first pages.
 - `PDFs/inventory.jsonl` repeats `PDFs/Bayesian.jsonl`.
 
 ## What it changes
