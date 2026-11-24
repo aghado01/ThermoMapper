@@ -32,11 +32,12 @@ internal static class SpcCommandHelp
         Console.WriteLine("  --survey-only                        Publish the fixed-grid survey and its requested readouts");
         Console.WriteLine("  --bars-fit <file>                    Fit a named measured response with a thermal BARS request");
         Console.WriteLine("  --temperatures <spec>                Required for fixed-grid. Formats:");
-        Console.WriteLine("                                         auto  (48 levels, bracket from the graph's declared units)");
-        Console.WriteLine("                                         span  (first break to last melt, up to 240 levels; bottom follows --min-cluster-size)");
+        Console.WriteLine("                                         auto[:count] (graph bracket, default 48 levels)");
+        Console.WriteLine("                                         span[:count] (first break to last melt; bottom follows --min-cluster-size)");
         Console.WriteLine("                                         linspace:Tmin,Tmax,N");
         Console.WriteLine("                                         logspace:Tmin,Tmax,N");
         Console.WriteLine("                                         0.01,0.05,0.1,0.5  (explicit list)");
+        Console.WriteLine("  --grid-coordinate <log|linear>       Interpolation coordinate for refining an explicit list");
         Console.WriteLine("  --replicas <int>                     Independent replicas per T (default: 1)");
         Console.WriteLine("  --sweep burnin=N,cycles=N            Sweep-probe budget (default: burnin=200,cycles=1000)");
         Console.WriteLine("  --equilibrium burnin=N,cycles=N      Equilibrium-pass budget (default: burnin=1000,cycles=5000)");

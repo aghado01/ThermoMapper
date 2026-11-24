@@ -85,16 +85,17 @@ internal static class GraphRun
     }
 
     // ── Dataset ──────────────────────────────────────────────────────────
-    internal static SpcUserDataset LoadDataset(GraphRunOptions options)
+    internal static SpcUserDataset LoadDataset(GraphRunOptions options, TextWriter? log = null)
     {
+        log ??= Console.Out;
         if (!string.IsNullOrWhiteSpace(options.DatasetFile))
         {
-            Console.WriteLine($"Loading dataset    : CSV {options.DatasetFile}");
+            log.WriteLine($"Loading dataset    : CSV {options.DatasetFile}");
             return SpcUserSession.FromCsv(
                 options.DatasetFile, options.LabelColumn, options.HasHeader, options.Delimiter);
         }
 
-        Console.WriteLine($"Loading dataset    : synthetic '{options.DatasetKind}'");
+        log.WriteLine($"Loading dataset    : synthetic '{options.DatasetKind}'");
         var generatorParameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
         {
             ["seed"] = options.Seed,
@@ -208,12 +209,7 @@ internal static class GraphRun
             return (persistedGraph, persistedManifest?.Resolved);
         }
 
-        if (dataset.Features.Length == 0)
-            throw new ArgumentException("Dataset must contain at least one observation.");
-
-        GraphBuildResult buildResult = GraphCompiler.Build(
-            config, dataset.Features.Length, GraphMetric.FromFeatures(dataset.Features, distanceMetric),
-            protectedEdges: TDA.Ph.H1CycleEdges.FromDistanceGraph);
+        GraphBuildResult buildResult = CompileGraph(dataset, config, distanceMetric);
 
         GraphConstructionManifest graphManifest = GraphConstructionPersistence.MaterializeManifest(
             config, buildResult, datasetFingerprint);
@@ -233,6 +229,14 @@ internal static class GraphRun
         Console.WriteLine($"Graph health JSON  : {graphHealthPath}");
 
         return (buildResult.Graph, buildResult.Resolved);
+    }
+
+    internal static GraphBuildResult CompileGraph(SpcUserDataset dataset, GraphCompilerConfig config, IDistanceMetric? distanceMetric)
+    {
+        if (dataset.Features.Length == 0)
+            throw new ArgumentException("Dataset must contain at least one observation.");
+        return GraphCompiler.Build(config, dataset.Features.Length, GraphMetric.FromFeatures(dataset.Features, distanceMetric),
+            protectedEdges: TDA.Ph.H1CycleEdges.FromDistanceGraph);
     }
 
     // ── Manifest ─────────────────────────────────────────────────────────

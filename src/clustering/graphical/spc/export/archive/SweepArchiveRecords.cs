@@ -3,11 +3,12 @@ using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 using Clustering.Graphical.SPC.Profiling;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 
 namespace Clustering.Graphical.SPC.Export;
 
 public sealed record SweepArchiveSpec(string RunId, string DatasetId, string NodeOrderId, int Q,
-    AccumulationSpec Retention, int? InlineLabelLimit = null);
+    AccumulationSpec Retention, int? InlineLabelLimit = null, SurveyGridDefinition? Grid = null);
 
 [JsonConverter(typeof(JsonStringEnumConverter<MeasurementRole>))]
 public enum MeasurementRole { Sweep, Equilibrium }

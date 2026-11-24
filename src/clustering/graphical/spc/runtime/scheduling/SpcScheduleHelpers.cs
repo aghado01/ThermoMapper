@@ -25,12 +25,8 @@ public static class SpcScheduleHelpers
             throw new ArgumentException("LogSpaceGrid requires strictly positive endpoints.");
         if (hi <= lo) (lo, hi) = (hi, lo);
 
-        double logLo = Math.Log(lo);
-        double logHi = Math.Log(hi);
-        var grid = new double[steps];
-        for (int i = 0; i < steps; i++)
-            grid[i] = Math.Exp(logLo + i * (logHi - logLo) / (steps - 1));
-        return grid;
+        if (lo == hi) return Enumerable.Repeat(lo, steps).ToArray();
+        return SurveyGridPlanner.Initial(new(lo, hi), TemperatureCoordinate.Log, steps);
     }
 
     public static double Estimate(CsrGraph graph, int q)

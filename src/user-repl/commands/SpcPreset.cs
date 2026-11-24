@@ -68,6 +68,7 @@ public sealed record SpcPreset
     // ── Schedule ─────────────────────────────────────────────────────────
     public string?                              Schedule          { get; init; }
     public string?                              Temperatures      { get; init; }
+    public string?                              GridCoordinate    { get; init; }
     public int?                                 Replicas          { get; init; }
     public string?                              Sweep             { get; init; }
     public string?                              Equilibrium       { get; init; }
@@ -145,6 +146,7 @@ public sealed record SpcPreset
         // Schedule
         if (Schedule is not null)         options.Schedule             = SpcCommand.ParseScheduleMode(Schedule);
         if (Temperatures is not null)     options.TemperaturesSpec     = Temperatures;
+        if (GridCoordinate is not null)   options.GridCoordinate       = TemperatureGridSpec.ParseCoordinate(GridCoordinate);
         if (Replicas.HasValue)            options.Replicas             = Replicas.Value;
         if (Sweep is not null)            options.SweepBudget          = SpcCommand.ParseRunBudget(Sweep, "sweep");
         if (Equilibrium is not null)      options.EquilibriumBudget    = SpcCommand.ParseRunBudget(Equilibrium, "equilibrium");

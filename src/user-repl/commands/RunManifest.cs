@@ -6,6 +6,7 @@ using System.IO;
 using System.Text.Json;
 using Archivory.Jso;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 using Graphs;
 
 namespace UserRepl.Commands;
@@ -140,7 +141,8 @@ public sealed record SweepSpec(
     AnalyzerSeries?                     AnalyzerInput = null,
     AccumulationSpec?                   Retention = null,
     int?                                BaseSeed = null,
-    bool                                SurveyOnly = false);
+    bool                                SurveyOnly = false,
+    SurveyGridDefinition?               Grid = null);
 
 /// <summary>Cumulative-field configuration: the ladder, its reconciliation, the
 /// temperature grid, and the thermal-EOM resolution settings.</summary>

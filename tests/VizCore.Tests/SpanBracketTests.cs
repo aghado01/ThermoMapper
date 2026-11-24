@@ -349,19 +349,20 @@ public sealed class SpanBracketTests
         GraphBuildResult build = Build(TwoRuns(8.0), new Cauchy(), GaugeKind.InverseMeanDegree);
         var options = new SpcCommand.Options { TemperaturesSpec = " SPAN ", MinClusterSize = 5 };
 
-        (double[] grid, string resolved, string basis) = SpcCommand.ResolveTemperatureGrid(options, build.Graph, build.Resolved);
+        var result = SpcCommand.ResolveTemperatureGrid(options, build.Graph, build.Resolved);
+        var grid = result.Temperatures;
 
         (double lo, double hi, int levels, string expectedBasis) = SpcScheduleHelpers.SpanBracket(build.Graph, options.Q, build.Resolved, 5);
-        Assert.Equal(expectedBasis, basis);
+        Assert.Equal(expectedBasis, result.Definition.Basis);
         Assert.Equal(levels, grid.Length);
         Assert.InRange(grid[0] / lo, 1 - 1e-12, 1 + 1e-12);
         Assert.InRange(grid[^1] / hi, 1 - 1e-12, 1 + 1e-12);
-        Assert.Equal(grid, TemperatureGridSpec.Parse(resolved));
+        Assert.Equal(grid, TemperatureGridSpec.Parse(result.Resolved));
 
         // A size under 1 counts as 1, as the lineage reading takes it.
         options.MinClusterSize = 0;
         Assert.Equal(SpcScheduleHelpers.SpanBracket(build.Graph, options.Q, build.Resolved, 1).Basis,
-            SpcCommand.ResolveTemperatureGrid(options, build.Graph, build.Resolved).Basis);
+            SpcCommand.ResolveTemperatureGrid(options, build.Graph, build.Resolved).Definition.Basis);
     }
 
     [Fact]
@@ -391,10 +392,27 @@ public sealed class SpanBracketTests
         GraphBuildResult build = Build(TwoRuns(8.0), new Cauchy(), GaugeKind.InverseMeanDegree);
         var options = new SpcCommand.Options { TemperaturesSpec = "auto" };
 
-        (double[] grid, _, string basis) = SpcCommand.ResolveTemperatureGrid(options, build.Graph, build.Resolved);
+        var result = SpcCommand.ResolveTemperatureGrid(options, build.Graph, build.Resolved);
 
         (double lo, double hi, string expectedBasis) = SpcScheduleHelpers.AutoBracket(build.Graph, options.Q, build.Resolved);
-        Assert.Equal(expectedBasis, basis);
-        Assert.Equal(SpcScheduleHelpers.LogSpaceGrid(lo, hi, 48), grid);
+        Assert.Equal(expectedBasis, result.Definition.Basis);
+        Assert.Equal(SpcScheduleHelpers.LogSpaceGrid(lo, hi, 48), result.Temperatures);
+    }
+
+    [Theory]
+    [InlineData("auto")]
+    [InlineData("span")]
+    public void ChoosingACountLeavesTheGraphBracketAndItsBasisIntact(string rule)
+    {
+        var graph = Build(TwoRuns(8.0), new Cauchy(), GaugeKind.InverseMeanDegree);
+        var options = new SpcCommand.Options { TemperaturesSpec = rule, MinClusterSize = 5 };
+        var preset = SpcCommand.ResolveTemperatureGrid(options, graph.Graph, graph.Resolved);
+        options.TemperaturesSpec = rule + ":9";
+        var chosen = SpcCommand.ResolveTemperatureGrid(options, graph.Graph, graph.Resolved);
+        Assert.Equal(preset.Definition.Window, chosen.Definition.Window);
+        Assert.Equal(preset.Definition.Basis, chosen.Definition.Basis);
+        Assert.Equal(9, chosen.Temperatures.Length);
+        Assert.Equal(chosen.Definition.Window.Minimum, chosen.Temperatures[0]);
+        Assert.Equal(chosen.Definition.Window.Maximum, chosen.Temperatures[^1]);
     }
 }

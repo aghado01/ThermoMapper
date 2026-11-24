@@ -29,6 +29,11 @@ using Graphs.Models.Potts;
 
 namespace UserRepl.Commands;
 
+internal sealed record ResolvedSpcGrid(double[] Temperatures, SurveyGridDefinition Definition, bool Uniform)
+{
+    public string Resolved => string.Join(",", Temperatures.Select(t => t.ToString("R", CultureInfo.InvariantCulture)));
+}
+
 /// <summary>
 /// The <c>spc</c> subcommand. Runs an end-to-end SPC clustering session
 /// against a synthetic-generator dataset or a CSV input, with adaptive
@@ -109,16 +114,16 @@ public static class SpcCommand
             (CsrGraph prebuiltGraph, ResolvedConstruction? resolvedGraph) =
                 GraphRun.LoadOrBuildGraph(options, dataset, graphConfig, baseDirectory, runDirectory);
 
-            (double[] temperatures, string temperaturesResolved, string temperatureBasis) =
-                ResolveTemperatureGrid(options, prebuiltGraph, resolvedGraph);
+            var grid = ResolveTemperatureGrid(options, prebuiltGraph, resolvedGraph);
 
             // Rewrite the manifest with the resolved temperature grid provenance
             manifest = manifest with
             {
                 Sweep = manifest.Sweep! with
                 {
-                    TemperaturesResolved = temperaturesResolved,
-                    TemperatureBasis = temperatureBasis,
+                    TemperaturesResolved = grid.Resolved,
+                    TemperatureBasis = grid.Definition.Basis,
+                    Grid = grid.Definition,
                     GraphSha256 = GraphConstructionPersistence.ComputeGraphFingerprint(prebuiltGraph)
                 }
             };
@@ -126,10 +131,10 @@ public static class SpcCommand
 
             using var writer = request is null ? null : SweepArchiveWriter.Create(Path.Combine(runDirectory, "sweep-archive"),
                 new(runId.Family + "/" + Path.GetFileName(runDirectory), GraphConstructionPersistence.ComputeDatasetFingerprint(dataset, distanceMetric),
-                    "input-row-order", options.Q, options.Accumulation), prebuiltGraph);
+                    "input-row-order", options.Q, options.Accumulation, Grid: grid.Definition), prebuiltGraph);
             var acquisition = writer is null ? null : new SweepArchiveAcquisition(writer, request!.Partitions);
-            var sweepStrategy = BuildSweepStrategy(options, checkpointDirectory, temperatures, analyzerInput, acquisition);
-            Console.WriteLine($"Sweep strategy     : {sweepStrategy.GetType().Name} (temperatures: {temperaturesResolved})");
+            var sweepStrategy = BuildSweepStrategy(options, checkpointDirectory, grid.Temperatures, analyzerInput, acquisition);
+            Console.WriteLine($"Sweep strategy     : {sweepStrategy.GetType().Name} ({grid.Temperatures.Length} temperatures)");
             if (SpanClusterSizeWarning(options) is string spanWarning)
                 Console.WriteLine($"Warning            : {spanWarning}");
 
@@ -294,7 +299,7 @@ public static class SpcCommand
     /// (<see cref="SpcScheduleHelpers.SpanBracket"/>, whose bottom follows the reading's <c>--min-cluster-size</c>).
     /// <c>Basis</c> names the estimator for the run manifest.
     /// </summary>
-    internal static (double[] Temperatures, string Resolved, string Basis) ResolveTemperatureGrid(
+    internal static ResolvedSpcGrid ResolveTemperatureGrid(
         Options options, CsrGraph graph, ResolvedConstruction? construction)
     {
         if (string.IsNullOrWhiteSpace(options.TemperaturesSpec))
@@ -303,20 +308,38 @@ public static class SpcCommand
                 "auto | span | linspace:0.01,0.5,100 | logspace:0.001,1.0,80 | 0.01,0.05,0.1,0.5");
 
         string spec = options.TemperaturesSpec.Trim();
-        if (spec.Equals("auto", StringComparison.OrdinalIgnoreCase))
+        var parts = spec.Split(':', 2);
+        string mode = parts[0].Trim().ToLowerInvariant();
+        if (mode is "auto" or "span")
         {
-            (double lo, double hi, string basis) = SpcScheduleHelpers.AutoBracket(graph, options.Q, construction);
-            var grid = SpcScheduleHelpers.LogSpaceGrid(lo, hi, 48);
-            return (grid, string.Join(",", grid.Select(t => t.ToString("R", CultureInfo.InvariantCulture))), basis);
+            (double lo, double hi, int count, string basis) = mode == "auto"
+                ? AutoWindow() : SpcScheduleHelpers.SpanBracket(graph, options.Q, construction, Math.Max(options.MinClusterSize, 1));
+            return Uniform(lo, hi, parts.Length == 2 ? GraphRun.ParseInt(parts[1]) : count, basis, TemperatureCoordinate.Log);
         }
-        if (spec.Equals("span", StringComparison.OrdinalIgnoreCase))
+        if (parts.Length == 2 && mode is "linspace" or "logspace")
         {
-            (double lo, double hi, int levels, string basis) = SpcScheduleHelpers.SpanBracket(graph, options.Q, construction, Math.Max(options.MinClusterSize, 1));
-            string resolved = string.Create(CultureInfo.InvariantCulture, $"logspace:{lo:R},{hi:R},{levels}");
-            return (TemperatureGridSpec.Parse(resolved), resolved, basis);
+            var (lo, hi, count) = TemperatureGridSpec.SpacingParameters(parts[1], mode);
+            return Uniform(lo, hi, count, "explicit", mode == "linspace" ? TemperatureCoordinate.Linear : TemperatureCoordinate.Log);
         }
+        var temperatures = TemperatureGridSpec.Parse(spec);
+        if (temperatures.Any(t => t <= 0) || temperatures.Distinct().Count() != temperatures.Length)
+            throw new ArgumentException("An explicit survey grid requires distinct positive temperatures.");
+        var window = new TemperatureWindow(temperatures.Min(), temperatures.Max());
+        return new(temperatures, new(spec, "explicit", window, window, options.GridCoordinate), Uniform: false);
 
-        return (TemperatureGridSpec.Parse(options.TemperaturesSpec), options.TemperaturesSpec, "explicit");
+        (double, double, int, string) AutoWindow()
+        {
+            var (lo, hi, basis) = SpcScheduleHelpers.AutoBracket(graph, options.Q, construction);
+            return (lo, hi, 48, basis);
+        }
+        ResolvedSpcGrid Uniform(double lo, double hi, int count, string basis, TemperatureCoordinate coordinate)
+        {
+            if (options.GridCoordinate.HasValue && options.GridCoordinate != coordinate)
+                throw new ArgumentException($"The {mode} rule uses the {coordinate} coordinate.");
+            var declared = new TemperatureWindow(lo, hi);
+            var anchors = count == 1 ? new TemperatureWindow(lo, lo) : declared;
+            return new(SurveyGridPlanner.Initial(anchors, coordinate, count), new(spec, basis, declared, anchors, coordinate), Uniform: true);
+        }
     }
 
     /// <summary>
@@ -324,7 +347,7 @@ public static class SpcCommand
     /// default of 1 a lone node's split can set it, colder and longer than any span measured. Null otherwise.
     /// </summary>
     internal static string? SpanClusterSizeWarning(Options options) =>
-        options.MinClusterSize <= 1 && string.Equals(options.TemperaturesSpec?.Trim(), "span", StringComparison.OrdinalIgnoreCase)
+        options.MinClusterSize <= 1 && string.Equals(options.TemperaturesSpec?.Split(':')[0].Trim(), "span", StringComparison.OrdinalIgnoreCase)
             ? "--temperatures span at --min-cluster-size 1: a lone node's split can set the grid's bottom, colder and " +
               "longer than any span measured (primer §13.21). Set the reading's smallest cluster size."
             : null;
@@ -386,6 +409,7 @@ public static class SpcCommand
                 // Schedule
                 case "--schedule": options.Schedule = ParseScheduleMode(RequireValue(next, arg)); i++; break;
                 case "--temperatures": options.TemperaturesSpec = RequireValue(next, arg); i++; break;
+                case "--grid-coordinate": options.GridCoordinate = TemperatureGridSpec.ParseCoordinate(RequireValue(next, arg)); i++; break;
                 case "--replicas": options.Replicas = GraphRun.ParseInt(RequireValue(next, arg)); i++; break;
                 case "--sweep": options.SweepBudget = ParseRunBudget(RequireValue(next, arg), arg); i++; break;
                 case "--equilibrium": options.EquilibriumBudget = ParseRunBudget(RequireValue(next, arg), arg); i++; break;
@@ -685,6 +709,7 @@ public static class SpcCommand
         // Schedule
         public ScheduleMode Schedule { get; set; } = ScheduleMode.FixedGrid;
         public string? TemperaturesSpec { get; set; }
+        public TemperatureCoordinate? GridCoordinate { get; set; }
         public int Replicas { get; set; } = 1;
         public RunBudget SweepBudget { get; set; } = new(200, 1000);
         public RunBudget EquilibriumBudget { get; set; } = new(1000, 5000);

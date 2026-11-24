@@ -3,11 +3,10 @@ using System.Collections.Immutable;
 using System.Linq;
 using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Profiling;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 using Maths.Regression.Spline.Bars;
 
 namespace Clustering.Graphical.SPC.Bars;
-
-public enum TemperatureCoordinate { Log, Linear }
 
 public sealed record ThermalAxis(double Minimum, double Maximum, TemperatureCoordinate Coordinate)
 {

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 
 namespace UserRepl.Commands;
 
@@ -29,6 +30,13 @@ namespace UserRepl.Commands;
 /// </remarks>
 public static class TemperatureGridSpec
 {
+    internal static TemperatureCoordinate ParseCoordinate(string text) => text.Trim().ToLowerInvariant() switch
+    {
+        "log" => TemperatureCoordinate.Log,
+        "linear" => TemperatureCoordinate.Linear,
+        _ => throw new ArgumentException("Choose a log or linear grid coordinate.")
+    };
+
     /// <summary>
     /// <see cref="Parse"/>, or the <c>lnspace:</c> grid of <c>ln T</c>; the result says which it holds.
     /// </summary>
@@ -72,10 +80,8 @@ public static class TemperatureGridSpec
         return ParseExplicit(trimmed);
     }
 
-    /// <param name="mode"><c>linspace</c>, <c>logspace</c> or <c>lnspace</c>; the last evenly spaces ln T, so its bounds are named ln T.</param>
-    private static double[] ParseSpacing(string body, string mode)
+    internal static (double Minimum, double Maximum, int Count) SpacingParameters(string body, string mode)
     {
-        bool logScale = mode == "logspace";
         string lo = mode == "lnspace" ? "lnTmin" : "Tmin";
         string hi = mode == "lnspace" ? "lnTmax" : "Tmax";
 
@@ -90,7 +96,14 @@ public static class TemperatureGridSpec
 
         if (n < 1) throw new ArgumentException($"N ({n}) must be at least 1.");
         if (tMax < tMin) throw new ArgumentException($"{hi} ({tMax}) must be >= {lo} ({tMin}).");
+        return (tMin, tMax, n);
+    }
 
+    // Also decodes the original SPC checkpoint coordinates from pre-grid-definition manifests.
+    private static double[] ParseSpacing(string body, string mode)
+    {
+        bool logScale = mode == "logspace";
+        var (tMin, tMax, n) = SpacingParameters(body, mode);
         if (n == 1) return new[] { tMin };
 
         var grid = new double[n];

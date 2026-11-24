@@ -85,6 +85,9 @@ public sealed class SavedSweep
     }
 
     internal static IEnumerable<IReadOnlyList<Accumulator>> ReadGroups(SweepSpec sweep, string directory, bool requireComplete)
+        => ReadGroups(sweep, directory, requireComplete, RecordedTemperatures(sweep, directory));
+
+    internal static double[] RecordedTemperatures(SweepSpec sweep, string directory)
     {
         if (!Directory.Exists(directory)) throw new DirectoryNotFoundException($"Checkpoint directory not found: {directory}");
         string grid = sweep.TemperaturesResolved ?? sweep.TemperaturesSpec
@@ -111,6 +114,12 @@ public sealed class SavedSweep
                 if (candidates.Count == 1) temperatures[i] = candidates.Min;
             }
         }
+        return temperatures;
+    }
+
+    internal static IEnumerable<IReadOnlyList<Accumulator>> ReadGroups(SweepSpec sweep, string directory,
+        bool requireComplete, double[] temperatures)
+    {
         foreach (double t in temperatures)
         {
             var frames = new List<Accumulator>();

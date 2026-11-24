@@ -250,7 +250,7 @@ public static partial class SpecialFunctions
     }
 
     /// <summary><c>eˣ − 1</c>, accurate for small <c>x</c> (Kahan's correction).</summary>
-    internal static double Expm1(double x)
+    public static double Expm1(double x)
     {
         double u = Math.Exp(x);
         if (u == 1.0) return x;

@@ -24,6 +24,7 @@
     <ProjectReference Include="../Graphs.Models.Potts/Graphs.Models.Potts.csproj" />
     <ProjectReference Include="../Graphs.Observables/Graphs.Observables.csproj" />
     <ProjectReference Include="../Maths.Information/Maths.Information.csproj" />
+    <ProjectReference Include="../Maths.Distributions/Maths.Distributions.csproj" />
     <ProjectReference Include="../Maths.LinAlg/Maths.LinAlg.csproj" />
     <ProjectReference Include="../Maths.Rng/Maths.Rng.csproj" />
     <ProjectReference Include="../Maths.Samplers/Maths.Samplers.csproj" />
