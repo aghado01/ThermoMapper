@@ -206,3 +206,31 @@ The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOS
 - A sum over the subtype equals the sum over the corresponding filter of `univ` (`Finset.sum_subtype`).
 - The filter can be dropped when the summand vanishes off it (`sum_filter_of_ne`).
 - Each summand used here vanishes when `p + q = 0`: the mixture mass, `(p − q)/2` and `harm`. This is because nonnegative `p, q` with `p + q = 0` are both zero.
+
+### Addendum: the matching lower bound (Lean chip, 2026-11-24)
+
+The coordinator's addition to this join is proved as posed, without `sorry`. The module now has 56 results, all printing `[propext, Classical.choice, Quot.sound]`. The six new ones are `listening_lower`, `drawModel_listening_two_sided`, `coin_sum_one`, `coin_sum_two`, `coin_gap_one` and `coin_gap_two`, supported by the helpers `harm_nonneg` and `harm_mul_mean`. The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOSED`.
+
+**Results.**
+- `listening_lower`: take `P, Q` nonnegative on a finite `Y`, each summing to one, and any `n`. Then `ρ²ⁿ ≤ Σ_ys harm(∏P, ∏Q)`.
+- `drawModel_listening_two_sided`: for every linear response on `drawModel P Q n`, `A·ρ²ⁿ ≤ risk(bayes) − oracleRisk ≤ A·ρⁿ`.
+- **The coin, one draw.**
+  - `coin_sum_one`: the listening sum is `9/25`.
+  - `coin_gap_one`: the gap is exactly `A·(3/5)² = A·9/25`, so the lower bound is attained. The upper bound gives `A·3/5`.
+- **The coin, two draws.**
+  - `coin_sum_two`: the listening sum is `9/41`, the four sequences giving `81/4100` (twice) and `9/100` (twice).
+  - `coin_gap_two`: the gap is `A·9/41`, and `81/625 < 9/41 < 9/25`. When `A > 0`, neither bound is attained.
+- **Equality in the lower bound.**
+  - The characterisation (equality exactly when `pq/(p + q)²` is constant on the sequences of positive mass) is not formalized. The two instance values were enough for this join.
+  - At sequence level the condition fails for the coin with `n = 2`: `HH` gives `81/6724` and `HT` gives `1/4`. This is consistent with the strict inequality proved there. With one draw the ratio is `9/100` on both outcomes, and equality holds.
+- **Trivial cases.**
+  - At `n = 0` both bounds equal `A`, the gap.
+  - At `P = Q`, `ρ = 1` and the listening sum is `Σ_ys ∏P = 1`, so both bounds are attained.
+
+**Methods.**
+- `√(pq)` factors as `√(harm(p, q))·√((p + q)/2)`, because `harm(p, q)·(p + q)/2 = pq`. This holds also at `p = q = 0`, where both sides vanish.
+- Cauchy–Schwarz over sequences, in the form `(Σ r)² ≤ (Σ f)(Σ g)` when `r² ≤ fg` with `f, g ≥ 0`, gives `(Σ_ys √(∏P ∏Q))² ≤ (Σ harm)·Σ(∏P + ∏Q)/2`.
+- The second factor is `(1 + 1)/2 = 1`.
+- The first sum is `ρⁿ`, because the square root of a product over draws is the product of the per-draw square roots, and a sum of products over sequences is the `n`-th power of the one-draw sum.
+- On the model, `oracle_gap` and `drawModel_evidence` turn the gap into `A·Σ harm`. The lower bound, multiplied by `A ≥ 0`, gives the left side, and `drawModel_listening` the right.
+- The coin sums run over `Fin 1 → Bool ≃ Bool` (`Equiv.funUnique`) and `Fin 2 → Bool ≃ Bool × Bool` (`piFinTwoEquiv`), and are then evaluated.

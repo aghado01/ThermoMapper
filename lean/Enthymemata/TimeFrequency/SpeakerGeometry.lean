@@ -30,6 +30,8 @@ with positive weights; the measured response `T` has a finite conditional law wi
   two-source model as a `SourceModel`, whose oracle gap is at most `A·ρⁿ`; `coin_listening` gives
   `ρ = 3/5` for strictly positive laws, and `levelModel_gap` the exact `A·2⁻ⁿ` on the support of
   one-draw laws with zero masses.
+* `listening_lower`, `drawModel_listening_two_sided`: the gap is at least `A·ρ²ⁿ`; the coin attains
+  it with one draw (`coin_gap_one`) and lies strictly between the bounds with two (`coin_gap_two`).
 -/
 
 open Finset hiding expect
@@ -1262,6 +1264,96 @@ theorem levelModel_witness (n : ℕ) :
   rw [levelModel_gap n oneContext _ revealResponse_linear]
   simp [contrast, oneContext]
 
+/-! #### The matching lower bound -/
+
+theorem harm_nonneg {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : 0 ≤ harm p q :=
+  div_nonneg (mul_nonneg (mul_nonneg zero_le_two hp) hq) (add_nonneg hp hq)
+
+/-- The harmonic mean times the arithmetic mean is the product: `harm(p, q)·(p + q)/2 = pq`. -/
+theorem harm_mul_mean {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : harm p q * ((p + q) / 2) = p * q := by
+  unfold harm
+  rcases (add_nonneg hp hq).eq_or_lt with h0 | hpos
+  · have hp0 : p = 0 := by linarith
+    have hq0 : q = 0 := by linarith
+    simp [hp0, hq0]
+  · field_simp
+
+/-- **The matching lower bound.** For one-draw laws `P, Q`, nonnegative and summing to one, the
+listening sum is at least `ρ²ⁿ`, `ρ = Σ_y √(P(y) Q(y))`. -/
+theorem listening_lower (P Q : Y → ℝ) (hP : ∀ y, 0 ≤ P y) (hQ : ∀ y, 0 ≤ Q y)
+    (hP1 : ∑ y, P y = 1) (hQ1 : ∑ y, Q y = 1) (n : ℕ) :
+    (∑ y, Real.sqrt (P y * Q y)) ^ (2 * n) ≤
+      ∑ ys : Fin n → Y, harm (∏ i, P (ys i)) (∏ i, Q (ys i)) := by
+  have hp : ∀ ys : Fin n → Y, 0 ≤ ∏ i, P (ys i) := fun ys => prod_nonneg fun i _ => hP _
+  have hq : ∀ ys : Fin n → Y, 0 ≤ ∏ i, Q (ys i) := fun ys => prod_nonneg fun i _ => hQ _
+  have hpow : (∑ y, Real.sqrt (P y * Q y)) ^ n =
+      ∑ ys : Fin n → Y, Real.sqrt ((∏ i, P (ys i)) * ∏ i, Q (ys i)) := by
+    rw [sum_pow', Fintype.piFinset_univ]
+    refine sum_congr rfl fun ys _ => ?_
+    rw [← prod_mul_distrib, Real.sqrt_prod _ fun i _ => mul_nonneg (hP _) (hQ _)]
+  have hmean : ∑ ys : Fin n → Y, (∏ i, P (ys i) + ∏ i, Q (ys i)) / 2 = 1 := by
+    rw [← sum_div, sum_add_distrib, prod_total hP1, prod_total hQ1]
+    norm_num
+  rw [pow_mul', hpow]
+  calc (∑ ys : Fin n → Y, Real.sqrt ((∏ i, P (ys i)) * ∏ i, Q (ys i))) ^ 2
+      ≤ (∑ ys : Fin n → Y, harm (∏ i, P (ys i)) (∏ i, Q (ys i))) *
+          ∑ ys : Fin n → Y, (∏ i, P (ys i) + ∏ i, Q (ys i)) / 2 :=
+        sum_sq_le_sum_mul_sum_of_sq_le_mul univ (fun ys _ => harm_nonneg (hp ys) (hq ys))
+          (fun ys _ => div_nonneg (add_nonneg (hp ys) (hq ys)) zero_le_two)
+          (fun ys _ => by
+            rw [Real.sq_sqrt (mul_nonneg (hp ys) (hq ys))]
+            exact (harm_mul_mean (hp ys) (hq ys)).ge)
+    _ = _ := by rw [hmean, mul_one]
+
+/-- **The two-sided listening bound on the model.** For any linear response on the `n`-draw model,
+`A·ρ²ⁿ ≤ risk(bayes) − oracleRisk ≤ A·ρⁿ`. -/
+theorem drawModel_listening_two_sided (P Q : Law Y) (n : ℕ) (W : Law V)
+    (R : Response (Fin n → Y) V T) {μ a : V → ℝ} (hR : R.Linear μ a) :
+    contrast W a * (∑ y, Real.sqrt (P.mass y * Q.mass y)) ^ (2 * n) ≤
+        risk (drawModel P Q n) W R (bayes (drawModel P Q n) μ a) -
+          oracleRisk (drawModel P Q n) W R μ a ∧
+      risk (drawModel P Q n) W R (bayes (drawModel P Q n) μ a) -
+          oracleRisk (drawModel P Q n) W R μ a ≤
+        contrast W a * (∑ y, Real.sqrt (P.mass y * Q.mass y)) ^ n := by
+  refine ⟨?_, drawModel_listening P Q n W R hR⟩
+  rw [oracle_gap _ W R hR, drawModel_evidence]
+  exact mul_le_mul_of_nonneg_left (listening_lower P.mass Q.mass (fun y => (P.positive y).le)
+    (fun y => (Q.positive y).le) P.total Q.total n) (contrast_nonneg W a)
+
+/-- The coin's listening sum with one draw: `9/25 = ρ²`. -/
+theorem coin_sum_one :
+    ∑ ys : Fin 1 → Bool, harm (∏ i, coinP.mass (ys i)) (∏ i, coinQ.mass (ys i)) = 9 / 25 := by
+  rw [Fintype.sum_equiv (Equiv.funUnique (Fin 1) Bool) _
+    (fun b => harm (coinP.mass b) (coinQ.mass b)) (fun ys => by simp)]
+  norm_num [Fintype.sum_bool, harm, coinP, coinQ]
+
+/-- The coin's listening sum with two draws: `9/41`. -/
+theorem coin_sum_two :
+    ∑ ys : Fin 2 → Bool, harm (∏ i, coinP.mass (ys i)) (∏ i, coinQ.mass (ys i)) = 9 / 41 := by
+  rw [Fintype.sum_equiv (piFinTwoEquiv fun _ => Bool) _
+    (fun b => harm (coinP.mass b.1 * coinP.mass b.2) (coinQ.mass b.1 * coinQ.mass b.2))
+    (fun ys => by simp [Fin.prod_univ_two])]
+  norm_num [Fintype.sum_prod_type, Fintype.sum_bool, harm, coinP, coinQ]
+
+/-- **The coin with one draw attains the lower bound.** The gap is `A·9/25 = A·ρ²`; the upper bound
+gives `A·3/5`. -/
+theorem coin_gap_one (W : Law V) (R : Response (Fin 1 → Bool) V T) {μ a : V → ℝ}
+    (hR : R.Linear μ a) :
+    risk (drawModel coinP coinQ 1) W R (bayes (drawModel coinP coinQ 1) μ a) -
+        oracleRisk (drawModel coinP coinQ 1) W R μ a = contrast W a * (3 / 5) ^ (2 * 1) := by
+  rw [oracle_gap _ W R hR, drawModel_evidence, coin_sum_one]
+  norm_num
+
+/-- **The coin with two draws.** The gap is `A·9/41`, and `ρ⁴ = 81/625 < 9/41 < 9/25 = ρ²`: when
+`A > 0`, neither bound is attained. -/
+theorem coin_gap_two (W : Law V) (R : Response (Fin 2 → Bool) V T) {μ a : V → ℝ}
+    (hR : R.Linear μ a) :
+    risk (drawModel coinP coinQ 2) W R (bayes (drawModel coinP coinQ 2) μ a) -
+        oracleRisk (drawModel coinP coinQ 2) W R μ a = contrast W a * (9 / 41) ∧
+      (3 / 5 : ℝ) ^ (2 * 2) < 9 / 41 ∧ (9 / 41 : ℝ) < (3 / 5) ^ 2 := by
+  refine ⟨?_, by norm_num, by norm_num⟩
+  rw [oracle_gap _ W R hR, drawModel_evidence, coin_sum_two]
+
 end Draws
 
 #print axioms risk_eq
@@ -1314,6 +1406,12 @@ end Draws
 #print axioms supportModel_evidence
 #print axioms levelModel_gap
 #print axioms levelModel_witness
+#print axioms listening_lower
+#print axioms drawModel_listening_two_sided
+#print axioms coin_sum_one
+#print axioms coin_sum_two
+#print axioms coin_gap_one
+#print axioms coin_gap_two
 
 end
 
