@@ -1,6 +1,6 @@
 # SPC Analysis
 
-> What superparamagnetic clustering does after sampling. It turns per-temperature sampler frames into a **temperature profile** of thermodynamic signals, picks a **chosen temperature**, cuts a flat **partition** there, and can build and resolve a multi-temperature **hierarchy**. It also writes a CSV and run-layout **export** bundle. `SpcClusteringSession` is the end-to-end entry point. · **Project:** `Clustering.Graphical.SPC` (partitions, profiling, export, session) · **Maturity:** core; `SpcOutputPathHelper` has been superseded by `SpcRunPaths`
+`SpcClusteringSession.Run` selects a temperature, cuts a flat partition there and optionally constructs a hierarchy. A survey revision supports a second workflow. `SweepArchive` pools measurements and extracts partitions at each measured temperature. A named scalar series can then be fitted, inspected and refined. [Temperature surveys and BARS fits](./SpcSurvey.md)
 
 ## Overview
 
@@ -9,7 +9,7 @@ This layer sits on top of the [SPC engine](./SpcEngine.md), which provides the s
 - [ClusterResolution](./ClusterResolution.md): dendrograms, landscape walks, periphery completion;
 - [ClusterEvaluation](./ClusterEvaluation.md): scoring;
 - the Potts observables' reduction functions;
-- [Archivory](./Archivory.md): export.
+- [Archivory](../Archivory/Archivory.md) for export.
 
 ```mermaid
 flowchart LR
@@ -83,6 +83,7 @@ flowchart LR
 | Dense resolvers | Swendsen–Wang adapters over frames: `SweepDenseTStack.Build`, `SweepHierarchyEom.Resolve`, `SweepLineagePersistence.Resolve`, `SweepThermalEom.Resolve`. Cores in `Clustering.Dendrograms`: `DenseTStack.Build`; `HierarchyEom.Resolve` → `HierarchyEomResult`; `LineagePersistence.Resolve` → `LineagePersistenceResult` (`ClusterLineage`); `ThermalEom.Resolve` → `ThermalEomResult`; `PartitionHierarchyDendrogram.ToDendrogram` (cost axis `"temperature"`) |
 | Profiling | `SweepProfile.From(runs, kind)`, `SweepCurves.ByTemperature`, `SweepCurves.ByTemperatureWithSpread` → `SweepCurve`, `SweepEdgeCurves.CoMembershipDelta`, `SweepLandscapes.FromFrames`, `LabelEntropyCurve.From`; `SpcProfileAnalysis` (`SpPlateau`, `ComputeHalfMaximumBand`, `PickPeakTemperature`, `ComputeStability`); `ChiPeakSignalAnalyzer`; `SusceptibilityKind` |
 | Export | `SpcCsvWriter.Write*`, `WriteAllToDirectory`; `SpcTabularProjections.Create*Projection`; shared `CurrencyCsvWriter.WritePartition` / `WriteEdgeCurrencies` (`Clustering.Export`); `SpcRunLayout`, `SpcRunPaths`; `SpcOutputPathHelper` (legacy) |
+| Survey revision | `SweepArchive.Open(directory, revision)`, `AnalyzeWithSavedCuts(request)`, `AnalyzeReplica(replica, request)` and `ReadSurveyFrames(replica?)`. `MeasuredGrid()` returns physical temperatures and replica IDs. |
 
 The frame adapters and their cores are static resolvers. The session does not call them; it accepts only an `IHierarchicalPartitionStrategy`, which in this project means Blatt.
 
@@ -250,7 +251,7 @@ Run the Figure 7 comparison from the repository root with `userrepl spc --config
 
 Supply the same `partitions` and `analysis` blocks for another dataset, either inline in its preset or in a file passed with `--analysis`. Live acquisition takes the union of the requested cuts' edge statistics and the explicit retention. A named `--analyzer-series` must appear in `analysis.series`. The existing `--susceptibility` choices independently select a built-in detector response.
 
-Each analysis run writes `sweep-archive/`. Revision 1 contains the survey and its cuts. A separately sampled equilibrium task creates revision 2. Explicit shared checkpoint directories continue to support native SPCX resume. Each analysis invocation publishes its own directory under `analysis/`, containing:
+An archived acquisition writes revision 1 of `sweep-archive/` with the survey and its cuts. A full clustering run can publish a separately sampled equilibrium task in revision 2. Survey-only acquisition ends at revision 1. Manual refinement appends survey tasks to a new revision. Equilibrium tasks are excluded from pooled survey analysis. Each `extract` invocation reads a published revision and writes a fresh directory under `analysis/` with the requested outputs.
 
 - `sweep.csv` with a row per measured temperature, the pooled draw count, named observable columns and any requested size ranks. An absent rank has an empty cell.
 - `memberships.csv` for requested cuts, with the temperature, cut name, input row index and local cluster label.
@@ -415,7 +416,7 @@ Columns derived from dictionaries (channels, enrichments, scores) follow the fix
 | `SweepThermalEom.Resolve` theta / sink / minClusterSize / completion | 0.5 / `MeanClusterSize` / 1 / `None` | — |
 | `SweepProfile.From` kind | `FkCluster` | Primary χ |
 | SP-plateau departure fraction | 0.8 | Fixed |
-| REPL `--temperatures` | Required; the presets take `auto` | `auto`: 48 levels on `AutoBracket`. `span`: `SpanBracket`, first break to last melt, levels following the span up to 240, bottom following `--min-cluster-size`. Or an explicit grid |
+| REPL `--temperatures` | Required, including via preset | `auto[:count]` or `span[:count]` uses a graph-derived window. `linspace:L,H,K`, `logspace:L,H,K` or an explicit list supplies physical temperatures. [Grid options](./SpcSurvey.md#temperatures-and-coordinates) |
 
 ## Status and caveats
 
@@ -442,4 +443,4 @@ Columns derived from dictionaries (channels, enrichments, scores) follow the fix
 | Profiling | `profiling/*.cs`, `profiling/signals/*.cs` |
 | Export | `export/SpcCsvWriter.cs`, `export/SpcTabularProjections.cs`, `export/SpcRunLayout.cs`, `export/SpcRunPaths.cs`, `export/SpcOutputPathHelper.cs` |
 
-**See also:** [SpcEngine](./SpcEngine.md) · [ClusterResolution](./ClusterResolution.md) · [ClusterEvaluation](./ClusterEvaluation.md) · [Archivory](./Archivory.md) · [Architecture](./Architecture.md#workflows)
+**See also** · [Survey workflow](./SpcSurvey.md) · [SPC engine](./SpcEngine.md) · [Cluster resolution](./ClusterResolution.md) · [Cluster evaluation](./ClusterEvaluation.md) · [Archivory](../Archivory/Archivory.md) · [Architecture](../Architecture.md#workflows)

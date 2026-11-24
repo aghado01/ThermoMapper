@@ -61,7 +61,7 @@ Under Swendsen–Wang, each currency is a count divided by the number of draws D
 - $E[S_e/D]=\langle\delta_{\sigma_i\sigma_j}\rangle$ for alignments;
 - $E[B_e/D]=p_e\langle\delta\rangle$ for bond activity.
 
-The BWD eq-4 discriminant $\bar\delta_{ij}=((q-1)\langle n_{ij}\rangle+1)/q$ converts co-membership into an implied spin agreement in $[1/q,1]$ (see [SPC Analysis](./SpcAnalysis.md)).
+The BWD eq-4 discriminant $\bar\delta_{ij}=((q-1)\langle n_{ij}\rangle+1)/q$ converts FK co-membership into an implied spin agreement in $[1/q,1]$. [SPC analysis](./Clustering/SpcAnalysis.md)
 
 **The currency seam.** Consumers never depend on which producer minted a currency. `IGraphSignal<in TCurrency>` turns a currency into a per-node field, `double[] Compute(TCurrency currency, CsrGraph graph)`. It is contravariant, and its implementations are distinct measurements, not interchangeable strategies.
 
@@ -148,9 +148,9 @@ Zigzag inputs have their own carrier. `ZigzagFiltration` is a sequence of `Zigza
 ## Temperature and bandwidth
 
 - **Temperature T.** This is the Potts temperature, which sets the bond probability $1-e^{-J/T}$.
-  - Sweeps run on a caller-supplied grid. `AutoGridFixedSweep` builds a geometric (log-spaced, 12-point by default) grid over the automatic bracket $(0.05\hat T,\,5\hat T)$ around the estimate $\hat T=\tilde J\,\bar k_w/\ln q$.
+  - Sweeps use physical temperatures. The graph and declared coupling units determine the automatic bracket. Grid size controls resolution within it. A BARS fit maps the physical endpoints to 0 and 1 in linear or log temperature. [Survey coordinates](./Clustering/SpcSurvey.md#temperatures-and-coordinates)
   - The **chosen temperature** $T_{\text{clus}}$ is the midpoint of the superparamagnetic plateau (the χ peak when no high-T cliff is found). An equilibrium pass at $T_{\text{clus}}$ mints the currencies; it is skipped only when a rich sweep (Affinities accumulated) already has a replica-0 run at exactly that temperature.
-  - Seeds fold T at a resolution of $10^{-3}$ (see [SPC Engine](./SpcEngine.md#execution-seeds-and-checkpoints)).
+  - A seeded survey derives each task's stream from the base seed, the exact double bits of $T$, replica ID and round. [SPC execution](./Clustering/SpcEngine.md#execution-seeds-and-checkpoints)
 - **Bandwidth δ.** This is the kernel length scale, and **δ = 0 on a kernel descriptor means "estimate automatically"**.
   - The estimate is made during graph construction, from the k-th-neighbor sample. The default estimator is $c\cdot\mathrm{MAD}$, with a consistency factor c that depends on the kernel and the space geometry.
   - Intrinsic kernels on curved spaces calibrate δ by heat-kernel moment matching instead (see [Graph Construction](./GraphConstruction.md#bandwidth-estimation)).
@@ -162,7 +162,7 @@ Zigzag inputs have their own carrier. `ZigzagFiltration` is a sequence of `Zigza
   - An `int` seed expands through SplitMix64.
   - A `null` seed draws OS entropy and is **not reproducible**.
 - **Derived seeds.** `SeedTree.Derive(master, n)` gives each child task a seed fixed by its *index*. The results therefore do not depend on worker count or scheduling. SPC derives each task seed from (base seed, T, replica, round) with its own SplitMix64 fold (`SpcSeedHelper.Derive`), so its seeds are likewise independent of scheduling.
-- **Checkpoints.** Generator state can be saved and restored. SPC checkpoints store the four state words, so a resumed run continues the same stream.
+- **Checkpoints.** SPC checkpoints store the four generator state words. A resumed survey acquisition reuses completed tasks and runs the pending tasks with their reserved seeds and budgets. [Survey refinement](./Clustering/SpcSurvey.md#refine-and-refit)
 - **Separate streams.** Where two random processes must not disturb each other, they get separate streams. Examples are kernel and readout seeds, or the eye dataset's structure and its noise field.
 - **Exceptions.** A few components use `System.Random` instead:
   - `Synthetic` generators, seeded, so each is reproducible;

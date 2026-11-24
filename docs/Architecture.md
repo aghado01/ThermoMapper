@@ -2,7 +2,7 @@
 
 ThermoMapper is a .NET 10 C# library for topological and thermodynamic data analysis. This page covers four things:
 
-- how the 30 in-scope projects are layered;
+- how the library projects are layered;
 - what each area is responsible for;
 - how data flows through the six main workflows;
 - which contracts hold the modules together.
@@ -45,10 +45,10 @@ A project's layer is the length of its longest `ProjectReference` chain to an in
 | 1 | `Maths.LinAlg`, `Maths.Distributions`, `Archivory.Jso` |
 | 2 | `Maths.Distance`, `Maths.Samplers` |
 | 3 | `Graphs.Primitives`, `Maths.Geometry`, `Maths.Regression` |
-| 4 | `Graphs.Distance`, `Graphs.Observables`, `Graphs.Spectral`, `Clustering.Dendrograms`, `Clustering.Evaluation`, `Clustering.Export`, `Synthetic` |
+| 4 | `Graphs.Distance`, `Graphs.Observables`, `Graphs.Spectral`, `Clustering.Dendrograms`, `Clustering.Evaluation`, `Clustering.Export`, `Maths.Regression.Export`, `Synthetic` |
 | 5 | `Graphs.Proximity`, `Clustering.Graphical.HdbScan`, `Clustering.Statistical.GMM`, `TDA.Ph` |
 | 6 | `Clustering.Graphical.SPC`, `Clustering.Graphical.CumulativeField`, `TDA.DimReduction` |
-| 7 | `TDA.Mapper` |
+| 7 | `TDA.Mapper`, `Clustering.Graphical.SPC.Bars` |
 
 ```mermaid
 flowchart BT
@@ -68,6 +68,7 @@ flowchart BT
     DIST --> GP[Graphs.Primitives]
     DIST & DSTR --> GEO[Maths.Geometry]
     SMP & DSTR --> REG[Maths.Regression]
+    REG & JSO --> REX[Maths.Regression.Export]
     GP --> GD[Graphs.Distance] & GO[Graphs.Observables] & GS[Graphs.Spectral] & DEN[Clustering.Dendrograms] & EVA[Clustering.Evaluation]
     GEO --> SYN[Synthetic]
     GP & CPR & ARC --> EXP[Clustering.Export]
@@ -78,6 +79,7 @@ flowchart BT
     DEN & GEO --> GMM[Clustering.Statistical.GMM]
     GS & TOP --> PH[TDA.Ph]
     PRX & POT & DEN & EVA & EXP & ARC --> SPC[Clustering.Graphical.SPC]
+    SPC & REG & REX & JSO --> SBR[Clustering.Graphical.SPC.Bars]
     PRX & POT & DEN & GO & ARC --> CF[Clustering.Graphical.CumulativeField]
     PH & PRX & GEO --> DR[TDA.DimReduction]
     SPC & HDB & GMM & KM & PH --> MAP[TDA.Mapper]
@@ -87,10 +89,10 @@ flowchart BT
 The diagram shows the main edges only; the `ProjectReference` items in each `.csproj` are authoritative. Notable properties of the graph:
 
 - **The widest direct fan-out** is `Clustering.Graphical.SPC`. It references 15 in-scope projects, including `Archivory` for checkpoints and exports. On the fan-in side, `Maths.LinAlg` and `Graphs.Primitives` are the most referenced.
-- **`TDA.Mapper`** is the only layer-7 project. It adapts four clustering engines (k-means, GMM, HDBSCAN, SPC) behind its clusterer interfaces.
+- **`TDA.Mapper`** adapts four clustering engines (k-means, GMM, HDBSCAN, SPC) behind its clusterer interfaces.
 - **`TDA.Ph` does not depend on `TDA.Mapper`.** Nerve-sweep types store only graphs and member arrays.
 - **`Graphs.Proximity` does not depend on `TDA.Ph`.** Topological criteria are injected through a delegate instead (see [Workflows](#4-persistence-on-graphs-and-the-h1-protect-set)).
-- **`Maths.Regression` and `Clustering.Graphical.SPC` do not reference each other.** Transition readouts are composed by the caller.
+- **`Clustering.Graphical.SPC.Bars`** composes survey revisions with spline regression. SPC owns acquisition and partitions. Regression owns posterior inference, spline readouts and draw replay.
 
 ## Responsibilities by area
 
@@ -101,19 +103,20 @@ The diagram shows the main edges only; the `ProjectReference` items in each `.cs
 | | `Maths.Distance` | Point metrics (Euclidean, Mahalanobis, geodesic, probability metrics) | [DistanceMetrics](./DistanceMetrics.md) |
 | | `Maths.Geometry` | Riemannian manifolds, IRLS location and scatter, heat-kernel calibration, subspace annealing | [RiemannianGeometry](./RiemannianGeometry.md) |
 | | `Maths.Samplers` | Reversible-jump MCMC, tempering, ensemble shell, diagnostics, noise fields | [Samplers](./Samplers.md) |
-| | `Maths.Regression` | BARS, BAPS, Bayesian GP, changepoints | [BayesianRegression](./BayesianRegression.md) |
+| | `Maths.Regression`, `Maths.Regression.Export` | Regression engines, spline readouts and posterior archives | [Regression](./Maths/Regression/Regression.md), [BARS](./Maths/Regression/BARS.md) |
 | | `Maths.Topology` | Simplex indexing, $\mathbb Z/2$ linear algebra | [PersistentHomology](./PersistentHomology.md) |
 | **graphs** | `Graphs.Primitives`, `.Coupling`, `.Observables` | CSR graph, currencies, MST, traversal, coupling kernels, graph signals | [GraphSubstrate](./GraphSubstrate.md) |
 | | `Graphs.Distance` | Metric registry and properties | [DistanceMetrics](./DistanceMetrics.md) |
 | | `Graphs.Spectral` | Laplacians, bottom-k spectra, effective resistance | [SpectralGraphs](./SpectralGraphs.md) |
 | | `Graphs.Proximity` | The five-stage graph compiler, bandwidth estimation, diagnostics | [GraphConstruction](./GraphConstruction.md) |
-| | `Graphs.Models.Potts` | Potts configuration, FK bond kernel, critical-temperature estimate, thermodynamic observables | [SpcEngine](./SpcEngine.md) |
+| | `Graphs.Models.Potts` | Potts configuration, FK bond kernel, critical-temperature estimate, thermodynamic observables | [SPC engine](./Clustering/SpcEngine.md) |
 | **clustering** | `Clustering.Primitives`, `.Dendrograms` | Resolution carriers, merge trees, condensation, landscape walks | [ClusterResolution](./ClusterResolution.md) |
 | | `Clustering.Graphical.HdbScan` | HDBSCAN | [Hdbscan](./Hdbscan.md) |
 | | `Clustering.Statistical.GMM`, `.Geometric.KMeans` | Gaussian mixtures, modal merging, k-means++ | [GaussianMixtures](./GaussianMixtures.md) |
 | | `Clustering.Evaluation` | External, internal and graph validity indices | [ClusterEvaluation](./ClusterEvaluation.md) |
-| | `Clustering.Export` | Shared currency tables (partition, edge currencies) for every method's run bundle | [SpcAnalysis](./SpcAnalysis.md#export-bundle), [CumulativeField](./CumulativeField.md) |
-| | `Clustering.Graphical.SPC` | Swendsen–Wang engine, sweeps, profiles, cuts, hierarchies, export | [SpcEngine](./SpcEngine.md), [SpcAnalysis](./SpcAnalysis.md) |
+| | `Clustering.Export` | Shared currency tables (partition, edge currencies) for every method's run bundle | [SPC analysis](./Clustering/SpcAnalysis.md#export-bundle), [Cumulative field](./Clustering/CumulativeField.md) |
+| | `Clustering.Graphical.SPC` | Swendsen–Wang acquisition, survey revisions, profiles, cuts and hierarchies | [SPC engine](./Clustering/SpcEngine.md), [SPC analysis](./Clustering/SpcAnalysis.md) |
+| | `Clustering.Graphical.SPC.Bars` | Physical-temperature axis, named response and fit provenance | [SPC surveys](./Clustering/SpcSurvey.md) |
 | | `Clustering.Graphical.CumulativeField` | Deterministic cumulative-field solver, sweeps, landscapes | [CumulativeField](./CumulativeField.md) |
 | **tda** | `TDA.Ph` | Standard, cohomology and involuted persistence; zigzag engines; nerve sweeps | [PersistentHomology](./PersistentHomology.md), [ZigzagPersistence](./ZigzagPersistence.md) |
 | | `TDA.Mapper` | Mapper and its diagnostics | [Mapper](./Mapper.md) |
@@ -140,11 +143,13 @@ flowchart LR
   A & H --> E[SpcTabularProjections + CurrencyProjections → CSV / SpcRunPaths]
 ```
 
-1. [Graph construction](./GraphConstruction.md) turns the data into a coupling graph. It selects kNN neighbors, filters, repairs, optionally refines, then applies the kernel. The bandwidth is estimated from the k-th-neighbor sample when the descriptor's δ is 0; the default config of `SpcClusteringSession.Run(features)` instead uses `Gaussian(0.5)`, a fixed δ.
-2. A fixed-grid sweep runs Swendsen–Wang on every (temperature, replica) task. Each task has its own derived seed, so the results do not depend on worker count ([SPC Engine](./SpcEngine.md)).
-3. The sweep profile locates the superparamagnetic plateau, and its midpoint becomes the chosen temperature. An equilibrium pass there mints the currencies.
-4. A flat cut at the chosen temperature gives the `Assignment`. Optional hierarchical strategies and the dense T-stack resolvers give multi-scale results ([SPC Analysis](./SpcAnalysis.md)).
-5. Results are scored ([Cluster Evaluation](./ClusterEvaluation.md)) and exported through [Archivory](./Archivory.md).
+1. Build a coupling graph from the feature rows. [Graph construction](./Graphs/GraphConstruction.md)
+2. Run Swendsen–Wang on the fixed grid of physical temperature and replica pairs. With a base seed, each pair has a reproducible stream. [SPC engine](./Clustering/SpcEngine.md)
+3. In a full clustering session, the profile selects a temperature. A rich survey frame there can provide the edge statistics, otherwise an equilibrium pass collects them.
+4. A flat cut gives the `Assignment`. Hierarchical strategies and dense T-stack resolvers read structure across temperatures. [SPC analysis](./Clustering/SpcAnalysis.md)
+5. Score and export the partitions. [Cluster evaluation](./Clustering/ClusterEvaluation.md) · [Archivory](./Archivory/Archivory.md)
+
+`spc --survey-only` publishes the grid at step 2. Archive analysis can pool draws, cut partitions at every measured temperature, fit curves and inform the next acquisition. [Manual survey workflow](./Clustering/SpcSurvey.md)
 
 ### 2. HDBSCAN
 
@@ -186,18 +191,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  SP[SweepProfile: χ, C_v or Var m over the T grid] -->|caller rescales T to 0..1| BR["Bars.Run(config, x, y, grid)"]
-  BR --> BE[BarsEnsemble: RJ-MCMC over knots, C chains] --> RO[Fit · PeakPosterior · λ T · π T · PeakModes]
+  AR[SweepArchive revision] --> TH[ThermalProfileFit: pooled series and unit coordinate]
+  TH --> BR[BarsFitSpec.Fit] --> RO[Curve and posterior peak readouts]
+  RO --> PUB[ThermalFitArchive: physical temperatures and revision reference]
 ```
 
-A thermal curve, such as a susceptibility or specific heat from the SPC profile, is smoothed by Bayesian adaptive regression splines. The readouts locate transitions with uncertainty:
-
-- the posterior of the exact peak location;
-- the peak intensity λ(T);
-- the span coverage π(T);
-- mass-ranked peak modes.
-
-`Maths.Regression` does not reference SPC, so the caller supplies the curve and maps the unit-interval domain back to temperatures ([Bayesian Regression](./BayesianRegression.md), [Samplers](./Samplers.md)).
+The adapter supplies one observation per measured temperature to BARS and maps posterior locations back to physical units. Regression computes the peak-location distribution, peak intensity and span coverage. Only an acquisition adds SW measurements and partitions. [Survey and refinement CLI](./Clustering/SpcSurvey.md) · [BARS readouts](./Maths/Regression/BARS.md)
 
 ### 6. SPRED
 

@@ -13,7 +13,7 @@ ThermoMapper is a **WIP** .NET 10 C# library for **topological and thermodynamic
 
 Everything is implemented in managed code. The only external package is `System.Numerics.Tensors`.
 
-This documentation describes the design and concepts of the 30 library projects whose sources live under `src/{maths, graphs, clustering, tda, synthetic, archivory}`.
+This documentation describes library projects under `src/{maths, graphs, clustering, tda, synthetic, archivory}`.
 
 ---
 
@@ -56,7 +56,7 @@ The projects form eight dependency layers, from `Maths.Rng` (layer 0) up to `TDA
 2. **HDBSCAN:** core distances → mutual-reachability MST → condensed tree → labels with noise.
 3. **Mapper:** lens → cover → per-bin clustering → nerve → diagnostics and sweeps.
 4. **Persistence on graphs:** distance graph → flag filtration → barcode. H1 loop edges can be fed back into graph construction as a protect set.
-5. **BARS transition readout:** a thermal curve → Bayesian splines → peak location and span posteriors.
+5. **SPC surveys with BARS.** Acquire a fixed physical temperature grid, fit a measured response, inspect peak readouts and partitions, then add temperatures or replicas. [Survey guide and CLI](./docs/Clustering/SpcSurvey.md)
 6. **SPRED:** persistence-matching projection by subspace annealing, optionally distributed over data blocks.
 
 See [Architecture](./docs/Architecture.md) for the layer table, the data flows and the cross-module contracts.
@@ -97,6 +97,7 @@ See [Architecture](./docs/Architecture.md) for the layer table, the data flows a
 |            | `Clustering.Statistical.GMM`   | Gaussian mixtures and modal merging                                                              | [GaussianMixtures](./docs/Clustering/GaussianMixtures.md)                                                       | core                                                                                                |
 |            | `Clustering.Graphical.HdbScan` | HDBSCAN (exact and sparse)                                                                       | [Hdbscan](./docs/Clustering/Hdbscan.md)                                                                         | core                                                                                                |
 |            | `Clustering.Graphical.SPC`     | Swendsen–Wang engine; sweeps, profiles, cuts, hierarchies, export                                | [SpcEngine](./docs/Clustering/SpcEngine.md), [SpcAnalysis](./docs/Clustering/SpcAnalysis.md)                               | core; `SpcOutputPathHelper` is superseded by `SpcRunPaths`                                         |
+|            | `Clustering.Graphical.SPC.Bars` | Fit a named survey response, publish posterior readouts and replay spline draws at physical temperatures | [SPC surveys](./docs/Clustering/SpcSurvey.md) | core |
 |            | `Clustering.Graphical.CumulativeField` | Deterministic cumulative-field solver; sweeps, landscapes                                 | [CumulativeField](./docs/Clustering/CumulativeField.md)                                                       | core; `MonteCarloAffinityDemo` is a demonstration                                                  |
 | tda        | `TDA.Ph`                       | Persistent, cohomology, involuted and zigzag homology; nerve sweeps                              | [PersistentHomology](./docs/TDA/PersistentHomology.md), [ZigzagPersistence](./docs/TDA/ZigzagPersistence.md) | core; some partial and oracle pieces                                                                |
 |            | `TDA.Mapper`                   | Mapper, lenses, covers, clusterer adapters, diagnostics                                          | [Mapper](./docs/TDA/Mapper.md)                                                                           | core                                                                                                |
@@ -143,6 +144,6 @@ ThermoMapper is a research codebase of uneven maturity. Most modules are complet
 | Start here            | [Architecture](./docs/Architecture.md) · [Concepts](./docs/Concepts.md) · [DesignPrinciples](./docs/Design.md) · [Glossary](./docs/Glossary.md)                                                                                                                                           |
 | Numerical foundations | [LinearAlgebra](./docs/Maths/LinearAlgebra.md) · [SpectralGraphs](./docs/Graphs/SpectralGraphs.md) · [ProbabilityAndInformation](./docs/Maths/ProbabilityAndInformation.md) · [Samplers](./docs/Maths/Samplers.md) · [BayesianRegression](./docs/Maths/BayesianRegression.md) · [PosteriorContraction](./docs/Maths/PosteriorContraction.md) · [RiemannianGeometry](./docs/Maths/RiemannianGeometry.md) |
 | Graphs                | [DistanceMetrics](./docs/Graphs/DistanceMetrics.md) · [GraphSubstrate](./docs/Graphs/GraphSubstrate.md) · [GraphConstruction](./docs/Graphs/GraphConstruction.md)                                                                                                                                                        |
-| Clustering            | [ClusterResolution](./docs/Clustering/ClusterResolution.md) · [Hdbscan](./docs/Clustering/Hdbscan.md) · [GaussianMixtures](./docs/Clustering/GaussianMixtures.md) · [ClusterEvaluation](./docs/Clustering/ClusterEvaluation.md) · [SpcEngine](./docs/Clustering/SpcEngine.md) · [SpcAnalysis](./docs/Clustering/SpcAnalysis.md)                                       |
+| Clustering            | [ClusterResolution](./docs/Clustering/ClusterResolution.md) · [Hdbscan](./docs/Clustering/Hdbscan.md) · [GaussianMixtures](./docs/Clustering/GaussianMixtures.md) · [ClusterEvaluation](./docs/Clustering/ClusterEvaluation.md) · [SPC engine](./docs/Clustering/SpcEngine.md) · [SPC analysis](./docs/Clustering/SpcAnalysis.md) · [SPC surveys](./docs/Clustering/SpcSurvey.md) |
 | Topology              | [PersistentHomology](./docs/TDA/PersistentHomology.md) · [ZigzagPersistence](./docs/TDA/ZigzagPersistence.md) · [Mapper](./docs/TDA/Mapper.md) · [Spred](./docs/TDA/Spred.md)                                                                                                                                       |
 | Data and I/O          | [SyntheticDatasets](./docs/Synthetic/SyntheticDatasets.md) · [Archivory](./docs/Archivory/Archivory.md)                                                                                                                                                                                                                 |

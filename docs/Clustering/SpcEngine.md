@@ -4,7 +4,7 @@
 
 ## Overview
 
-The engine sits between [graph construction](./GraphConstruction.md), which supplies a coupling graph, and [SPC analysis](./SpcAnalysis.md), which turns sweep results into profiles, partitions and hierarchies. Outside SPC it is used by [Mapper](./Mapper.md) (`MapperSpcClusterer`) and by the REPL.
+The engine samples a [coupling graph](../Graphs/GraphConstruction.md). The clustering session uses its frames for [profiles, partitions and hierarchies](./SpcAnalysis.md). The [manual survey workflow](./SpcSurvey.md) acquires the grid and publishes measurements for fitting and refinement. [Mapper](../TDA/Mapper.md) also uses the engine through `MapperSpcClusterer`.
 
 ```mermaid
 flowchart LR
@@ -27,8 +27,8 @@ flowchart LR
 
 **The physical picture.** Each node carries a color $\sigma_i\in[0,q)$, and each edge a coupling $J_{ij}\ge0$. As the temperature rises the system passes through three phases:
 
-- **Cold:** the whole graph aligns, giving one cluster.
-- **Hot:** the system is disordered, giving singletons.
+- **Cold limit.** Spins align within each connected component of positive couplings.
+- **Hot limit.** FK bonds vanish and spin labels become independent.
 - **Superparamagnetic (SP) band:** densely coupled regions align internally but not with each other. The pairwise correlations then identify the clusters.
 
 **Fortuin–Kasteleyn (FK) bond probability.** $p_e=1-e^{-J_e/T}$ links the couplings to random-cluster bonds.
@@ -41,7 +41,7 @@ flowchart LR
 
 **Accumulator.** The run's state: the per-draw record (E, m, Σ|c|² and c_max, one entry per measured draw) and the running sums folded in at every draw (scalar moments, the histogram, optional per-edge counts, optional per-node sums, an optional exact histogram), an optional burn-in trace, plus the resume state (spins and RNG words). The scalar sums are views of the record: each is its series, or the series squared, summed in draw order.
 
-**Currencies (per-edge "1-forms").** Model-agnostic per-edge fields indexed by CSR slot, meaningful only at the j > i slot (see [Concepts](./Concepts.md#per-edge-currencies)):
+**Currencies (per-edge "1-forms").** Model-agnostic per-edge fields indexed by CSR slot, meaningful only at the j > i slot (see [Concepts](../Concepts.md#per-edge-currencies)):
 
 - **Affinities:** bond survival. Universal; the deterministic [cumulative-field solver](./CumulativeField.md) produces it too.
 - **Alignments:** spin agreement. Swendsen–Wang only.
@@ -79,7 +79,7 @@ flowchart LR
 | Reductions | `SwCurrencies.ToAffinities` / `ToAlignments` / `ToCoMembership`; `SwLandscapes.MeanClusterSize` / `GiantParticipation` |
 | Checkpoints | `AccumulatorSerializer.Instance` (SPCX v12, `.spcx`) |
 | Execution | `ISpcExecutor` / `SpcExecutor` (`BuildTaskList`, `Run`, `RunBatch`, `ExecuteAll`, `ExecuteBatch`, `ExecuteTask`); `SpcTaskSpec`, `SpcBatchResult`, `SpcExecutionOptions`, `SpcRunResult`; sinks `InMemoryFrameSink`, `NullFrameSink`, `SpcxDiskFrameSink`; `WorkerBudgetPolicy`, `WorkerBudgetResolver`; `SpcGraphBuilder.BuildResult` |
-| Scheduling | `ISweepStrategy`; `FixedGridSweepStrategy(FixedGridSweepConfig).Run(graph, analyzer?)` → `SweepResult`; `AutoGridFixedSweep.BuildConfig`; `SpcScheduleHelpers` (`LogSpaceGrid`, `Estimate`, `EstimateBracket`); `SpcSeedHelper.Derive`; `SweepKernel` |
+| Scheduling | `FixedGridSweepStrategy.AcquireSurvey(graph)` → per-task frames. `ISweepStrategy.Run(graph, analyzer?)` → `SweepResult`. `SurveyGridPlanner` handles subdivision. `SpcScheduleHelpers.AutoBracket` and `SpanBracket` estimate windows. |
 
 ## Algorithms
 
@@ -87,7 +87,7 @@ flowchart LR
 
 $$H(\sigma)=-\sum_{\{i,j\}\in E}J_{ij}\,\delta_{\sigma_i\sigma_j},\qquad p_e=1-e^{-J_e/T}.$$
 
-Swendsen–Wang passes the raw coupling to the bond kernel; the [cumulative-field solver](./CumulativeField.md) passes a cumulative energy instead. The critical-temperature anchor is $T_{ps}(q)=\tfrac{e^{-1/2}}{4}\ln(1+\sqrt q)$. It holds for the $1/\hat K$-normalized Gaussian kernel and requires $q\ge2$.
+Swendsen–Wang passes the raw coupling to the bond kernel. The [cumulative-field solver](./CumulativeField.md) passes a cumulative energy. For couplings in BWD units and $q\ge2$, the upper-transition scale used to estimate the survey window is $T_{ps}(q)=e^{-1/2}/[4\ln(1+\sqrt q)]$.
 
 ### One Swendsen–Wang draw
 
@@ -158,11 +158,12 @@ With D retained draws:
 
 **Temperature bracket.**
 
-- `SpcScheduleHelpers.Estimate` gives $\hat T=\tilde J\cdot\bar k_w/\ln q$, where $\tilde J$ is the median coupling and $\bar k_w$ the mean weighted degree.
-- `EstimateBracket` returns $(0.05\hat T,\,5\hat T)$.
-- `BwdPottsCriticalEstimate.Bracket` is the q-only bracket for the $1/\hat K$-normalized kernel, which the REPL's `auto` schedule reads under `MeanEdgeDistance`: $[0.05,\,4]\cdot T_{ps}(q)$, with $T_{ps}(q)=e^{-1/2}/(4\ln(1+\sqrt q))$ (Blatt, Wiseman and Domany 1997, eq. 4.2): 0.089 at $q=20$, so $[0.0045,\,0.357]$. A weak cut can still split colder than the cold end.
-- `LogSpaceGrid` spaces points geometrically, endpoints included.
-- `AutoGridFixedSweep.BuildConfig` combines these into 12 geometric points spanning a factor of 100.
+- **`auto` in BWD units.** When the construction manifest declares `HasBwdUnits`, `AutoBracket` uses $[0.05,4]\,T_{ps}(q)$. The compiler sets this flag for a Gaussian kernel with mean-edge-distance bandwidth, inverse-mean-degree gauge, Euclidean geometry, `GeodesicLinear` fidelity and LMP disabled. At $q=20$ the window is approximately $[0.0045,0.357]$. A weak cut can split below the cold endpoint.
+- **`auto` in other units.** With median coupling $\tilde J$, mean node strength $\bar s$ and declared gauge factor $g$ (default 1), the bracket is $[0.05,5]\,\tilde J\bar s/(g\ln q)$.
+- **`span`.** The hot estimate is $s_{90}/\ln(1+\sqrt q)$, where $s_{90}$ is the 90th percentile of node strength. The cold estimate is $J_{\rm first}/[4\ln(1+q)]$. Descending through couplings above the effective floor, $J_{\rm first}$ is the weakest level joining two components each at least `--min-cluster-size`. With no qualifying merge the cold estimate is the hot estimate divided by 80. Both bounds are heuristics.
+- **Resolution.** The CLI uses 48 log-spaced temperatures for `auto`. The default count for `span` follows the window width up to 240. `auto:K` and `span:K` override the count. The library convenience `AutoGridFixedSweep.BuildConfig` defaults to 12 points on `AutoBracket`.
+
+`FixedGridSweepStrategy.AcquireSurvey(graph)` returns the stage-1 runs. The CLI uses this entry point for `spc --survey-only`. For revision-backed acquisition, replay and refinement see [SPC temperature surveys](./SpcSurvey.md).
 
 **`FixedGridSweepStrategy.Run`.**
 
@@ -217,9 +218,9 @@ The fixed-grid sweep builds its own execution options and pre-derives each task'
 
 ## Status and caveats
 
-- **The bracket heuristic scales with J².** $\hat T$ is quadratic in the coupling scale, although temperature should scale linearly with J. Check the bracket when couplings are rescaled.
-- **Duplicate grid temperatures collide.** For a given replica, exactly equal temperatures share a seed under a `BaseSeed`, and a checkpoint path with a checkpoint directory set. There the later task loads the earlier one's frame, or throws if the two finish together.
-- **Resume works per task.** The SPCX resume state (spins and RNG) is saved, but `Restore` has no caller. Resuming means skipping each task whose checkpoint file already exists. The loaded file is not checked against the task's budget, accumulation or Q, so reuse a checkpoint directory only with an identical configuration.
+- **Coupling rescaling.** The raw edge-statistics estimate is quadratic in a common rescaling of $J$. `AutoBracket` divides by the declared gauge factor to account for a change of gauge.
+- **Task identity.** Each physical temperature and replica identifies one survey task. The CLI rejects duplicate temperatures in an explicit list. Use a new replica ID to repeat a measurement.
+- **Native checkpoints.** The native SPCX disk sink resumes by skipping existing task files. Use a shared native checkpoint directory only with an identical configuration. Revision-backed surveys additionally record the graph, plan, seeds and budgets in the archive.
 - **Couplings must be non-negative.** This is assumed but not checked. A negative coupling gives a bond probability below 0, contrary to the kernel's documentation.
 - **`SpcExecutor.BuildTaskList` with an explicit `baseSeed`.** It stamps that same seed on every task, so all temperatures and replicas share one stream. The production sweep derives distinct seeds per task and is unaffected.
 
@@ -232,4 +233,4 @@ The fixed-grid sweep builds its own execution options and pre-derives each task'
 | Execution | `…/runtime/execution/` (`SpcExecutor.cs`, `SpcTaskSpec.cs`, `SpcBatchResult.cs`, `SpcGraphBuilder.cs`, `sinks/*`) |
 | Scheduling | `…/runtime/scheduling/` (`FixedGridSweepStrategy.cs`, `AutoGridFixedSweep.cs`, `SpcScheduleHelpers.cs`, `SpcSeedHelper.cs`, `SweepKernel.cs`, `SweepResult.cs`, `WorkerBudget*.cs`) |
 
-**See also:** [SpcAnalysis](./SpcAnalysis.md) · [CumulativeField](./CumulativeField.md) · [GraphSubstrate](./GraphSubstrate.md) (currency types) · [GraphConstruction](./GraphConstruction.md) · [Concepts](./Concepts.md)
+**See also** · [Survey workflow](./SpcSurvey.md) · [SPC analysis](./SpcAnalysis.md) · [Cumulative field](./CumulativeField.md) · [Graph substrate](../Graphs/GraphSubstrate.md) · [Graph construction](../Graphs/GraphConstruction.md) · [Concepts](../Concepts.md)

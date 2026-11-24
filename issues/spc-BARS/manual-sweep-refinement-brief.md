@@ -103,9 +103,7 @@ UserRepl bars-read <fit-dir> --temperatures 0.041,0.043,0.045 --output warm-draw
 
 The named series and cuts come from the acquisition preset or an `--analysis` request. A fit request chooses the response, linear or log coordinate, evaluation count or explicit increasing full-window evaluation temperatures, BARS settings, peak intervals and posterior retention. The serializable regression settings cover B-splines, Normal or Student-t observations, a Poisson knot-count prior and local-Beta or uniform knot proposals. Region bounds are physical and optional at the survey endpoints. Omitting the bounds on one side uses the endpoint actually scheduled. `extract --replica 1 --spin-occupancy` reads one replica's series, cuts and draw counts. The published analysis includes `memberships.csv` for measured cuts, `bars-curve.csv` for the fit, and `bars-fit.json` for the transform and revision reference. Its `posterior/` directory reopens directly through `Maths.Regression.Export.BarsFitArchive`.
 
-### Doc changes owed
-
-Add the survey, named fit and posterior replay example to the SPC command guide. Describe the independent posterior archive in the BARS regression guide, including the distinction between the conditional-mean fit on its original mesh and evaluations of retained coefficient draws.
+Documented in [Acquire and fit](../../docs/Clustering/SpcSurvey.md#acquire-and-fit) and the [BARS regression guide](../../docs/Maths/Regression/BARS.md).
 
 ## 5B grid preview
 
@@ -127,9 +125,7 @@ For the initial-grid check, the Iris preset with `auto:9` supplied the graph and
 
 The 25 targeted scheduling and thermal-fit tests passed. Across SPC/VizCore, 733 tests passed with the three saved-Iris checks enabled. The two existing Möbius fixture tests were skipped. [Targeted test results](../../artifacts/spc-grid-5b/targeted.trx) · [Full test results](../../artifacts/spc-grid-5b/viz.trx)
 
-### Doc changes owed
-
-Add `spc-grid`, the `auto:count` and `span:count` forms, and the measured-versus-proposed fields of the preview receipt to the SPC command guide.
+Documented in [Temperatures and coordinates](../../docs/Clustering/SpcSurvey.md#temperatures-and-coordinates) and [Refine and refit](../../docs/Clustering/SpcSurvey.md#refine-and-refit).
 
 ## 5C acquisition and refitting
 
@@ -160,9 +156,7 @@ The final fit included 41 survey batches on the expanded window. A separate Iris
 
 A preview saved by 5B acquired all sixteen requested tasks on a private copy of its original run. The final build also replayed each of the three published Iris refinements with zero extra tasks and reproduced the direct fit again. The SPC/VizCore suite passed 735 tests with all saved-Iris checks enabled. The two existing Möbius fixtures were skipped. [Replay receipt](../../artifacts/spc-refinement-5c/final-replay.json) · [Test results](../../artifacts/spc-refinement-5c/viz-final.trx)
 
-### Doc changes owed
-
-Add the preview, acquire, resume and refit example to the SPC command guide, including replica-only refinements and per-revision fit bounds.
+Documented in [Refine and refit](../../docs/Clustering/SpcSurvey.md#refine-and-refit).
 
 ## Experiments enabled by the manual workflow
 

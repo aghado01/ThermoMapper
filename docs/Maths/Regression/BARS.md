@@ -470,7 +470,8 @@ How exact the draws and $v$ are depends on the model (`BarsResult.Uncertainty`, 
 - **Peak counts and spans.** These now see each draw's coefficient wiggle, so `PeakProminence` is a threshold against posterior noise as well as structure.
 - **Autocorrelation.** The argmax sequence carries independent coefficient noise, so its ESS rises (652 → 1620 in the tempering test) while the quantity it measures becomes noisier per draw.
 - **The readout seed** (`BarsChainRun.ReadoutRng`, decoupled from the chain) now matters for every model except GibbsLoss.
-- **The design is not final.** The BARS-for-SPC application is not deployed, so these readouts follow a general rule rather than a fixed peak and elbow contract.
+
+**Persisting a fit.** `BarsFitSpec.Fit(x, y, grid)` returns the fitted B-spline model. `Maths.Regression.Export.BarsFitArchive.Write(directory, model, retainDraws)` saves the settings and mesh summaries in `fit.json`. `Open(directory).Fit.Summary` exposes the fitted mean and pointwise posterior SD on that mesh. With retained draws, `ReadDraws()` streams the knots and coefficients in chain and draw order. `BarsPosteriorDraw.Evaluate(basis, coordinates)` evaluates each sampled spline at new unit coordinates. The mesh mean averages conditional means, so a finite average of sampled coefficient draws can differ from it. The SPC adapter supplies temperatures, the axis transform and the source measurements. [SPC survey workflow](../../Clustering/SpcSurvey.md)
 
 **Exact extrema.** `SplineExtrema` builds a candidate set: the domain endpoints, knot breaks, and the real derivative roots within each span. The spline is monotone between consecutive candidates. For degree ≤ 3, each span's polynomial is recovered from four evaluations and its critical points are found in closed form. Higher degrees use Vandermonde interpolation and Durand–Kerner root finding with tolerances.
 

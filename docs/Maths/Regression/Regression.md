@@ -183,7 +183,7 @@ flowchart LR
 **The contract** (`Pointwise.cs`). A `PointwiseLogDensity` is the draws × units matrix of log p(y_unit | draw), with the `UnitPartition` it was computed for, a `LatentReport` per latent and, for Markov chains, the draws per chain (`ChainLengths`; null for independent draws).
 - **The unit map** sends each observation to a unit: what a leave-one-out or add-one-in step removes or adds. The default is each observation its own unit (`UnitPartition.EachObservation`); `ConsecutiveBlocks` makes curves.
 - **The stratum map** sends each unit to an exchangeability stratum, which only consumers read (stratified, Mondrian, coverage).
-- **The caller chooses both;** the engine serves no one application. SPC × BARS starts with a replicate's observation at a temperature as the unit and the temperature as the stratum.
+- The caller chooses the unit and stratum. For a predictive check on replica-level observations, each replica at a given temperature can be a unit and the temperature its stratum. The current SPC thermal fit supplies one response per measured temperature, pooled across survey replicas. [SPC survey measurements](../../Clustering/SpcSurvey.md#read-the-measurements)
 - **The rule.** A latent is integrated out of a unit's term when everything that depends on it lies inside the unit, and conditioned on otherwise, so the unit chooses the predictive question. Each latent is reported as `Integrated`, `Conditioned`, `Mixed` or `IntegratedGivenOthers`, with its scope (`Observation`, `Group`, `Global`), so a consumer can check the question it answers.
 - **Two draw contents** (`PointwiseContent`, OQ17's two options).
   - `RetainedParameters`, the default where an engine has both: the plain likelihood given the draw.
