@@ -81,4 +81,22 @@ public sealed class EffectiveResistanceTests
         foreach (double w in weights.Values)
             Assert.True(double.IsFinite(w) && w > 0.0);
     }
+
+    [Fact]
+    public void ComputeEigenpairs_MoreThanInitialKComponents_AdvancesPastNullSpaceToPositiveModes()
+    {
+        // 9 isolated singletons (nodes 0..8) + one 2-edge path (9-10-11): 10 connected components > InitialK (8).
+        var g = CsrGraph.FromEdges(new[]
+        {
+            new Edge(9, 10, 1.0),
+            new Edge(10, 11, 1.0),
+        }, nodeCount: 12);
+
+        IReadOnlyList<EigenPair> pairs = EffectiveResistance.ComputeEigenpairs(
+            g, tailEpsilon: 1e-6, kMax: 12, solverKind: SolverKind.Dense);
+        var weights = EffectiveResistance.BuildEdgeWeights(g, pairs);
+
+        Assert.Equal(1.0, weights[(9, 10)], precision: 6);
+        Assert.Equal(1.0, weights[(10, 11)], precision: 6);
+    }
 }

@@ -37,7 +37,7 @@ public static class EffectiveResistance
             throw new ArgumentOutOfRangeException(nameof(kMax));
 
         int n = graph.NodeCount;
-        if (n <= 1)
+        if (n <= 1 || graph.Targets.Length == 0)
             return Array.Empty<EigenPair>();
 
         int cap = Math.Min(n, kMax);
@@ -141,7 +141,7 @@ public static class EffectiveResistance
         }
 
         if (seen == 0)
-            return true;
+            return false;
 
         tailRatio = (1.0 / lambdaK) / (1.0 / lambda1);
         return tailRatio <= tailEpsilon;
