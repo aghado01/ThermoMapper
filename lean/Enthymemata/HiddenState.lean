@@ -6,3 +6,4 @@ import Enthymemata.HiddenState.LogOddsMaps
 import Enthymemata.HiddenState.OneBitInnovation
 import Enthymemata.HiddenState.PathSums
 import Enthymemata.HiddenState.ScalarKalman
+import Enthymemata.HiddenState.TargetDirectedState
