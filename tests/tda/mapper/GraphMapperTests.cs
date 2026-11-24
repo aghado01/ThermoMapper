@@ -40,6 +40,34 @@ public sealed class GraphMapperTests
         Assert.Contains("requires a connected graph", ex.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void FiedlerVectorFilter_LargeConnectedGraphAbove256Nodes_UsesIterativeSolverWithoutSeedFailure()
+    {
+        const int n = 260; // >= SpectralSolverPolicy.IterativeMinNodes (256)
+        var edges = new (int, int, double)[n - 1 + (n - 2)];
+        int k = 0;
+        for (int i = 0; i < n - 1; i++)
+            edges[k++] = (i, i + 1, 1.0);
+        for (int i = 0; i < n - 2; i++)
+            edges[k++] = (i, i + 2, 0.5);
+
+        CsrGraph graph = BuildGraph(n, edges);
+        double[] fiedler = GraphFilters.FiedlerVector.Apply(graph);
+
+        Assert.Equal(n, fiedler.Length);
+        // Orthogonal to constant vector and unit norm
+        double mean = 0.0;
+        double normSq = 0.0;
+        for (int i = 0; i < n; i++)
+        {
+            mean += fiedler[i];
+            normSq += fiedler[i] * fiedler[i];
+        }
+
+        Assert.InRange(Math.Abs(mean / n), 0.0, 1e-6);
+        Assert.InRange(Math.Abs(normSq - 1.0), 0.0, 1e-6);
+    }
+
     private static double Dot(double[] left, double[] right)
     {
         double sum = 0.0;

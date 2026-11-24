@@ -27,7 +27,7 @@ public static class EffectiveResistance
         CsrGraph graph,
         double tailEpsilon = DefaultTailEpsilon,
         int kMax = DefaultKMax,
-        int seed = 0,
+        int seed = 12345,
         LaplacianType lapType = LaplacianType.Combinatorial,
         SolverKind solverKind = SolverKind.Auto)
     {

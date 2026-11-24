@@ -61,7 +61,7 @@ internal sealed class FiedlerVectorFilter : IGraphFilter
         // LOBPCG instead of a full dense decomposition for a single vector.
         var pairs = Spectral.ComputeBottomK(
             graph,
-            seed: 0,
+            seed: 12345,
             k: 2,
             lapType: LaplacianType.Combinatorial,
             solverKind: SolverKind.Auto);

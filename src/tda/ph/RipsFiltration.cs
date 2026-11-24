@@ -35,7 +35,7 @@ public sealed record EffectiveResistanceWeights(IReadOnlyList<EigenPair> Eigenpa
         CsrGraph graph,
         double tailEpsilon = EffectiveResistance.DefaultTailEpsilon,
         int kMax = EffectiveResistance.DefaultKMax,
-        int seed = 0,
+        int seed = 12345,
         SolverKind solverKind = SolverKind.Auto) =>
         new(EffectiveResistance.ComputeEigenpairs(
             graph, tailEpsilon, kMax, seed, solverKind: solverKind));

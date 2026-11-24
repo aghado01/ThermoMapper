@@ -34,7 +34,7 @@ public static class Spectral
 {
     public static IReadOnlyList<EigenPair> ComputeBottomK(
         CsrGraph graph,
-        int seed = 0,
+        int seed = 12345,
         int k = 8,
         LaplacianType lapType = LaplacianType.Combinatorial,
         SolverKind solverKind = SolverKind.Dense,

@@ -64,4 +64,21 @@ public sealed class EffectiveResistanceTests
             Assert.True(w > 0.0);
         }
     }
+
+    [Fact]
+    public void ComputeEigenpairs_DefaultSeedAtIterativeThreshold_SucceedsAndProducesPositiveResistances()
+    {
+        const int n = 260; // >= SpectralSolverPolicy.IterativeMinNodes (256)
+        var edges = new Edge[n];
+        for (int i = 0; i < n; i++)
+            edges[i] = new Edge(i, (i + 1) % n, 1.0);
+
+        CsrGraph ring = CsrGraph.FromEdges(edges, nodeCount: n);
+        IReadOnlyList<EigenPair> pairs = EffectiveResistance.ComputeEigenpairs(ring, kMax: 16);
+        var weights = EffectiveResistance.BuildEdgeWeights(ring, pairs);
+
+        Assert.Equal(n, weights.Count);
+        foreach (double w in weights.Values)
+            Assert.True(double.IsFinite(w) && w > 0.0);
+    }
 }
