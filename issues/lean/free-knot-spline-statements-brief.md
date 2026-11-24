@@ -323,4 +323,70 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ## Report
 
-None yet.
+### In progress
+
+Updated 2026-11-24, after stage 1.
+- **Uncommitted:** nothing.
+- **Running:** nothing.
+- **Next:** stage 2, Part 1's remainder and Part 4: S48 to S50, S51a, S51b, S59 to S65.
+
+### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
+
+**Landed:** `2688d066` (the module, the archive copy, the theory brief's statuses), and the commit that adds this entry.
+
+**Per statement.** Every declaration named below prints only `propext`, `Classical.choice` and `Quot.sound`. Module: `lean/Enthymemata/BARS.lean`, namespace `BARS`, PROOF-CLOSED in meta-CI.
+
+| | Status | Changes from the posed form, and why |
+|---|---|---|
+| S46a | proved | As drafted. `finite_local_max` takes `Polynomial.finite_setOf_isRoot`. |
+| S46b | proved | As drafted. |
+| S46c | proved | As drafted. `peak_width_eq_bracket_roots` goes through a new `levelWidth_eq_of_superlevel_eq`: a superlevel set that is an interval has its length as width. That closes the measure rewrite. |
+| S46d | proved | **Exact peak sets** are stated as lemmas: `mp2F_peaks` ({1, 3}), `mp2G_peaks` ({−1, −3}) and `mp2_mean_peaks` ({0}) on [−4, 4]; `cornerL_peaks` ({−1}), `cornerR_peaks` ({1}) and `corner_mean_peaks` ({−1, 1}) on [−3, 3]. **The corners** are named `cornerL` and `cornerR`; the draft wrote them as lambdas. **Found in passing:** mp2F is 9/4 − ((x − 1)(x − 3))²/4, so its two maxima are global and of equal height, and the mean of mp2F and mp2G is −x²(x² + 22)/4. |
+| S46e | proved | **The witness of `fwhm_of_mean_ne_mean_of_fwhm` changed** from the draft's tent and parabola to two tents of half-base 1 and 2 (`tent`). Their level sets have rational ends, so no square root enters. The draft's witness is also correct, with widths 1, 2√2 and 2. The statement is unchanged. |
+| S47a | proved | As the ledger states it. |
+| S47b | proved | **The candidate set** is `argmaxCandidates p a b`: the two ends with the roots of the derivative strictly inside the span, as O2 enumerates interior roots. `argmax_mem_candidates` puts every maximiser in it; `argmaxCandidates_finite` needs `derivative p ≠ 0`. |
+| S47c | proved | **Three results:** `isMaxOn_mean_parabolas_iff` (the mean's only maximiser is (as + bt)/(a + b)), `parabola_argmax_eq_midpoint_iff` (it is the midpoint exactly when a = b or s = t), and `argmax_mean_ne_mean_argmax`. The mean is written out, (−a(y − s)² − b(y − t)²)/2. |
+
+**Added tools**, used in the proofs and available to later stages: `not_isLocalMax_of_strictMonoOn` and `not_isLocalMax_of_strictAntiOn` (strictly larger values on one side rule out a local maximum), `isLocalMax_of_strictMonoOn_strictAntiOn`, and `strictMonoOn_of_derivative_pos` and `strictAntiOn_of_derivative_neg` (the sign of a polynomial's derivative on an open span gives strict monotonicity on the closed span).
+
+**Declarations to print axioms for:** `not_isLocalMax_of_strictMonoOn`, `not_isLocalMax_of_strictAntiOn`, `isLocalMax_of_strictMonoOn_strictAntiOn`, `strictMonoOn_of_derivative_pos`, `strictAntiOn_of_derivative_neg`, `local_max_is_critical`, `finite_local_max`, `mp2F_eval`, `mp2F_derivative_eval`, `mp2G_eval`, `mp2G_derivative_eval`, `mp2F_peaks`, `mp2G_peaks`, `mp2_mean_peaks`, `count_of_mean_undercounts`, `cornerL_peaks`, `cornerR_peaks`, `corner_mean_peaks`, `count_of_mean_overcounts`, `level_set_finite`, `unique_crossing_in_monotone_bracket`, `unique_crossing_in_antitone_bracket`, `levelWidth_eq_of_superlevel_eq`, `superlevel_of_peak_bracket`, `peak_width_eq_bracket_roots`, `levelWidth_not_affine`, `halfMax_eq_of_isGreatest`, `fwhm_of_mean_ne_mean_of_fwhm`, `argmax_in_closed_form_set`, `argmax_mem_candidates`, `argmaxCandidates_finite`, `parabola_sum_identity`, `isMaxOn_mean_parabolas_iff`, `parabola_argmax_eq_midpoint_iff`, `argmax_mean_ne_mean_argmax`. The list is `artifacts/free-knot-spline/axioms-stage1.lean`.
+
+**Witnesses.** The module ends with `example`s:
+- *MP-1* at the top of −x²; *`finite_local_max`* for x², whose derivative is not zero; *SP-1* for x at level 0.
+- *SP-2* for the identity on [0, 1] at ½, and its dual for −x at −½.
+- *The bracket width* for −x² on [−1, 1] at level −¼, rising on [−1, 0] and falling on [0, 1]: the crossings are ±½.
+- *O1* at an end, x on [0, 1]; *the candidate set* of x³ − x on [−2, 2].
+- *The two parabolas* at a = 1, b = 3, s = 0, t = 4: the mean peaks at 3, not at 2.
+- The four existential statements carry no hypotheses; their proofs are the witnesses. The added tools are instantiated inside the peak-set proofs.
+
+**Gates:**
+- `lean` on the file while drafting; `lake build Enthymemata.BARS` with the linter set: no warnings.
+- `scripts/meta-ci.ps1` with its build gate: PASS, `BARS.lean` PROOF-CLOSED. The full build also printed warnings in files outside this brief: a line length in `Lemmas/Spline.lean`, and the known `sorry`s in `Stability.lean` and `CumulativeField/Local.lean`.
+- `scripts/verify-lean.ps1` on `2688d066` from a clean archive: the module built (exit 0), all 35 declarations printed only the three standard axioms, and meta-CI `-NoBuild` passed on the snapshot.
+
+**Notes and archive.** The superseded first statements are in `lean/Archeion/BARS-v1-2026-11-24/` with their date, reason and successor. `BARS.v2.lean.md` is marked landed. The theory brief's statuses read PROVED for MP-1, `finite_local_max`, O1, SP-1, SP-2, the bracket set and width, and the three C3 witnesses.
+
+**Follow-ups:**
+- *Promotion review* of `Enthymemata/BARS.lean`, now PROOF-CLOSED.
+- *The code is not touched.* The contracts in the module's docstring (weak `IsLocalMax`, `ncard` reading 0 on a plateau, occupancy not width) stand as the draft wrote them.
+
+#### Methods
+
+**Fermat without an interval (MP-1).** Mathlib's `IsLocalMax.deriv_eq_zero` holds unconditionally, because `deriv` takes the value 0 where a function is not differentiable. For a polynomial, `deriv (p.eval ·) = p′.eval`, so a local maximiser is a root of p′. When p′ ≠ 0 its root set is finite, and the local maxima on any window inject into it.
+
+**Exact peak sets.** Three tools suffice.
+- *Exclusion by the critical-point test.* For a polynomial, a local maximum is a root of p′, so only the roots need inspection.
+- *Exclusion by one-sided monotonicity.* If f is strictly increasing on [x, d) then x is no local maximum. The right-punctured neighbourhood filter 𝓝[>]x is nontrivial on ℝ, so two of its events, f ≤ f(x) and membership in (x, d), hold together at some point y. Strict monotonicity gives f(x) < f(y), a contradiction. The left-hand form is the mirror.
+- *Inclusion by a rise and a fall.* Strictly up on [c, x] and strictly down on [x, d] give a local maximum at x.
+
+**MP-2.** Completing the square, mp2F(x) = 9/4 − ((x − 1)(x − 3))²/4. Its maxima at 1 and 3 are global, so they are local at once. Its third critical point, 2, is excluded because mp2F′ = −(x − 1)(x − 2)(x − 3) is positive on (2, 3). mp2G is the reflection. For the mean, put u = x² + 3. Then (x − 1)(x − 3) = u − 4x and (x + 1)(x + 3) = u + 4x, so the two squares sum to 2u² + 32x², and the mean is 9/4 − u²/4 − 4x² = −x²(x² + 22)/4. Its derivative −x(x² + 11) vanishes only at 0, where the mean attains its global maximum 0. The counts are 2, 2 and 1.
+
+**MP-2′.** Each corner function is piecewise quadratic. On a piece where the sign of each absolute value is fixed, f(v) − f(u) = (v − u)(±1 + (u + v)/4), and its sign is fixed on each of [−4, −2], [−2, −1], [−1, 2] and [2, 4] for `cornerL`. So `cornerL` falls, rises, falls and rises, with turning points −2, −1 and 2. Every point of [−3, 3] other than −1 lies in a half-open piece where the exclusion tool applies. The window's ends are excluded too, because the pieces extend to ±4 and the predicate is two-sided. The mean is y + y²/4 left of −1, −1 + y²/4 between the corners and −y + y²/4 right of 1. It has six monotone pieces with turning points −2, −1, 0, 1 and 2, and its local maxima are exactly the corners. The counts are 1, 1 and 2.
+
+**The bracket (SP-2, widths).** Suppose f rises strictly on [a, t] and falls strictly on [t, b], with f(x_L) = ℓ = f(x_R) on either side of t. A point x ≤ t left of x_L has f(x) < f(x_L) = ℓ, and a point x ≥ t right of x_R has f(x) < ℓ. A point of [x_L, x_R] has f(x) ≥ ℓ by monotonicity from the crossing on its side of t. So the superlevel set is [x_L, x_R], with Lebesgue measure x_R − x_L. No continuity is used.
+
+**SP-3.** The two tents have supremum 1 at 0. The mean is 1 − 3|x|/4 on [−1, 1] and at most ¼ beyond, so it also has supremum 1 and half-level ½. The superlevel sets at ½ are |x| ≤ ½, |x| ≤ 1 and |x| ≤ ⅔, so the widths are 1, 2 and 4/3, and 4/3 ≠ 3/2.
+
+**O1.** If a maximiser t is strictly inside [a, b], the closed span is a neighbourhood of t, so a maximum on it is a local maximum, and MP-1 applies. The ends are the other two disjuncts. A constant polynomial satisfies the third everywhere, which is why no hypothesis is needed. Finiteness of the candidates needs p′ ≠ 0.
+
+**The two parabolas.** The identity (a + b)(a(y − s)² + b(y − t)²) = ((a + b)y − (as + bt))² + ab(s − t)² writes the mean as −[(a + b)(y − m)² + ab(s − t)²/(a + b)]/2 with m = (as + bt)/(a + b). For a + b > 0 it is maximised exactly at m. Then m = (s + t)/2 ⟺ 2(as + bt) = (a + b)(s + t) ⟺ (a − b)(s − t) = 0.
