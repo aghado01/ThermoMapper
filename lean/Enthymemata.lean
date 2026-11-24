@@ -1,5 +1,7 @@
 import Enthymemata.ActiveSubspace
 import Enthymemata.Ascent
+import Enthymemata.BAMRS.CubicRidge
+import Enthymemata.BAMRS.MultiAffine
 import Enthymemata.BARS
 import Enthymemata.BARS.ConvexHull
 import Enthymemata.BARS.CountInstability
