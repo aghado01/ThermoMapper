@@ -8,6 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Normed.Group.AddCircle
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # When does a weak fundamental put a harmonic phase teacher in the right basin?
@@ -1490,6 +1491,337 @@ theorem block_example (φ ξ : ℝ) {w : ℕ → ℝ} (hw : ∀ q < 24, |w q| �
   simp only [hz1, hz2] at h
   exact h
 
+/-! ### Section 5: like for like, the single bin from the same samples -/
+
+/-- **The single bin from the block, upper.** On the 24-sample instance the first bin's phase is
+within `arcsin(2 sin(π/48))` of `φ`, and the branch root's `π/48` is at most half of that. -/
+theorem single_bin_upper (φ ξ : ℝ) {w : ℕ → ℝ} (hw : ∀ q < 24, |w q| ≤ sin (π / 48)) :
+    cdist (Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w))) φ ≤ arcsin (2 * sin (π / 48)) ∧
+      π / 48 ≤ arcsin (2 * sin (π / 48)) / 2 := by
+  have hpi := pi_pos
+  have hs0 : 0 ≤ sin (π / 48) := sin_nonneg_of_nonneg_of_le_pi (by positivity) (by linarith)
+  have hsle : sin (π / 48) ≤ π / 48 := sin_le (by positivity)
+  have hpi4 : π ≤ 4 := pi_le_four
+  obtain ⟨h1, -⟩ := block_readings (N := 24) (by norm_num) (a1 := 1) (a2 := 2) (φ := φ) (ξ := ξ)
+    hw (by linarith) (by linarith)
+  rw [div_one] at h1
+  refine ⟨h1, ?_⟩
+  have hsin2 : sin (π / 24) ≤ 2 * sin (π / 48) := by
+    rw [show π / 24 = 2 * (π / 48) by ring, sin_two_mul]
+    have := cos_le_one (π / 48)
+    nlinarith
+  have := Real.monotone_arcsin hsin2
+  rw [arcsin_sin (by linarith) (by linarith)] at this
+  linarith
+
+/-- The angle `2π·q/24` of sample `q`. -/
+def ang (q : ℕ) : ℝ := 2 * π / 24 * q
+
+/-- The sign of a real number, as a real number. -/
+def sgnR (x : ℝ) : ℝ := if 0 < x then 1 else if x < 0 then -1 else 0
+
+theorem sgnR_mul_self (x : ℝ) : sgnR x * x = |x| := by
+  unfold sgnR
+  split_ifs with h1 h2
+  · rw [abs_of_pos h1, one_mul]
+  · rw [abs_of_neg h2]
+    ring
+  · have : x = 0 := by linarith
+    simp [this]
+
+theorem sgnR_neg (x : ℝ) : sgnR (-x) = -sgnR x := by
+  unfold sgnR
+  split_ifs <;> first | rfl | linarith
+
+theorem abs_sgnR_le (x : ℝ) : |sgnR x| ≤ 1 := by
+  unfold sgnR
+  split_ifs <;> norm_num
+
+/-- The sign noise `w_q = t·sgn(sin(2πq/24))`. -/
+def signNoise (t : ℝ) (q : ℕ) : ℝ := t * sgnR (sin (ang q))
+
+/-- `κ = (1/12)·Σ_{q<24} |sin(2πq/24)|`. -/
+def kappa : ℝ := 1 / 12 * ∑ q ∈ range 24, |sin (ang q)|
+
+theorem signNoise_le {t η : ℝ} (ht : |t| ≤ η) (q : ℕ) : |signNoise t q| ≤ η := by
+  rw [signNoise, abs_mul]
+  calc |t| * |sgnR (sin (ang q))| ≤ |t| * 1 :=
+        mul_le_mul_of_nonneg_left (abs_sgnR_le _) (abs_nonneg t)
+    _ ≤ η := by rw [mul_one]; exact ht
+
+/-- The sign noise has no cosine part: `Σ_q sgn(sin a_q)·cos a_q = 0`, by `q ↦ 24 − q`. -/
+theorem sum_sgn_cos : ∑ q ∈ range 24, sgnR (sin (ang q)) * cos (ang q) = 0 := by
+  refine Finset.sum_involution (fun q _ => (24 - q) % 24) ?_ ?_ ?_ ?_
+  · intro q hq
+    rcases Nat.eq_zero_or_pos q with rfl | hq0
+    · simp [ang, sgnR]
+    · have hq' : q < 24 := mem_range.1 hq
+      rw [show (24 - q) % 24 = 24 - q from Nat.mod_eq_of_lt (by omega)]
+      have ha : ang (24 - q) = 2 * π - ang q := by
+        unfold ang
+        rw [Nat.cast_sub hq'.le]
+        push_cast
+        ring
+      rw [ha, sin_two_pi_sub, cos_two_pi_sub, sgnR_neg]
+      ring
+  · intro q hq hne heq
+    apply hne
+    have hq' := mem_range.1 hq
+    have h012 : q = 0 ∨ q = 12 := by omega
+    rcases h012 with rfl | rfl
+    · simp [ang, sgnR]
+    · have h12 : ang 12 = π := by
+        unfold ang
+        push_cast
+        ring
+      rw [h12, sin_pi]
+      simp [sgnR]
+  · intro q _
+    exact mem_range.2 (Nat.mod_lt _ (by norm_num))
+  · intro q hq
+    have := mem_range.1 hq
+    omega
+
+theorem exp_neg_mul_I_real (x : ℝ) :
+    Complex.exp (((-x : ℝ) : ℂ) * Complex.I) = (cos x : ℂ) - (sin x : ℂ) * Complex.I := by
+  rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg]
+  push_cast
+  ring
+
+/-- **The sign noise in the first bin:** `bin 24 1 (t·sgn(sin)) = −i·κ·t`. -/
+theorem bin_signNoise (t : ℝ) : bin 24 1 (signNoise t) = -((t * kappa : ℝ) : ℂ) * Complex.I := by
+  unfold bin
+  rw [sum_congr rfl fun q _ => (?_ : _ = ((t * (sgnR (sin (ang q)) * cos (ang q)) : ℝ) : ℂ) -
+    ((t * |sin (ang q)| : ℝ) : ℂ) * Complex.I)]
+  · rw [sum_sub_distrib, ← sum_mul, ← Complex.ofReal_sum, ← Complex.ofReal_sum, ← mul_sum,
+      ← mul_sum, sum_sgn_cos]
+    unfold kappa
+    push_cast
+    ring
+  · simp only [signNoise, ang, Nat.cast_one, one_mul, Nat.cast_ofNat]
+    rw [exp_neg_mul_I_real, ← sgnR_mul_self (sin (2 * π / 24 * q))]
+    push_cast
+    ring
+
+/-- `Σ_{q<24} sin²(2πq/24) = 12`. -/
+theorem sum_sin_sq : ∑ q ∈ range 24, sin (ang q) ^ 2 = 12 := by
+  have h := root_sum_zero (N := 24) (k := 2) (by decide) 0
+  have hre := congrArg Complex.re h
+  rw [Complex.re_sum, Complex.zero_re] at hre
+  simp only [Complex.exp_ofReal_mul_I_re] at hre
+  have hc : ∑ q ∈ range 24, cos (2 * ang q) = 0 := by
+    rw [← hre]
+    refine sum_congr rfl fun q _ => ?_
+    congr 1
+    unfold ang
+    push_cast
+    ring
+  have e : ∀ q : ℕ, sin (ang q) ^ 2 = 1 / 2 - cos (2 * ang q) / 2 := fun q => by
+    rw [sin_sq, cos_sq]
+    ring
+  have hc2 : ∑ x ∈ range 24, cos (2 * ang x) / 2 = 0 := by rw [← sum_div, hc, zero_div]
+  rw [sum_congr rfl fun q _ => e q, sum_sub_distrib, hc2]
+  norm_num
+
+/-- **`1 < κ < 2`.** -/
+theorem kappa_bounds : 1 < kappa ∧ kappa < 2 := by
+  have hpi := pi_pos
+  have hpi4 : π ≤ 4 := pi_le_four
+  have hs1 : 0 < sin (ang 1) := sin_pos_of_pos_of_lt_pi (by unfold ang; positivity)
+    (by unfold ang; push_cast; linarith)
+  have hs1' : sin (ang 1) < 1 := (sin_le (by unfold ang; positivity)).trans_lt
+    (by unfold ang; push_cast; linarith)
+  have hlt : ∑ q ∈ range 24, sin (ang q) ^ 2 < ∑ q ∈ range 24, |sin (ang q)| := by
+    apply sum_lt_sum
+    · intro q _
+      have h1 := abs_sin_le_one (ang q)
+      have h0 := abs_nonneg (sin (ang q))
+      rw [← sq_abs]
+      nlinarith
+    · exact ⟨1, by simp, by rw [abs_of_pos hs1]; nlinarith⟩
+  have hlt2 : ∑ q ∈ range 24, |sin (ang q)| < ∑ q ∈ range 24, (1 : ℝ) := by
+    apply sum_lt_sum
+    · intro q _
+      exact abs_sin_le_one _
+    · exact ⟨0, by simp, by simp [ang]⟩
+  rw [sum_sin_sq] at hlt
+  simp only [sum_const, card_range, nsmul_eq_mul, mul_one] at hlt2
+  unfold kappa
+  constructor <;> push_cast at hlt2 ⊢ <;> linarith
+
+/-- **The common reading.** With `θ = arcsin(κη/a₁)`, the block at phase `+θ` with noise
+`+η·sgn(sin)` and the block at phase `−θ` with noise `−η·sgn(sin)` have the same first bin
+`a₁ cos θ`, for every `a₂` and `ξ`. -/
+theorem common_reading {a1 a2 ξ η : ℝ} (ha1 : 0 < a1) (hη : 0 ≤ η) (hκη : kappa * η ≤ a1) :
+    bin 24 1 (cleanBlock 24 a1 a2 (arcsin (kappa * η / a1)) ξ + signNoise η) =
+        ((a1 * cos (arcsin (kappa * η / a1)) : ℝ) : ℂ) ∧
+      bin 24 1 (cleanBlock 24 a1 a2 (-arcsin (kappa * η / a1)) ξ + signNoise (-η)) =
+        ((a1 * cos (arcsin (kappa * η / a1)) : ℝ) : ℂ) := by
+  have hk := kappa_bounds
+  have hx1 : kappa * η / a1 ≤ 1 := by rw [div_le_one ha1]; exact hκη
+  have hx0 : -1 ≤ kappa * η / a1 := by
+    have : 0 ≤ kappa * η / a1 := div_nonneg (mul_nonneg (by linarith) hη) ha1.le
+    linarith
+  set θ := arcsin (kappa * η / a1) with hθ
+  have hsin : a1 * sin θ = kappa * η := by
+    rw [hθ, sin_arcsin hx0 hx1]
+    field_simp
+  have hsinC : (a1 : ℂ) * Complex.sin (θ : ℂ) = (kappa : ℂ) * (η : ℂ) := by
+    rw [← Complex.ofReal_sin]
+    exact_mod_cast hsin
+  constructor
+  · rw [bin_add, bin_one_clean (by norm_num), bin_signNoise, Complex.exp_mul_I,
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    push_cast
+    linear_combination Complex.I * hsinC
+  · rw [bin_add, bin_one_clean (by norm_num), bin_signNoise, Complex.exp_mul_I,
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg]
+    push_cast
+    linear_combination -Complex.I * hsinC
+
+/-- **The single bin from the block, lower.** For every estimator that reads only the first bin,
+some sign `s` and some noise within `η` make it err by at least `θ = arcsin(κη/a₁)` at phase
+`s·θ`. -/
+theorem single_bin_lower {a1 a2 ξ η : ℝ} (ha1 : 0 < a1) (hη : 0 ≤ η) (hκη : kappa * η ≤ a1)
+    (est : ℂ → ℝ) :
+    ∃ s : ℝ, (s = 1 ∨ s = -1) ∧ ∃ w : ℕ → ℝ, (∀ q, |w q| ≤ η) ∧
+      arcsin (kappa * η / a1) ≤ cdist (est (bin 24 1 (cleanBlock 24 a1 a2
+        (s * arcsin (kappa * η / a1)) ξ + w))) (s * arcsin (kappa * η / a1)) := by
+  obtain ⟨h1, h2⟩ := common_reading (a2 := a2) (ξ := ξ) ha1 hη hκη
+  have hk := kappa_bounds
+  set θ := arcsin (kappa * η / a1) with hθ
+  have hθ0 : 0 ≤ θ := arcsin_nonneg.2 (div_nonneg (mul_nonneg (by linarith) hη) ha1.le)
+  have hθπ : θ ≤ π / 2 := arcsin_le_pi_div_two _
+  set e := est ((a1 * cos θ : ℝ) : ℂ) with he
+  have hθθ : cdist θ (-θ) = 2 * θ := by
+    rw [cdist_eq_abs (by rw [show θ - -θ = 2 * θ by ring, abs_of_nonneg (by linarith)]; linarith),
+      show θ - -θ = 2 * θ by ring, abs_of_nonneg (by linarith)]
+  have htri := cdist_triangle θ e (-θ)
+  rw [hθθ, cdist_comm θ e] at htri
+  have hadm : ∀ t, |t| ≤ η → ∀ q, |signNoise t q| ≤ η := fun t ht q => signNoise_le ht q
+  by_cases hc : θ ≤ cdist e θ
+  · refine ⟨1, Or.inl rfl, signNoise η, hadm η (by rw [abs_of_nonneg hη]), ?_⟩
+    rw [one_mul, h1]
+    exact hc
+  · refine ⟨-1, Or.inr rfl, signNoise (-η), hadm (-η) (by rw [abs_neg, abs_of_nonneg hη]), ?_⟩
+    rw [neg_one_mul, h2]
+    linarith
+
+/-- **The comparison on the instance.** With `a₁ = 1`, `a₂ = 2` and `η = sin(π/48)`, the single
+bin's guaranteed error `θ = arcsin(κ sin(π/48))` lies strictly between the branch root's `π/48` and
+the single bin's upper bound `arcsin(2 sin(π/48))`, and no estimator reading only the first bin does
+better than `θ` on some admissible block. -/
+theorem single_bin_lower_instance (ξ : ℝ) (est : ℂ → ℝ) :
+    π / 48 < arcsin (kappa * sin (π / 48)) ∧
+      arcsin (kappa * sin (π / 48)) < arcsin (2 * sin (π / 48)) ∧
+      ∃ s : ℝ, (s = 1 ∨ s = -1) ∧ ∃ w : ℕ → ℝ, (∀ q, |w q| ≤ sin (π / 48)) ∧
+        arcsin (kappa * sin (π / 48)) ≤ cdist (est (bin 24 1 (cleanBlock 24 1 2
+          (s * arcsin (kappa * sin (π / 48))) ξ + w))) (s * arcsin (kappa * sin (π / 48))) := by
+  have hpi := pi_pos
+  have hpi4 : π ≤ 4 := pi_le_four
+  have hk := kappa_bounds
+  have hs0 : 0 < sin (π / 48) := sin_pos_of_pos_of_lt_pi (by positivity) (by linarith)
+  have hsle : sin (π / 48) ≤ π / 48 := sin_le (by positivity)
+  have hk1 : kappa * sin (π / 48) < 2 * sin (π / 48) := by nlinarith
+  have hk2 : 2 * sin (π / 48) ≤ 1 := by linarith
+  refine ⟨?_, arcsin_lt_arcsin (by nlinarith) hk1 hk2, ?_⟩
+  · have := arcsin_lt_arcsin (by linarith) (show sin (π / 48) < kappa * sin (π / 48) by nlinarith)
+      (by linarith)
+    rwa [arcsin_sin (by linarith) (by linarith)] at this
+  · simpa only [div_one] using single_bin_lower (a2 := 2) (ξ := ξ) (a1 := 1) one_pos hs0.le
+      (by linarith) est
+
+theorem arcsin_two_sin_lt : arcsin (2 * sin (π / 48)) < 0.132 := by
+  have hpi := pi_pos
+  have hp2 : π < 3.1416 := by linarith [pi_lt_d6]
+  have hsle : sin (π / 48) ≤ π / 48 := sin_le (by positivity)
+  have hs0 : 0 ≤ sin (π / 48) := sin_nonneg_of_nonneg_of_le_pi (by positivity) (by linarith)
+  have hsin : 2 * sin (π / 48) < sin 0.132 := by
+    have := sin_gt_sub_cube (x := 0.132) (by norm_num)
+    norm_num at this
+    linarith
+  have := arcsin_lt_arcsin (by linarith) hsin (sin_le_one _)
+  rwa [arcsin_sin (by linarith [pi_gt_three]) (by linarith [pi_gt_three])] at this
+
+/-- **The joint steps with the block's own distance.** On the instance, the root's distance from
+`c` is at most `arcsin(2 sin(π/48)) + π/48`, and `k` joint steps err by at most
+`π/48 + (1/8 + (9/17)ᵏ)·d`. -/
+theorem block_joint_steps (φ ξ : ℝ) {w : ℕ → ℝ} (hw : ∀ q < 24, |w q| ≤ sin (π / 48))
+    (hξ : |ξ| ≤ π / 48) (k : ℕ) :
+    cdist (Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w)))
+        (nearestRoot (Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w)))
+          (Complex.arg (bin 24 2 (cleanBlock 24 1 2 φ ξ + w)))) ≤
+        arcsin (2 * sin (π / 48)) + π / 48 ∧
+      cdist (descent (dloss 1 4 (Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w)))
+          (Complex.arg (bin 24 2 (cleanBlock 24 1 2 φ ξ + w)))) (1 / (1 + 4 * 4))
+          (Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w))) k) φ ≤
+        π / 48 + (1 / 8 + (9 / 17) ^ k) *
+          cdist (Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w)))
+            (nearestRoot (Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w)))
+              (Complex.arg (bin 24 2 (cleanBlock 24 1 2 φ ξ + w)))) := by
+  obtain ⟨c, hc⟩ : ∃ c, c = Complex.arg (bin 24 1 (cleanBlock 24 1 2 φ ξ + w)) := ⟨_, rfl⟩
+  obtain ⟨γ, hγ⟩ : ∃ γ, γ = Complex.arg (bin 24 2 (cleanBlock 24 1 2 φ ξ + w)) := ⟨_, rfl⟩
+  rw [← hc, ← hγ]
+  have hpi := pi_pos
+  have hp3 := pi_gt_three
+  have hp2 : π < 3.1416 := by linarith [pi_lt_d6]
+  have hs0 : 0 ≤ sin (π / 48) := sin_nonneg_of_nonneg_of_le_pi (by positivity) (by linarith)
+  have hsle : sin (π / 48) ≤ π / 48 := sin_le (by positivity)
+  obtain ⟨h1, h2⟩ := block_readings (N := 24) (by norm_num) (a1 := 1) (a2 := 2) (φ := φ) (ξ := ξ)
+    hw (by linarith) (by linarith)
+  have hα : arcsin (2 * sin (π / 48) / 2) = π / 48 := by
+    rw [mul_div_cancel_left₀ _ two_ne_zero, arcsin_sin (by linarith) (by linarith)]
+  rw [div_one, ← hc] at h1
+  rw [hα, ← hγ] at h2
+  have hE := arcsin_two_sin_lt
+  have hd : cdist c (nearestRoot c γ) ≤ arcsin (2 * sin (π / 48)) + π / 48 := by
+    rcases root_near h2 hξ with hr | hr
+    · calc cdist c (nearestRoot c γ) ≤ cdist c (γ / 2) := (nearestRoot_le c γ).1
+        _ ≤ cdist c φ + cdist φ (γ / 2) := cdist_triangle _ _ _
+        _ ≤ _ := by rw [cdist_comm φ]; linarith
+    · calc cdist c (nearestRoot c γ) ≤ cdist c (γ / 2 + π) := (nearestRoot_le c γ).2
+        _ ≤ cdist c φ + cdist φ (γ / 2 + π) := cdist_triangle _ _ _
+        _ ≤ _ := by rw [cdist_comm φ]; linarith
+  refine ⟨hd, ?_⟩
+  set d := cdist c (nearestRoot c γ) with hd_def
+  have hd0 : 0 ≤ d := cdist_nonneg _ _
+  have hdsmall : d < 0.2 := by linarith
+  have ht := block_teacher_error (N := 24) (by norm_num) (a1 := 1) (a2 := 2) (φ := φ) (ξ := ξ)
+    (η := sin (π / 48)) (Δ := π / 48) (w1 := 1) (w2 := 4) hw (by linarith) (by linarith) hξ hc hγ
+    one_pos (by norm_num) (by rw [← hd_def]; linarith)
+    (by rw [div_one, hα, ← hd_def]; linarith) k
+  rw [hα, ← hd_def] at ht
+  have hcos1 : 1 - d ^ 2 / 2 ≤ cos d := one_sub_sq_div_two_le_cos
+  have hcos2 : 1 - (2 * d) ^ 2 / 2 ≤ cos (2 * d) := one_sub_sq_div_two_le_cos
+  have hμ : 8 ≤ 1 * cos d + 4 * 4 * cos (2 * d) := by nlinarith
+  have hμ17 : 1 * cos d + 4 * 4 * cos (2 * d) ≤ 17 := by
+    have := cos_le_one d
+    have := cos_le_one (2 * d)
+    linarith
+  have hmin : min d (1 * sin d / (1 * cos d + 4 * 4 * cos (2 * d))) ≤ d / 8 := by
+    refine (min_le_right _ _).trans ?_
+    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
+    have := sin_le hd0
+    nlinarith
+  have hρ0 : 0 ≤ 1 - (1 * cos d + 4 * 4 * cos (2 * d)) / (1 + 4 * 4) := by
+    rw [sub_nonneg, div_le_one (by norm_num)]
+    linarith
+  have hρ : 1 - (1 * cos d + 4 * 4 * cos (2 * d)) / (1 + 4 * 4) ≤ 9 / 17 := by
+    rw [sub_le_iff_le_add, ← sub_le_iff_le_add', le_div_iff₀ (by norm_num)]
+    linarith
+  have hpow := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hρ0 hρ k) hd0
+  nlinarith
+
+/-- **Where the joint steps land.** With `d ≤ arcsin(2 sin(π/48)) + π/48 < 0.1975`, two joint steps
+err by less than `0.146` and three by less than `0.120`. -/
+theorem block_joint_values :
+    arcsin (2 * sin (π / 48)) + π / 48 < 0.1975 ∧
+      π / 48 + (1 / 8 + (9 / 17) ^ 2) * 0.1975 < 0.146 ∧
+      π / 48 + (1 / 8 + (9 / 17) ^ 3) * 0.1975 < 0.120 := by
+  have hE := arcsin_two_sin_lt
+  have hp2 : π < 3.1416 := by linarith [pi_lt_d6]
+  refine ⟨by linarith, by norm_num; linarith, by norm_num; linarith⟩
+
 #print axioms clean_dloss
 #print axioms clean_loss
 #print axioms clean_global_min
@@ -1534,6 +1866,17 @@ theorem block_example (φ ξ : ℝ) {w : ℕ → ℝ} (hw : ∀ q < 24, |w q| �
 #print axioms slip_bins
 #print axioms slip_bins_phase
 #print axioms block_example
+#print axioms single_bin_upper
+#print axioms sum_sgn_cos
+#print axioms bin_signNoise
+#print axioms sum_sin_sq
+#print axioms kappa_bounds
+#print axioms common_reading
+#print axioms single_bin_lower
+#print axioms single_bin_lower_instance
+#print axioms arcsin_two_sin_lt
+#print axioms block_joint_steps
+#print axioms block_joint_values
 
 end
 

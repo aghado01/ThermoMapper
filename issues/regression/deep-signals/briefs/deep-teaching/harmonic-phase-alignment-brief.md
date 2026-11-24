@@ -284,3 +284,50 @@ The TimeFrequency build has 0 warnings, and meta-CI marks the module `PROOF-CLOS
 **The instance.**
 - Jordan's inequality `sin x ≥ (2/π)x` on `[0, π/2]` gives `sin(π/12) ≥ 1/6`.
 - `sin x ≤ x` gives `2 sin(π/48) ≤ π/24 ≤ 1/6`.
+
+### Addendum: like for like with the single bin (Lean chip, 2026-11-24)
+
+This was returned on 756884e9. `block_example` kept `example_improvement`'s budget `E = π/12`, but the block's own noise bound already holds the single bin within `arcsin(2 sin(π/48))`. All three parts are now proved without `sorry`, on the posed instance: `N = 24`, `a₁ = 1`, `a₂ = 2`, `η = sin(π/48)`, `|ξ| ≤ π/48`.
+
+**Checks.** The module now has 55 results (11 new), all printing `[propext, Classical.choice, Quot.sound]`. The TimeFrequency build has 0 warnings, and meta-CI passes. The module also imports Mathlib's `π` bounds.
+
+**What the comparison now shows.**
+- **Two bins against one.** The branch root is guaranteed within `π/48`. That is strictly below `θ = arcsin(κ sin(π/48))`, which no estimator reading only the first bin can guarantee from the same samples.
+- **The joint steps.** Their bounds are compared only with the single bin's upper bound. They are not shown to beat the single-bin lower bound.
+
+**Results.**
+- **Part 1.** `single_bin_upper`: `dist(arg bin₁, φ) ≤ arcsin(2 sin(π/48))`, and `π/48 ≤ arcsin(2 sin(π/48))/2`. So the branch root's bound is at most half the single bin's.
+- **Part 2.**
+  - The noise is the posed `signNoise t = t·sgn(sin(2πq/24))`, and `κ = (1/12)·Σ_{q<24}|sin(2πq/24)|` (`kappa`).
+  - `bin_signNoise`: `bin 24 1 (signNoise t) = −i·κ·t`.
+  - `kappa_bounds`: `1 < κ < 2`.
+  - `common_reading`: with `θ = arcsin(κη/a₁)`, the block at `+θ` with noise `+η·sgn` and the block at `−θ` with noise `−η·sgn` both read `a₁ cos θ` in the first bin, for every `a₂` and `ξ`.
+  - `single_bin_lower`: for every `est : ℂ → ℝ` there are a sign `s` and noise within `η` with `dist(est(bin₁), s·θ) ≥ θ`. This holds in general for `a₁ > 0`, `η ≥ 0` and `κη ≤ a₁`.
+  - `single_bin_lower_instance`: on the instance, `π/48 < θ < arcsin(2 sin(π/48))`, together with the lower bound.
+  - **Not formalized:** the exact value `κ = (2 + √2 + √3 + √6)/6 ≈ 1.266`, and with it `θ ≈ 0.0829`, which comes from that value. Only `1 < κ < 2` is proved. The sign noise's second bin, `0`, is also not formalized; the argument does not use it.
+- **Part 3.**
+  - `block_joint_steps`: the root's distance from `c` is `d ≤ arcsin(2 sin(π/48)) + π/48`, and `k` joint steps err by at most `π/48 + (1/8 + (9/17)ᵏ)·d`.
+  - `block_joint_values`: `d < 0.1975`. Two steps err by less than `0.146`, three by less than `0.120`.
+- **Where the joint steps land.**
+  - The single bin's upper bound is at least `π/24 > 0.1309`, from part 1.
+  - At `k = 3` the joint bound `0.120` is below that upper bound. At `k = 2`, `0.146` is above it.
+  - Neither is below the single-bin lower bound `θ ≈ 0.083` (numerical). So for the joint steps the comparison is between upper bounds only.
+  - The two-bin claim proper, the branch root at `π/48 < θ`, is a comparison against a lower bound.
+
+**Methods.**
+- **Upper bound.** `sin(π/24) = 2 sin(π/48) cos(π/48) ≤ 2 sin(π/48)`, and `arcsin` is monotone, so `π/24 ≤ arcsin(2 sin(π/48))`.
+- **The sign noise.**
+  - Its bin is `(1/12)·t·Σ_q sgn(sin a_q)(cos a_q − i sin a_q)`, with `a_q = 2πq/24`.
+  - The cosine sum vanishes by the involution `q ↦ (24 − q) mod 24`. It reverses the sign of `sin` and keeps `cos`, and its fixed points `q = 0, 12` contribute nothing because `sin` is zero there (`Finset.sum_involution`).
+  - The sine sum is `Σ|sin a_q|`, since `sgn(s)·s = |s|`.
+- **`1 < κ < 2`.**
+  - `|sin| ≥ sin²`, strictly at `q = 1`. Taking real parts of S31's root-of-unity sum at frequency `2`, `Σ_q sin² a_q = 24/2 − (1/2)Σ cos 2a_q = 12`. So `Σ|sin| > 12`.
+  - `Σ|sin| < 24` because the `q = 0` term is `0`.
+- **The common reading.**
+  - `a₁e^{±iθ} ∓ iκη = a₁ cos θ ± i(a₁ sin θ − κη)`, and `a₁ sin θ = κη` by the choice of `θ`.
+  - An estimator sees one reading for two phases `2θ` apart (`dist(θ, −θ) = 2θ ≤ π`). So it errs by at least `θ` on one of them, by the circular triangle inequality.
+- **Joint steps.**
+  - `d ≤ dist(c, φ) + dist(φ, r)`, where `r` is the root within `π/48` of `φ` (`root_near`) and `nearestRoot` is no farther from `c` than `r`.
+  - `block_teacher_error`, with `E = arcsin(2 sin(π/48))` and `α₂ = arcsin(sin(π/48)) = π/48`, gives `π/48 + min(d, sin d/μ) + ρᵏd`.
+  - For `d < 0.2`, `μ = cos d + 16 cos 2d ≥ 8` from `cos x ≥ 1 − x²/2`. So `sin d/μ ≤ d/8` and `0 ≤ ρ = 1 − μ/17 ≤ 9/17`.
+  - Numerically, `arcsin(2 sin(π/48)) < 0.132` because `2 sin(π/48) ≤ π/24 < 0.132 − 0.132³/6 < sin 0.132`.
