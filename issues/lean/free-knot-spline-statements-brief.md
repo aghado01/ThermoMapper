@@ -247,6 +247,14 @@ The user's. The first three are the theory brief's, and they gate most of the Wa
 5. Who builds the merge-tree foundation, and on what: a merge tree of its own, or the verified barcode modules.
 6. Whether the superseded `Enthymemata/BARS.lean` is copied to `Archeion/` when S46 lands.
 
+**Decided by the user on 2026-11-24,** as the supervising session relayed them; recorded by the chip with its stage 3 report.
+1. *Prominence:* the specification is superlevel persistence relative to the ends of the window declared cut.
+2. *Boundary policy:* each end is declared cut or closed, cut by default. At a cut end a maximum at the end is not a peak, and a flank that runs to the end stops counting there. At a closed end it is a peak, and such a flank imposes nothing. The code as it stands is interior peaks under both ends cut, plus end maxima under closed.
+3. *Bridge:* in scope, premise-first. Where a statement needs facts about the B-spline basis (S65's end form, S66's band, A6), they are carried as one named premise (nonnegative, summing to one, local support, a polynomial on each span) and witnessed with the indicator and hat bases in `Lemmas/Spline/`. The Cox–de Boor recursion is a later brief.
+4. *Tensor carrier:* BAMRS's own, d-variable and generic in its factor family. S55 and S58 build it over a box partition in `Fin d → ℝ`, each cell a finite tensor expansion over an arbitrary family of polynomial factors, so that BASS's Legendre `tensorExpansion` can later be shown an instance by one lemma. `BassIntegrals.lean` and `tensorExpansion` are left as they are. Statements posed in two variables stay at d = 2.
+
+Decisions 5 and 6 stand as this brief's defaults. The Waiting table stays outside the chip's scope; the supervising session poses its unblocked rows separately.
+
 ## Scope and order
 
 - **What depends on what.** S46, then S47: the ledger's first step, and every later statement is written against it. After that Part 1's remainder and Part 4 are independent; S57b uses S48. S52 comes before S51c, S53, S55b to S55d and S58, and S53 before S54. S56 and S57 need only polynomials.
@@ -325,35 +333,10 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, at the stage 3 checkpoint, after the supervising session's two steers of the same day (Schumaker's forms for S52, S53 and S65; the user's decisions with the surface-carrier steer).
+Updated 2026-11-24, after stage 3.
 - **Uncommitted:** nothing.
 - **Running:** nothing.
-- **Next:** S56 and S57, which need only polynomials. S53 is not started, so a correction to the carrier below costs nothing yet.
-
-**The carrier, for review before S53 is built on it.** Landed in `cafc328d` as `lean/Enthymemata/Spline/PiecewisePoly.lean`, namespace `Spline`, proof-closed, and put in Schumaker's Definition 4.1 form in `08e75da4`:
-
-```lean
-structure PiecewisePoly where
-  breaks : Finset ℝ
-  piece : ℝ → ℝ[X]
-  piece_eq : ∀ x y, x ≤ y → (∀ b ∈ breaks, b ≤ x ∨ y < b) → piece y = piece x
-
-noncomputable def eval (x : ℝ) : ℝ := (f.piece x).eval x
-def DegreeLE (p : ℕ) : Prop := ∀ x, (f.piece x).natDegree ≤ p
-def NoBreakBetween (x b : ℝ) : Prop := ∀ c ∈ f.breaks, c ≤ x ∨ b ≤ c
-def AgreeOrder (r : ℕ) : Prop :=
-  ∀ x b, x < b → f.NoBreakBetween x b → ∀ j ≤ r,
-    (derivative^[j] (f.piece x)).eval b = (derivative^[j] (f.piece b)).eval b
-```
-
-- **Pieces as a function of the point.** `piece x` is the polynomial in force at x. It may change only at a break: across an interval (x, y] holding no break it is constant. So each span is half-open on the right, and at a break the right piece is in force. A list indexed by span would need re-indexing whenever two break sets merge. Here the merged curve's piece at x is the combination of the two pieces at x (`lincomb`), and S52c's proof is two lines. S55's restriction to an oblique line merges two break sets the same way. The brief's ascending sequence t₀ < … < t_n is the sorted enumeration of `breaks`.
-- **The whole line.** The pieces at either end continue past the last break, so the curve is a function on ℝ and A1 holds globally. A readout takes a window [lo, hi] as its own argument. Breaks outside the window do no harm, and the window's ends are candidates in S53.
-- **Degree and order are predicates, not fields.** A spline of degree p with simple knots is `DegreeLE p ∧ AgreeOrder (p − 1)`. The derivative curve, the antiderivative and a combination change both numbers, and the results say how.
-- **Agreement is stated against any point to the left with no break in between,** in place of a chosen left piece. It is automatic at a point that is not a break (`piece_eq_of_notMem`), so it constrains only the breaks. `agreeOrder_of_breaks` checks it at each break against one such point.
-- **Order 0 is continuity** (`continuous_eval`). The right-piece convention shows only in derivatives above the agreement order: on a C⁰ curve, `derivCurve` reports the right slope at a break.
-- **Schumaker's parametrization** (`08e75da4`), at the steer's request: `InSpace m μ` is membership in 𝒮(𝒫_m; 𝔐; Δ), with pieces of order m (degree below m), a multiplicity μ b ∈ [1, m] at each break, and agreement of the derivatives of orders 0, …, m − 1 − μ b across it (`AgreeMult`). `hasDerivWithinAt_Ici` is D₊: it exists everywhere with no smoothness assumed, and it is `derivCurve`. `InSpace.derivCurve` is Theorem 4.49.
-- **One order or one per break.** Both are kept, and they convert (`agreeOrder_of_agreeMult`, `agreeMult_of_agreeOrder`, `inSpace_simple_iff`). Membership in the space is stated per break, as Definition 4.1 states it. That is what Theorem 4.49's multiplicities min(m − 1, mᵢ), and later Theorem 4.53's K = Σmᵢ, are written in, and a merged curve or a knot of higher multiplicity needs it. `AgreeOrder r` stays because smoothness is a global property: A1's conclusion Cʳ is set by the worst break, so A1, A2 and A3 are stated in it and reach the space through the conversion (`InSpace.contDiff`). Nothing already proved changed.
-- **What S53 will use:** `eval_eventuallyEq_of_notMem` (away from the breaks the curve is locally one polynomial), `eval_eventuallyEq_right` and `eval_eventuallyEq_left` (one-sided at a break), and `exists_gap_left` and `exists_gap_right`. On a window the pieces take finitely many values, so the candidate set will be finite when no piece in force is flat.
+- **Next:** stage 4: S53 with Schumaker's zero count (Definitions 4.45 to 4.47) and Theorem 4.53, by Rolle for continuous splines if it closes and as a named premise otherwise; then S54 and S51c.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 
@@ -505,3 +488,95 @@ def AgreeOrder (r : ℕ) : Prop :=
 **S64, accept-only.** π(s)(1 − h(s))·P(s, t)/(1 − h(s)) = π(s)P(s, t) = π(t)P(t, s), and the rows sum to Σ_{t≠s}P(s, t)/(1 − P(s, s)) = 1.
 
 **S65, the corner.** (1 − x/h)ᵖ = h^{−p}(h − x)ᵖ, and the substitution u = h − x gives ∫₀ʰuᵖdu = h^{p+1}/(p + 1), so the integral is h/(p + 1). Over a product of axes, Fubini for a product integrand under a product measure factors the integral.
+
+### 2026-11-24 — Stage 3: S52, S56, S57 proved, none false as posed
+
+**Landed:** `cafc328d` (the carrier), `08e75da4` (the carrier in Schumaker's form, S65's citations), `5d283258` (S56, S57, the BAMRS note), `46dc84f7` (S57e's other sign), the checkpoint entries `565f92f5` and `29230638`, and the commit that adds this entry.
+
+**Per statement.** Every declaration prints only `propext`, `Classical.choice` and `Quot.sound` (84 declarations; the list is `artifacts/free-knot-spline/axioms-stage3.lean`). The three modules are PROOF-CLOSED. The carrier is in namespace `Spline` under `lean/Enthymemata/Spline/`, beside `Lemmas/Spline/`'s modules; the surface statements are in namespace `BAMRS` under `lean/Enthymemata/BAMRS/`.
+
+| | Module | Status | Changes from the posed form, and why |
+|---|---|---|---|
+| S52a | `Spline/PiecewisePoly.lean` | proved | **The carrier** is `PiecewisePoly`: a finite break set and the polynomial in force at each point, as described under **The carrier** below. **In Schumaker's form,** at the supervising session's steer: `InSpace m μ` is Definition 4.1's 𝒮(𝒫_m; 𝔐; Δ), with an order m, a multiplicity per break and half-open pieces. `AgreeOrder r`, one order for every break, is kept for the smoothness statements; the two convert. |
+| S52b | `Spline/PiecewisePoly.lean` | proved | **A1** for every order (`contDiff_eval`, `InSpace.contDiff`). **A2** as differentiability everywhere, breaks included, with order at least one (`hasDerivAt_eval`), with the degree and order of `derivCurve`; with multiplicities it is Schumaker's Theorem 4.49 (`InSpace.derivCurve`), and `hasDerivWithinAt_Ici` is the right derivative D₊ with no smoothness assumed. **A2′** for each piece and across a gap. **A3** with the constants fixed by summing the jumps at the breaks; Schumaker has it as Theorems 5.16 and 5.17 in B-spline form, which belongs to the bridge. |
+| S52c | `Spline/PiecewisePoly.lean` | proved | **Any linear combination** `a·f + b·g` on the merged breaks, not only affine ones; `affineComb` and `sub` are instances. |
+| S56a | `BAMRS/MultiAffine.lean` | proved | **On a box `Icc L U` in `Fin d → ℝ`.** No `L ≤ U` hypothesis is needed: on an empty box the claim is vacuous. |
+| S56b | `BAMRS/MultiAffine.lean` | proved | **The hypotheses.** "Affine in each coordinate on every cell" is `CellwiseMultiAffine B f`: on every box whose sides hold no break of the axis sets in their interiors, f agrees with a multi-affine function. Continuity is not needed and is dropped. The extremum is strict and relative to the domain box, whose ends are breaks, which is how the boundary lattice enters. |
+| S56c | `BAMRS/MultiAffine.lean` | proved | As posed, with the ridge's two multi-affine pieces. |
+| S56d | `BAMRS/MultiAffine.lean` | proved | **"A saddle"** is stated as values on opposite sides of f₀ along s = t and s = −t, at every distance (`bilinear_saddle`). |
+| S57a | `BAMRS/CubicRidge.lean` | proved | As posed. |
+| S57b | `BAMRS/CubicRidge.lean` | proved | **Adds the kinds:** the ridge branch is a strict maximum along T and the valley a strict minimum, for either sign of A. |
+| S57c | `BAMRS/CubicRidge.lean` | proved | **Pointwise:** at each θ with A ≠ 0 and Δ > 0, which covers every point of such an interval. Proved for the ridge branch; the valley's is the same argument with the other sign of √Δ, not stated separately. |
+| S57d | `BAMRS/CubicRidge.lean` | proved | As posed. |
+| S57e | `BAMRS/CubicRidge.lean` | proved | **Both signs** of a simple root (`discrimPoly_sign_split`, `discrimPoly_sign_split_neg`). Where the pair exists is then S57b and S48. |
+| S57f | `BAMRS/CubicRidge.lean` | proved | As posed: Δ = 4(θ − ½)² never changes sign, and `u = θ`, `u = 1 − θ` are two distinct stationary points on both sides. |
+| S57g | `BAMRS/CubicRidge.lean` | proved | **Locally constant** as eventual equality of the count near each regular θ. The exceptional set is the roots of A, of Δ, and of `quadAt A B C u₀` and `quadAt A B C u₁`, ∂_T f at the span's ends as polynomials in θ. |
+
+**The carrier.** Posted for review at the checkpoint, before S53 is built on it. Landed in `cafc328d` as `lean/Enthymemata/Spline/PiecewisePoly.lean`, namespace `Spline`, proof-closed, and put in Schumaker's Definition 4.1 form in `08e75da4`:
+
+```lean
+structure PiecewisePoly where
+  breaks : Finset ℝ
+  piece : ℝ → ℝ[X]
+  piece_eq : ∀ x y, x ≤ y → (∀ b ∈ breaks, b ≤ x ∨ y < b) → piece y = piece x
+
+noncomputable def eval (x : ℝ) : ℝ := (f.piece x).eval x
+def DegreeLE (p : ℕ) : Prop := ∀ x, (f.piece x).natDegree ≤ p
+def NoBreakBetween (x b : ℝ) : Prop := ∀ c ∈ f.breaks, c ≤ x ∨ b ≤ c
+def AgreeOrder (r : ℕ) : Prop :=
+  ∀ x b, x < b → f.NoBreakBetween x b → ∀ j ≤ r,
+    (derivative^[j] (f.piece x)).eval b = (derivative^[j] (f.piece b)).eval b
+```
+
+- **Pieces as a function of the point.** `piece x` is the polynomial in force at x. It may change only at a break: across an interval (x, y] holding no break it is constant. So each span is half-open on the right, and at a break the right piece is in force. A list indexed by span would need re-indexing whenever two break sets merge. Here the merged curve's piece at x is the combination of the two pieces at x (`lincomb`), and S52c's proof is two lines. S55's restriction to an oblique line merges two break sets the same way. The brief's ascending sequence t₀ < … < t_n is the sorted enumeration of `breaks`.
+- **The whole line.** The pieces at either end continue past the last break, so the curve is a function on ℝ and A1 holds globally. A readout takes a window [lo, hi] as its own argument. Breaks outside the window do no harm, and the window's ends are candidates in S53.
+- **Degree and order are predicates, not fields.** A spline of degree p with simple knots is `DegreeLE p ∧ AgreeOrder (p − 1)`. The derivative curve, the antiderivative and a combination change both numbers, and the results say how.
+- **Agreement is stated against any point to the left with no break in between,** in place of a chosen left piece. It is automatic at a point that is not a break (`piece_eq_of_notMem`), so it constrains only the breaks. `agreeOrder_of_breaks` checks it at each break against one such point.
+- **Order 0 is continuity** (`continuous_eval`). The right-piece convention shows only in derivatives above the agreement order: on a C⁰ curve, `derivCurve` reports the right slope at a break.
+- **Schumaker's parametrization** (`08e75da4`), at the steer's request: `InSpace m μ` is membership in 𝒮(𝒫_m; 𝔐; Δ), with pieces of order m (degree below m), a multiplicity μ b ∈ [1, m] at each break, and agreement of the derivatives of orders 0, …, m − 1 − μ b across it (`AgreeMult`). `hasDerivWithinAt_Ici` is D₊: it exists everywhere with no smoothness assumed, and it is `derivCurve`. `InSpace.derivCurve` is Theorem 4.49.
+- **One order or one per break.** Both are kept, and they convert (`agreeOrder_of_agreeMult`, `agreeMult_of_agreeOrder`, `inSpace_simple_iff`). Membership in the space is stated per break, as Definition 4.1 states it. That is what Theorem 4.49's multiplicities min(m − 1, mᵢ), and later Theorem 4.53's K = Σmᵢ, are written in, and a merged curve or a knot of higher multiplicity needs it. `AgreeOrder r` stays because smoothness is a global property: A1's conclusion Cʳ is set by the worst break, so A1, A2 and A3 are stated in it and reach the space through the conversion (`InSpace.contDiff`). Nothing already proved changed.
+- **What S53 will use:** `eval_eventuallyEq_of_notMem` (away from the breaks the curve is locally one polynomial), `eval_eventuallyEq_right` and `eval_eventuallyEq_left` (one-sided at a break), and `exists_gap_left` and `exists_gap_right`. On a window the pieces take finitely many values, so the candidate set will be finite when no piece in force is flat.
+
+**Witnesses.**
+- *S52:* |x|, order 0 and not 1 (`absCurve_not_agreeOrder_one`), in 𝒮(𝒫₂; (1); {0}); max(0, x)², order 1, in 𝒮(𝒫₃; (1); {0}), with D₊ in 𝒮(𝒫₂; (1); {0}); a jump in the piecewise constants, mᵢ = m; the antiderivative of |x|; the difference of the two curves.
+- *S56:* x₀x₁ on [−1, 2]², for the vertex maximum and as a single-cell `CellwiseMultiAffine` surface; the critical point of x + 2y + xy at (−2, −1).
+- *S57:* f′ = −u² + 1 (A < 0), ridge at 1, a strict maximum; A = 1, B = −θ, C = θ²/4 − 1 at θ = 0 for the branch's slope; A = 1, B = 0, C = −θ, Δ = 4θ, a fold at 0, for (d) and (e); the same cell on the span (−3, 3) at θ = 1 for (g).
+
+**Gates:**
+- `lean` on each file while drafting; `lake build` of the three modules by name with the linter set: no warnings after fixes.
+- `#print axioms` on all 84 declarations: only the three standard axioms.
+- `scripts/verify-lean.ps1`'s procedure, with the list copy, on `46dc84f7` from a clean archive, building the carrier, the two surface modules and `CornerMass` by name: build exit 0, all 84 declarations on the three standard axioms, meta-CI `-NoBuild` PASS. An earlier run on `5d283258` passed the same gates except for the one declaration `46dc84f7` adds.
+
+**Decisions.** The four decisions the user took on 2026-11-24 are recorded under "Decisions owed", as the supervising session relayed them.
+
+**Owed to the bridge.** The mass of every column, (y_{i+m} − yᵢ)/m (Schumaker's Theorem 4.23, (4.40)), and the clamped end form (Theorem 4.13, (4.19)), which S65's docstring now cites. The statement of S65 is unchanged.
+
+**Follow-ups:**
+- *Promotion review* of the three modules.
+- *Two strict predicates:* `BARS.IsStrictLocalMax` on curves and `BAMRS.IsStrictLocalMaxOn` on `Fin d → ℝ`. O3 will want one; they can be unified when it lands.
+- *S53* takes Schumaker's zero count (Definitions 4.45 to 4.47) and Theorem 4.53 next, as steered.
+
+#### Methods
+
+**S52, the carrier.**
+- *Gluing.* Away from the breaks the curve is locally one polynomial (`eval_eventuallyEq_of_notMem`). At a break b it is the right piece on [b, b + δ) and the left piece on (b − δ, b), both from the finiteness of the break set. With agreement of order 0 the two pieces take the same value at b, so the curve is continuous from both sides. With order 1 the one-sided derivatives within (−∞, b] and [b, ∞) are the two pieces' derivatives, which agree, and their union is the line: the curve is differentiable at b with the right piece's slope.
+- *A1* by induction on r: order r + 1 gives differentiability everywhere with derivative the derivative curve, which has order r, and Cʳ⁺¹ is differentiable with a Cʳ derivative.
+- *A2′.* A piece of degree p has a constant p-th derivative and a zero (p + 1)-th. Across an interval with no break the piece does not change, so neither does the p-th derivative curve.
+- *A3.* Each piece's antiderivative is `antideriv P = Σ cᵢXⁱ⁺¹/(i + 1)`, whose derivative is P coefficient by coefficient. The constant at x is the sum, over the breaks b ≤ x, of the left antiderivative minus the right at b. Just past a break this adds exactly the jump, so the values agree, and the derivatives of every order above zero are the curve's, which agree to order r.
+- *S52c.* At a break of f that is not a break of g, g's piece does not change, so each curve's agreement passes to the combination through the linearity of differentiation and evaluation.
+- *Theorem 4.49.* If derivatives of orders 0, …, m − 1 − mᵢ agree across a break, those of orders 0, …, m − 2 − mᵢ agree for D₊s, which is order m − 1 with multiplicity min(m − 1, mᵢ). The right derivative exists everywhere because the right piece owns the break.
+
+**S56, degree 1.**
+- *(a).* Fix the coordinates one at a time. Along a free coordinate the function is affine, so its value at an interior point is at most its value at one of the two ends. After d steps every coordinate is at an end, and the maximum over the 2^d vertices bounds every point. The minimum is the maximum of −g.
+- *(b).* Suppose a strict local maximum x has a coordinate xᵢ at no break. Choose the cell around x: in coordinate i the gap containing xᵢ, in each other coordinate the span starting at xⱼ. Along coordinate i the surface agrees on that cell with an affine function a + c·s, and nearby points stay in the domain box because its ends are breaks. A strict maximum at s = xᵢ of a + c·s would need c(s − xᵢ) < 0 on both sides of xᵢ, so c < 0 and c > 0.
+- *(c).* 1 − |T − ½| ≤ 1 with equality on the line T = ½, so every point there is a maximum, and the points (½, θ′) with θ′ ≠ θ arbitrarily near give equality.
+- *(d).* ∂ₓ = b + dy and ∂_y = c + dx vanish together exactly at (−c/d, −b/d). Expanding about it, f = f₀ + d·s·t, so along s = t the surface leaves f₀ by ds² and along s = −t by −ds².
+
+**S57, the ridge.**
+- *(a).* deg B² ≤ 6 and deg(4AC) ≤ 6.
+- *(b).* The quadratic formula gives the roots (−B ∓ √Δ)/(2A), where 2Au + B = ∓√Δ. About the ridge root r, f′(u) = (u − r)(A(u − r) − √Δ). This needs only that r is a root and that 2Ar + B = −√Δ. Within |u − r| ≤ √Δ/(2|A|) the second factor is negative, so f′ has the sign of r − u: the cubic rises into r and falls out of it, for either sign of A. The valley is the mirror, with factor A(u − v) + √Δ > 0.
+- *(c).* The formula makes the branch u(θ) differentiable where A ≠ 0 and Δ > 0, since √ is differentiable at a positive argument. Near θ the branch stays a root, so G(t) = ∂_T f(t, u(t)) vanishes on a neighbourhood and G′(θ) = 0. The product rule gives G′ = ∂_θ∂_T f + (2Au + B)·u′, and 2Au + B = −√Δ ≠ 0, so u′ = −∂_θ∂_T f/∂²_T f.
+- *(d).* Δ′ = 2BB′ − 4A′C − 4AC′. At u* = −B/(2A), −4A·(A′u*² + B′u* + C′) = −A′B²/A + 2BB′ − 4AC′. The difference is A′(B² − 4AC)/A, zero when Δ = 0.
+- *(e).* Δ′ ≠ 0 at the root and Δ′ is continuous, so Δ is strictly monotone on a neighbourhood and changes sign there.
+- *(f).* Δ = 4(θ − ½)² ≥ 0 vanishes doubly at ½ and never changes sign, while u = θ and u = 1 − θ solve (u − ½)² = (θ − ½)².
+- *(g).* If Δ(θ) < 0, Δ stays negative nearby and there are no stationary points. If Δ(θ) > 0, nearby A ≠ 0 and Δ > 0, and the stationary points are the two distinct branches, each continuous in θ. Neither branch is at u₀ or u₁, because ∂_T f does not vanish there, so each stays on its side of both ends: inside the open span if it was inside, outside the closed one if it was outside. The count, one per branch inside, is unchanged. The exceptional θ are roots of four polynomials, finitely many unless one is zero.
