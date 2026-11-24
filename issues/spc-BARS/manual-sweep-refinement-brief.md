@@ -1,6 +1,6 @@
 # Manual SPC sweep refinement with BARS
 
-Proposed implementation, 2026-11-24. This brief expands [slice 5 of the SPC and Archivory plan](../spc/sweep-analysis-and-archival-brief.md#implementation-sequence). The deliverable is a manual experiment that can span processes. Acquire an initial temperature grid, fit a named response with BARS, inspect the curve and measured partitions, choose the next measurements, and fit again to the accumulated observations. Every fit should reopen against the evidence that produced it. The operator decides when to stop. [Original workflow](discussions/sol-bars-workflow-notes.md) · [Thermal profile refinement design](thermal-profile-refinement-design.md)
+5A implemented, 2026-11-24. This brief expands [slice 5 of the SPC and Archivory plan](../spc/sweep-analysis-and-archival-brief.md#implementation-sequence). The deliverable is a manual experiment that can span processes. Acquire an initial temperature grid, fit a named response with BARS, inspect the curve and measured partitions, choose the next measurements, and fit again to the accumulated observations. Every fit should reopen against the evidence that produced it. The operator decides when to stop. Subdivision and append in 5B and 5C are proposed. [Original workflow](discussions/sol-bars-workflow-notes.md) · [Thermal profile refinement design](thermal-profile-refinement-design.md)
 
 ## 5A. Fit one archived revision
 
@@ -77,6 +77,35 @@ The exercise runner opened survey revision 1 of the wider run, resolved `magneti
 Every retained draw in both runs contained both peaks. In the longer run the middle 95% of sampled locations were 5.8889–6.0591 × 10⁻⁸ and 0.043227–0.044933. Both runs failed the predictive and structural convergence checks and the prespecified location gates. These ranges describe the collected draws. At the measured warm maximum the largest component still contained 88 flowers. Every sampled warm peak fell below the last measured 83-flower parent at 0.0491716, whose daughters first appeared at 0.0511699. The 361-point intensity histogram placed the cold mode's two interval endpoints in the same bin, even though the continuous cold locations disagreed across chains. Keep the draw-wise diagnostics alongside the gridded modes. [First fit diagnostics](../../artifacts/iris-remeasurement/bars/initial/diagnostics.json) · [Longer fit diagnostics](../../artifacts/iris-remeasurement/bars/extended/diagnostics.json) · [Fitted curve and measured split](../../artifacts/iris-remeasurement/bars/extended/iris-bars.png)
 
 A fresh process reopened both sets of joint draws and reproduced predictions exactly at four off-mesh coordinates for all 8,000 and 32,000 draws respectively. The exercise adapter supplied the revision and response selection, physical-coordinate transform, fit configuration, draw persistence and join to measured partitions. The archive reader, BARS engine and spline evaluator supplied the numerical operations. Delivering those adapter choices through the normal command surface and scoring the held-out releases remain open. [Exercise runner](../../artifacts/iris-remeasurement/bars/runner/Program.cs) · [Longer fit replay check](../../artifacts/iris-remeasurement/bars/extended/replay.json)
+
+## 5A production qualification
+
+Use the published wide Iris survey at revision 1 and the extended exercise seed and budget. Require the same 721 observed temperatures, responses and 2,884 batch identities, identical measured node memberships, and agreement of the 361 fitted curve means and SDs to absolute tolerance 1e−14. Compare both interval-specific exact-location diagnostics and medians with the exercise. Replay all 32,000 retained draws in a fresh process at the four physical temperatures corresponding to its off-mesh coordinates. Allow 1e−14 absolute error for the physical-to-unit coordinate round trip. A fit that reproduces the recorded nonconvergence qualifies the integration only.
+
+For a new acquisition use the Iris graph preset, 25 log-spaced temperatures from 1e−7 to 0.15, two replicas, seed 927, 20 burn-in cycles and 40 measured cycles. Request the two existing magnetization responses, pooled measured cuts, and retained spin labels. Require 50 survey tasks, one published revision and the same measured node memberships and batch IDs for both fits. Use a small fixture to compare the survey checkpoint digests with the ordinary clustering path, verify maximum label occupancy against retained spins, and compare the reopened draw predictions directly with live in-memory spline evaluations.
+
+Both fits of the fresh survey used the same 50 batch identities and identical memberships. For the 721-temperature revision all 721 observed magnetization variances, batch IDs, memberships, curve means, SDs, peak intensities, span coverages and both exact peak-location diagnostics reproduced the exercise. A fresh process evaluated the 32,000 saved coefficient draws at four new physical temperatures. The largest absolute difference over 128,000 predictions was 2.85e−19. The dense fit again reported nonconvergence. The initial cross-acquisition test compared raw checkpoint digests and failed because SPCX records the wall-clock acquisition time. With that one field aligned, the complete serialized sampler states agreed byte for byte. [Qualification receipt](../../artifacts/spc-bars-5a/qualification.json) · [State and replay test](../../tests/VizCore.Tests/ThermalProfileFitTests.cs)
+
+All 1,000 exported maximum spin-label occupancies for replica 1 of the new Iris survey matched direct counts from its saved spin vectors. A summary-only fit reopened its summaries and reported the retention setting when asked for draw evaluations. A partial fit request uses the same defaults as a programmatic BARS specification. The normal-command qualification caught a source-generated JSON constructor zeroing omitted parameters, and the preset reader now fills those fields from the domain defaults before decoding.
+
+The full regression assembly passed 3,809 tests on the initial regression build. The BARS-focused run on the final regression code passed all 67 tests. The SPC/VizCore assembly passed 721 tests with five skips under its default settings. Supplying the saved Iris reference, archive and command run enabled three of those skipped tests, and all three passed. The remaining two are existing Möbius fixture skips. [Full regression receipt](../../artifacts/spc-bars-5a/build/test-select/20261124_114717-slice/Slice.trx) · [BARS test output](../../artifacts/spc-bars-5a/bars-tests.log) · [SPC/VizCore receipt](../../artifacts/spc-bars-5a/viz-final.trx) · [Saved Iris qualification](../../artifacts/spc-bars-5a/iris-archive.trx)
+
+### Running 5A
+
+The following commands use the built `UserRepl` executable. The second command assumes the wide run from the exercise. Substitute its printed analysis directory for `<fit-dir>` to reopen the fit.
+
+```text
+UserRepl spc --config presets/spc/bwd1997-iris-profile.json --survey-only --temperatures logspace:1e-12,2.86,721 --bars-fit presets/spc/bars-iris-magnetization.json
+UserRepl extract --run-dir artifacts/iris-remeasurement/wide/iris/20261124T175746.890Z --revision 1 --bars-fit presets/spc/bars-iris-magnetization.json
+UserRepl bars-read <fit-dir>
+UserRepl bars-read <fit-dir> --temperatures 0.041,0.043,0.045 --output warm-draws.csv
+```
+
+The named series and cuts come from the acquisition preset or an `--analysis` request. A fit request chooses the response, linear or log coordinate, evaluation count or explicit increasing full-window evaluation temperatures, BARS settings, peak intervals and posterior retention. The serializable regression settings cover B-splines, Normal or Student-t observations, a Poisson knot-count prior and local-Beta or uniform knot proposals. Region bounds are physical and optional at the survey endpoints. Omitting the bounds on one side uses the endpoint actually scheduled. `extract --replica 1 --spin-occupancy` reads one replica's series, cuts and draw counts. The published analysis includes `memberships.csv` for measured cuts, `bars-curve.csv` for the fit, and `bars-fit.json` for the transform and revision reference. Its `posterior/` directory reopens directly through `Maths.Regression.Export.BarsFitArchive`.
+
+### Doc changes owed
+
+Add the survey, named fit and posterior replay example to the SPC command guide. Describe the independent posterior archive in the BARS regression guide, including the distinction between the conditional-mean fit on its original mesh and evaluations of retained coefficient draws.
 
 ## Experiments enabled by the manual workflow
 
