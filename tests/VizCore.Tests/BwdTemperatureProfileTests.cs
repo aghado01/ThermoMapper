@@ -59,6 +59,21 @@ public sealed class BwdTemperatureProfileTests
             Assert.Equal(0, ExtractCommand.Run(["--run-dir", run, "--bwd-profile"]));
             foreach (var (path, bytes) in originals) Assert.Equal(bytes, File.ReadAllBytes(path));
             Assert.Equal(1, ExtractCommand.Run(["--run-dir", run, "--bwd-profile", "--k", "1"]));
+
+            // Scalar replay needs neither the source CSV nor the equilibrium checkpoint.
+            File.Delete(dataset);
+            var scalar = SweepAnalysisConfig.Parse("""{ "analysis": { "series": { "v": "chi_m * T / N" } } }""");
+            var saved = SavedSweep.Open(run);
+            var measured = saved.Analyze(scalar);
+            Assert.Equal(3, measured.Inputs.Length);
+            Assert.All(measured.Inputs, level => Assert.Equal(16L, level.Draws));
+            var checkpoint = Clustering.Graphical.SPC.Runtime.Execution.SpcExecutor.GetCheckpointFileName(
+                measured.Inputs[0].Temperature, replicaIndex: 1, schedule: 0);
+            File.Delete(Path.Combine(run, "checkpoints", checkpoint));
+            Assert.Throws<FileNotFoundException>(() => SavedSweep.Open(run));
+            var partial = SavedSweep.Open(run, requireComplete: false).Analyze(scalar);
+            Assert.Equal(8L, partial.Inputs[0].Draws);
+            Assert.Single(partial.Inputs[0].Replicas);
         }
         finally
         {

@@ -14,7 +14,6 @@ using Graphs;
 using Graphs.Coupling;
 using Graphs.Diagnostics;
 using Graphs.Observables;
-using Graphs.Distance;
 using Graphs.Primitives;
 
 namespace UserRepl.Commands;
@@ -77,24 +76,8 @@ public static class ExtractCommand
                 var sweep = manifest?.Sweep ?? throw new InvalidDataException("BWD profile replay needs the run's sweep manifest.");
                 if (sweep.BwdGraphSha256 is null)
                     Console.WriteLine("The original manifest has no CSR fingerprint to verify the reconstructed graph.");
-                else if (sweep.BwdGraphSha256 != GraphConstructionPersistence.ComputeGraphFingerprint(graph))
-                    throw new InvalidDataException("The reconstructed graph differs from the recorded sweep graph. Checkpoint edge counts require the original CSR slot order and couplings.");
-                string grid = sweep.TemperaturesResolved ?? sweep.TemperaturesSpec
-                    ?? throw new InvalidDataException("The sweep manifest has no recorded temperature grid.");
-                var frames = new List<Accumulator>();
-                foreach (double t in TemperatureGridSpec.Parse(grid))
-                {
-                    for (int replica = 0; replica < sweep.Replicas; replica++)
-                    {
-                        string file = Path.Combine(checkpointDirectory, SpcExecutor.GetCheckpointFileName(t, replica, schedule: 0));
-                        if (!File.Exists(file)) throw new FileNotFoundException($"Missing sweep checkpoint at T={t:R}, replica {replica}.", file);
-                        var frame = AccumulatorSerializer.Instance.ReadFromFile(file);
-                        if (frame.Temperature != t || frame.Q != sweep.Q || frame.ReplicaIndex != replica ||
-                            frame.DrawCount != sweep.SweepBudget.Cycles)
-                            throw new InvalidDataException($"Checkpoint does not match the recorded sweep: {file}");
-                        frames.Add(frame);
-                    }
-                }
+                SavedSweep.VerifyGraph(sweep, graph);
+                var frames = SavedSweep.ReadGroups(sweep, checkpointDirectory, requireComplete: true).SelectMany(group => group).ToArray();
                 bool capture = options.PeripheralCapture ?? sweep.PeripheralCapture ?? true;
                 var levels = BwdTemperatureProfile.Build(graph, frames, sweep.Theta, capture);
                 var csv = SpcOutputPathHelper.GetCsvDirectory(runDirectory);
@@ -210,14 +193,7 @@ public static class ExtractCommand
     {
         // Manifest-only path when no overrides are passed.
         if (manifest?.Graph is { } graphSpec && !options.HasGraphOverride)
-        {
-            IDistanceMetric? metric = string.IsNullOrWhiteSpace(graphSpec.DistanceMetric)
-                ? null
-                : DistanceMetricFactory.Create(graphSpec.DistanceMetric);
-            return SpcGraphBuilder.BuildResult(
-                dataset.Features, graphSpec.ToConfig(), metric,
-                protectedEdges: TDA.Ph.H1CycleEdges.FromDistanceGraph);
-        }
+            return graphSpec.Materialize(dataset);
 
         // Override path or pre-manifest fallback.
         var config = new GraphCompilerConfig

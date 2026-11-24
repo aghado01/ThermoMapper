@@ -94,6 +94,14 @@ public static class ManifestMaterialization
         };
     }
 
+    internal static GraphBuildResult Materialize(this GraphSpec spec, SpcUserDataset dataset)
+    {
+        IDistanceMetric? metric = string.IsNullOrWhiteSpace(spec.DistanceMetric)
+            ? null : DistanceMetricFactory.Create(spec.DistanceMetric);
+        return SpcGraphBuilder.BuildResult(dataset.Features, spec.ToConfig(), metric,
+            protectedEdges: TDA.Ph.H1CycleEdges.FromDistanceGraph);
+    }
+
     private static TopologyKind ResolveTopologyKind(GraphSpec spec)
         => spec.TopologyKind?.ToLowerInvariant() switch
         {

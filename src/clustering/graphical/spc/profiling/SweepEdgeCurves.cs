@@ -35,12 +35,12 @@ public static class SweepEdgeCurves
         for (int t = 0; t < groups.Length; t++)
         {
             temps[t] = groups[t].Key;
-            columns[t] = PoolAtTemperature(groups[t], q);
+            columns[t] = PoolAtTemperature(groups[t], groups[t].Key, q);
         }
         return (temps, columns);
     }
 
-    internal static double[] PoolAtTemperature(IGrouping<double, Accumulator> group, int q)
+    internal static double[] PoolAtTemperature(IEnumerable<Accumulator> group, double temperature, int q)
     {
         long[]? pooled = null;
         long draws = 0;
@@ -58,7 +58,7 @@ public static class SweepEdgeCurves
         }
 
         if (draws <= 0)
-            throw new InvalidOperationException($"Pooled draw count at T={group.Key:G4} must be positive.");
+            throw new InvalidOperationException($"Pooled draw count at T={temperature:G4} must be positive.");
 
         var delta = new double[pooled!.Length];
         double inv = 1.0 / draws;

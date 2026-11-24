@@ -24,9 +24,14 @@ public static class SpecificHeat
         if (draws <= 0 || temperature <= 0.0)
             return 0.0;
 
-        double meanEnergy = runningSumEnergy / draws;
-        double meanEnergySq = runningSumEnergySq / draws;
-        double variance = Math.Max(0.0, meanEnergySq - meanEnergy * meanEnergy);
-        return variance / (temperature * temperature);
+        return EnergyVariance(runningSumEnergy, runningSumEnergySq, draws) / (temperature * temperature);
+    }
+
+    /// <summary>The pooled energy fluctuation before temperature scaling.</summary>
+    public static double EnergyVariance(double runningSumEnergy, double runningSumEnergySq, long draws)
+    {
+        if (draws <= 0) return 0.0;
+        double mean = runningSumEnergy / draws;
+        return Math.Max(0.0, runningSumEnergySq / draws - mean * mean);
     }
 }

@@ -32,7 +32,7 @@ public static class BwdTemperatureProfile
             if (!(double.IsFinite(group.Key) && group.Key > 0) ||
                 group.Any(f => f.Spins.Length != graph.NodeCount || f.DrawCount <= 0))
                 throw new ArgumentException("Each frame must contain measured draws on the supplied graph.", nameof(frames));
-            double[] correlations = SweepEdgeCurves.PoolAtTemperature(group, q);
+            double[] correlations = SweepEdgeCurves.PoolAtTemperature(group, group.Key, q);
             if (correlations.Length != graph.Targets.Length)
                 throw new ArgumentException("Co-membership slots must match the supplied CSR graph.", nameof(frames));
             var partition = AffinityThreshold.Connect(graph, correlations, theta, peripheralCapture);

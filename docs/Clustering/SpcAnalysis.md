@@ -165,6 +165,49 @@ If the peak falls in the last two points, or χ never drops below the threshold,
 
 `NestingHolds` is recorded for information only. The levels ascend in temperature as long as the detector's peaks lie inside the sweep range, which the default detector guarantees.
 
+### Post-run sweep analysis
+
+The saved-sweep C# API takes the `partitions` and `analysis` blocks as a single JSON request.
+
+```csharp
+using Clustering.Graphical.SPC.Profiling;
+using UserRepl.Commands;
+
+var saved = SavedSweep.Open(runDirectory);
+var request = SweepAnalysisConfig.Parse("""
+    {
+      "partitions": {
+        "cores": {
+          "edge_statistic": "spin_agreement_from_fk_connectivity",
+          "threshold": { "greater_than": 0.5 },
+          "periphery": "link_to_strongest_neighbor"
+        }
+      },
+      "analysis": {
+        "series": { "variance": "chi_m * T / N", "per_site": "chi_m / N" },
+        "cluster_sizes": { "partition": "cores", "take": 5 }
+      }
+    }
+    """);
+var result = saved.Analyze(request);
+// The same index selects a physical T, its input replicas, a scalar value and the membership vector.
+var input = result.Inputs[0];
+double variance = result.Series["variance"].Values[0];
+var labels = result.Partitions["cores"][0].Labels;
+```
+
+Expressions accept products and quotients of `chi_m`, `chi_fk`, `C_v`, `T` and `N`. Each
+series reports its expression and resolved definition. `N` is the site count. Omit `partitions`
+for a scalar-only request. The dataset and graph are loaded only to extract a cut. When the run
+provides a graph fingerprint, replay verifies the reconstructed CSR graph against it. All cuts
+pool measured draws at each temperature. The default periphery rule is `none`.
+
+Use `saved.Measurements.EvaluateSeries(expressions)` to evaluate another set of named formulas
+against the existing membership vectors, or `result.RankSizes(new("cores", 3))` to read three
+ranks from the same partitions. Both reuse the original temperature axis. `Open` requires the
+full recorded sweep by default. With `requireComplete: false`, it loads the available sweep
+replicas and returns their indices and draw counts in `Inputs`. The equilibrium pass is excluded.
+
 ### BWD susceptibility density and cluster sizes
 
 For the paired susceptibility and size plots in BWD (1997), Figs. 7 and 9, run
