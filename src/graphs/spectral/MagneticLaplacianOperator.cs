@@ -9,13 +9,14 @@ namespace Graphs.Spectral;
 
 /// <summary>
 /// The magnetic (U(1)-connection) graph Laplacian
-/// <c>L^(q) = D − A ∘ exp(i·2πq·Θ)</c> as a matrix-free <see cref="ILinearOperator"/>
-/// for <see cref="LOBPCG"/>. <c>D</c> is the symmetrized degree (neighbour count),
-/// <c>A</c> the 0/1 symmetrized adjacency, <c>Θ</c> an antisymmetric per-edge
+/// <c>L^(q) = D − W ∘ exp(i·2πq·Θ)</c> as a matrix-free <see cref="ILinearOperator"/>
+/// for <see cref="LOBPCG"/>. <c>D</c> is the clamped weighted degree (matching
+/// <see cref="GraphLaplacian.BuildDense"/>), <c>W</c> the symmetric positive edge weights
+/// (non-positive slots clamped to <c>1.0</c>), <c>Θ</c> an antisymmetric per-edge
 /// orientation (<c>+1</c> for <c>i→j</c>, <c>−1</c> for <c>j→i</c>), and <c>q</c>
 /// the charge / field-strength knob. <c>L^(q)</c> is Hermitian PSD (real
 /// nonnegative spectrum, Hodge theory intact) and collapses to the ordinary
-/// undirected Laplacian at <c>q=0</c>.
+/// weighted combinatorial Laplacian at <c>q=0</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -45,17 +46,17 @@ namespace Graphs.Spectral;
 public sealed class MagneticLaplacianOperator : ILinearOperator
 {
     private readonly CsrGraph _graph;
-    private readonly double[] _degree;   // symmetrized neighbour count, length n
+    private readonly double[] _degree;   // clamped weighted degree, length n
     private readonly int[] _orientation; // per-CSR-slot Θ (+1/−1/0), antisymmetric
-    private readonly double[] _cos;      // cos(2πq·Θ) per CSR slot
-    private readonly double[] _sin;      // sin(2πq·Θ) per CSR slot
+    private readonly double[] _cos;      // w_e · cos(2πq·Θ) per CSR slot
+    private readonly double[] _sin;      // w_e · sin(2πq·Θ) per CSR slot
     private readonly double _charge;
 
     /// <summary>
     /// Wraps a symmetric <paramref name="graph"/> plus a per-CSR-slot orientation
     /// <paramref name="slotOrientation"/> (length = <c>graph.Targets.Length</c>;
     /// <c>+1</c>/<c>−1</c>/<c>0</c>, antisymmetric across reverse slots) at charge
-    /// <paramref name="charge"/>. Phases <c>2πq·Θ</c> are precomputed once.
+    /// <paramref name="charge"/>. Weighted phases <c>w_e·exp(i·2πq·Θ)</c> are precomputed once.
     /// </summary>
     public MagneticLaplacianOperator(CsrGraph graph, int[] slotOrientation, double charge)
     {
@@ -72,7 +73,14 @@ public sealed class MagneticLaplacianOperator : ILinearOperator
         int n = graph.NodeCount;
         _degree = new double[n];
         for (int i = 0; i < n; i++)
-            _degree[i] = graph.Degree(i); // 0/1 adjacency ⇒ degree = neighbour count
+        {
+            int start = graph.RowPointers[i];
+            int end = graph.RowPointers[i + 1];
+            double sum = 0.0;
+            for (int e = start; e < end; e++)
+                sum += graph.Weights[e] > 0.0 ? graph.Weights[e] : 1.0;
+            _degree[i] = sum;
+        }
 
         int slots = slotOrientation.Length;
         _cos = new double[slots];
@@ -80,14 +88,18 @@ public sealed class MagneticLaplacianOperator : ILinearOperator
         double twoPiQ = 2.0 * Math.PI * charge;
         for (int e = 0; e < slots; e++)
         {
+            double w = graph.Weights[e] > 0.0 ? graph.Weights[e] : 1.0;
             double theta = twoPiQ * slotOrientation[e];
-            _cos[e] = Math.Cos(theta);
-            _sin[e] = Math.Sin(theta);
+            _cos[e] = w * Math.Cos(theta);
+            _sin[e] = w * Math.Sin(theta);
         }
     }
 
     /// <summary>The charge / field-strength knob <c>q</c>.</summary>
     public double Charge => _charge;
+
+    /// <summary>Clamped weighted degree per node — the real diagonal <c>D</c>.</summary>
+    public double[] Degree => _degree;
 
     /// <summary>Node count <c>n</c> of the underlying graph (operator dimension is <c>2n</c>).</summary>
     public int NodeCount => _graph.NodeCount;
@@ -96,7 +108,7 @@ public sealed class MagneticLaplacianOperator : ILinearOperator
     public int Dimension => 2 * _graph.NodeCount;
 
     /// <summary>
-    /// Builds an operator for a directed-edge list, the self-contained path (no Rips /
+    /// Builds an operator for a unit-weight directed-edge list, the self-contained path (no Rips /
     /// proximity pipeline). Each pair <c>(from,to)</c> becomes a unit undirected edge
     /// carrying <c>Θ=+1</c> on the <c>from→to</c> slot and <c>Θ=−1</c> on its reverse.
     /// Edges must be distinct and must not include both <c>(u,v)</c> and <c>(v,u)</c>
@@ -113,6 +125,30 @@ public sealed class MagneticLaplacianOperator : ILinearOperator
         var orientation = new int[graph.Targets.Length]; // 0 = undirected
 
         foreach (var (from, to) in directedEdges)
+        {
+            orientation[graph.FindSlot(from, to)] = +1;
+            orientation[graph.FindSlot(to, from)] = -1;
+        }
+
+        return new MagneticLaplacianOperator(graph, orientation, charge);
+    }
+
+    /// <summary>
+    /// Builds an operator for a weighted directed-edge list. Positive weights scale both
+    /// the diagonal <c>D</c> and the Hermitian connection off-diagonals; non-positive weights
+    /// clamp to <c>1.0</c>, matching <see cref="GraphLaplacian.BuildDense"/>.
+    /// </summary>
+    public static MagneticLaplacianOperator FromDirectedEdges(
+        int nodeCount, ReadOnlySpan<(int from, int to, double weight)> directedEdges, double charge)
+    {
+        var edges = new Edge[directedEdges.Length];
+        for (int e = 0; e < directedEdges.Length; e++)
+            edges[e] = new Edge(directedEdges[e].from, directedEdges[e].to, directedEdges[e].weight);
+
+        CsrGraph graph = CsrGraph.FromEdges(edges, nodeCount);
+        var orientation = new int[graph.Targets.Length];
+
+        foreach (var (from, to, _) in directedEdges)
         {
             orientation[graph.FindSlot(from, to)] = +1;
             orientation[graph.FindSlot(to, from)] = -1;
@@ -143,6 +179,32 @@ public sealed class MagneticLaplacianOperator : ILinearOperator
         var orientation = new int[graph.Targets.Length]; // chords stay 0 (undirected)
 
         foreach (var (from, to) in backbone)
+        {
+            orientation[graph.FindSlot(from, to)] = +1;
+            orientation[graph.FindSlot(to, from)] = -1;
+        }
+
+        return new MagneticLaplacianOperator(graph, orientation, charge);
+    }
+
+    /// <summary>
+    /// Weighted overload of <see cref="FromBackboneAndChords(int,ReadOnlySpan{ValueTuple{int,int}},ReadOnlySpan{ValueTuple{int,int}},double)"/>.
+    /// </summary>
+    public static MagneticLaplacianOperator FromBackboneAndChords(
+        int nodeCount,
+        ReadOnlySpan<(int from, int to, double weight)> backbone,
+        ReadOnlySpan<(int a, int b, double weight)> chords,
+        double charge)
+    {
+        var edges = new Edge[backbone.Length + chords.Length];
+        int k = 0;
+        foreach (var (from, to, w) in backbone) edges[k++] = new Edge(from, to, w);
+        foreach (var (a, b, w) in chords) edges[k++] = new Edge(a, b, w);
+
+        CsrGraph graph = CsrGraph.FromEdges(edges, nodeCount);
+        var orientation = new int[graph.Targets.Length];
+
+        foreach (var (from, to, _) in backbone)
         {
             orientation[graph.FindSlot(from, to)] = +1;
             orientation[graph.FindSlot(to, from)] = -1;

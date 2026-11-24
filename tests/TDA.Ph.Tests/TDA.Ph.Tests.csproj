@@ -61,12 +61,15 @@
     <Compile Include="ZigzagChurnParityTests.cs" Link="ZigzagChurnParityTests.cs" />
     <Compile Include="ReflectionZigzagTests.cs" Link="ReflectionZigzagTests.cs" />
     <Compile Include="RuVineyardTests.cs" Link="RuVineyardTests.cs" />
+    <Compile Include="MagneticLaplacianWeightedTests.cs" Link="MagneticLaplacianWeightedTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\projects\TDA.Ph\TDA.Ph.csproj" />
     <ProjectReference Include="..\..\projects\Maths.Topology\Maths.Topology.csproj" />
+    <ProjectReference Include="..\..\projects\Maths.LinAlg\Maths.LinAlg.csproj" />
     <ProjectReference Include="..\..\projects\Graphs.Primitives\Graphs.Primitives.csproj" />
     <ProjectReference Include="..\..\projects\Graphs.Proximity\Graphs.Proximity.csproj" />
+    <ProjectReference Include="..\..\projects\Graphs.Spectral\Graphs.Spectral.csproj" />
   </ItemGroup>
 </Project>
