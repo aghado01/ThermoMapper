@@ -40,6 +40,8 @@ public sealed record SpcPreset
     public string?                              BaseDir           { get; init; }
     public string?                              RunName           { get; init; }
     public bool?                                NoGuid            { get; init; }
+    public bool?                                BwdProfile        { get; init; }
+    public int?                                 BwdRanks          { get; init; }
     public string?                              CheckpointDir     { get; init; }
 
     // ── Graph topology ───────────────────────────────────────────────────
@@ -159,6 +161,8 @@ public sealed record SpcPreset
         if (HierarchicalStrategy is not null) options.HierarchicalStrategyKind = SpcCommand.ParseHierarchicalStrategyKind(HierarchicalStrategy);
         if (Theta.HasValue)                   options.Theta                    = Theta.Value;
         if (PeripheralCapture.HasValue)       options.PeripheralCapture        = PeripheralCapture.Value;
+        if (BwdProfile.HasValue)              options.BwdProfile               = BwdProfile.Value;
+        if (BwdRanks.HasValue)                options.BwdRanks                 = BwdRanks.Value;
     }
 
     private static readonly JsonSerializerOptions JsonOptions = new()

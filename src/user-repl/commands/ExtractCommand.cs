@@ -72,6 +72,37 @@ public static class ExtractCommand
             Console.WriteLine($"Manifest           : {(manifest is null ? "(not found — using CLI flags)" : "loaded")}");
             Console.WriteLine($"Checkpoint dir     : {checkpointDirectory}");
 
+            if (options.BwdProfile)
+            {
+                var sweep = manifest?.Sweep ?? throw new InvalidDataException("BWD profile replay needs the run's sweep manifest.");
+                if (sweep.BwdGraphSha256 is null)
+                    Console.WriteLine("The original manifest has no CSR fingerprint to verify the reconstructed graph.");
+                else if (sweep.BwdGraphSha256 != GraphConstructionPersistence.ComputeGraphFingerprint(graph))
+                    throw new InvalidDataException("The reconstructed graph differs from the recorded sweep graph. Checkpoint edge counts require the original CSR slot order and couplings.");
+                string grid = sweep.TemperaturesResolved ?? sweep.TemperaturesSpec
+                    ?? throw new InvalidDataException("The sweep manifest has no recorded temperature grid.");
+                var frames = new List<Accumulator>();
+                foreach (double t in TemperatureGridSpec.Parse(grid))
+                {
+                    for (int replica = 0; replica < sweep.Replicas; replica++)
+                    {
+                        string file = Path.Combine(checkpointDirectory, SpcExecutor.GetCheckpointFileName(t, replica, schedule: 0));
+                        if (!File.Exists(file)) throw new FileNotFoundException($"Missing sweep checkpoint at T={t:R}, replica {replica}.", file);
+                        var frame = AccumulatorSerializer.Instance.ReadFromFile(file);
+                        if (frame.Temperature != t || frame.Q != sweep.Q || frame.ReplicaIndex != replica ||
+                            frame.DrawCount != sweep.SweepBudget.Cycles)
+                            throw new InvalidDataException($"Checkpoint does not match the recorded sweep: {file}");
+                        frames.Add(frame);
+                    }
+                }
+                bool capture = options.PeripheralCapture ?? sweep.PeripheralCapture ?? true;
+                var levels = BwdTemperatureProfile.Build(graph, frames, sweep.Theta, capture);
+                var csv = SpcOutputPathHelper.GetCsvDirectory(runDirectory);
+                BwdProfileExport.Write(csv, levels, sweep.Theta, capture, options.BwdRanks ?? sweep.BwdRanks);
+                Console.WriteLine($"BWD profile        : {Path.Combine(csv, BwdProfileExport.FigureName)} (capture={capture})");
+                return 0;
+            }
+
             List<SpcRunResult> hydrated = HydrateAllCheckpoints(graph, checkpointDirectory);
             Console.WriteLine($"Hydrated runs      : {hydrated.Count}");
             if (hydrated.Count == 0)
@@ -275,6 +306,10 @@ public static class ExtractCommand
                 case "--help": case "-h": options.ShowHelp = true; return options;
                 case "--run-dir": options.RunDirectory = RequireValue(next, arg); i++; break;
                 case "--checkpoint-dir": options.CheckpointDir = RequireValue(next, arg); i++; break;
+                case "--bwd-profile": options.BwdProfile = true; break;
+                case "--bwd-ranks": options.BwdRanks = GraphRun.ParseInt(RequireValue(next, arg)); i++; break;
+                case "--peripheral-capture": options.PeripheralCapture = true; break;
+                case "--no-peripheral-capture": options.PeripheralCapture = false; break;
                 case "--dataset-file": options.DatasetFile = RequireValue(next, arg); i++; break;
                 case "--label-column": options.LabelColumn = RequireValue(next, arg); i++; break;
                 case "--delimiter": options.Delimiter = ParseDelimiter(RequireValue(next, arg)); i++; break;
@@ -316,6 +351,9 @@ public static class ExtractCommand
         Console.WriteLine();
         Console.WriteLine("Required:");
         Console.WriteLine("  --run-dir <path>              The original SPC run directory");
+        Console.WriteLine("  --bwd-profile                 Rebuild only the paired BWD figures and tables from the recorded sweep.");
+        Console.WriteLine("  --bwd-ranks <1..5>            Override the number of ranked sizes in the figure and summary.");
+        Console.WriteLine("  --[no-]peripheral-capture     Override the recorded BWD capture rule (older manifests default to on).");
         Console.WriteLine();
         Console.WriteLine("Optional (overrides manifest.json):");
         Console.WriteLine("  --checkpoint-dir <path>       Override checkpoint location");
@@ -333,6 +371,9 @@ public static class ExtractCommand
     {
         public bool ShowHelp { get; set; }
         public string? RunDirectory { get; set; }
+        public bool BwdProfile { get; set; }
+        public int? BwdRanks { get; set; }
+        public bool? PeripheralCapture { get; set; }
         public string? CheckpointDir { get; set; }
         public string? DatasetFile { get; set; }
         public string? LabelColumn { get; set; }

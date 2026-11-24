@@ -23,6 +23,17 @@ internal static class GraphConstructionPersistence
     public static string GetDatasetFingerprintPath(string datasetRoot) => Path.Combine(datasetRoot, DatasetFingerprintFileName);
     public static string GetManifestPath(string datasetRoot) => GraphConstructionManifest.PathFor(datasetRoot);
 
+    // Edge counts in a checkpoint are indexed by CSR slot. Hash the graph in storage order.
+    public static string ComputeGraphFingerprint(CsrGraph graph)
+    {
+        using var hash = SHA256.Create();
+        using var stream = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
+        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+            graph.WriteTo(writer);
+        stream.FlushFinalBlock();
+        return Convert.ToHexString(hash.Hash!);
+    }
+
     public static string ComputeDatasetFingerprint(SpcUserDataset dataset, IDistanceMetric? metric)
     {
         if (dataset is null) throw new ArgumentNullException(nameof(dataset));

@@ -165,6 +165,34 @@ If the peak falls in the last two points, or χ never drops below the threshold,
 
 `NestingHolds` is recorded for information only. The levels ascend in temperature as long as the detector's peaks lie inside the sweep range, which the default detector guarantees.
 
+### BWD susceptibility density and cluster sizes
+
+For the paired susceptibility and size plots in BWD (1997), Figs. 7 and 9, run
+`userrepl spc --config presets/spc/bwd1997-iris-profile.json` from the repository root.
+On another dataset, add `--bwd-profile` to its SPC command. Peripheral capture defaults on for this
+profile and can be disabled with `--no-peripheral-capture`. In the C# API,
+`BwdTemperatureProfile.Build(graph, frames, theta, peripheralCapture)` takes measured sweep accumulators
+with edge co-membership counts. Both the CLI and API pool counts across replicas at each temperature.
+The CLI enables collection of the required counts. The preset uses raw Iris features, mutual 5-NN with
+MST repair, a Gaussian interaction scaled after repair, and a log grid. The repair, scale, sampling budget
+and grid are explicit ThermoMapper choices. See the [source comparison](../../issues/spc-BARS/stopping-theory-primer.md#1216-why-iris-reads-differently-and-how-bwd-and-domany-read-it).
+
+The run's `csv/` directory contains paired linear and log-temperature SVGs, `spc_bwd_profile.csv`
+and `spc_bwd_memberships.csv`. The density is the pooled variance of normalized Potts magnetization
+(χT/N). At every temperature the lower panel ranks the sizes of the components extracted from the
+pooled spin correlations, using the configured threshold and peripheral capture. Missing ranks are
+blank. The default is four ranks, as in the captions of Figs. 7 and 9. The Iris preset uses
+five to match the actual legend in Fig. 7b (`--bwd-ranks 5`). Node indices are zero-based
+input rows and cluster labels apply within one temperature.
+The membership table supports later comparisons across temperatures. The resolver's selected
+partition and any nesting correction are separate outputs.
+
+Use `userrepl extract --run-dir <run> --bwd-profile` to regenerate these outputs from the recorded
+sweep grid and its co-membership checkpoints. The chosen-temperature equilibrium pass is excluded.
+The extract command checks the reconstructed graph against the CSR fingerprint recorded by a profile run
+and honors the manifest's threshold and capture setting. For an older manifest that
+omits capture it defaults to the paper's capture rule, with `--no-peripheral-capture` available for core-only cuts.
+
 ### Dense T-stack and resolvers
 
 - **`SweepEdgeCurves.CoMembershipDelta`.** Pools co-membership counts and draws at each temperature, and converts them to $\bar\delta$ columns.

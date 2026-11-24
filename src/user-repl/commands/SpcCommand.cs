@@ -49,6 +49,11 @@ public static class SpcCommand
             }
 
             string baseDirectory = options.BaseDirectory ?? "artifacts";
+            if (options.BwdProfile)
+            {
+                BwdProfileExport.ValidateRankCount(options.BwdRanks);
+                options.Accumulation = options.Accumulation with { CoMembership = true };
+            }
 
             SpcUserDataset dataset = GraphRun.LoadDataset(options);
             var graphConfig = GraphRun.BuildGraphConfig(options);
@@ -130,7 +135,12 @@ public static class SpcCommand
             // Rewrite the manifest with the resolved temperature grid provenance
             manifest = manifest with
             {
-                Sweep = manifest.Sweep! with { TemperaturesResolved = temperaturesResolved, TemperatureBasis = temperatureBasis }
+                Sweep = manifest.Sweep! with
+                {
+                    TemperaturesResolved = temperaturesResolved,
+                    TemperatureBasis = temperatureBasis,
+                    BwdGraphSha256 = options.BwdProfile ? GraphConstructionPersistence.ComputeGraphFingerprint(prebuiltGraph) : null
+                }
             };
             manifest.WriteTo(runDirectory);
 
@@ -164,6 +174,14 @@ public static class SpcCommand
             Console.WriteLine($"Criteria CSV       : {result.CriteriaCsvPath}");
             Console.WriteLine($"Session CSV        : {result.SessionCsvPath}");
             Console.WriteLine($"Summary JSON       : {result.SummaryJsonPath}");
+
+            if (options.BwdProfile)
+            {
+                var frames = result.SessionResult.SweepRuns.Select(run => run.Accumulator).ToArray();
+                var levels = BwdTemperatureProfile.Build(result.SessionResult.Graph, frames, options.Theta, options.PeripheralCapture);
+                BwdProfileExport.Write(runPaths.Csv.Dir, levels, options.Theta, options.PeripheralCapture, options.BwdRanks);
+                Console.WriteLine($"BWD profile        : {Path.Combine(runPaths.Csv.Dir, BwdProfileExport.FigureName)}");
+            }
 
             if (options.Resolver != ResolverKind.None)
             {
@@ -232,7 +250,10 @@ public static class SpcCommand
             Analyzer:          options.AnalyzerKind.ToString(),
             PartitionStrategy: options.PartitionStrategyKind.ToString(),
             Theta:             options.Theta,
-            TemperaturesResolved: temperaturesResolved);
+            TemperaturesResolved: temperaturesResolved,
+            PeripheralCapture: options.PeripheralCapture,
+            BwdProfile: options.BwdProfile,
+            BwdRanks: options.BwdRanks);
 
         return new RunManifest(
             SchemaVersion: RunManifest.CurrentSchemaVersion,
@@ -336,6 +357,8 @@ public static class SpcCommand
 
                 // Output
                 case "--no-guid": options.NoGuid = true; break;
+                case "--bwd-profile": options.BwdProfile = true; break;
+                case "--bwd-ranks": options.BwdRanks = GraphRun.ParseInt(RequireValue(next, arg)); i++; break;
                 case "--checkpoint-dir": options.CheckpointDir = RequireValue(next, arg); i++; break;
 
                 // Schedule
@@ -353,6 +376,7 @@ public static class SpcCommand
                     options.PartitionStrategyKind = ParsePartitionStrategyKind(RequireValue(next, arg));
                     i++; break;
                 case "--peripheral-capture": options.PeripheralCapture = true; break;
+                case "--no-peripheral-capture": options.PeripheralCapture = false; break;
                 case "--hierarchical-strategy":
                     options.HierarchicalStrategyKind = ParseHierarchicalStrategyKind(RequireValue(next, arg));
                     i++; break;
@@ -626,6 +650,8 @@ public static class SpcCommand
     {
         // Output (SPC-only: run-folder GUID, checkpoint resume)
         public bool NoGuid { get; set; }
+        public bool BwdProfile { get; set; }
+        public int BwdRanks { get; set; } = 4;
         public string? CheckpointDir { get; set; }
 
         // Schedule
@@ -642,7 +668,12 @@ public static class SpcCommand
         public PartitionStrategyKind PartitionStrategyKind { get; set; } = PartitionStrategyKind.CoMembership;
         public HierarchicalStrategyKind HierarchicalStrategyKind { get; set; } = HierarchicalStrategyKind.None;
         public double Theta { get; set; } = 0.5;
-        public bool PeripheralCapture { get; set; } = false;
+        private bool? _peripheralCapture;
+        public bool PeripheralCapture
+        {
+            get => _peripheralCapture ?? BwdProfile;
+            set => _peripheralCapture = value;
+        }
         public SusceptibilityKind SusceptibilityKind { get; set; } = SusceptibilityKind.FkCluster;
 
         /// <summary>Post-sweep T-stack resolver run over the rich sweep frames

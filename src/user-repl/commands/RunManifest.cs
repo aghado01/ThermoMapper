@@ -104,7 +104,11 @@ public sealed record SweepSpec(
     string                              PartitionStrategy,
     double                              Theta,
     string?                             TemperaturesResolved = null,
-    string?                             TemperatureBasis = null);   // what the grid's units rest on: explicit | bwd-t_ps(q) | edge-statistics[/gauge] | span(m,J_first)
+    string?                             TemperatureBasis = null,
+    bool?                               PeripheralCapture = null,
+    bool                                BwdProfile = false,
+    string?                             BwdGraphSha256 = null,
+    int                                 BwdRanks = 4);
 
 /// <summary>Cumulative-field configuration: the ladder, its reconciliation, the
 /// temperature grid, and the thermal-EOM resolution settings.</summary>

@@ -20,6 +20,9 @@ internal static class SpcCommandHelp
         Console.WriteLine();
         GraphRun.PrintHelp();
         Console.WriteLine("SPC output:");
+        Console.WriteLine("  --bwd-profile                 Export χT/N, ranked sizes, per-T memberships and linear/log SVGs.");
+        Console.WriteLine("                                Uses pooled FK correlations and --theta. Capture defaults on for this profile.");
+        Console.WriteLine("  --bwd-ranks <1..5>            Number of ranked sizes to display (default 4, Iris Fig. 7 legend 5).");
         Console.WriteLine("  --no-guid                     Don't append a GUID to the run folder");
         Console.WriteLine("  --checkpoint-dir <path>       Persist per-task .spcx/.spce here for resume.");
         Console.WriteLine("                                Defaults to <runDir>/checkpoints. Pointing at an");
@@ -53,7 +56,7 @@ internal static class SpcCommandHelp
         Console.WriteLine("  --partition-strategy <co-membership|spin-agreement|bond-frequency>  Default: co-membership");
         Console.WriteLine("  --peripheral-capture                              Union each node with its max-G neighbor");
         Console.WriteLine("                                                    post-threshold (Domany1999 step 2).");
-        Console.WriteLine("                                                    Off by default (strict BWD1995 parity).");
+        Console.WriteLine("                                                    Defaults on with --bwd-profile, off otherwise.");
         Console.WriteLine("  --hierarchical-strategy <none|blatt>              Opt-in cross-T partition tree.");
         Console.WriteLine("                                                    'blatt' detects pseudo-transitions on");
         Console.WriteLine("                                                    χ_m, cuts at each stable phase, and");
