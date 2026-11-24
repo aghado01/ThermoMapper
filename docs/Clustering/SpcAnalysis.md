@@ -208,6 +208,42 @@ ranks from the same partitions. Both reuse the original temperature axis. `Open`
 full recorded sweep by default. With `requireComplete: false`, it loads the available sweep
 replicas and returns their indices and draw counts in `Inputs`. The equilibrium pass is excluded.
 
+### Saving and reopening a sweep revision
+
+The SPC export API records the acquisition plan before workers start. The coordinator supplies a run ID, a dataset identity and the identity of the node ordering used to build the graph. For a CSV, the file digest and the rule that maps its rows to graph nodes are suitable identifiers. Each task carries its physical temperature, role, replica index, resolved seed and budget. An imported checkpoint whose initial seed is unknown can record a null seed.
+
+```csharp
+using Clustering.Graphical.SPC.Export;
+using Clustering.Graphical.SPC.Runtime.Core.Sampler;
+
+var retention = new AccumulationSpec { CoMembership = true };
+var spec = new SweepArchiveSpec(runId, datasetId, nodeOrderId, q, retention);
+var task = new SweepBatch(0.05, 0, MeasurementRole.Sweep, 1729, new RunBudget(200, 1000));
+using (var writer = SweepArchiveWriter.Create(directory, spec, graph))
+{
+    writer.BeginRound(1, [task], request.Partitions);
+    foreach (var pending in writer.Pending())
+    {
+        var completed = SwRunner.Run(new SwRunSpec { Graph = graph, Q = q, Accumulation = retention,
+            Temperature = pending.Temperature, ReplicaIndex = pending.Replica, Seed = pending.Seed, Budget = pending.Budget });
+        writer.Store(pending, new() { Graph = graph, Accumulator = completed.Accumulator });
+    }
+    writer.Publish();
+}
+
+var revision = SweepArchive.Open(directory, revision: 1);
+var scalar = revision.Analyze(SweepAnalysisConfig.Parse("""
+    { "analysis": { "series": { "fluctuation": "chi_m * T / N", "per_site": "chi_m / N" } } }
+    """));
+var savedCuts = revision.ReadPartitions().ToArray();
+```
+
+`Analyze` with only named series reads the compact measurement index. Join its temperature axis to `savedCuts` by physical temperature and cut name. Each cut carries the exact contributing batch IDs and a label per node in the recorded order. A request with a new threshold pools the verified checkpoints and applies the new cut to the archived graph. `ReadCheckpoint(batchId)` returns an individual task, including equilibrium tasks, with its original per-draw data.
+
+After an interruption, open the writer with `SweepArchiveWriter.Open(directory)`, call `ResumeRound(revision)` and dispatch the tasks returned by `Pending()`. Resubmitting an identical completed payload is idempotent. Submitting different bytes under the same task ID raises a conflict. To extend a published sweep, call `BeginRound` with the next revision number and an additional temperature or a new replica and seed. Omitting the cut definitions inherits the previous revision's definitions. Readers see the new revision after its measurement and partition segments have both been sealed.
+
+The archive uses relative paths and SHA-256 digests for binary graph, checkpoint and label payloads. Labels are inline by default. Set `InlineLabelLimit` to store vectors longer than a caller-chosen site count as little-endian 32-bit integers. `ReadPartitions()` resolves either encoding. Task and publication semantics live in SPC. Archivory supplies the atomic file and streaming JSONL operations.
+
 ### BWD susceptibility density and cluster sizes
 
 For the paired susceptibility and size plots in BWD (1997), Figs. 7 and 9, run

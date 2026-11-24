@@ -5,7 +5,6 @@ using System.Linq;
 using Clustering.Dendrograms;
 using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using Clustering.Primitives;
-using Graphs.Models.Potts.Observables;
 using Graphs.Primitives;
 
 namespace Clustering.Graphical.SPC.Profiling;
@@ -82,15 +81,21 @@ public sealed class MeasuredSweep
             long draws = replicas.Sum(f => (long)f.DrawCount);
             var inputs = new TemperatureMeasurements(t, draws,
                 replicas.Select(f => new ReplicaMeasurement(f.ReplicaIndex, f.DrawCount)).ToImmutableArray());
-            var moments = new SweepMoments(
-                Magnetization.Reduce(replicas.Sum(f => f.RunningSumMag), replicas.Sum(f => f.RunningSumMagSq), draws).Variance,
-                SpecificHeat.EnergyVariance(replicas.Sum(f => f.RunningSumEnergy), replicas.Sum(f => f.RunningSumEnergySq), draws),
-                Susceptibility.Reduce(replicas.Sum(f => f.RunningSumSqClusterSizes), draws, SiteCount));
+            var sums = replicas.Aggregate(default(SweepScalarSums), (total, f) => total + SweepScalarSums.From(f));
             var missing = replicas.FirstOrDefault(f => f.CoMembershipCount is null);
             var correlations = missing is null ? SweepEdgeCurves.PoolAtTemperature(replicas, t, Q) : null;
-            _levels.Add(t, new Level(inputs, moments, correlations, missing?.ReplicaIndex));
+            _levels.Add(t, new Level(inputs, sums.Reduce(draws, SiteCount), correlations, missing?.ReplicaIndex));
         }
         if (_levels.Count == 0) throw new ArgumentException("Expected measured sweep frames.", nameof(temperatureGroups));
+        Inputs = _levels.Values.Select(level => level.Inputs).ToImmutableArray();
+    }
+
+    internal MeasuredSweep(int sites, int q, IEnumerable<(TemperatureMeasurements Inputs, SweepScalarSums Sums)> levels)
+    {
+        SiteCount = sites;
+        Q = q;
+        foreach (var (inputs, sums) in levels)
+            _levels.Add(inputs.Temperature, new(inputs, sums.Reduce(inputs.Draws, sites), null, inputs.Replicas[0].ReplicaIndex));
         Inputs = _levels.Values.Select(level => level.Inputs).ToImmutableArray();
     }
 
@@ -118,17 +123,8 @@ public sealed class MeasuredSweep
         var cuts = ImmutableDictionary.CreateBuilder<string, ImmutableArray<Assignment>>();
         foreach (var (name, spec) in config.Partitions)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(name);
-            if (spec is null || spec.At != "each_measured_temperature" || spec.Replicas != "pool_measured_draws" ||
-                spec.EdgeStatistic != "spin_agreement_from_fk_connectivity" || spec.Threshold is null ||
-                !(spec.Threshold.GreaterThan >= 0 && spec.Threshold.GreaterThan <= 1))
-                throw new ArgumentException($"Invalid temperature cut '{name}'. Check its measurement, edge statistic and threshold.");
-            bool capture = spec.Periphery switch
-            {
-                "none" => false,
-                "link_to_strongest_neighbor" => true,
-                _ => throw new ArgumentException($"Unknown periphery '{spec.Periphery}' in partition '{name}'.")
-            };
+            ArgumentNullException.ThrowIfNull(spec);
+            bool capture = spec.ResolvePeripheralCapture(name);
             if (graph is not { } csr || csr.NodeCount != SiteCount)
                 throw new ArgumentException($"Partition '{name}' requires the original graph of {SiteCount} sites.", nameof(graph));
             cuts.Add(name, _levels.Values.Select(level =>

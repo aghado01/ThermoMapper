@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Clustering.Graphical.SPC.Profiling;
+using Clustering.Graphical.SPC.Runtime.Core.Sampler;
+using Graphs.Primitives;
+
+namespace Clustering.Graphical.SPC.Export;
+
+/// <summary>A published SPC archive revision. Its immutable segments are shared with later revisions.</summary>
+public sealed class SweepArchive
+{
+    private readonly SweepArchiveFiles _files;
+    private readonly ArchiveRevision? _revision;
+    public SweepArchiveManifest Manifest { get; }
+    public int Revision => _revision?.Number ?? 0;
+    public SweepRoundPlan? Plan { get; }
+    public ImmutableArray<ArchiveMeasurement> Measurements { get; }
+    internal ImmutableArray<ArchiveFile> Segments => _revision?.MeasurementSegments ?? [];
+
+    public static SweepArchive Open(string directory, int? revision = null) => new(new(directory), revision);
+
+    internal SweepArchive(SweepArchiveFiles files, int? number)
+    {
+        _files = files;
+        Manifest = files.Document<SweepArchiveManifest>("archive.json");
+        if (Manifest.Version != 1) throw new InvalidDataException($"Unknown sweep archive version {Manifest.Version}.");
+        int revision = number ?? Latest(files);
+        ArgumentOutOfRangeException.ThrowIfNegative(revision);
+        if (revision == 0) { Measurements = []; return; }
+        _revision = files.Document<ArchiveRevision>(SweepArchiveFiles.Marker(revision));
+        if (_revision.Number != revision || _revision.ManifestSha256 != files.Reference("archive.json").Sha256 ||
+            _revision.MeasurementSegments.Length != revision)
+            throw new InvalidDataException($"Revision {revision} does not match the run manifest.");
+        using var plan = files.OpenVerified(_revision.Plan);
+        Plan = JsonSerializer.Deserialize<SweepRoundPlan>(plan, SweepArchiveFiles.Options)
+            ?? throw new InvalidDataException("Empty round plan.");
+        if (Plan.Revision != revision || Plan.RunId != Manifest.Run.RunId || Plan.GraphSha256 != Manifest.Graph.Sha256)
+            throw new InvalidDataException("Round plan does not match the published revision.");
+        Measurements = Segments.SelectMany(files.Records<ArchiveMeasurement>).ToImmutableArray();
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in Measurements)
+        {
+            if (row.RunId != Manifest.Run.RunId || row.BatchId != row.Task.Id || !ids.Add(row.BatchId))
+                throw new InvalidDataException($"Invalid or duplicate measurement {row.BatchId}.");
+            files.Resolve(row.Checkpoint.Path);
+        }
+    }
+
+    internal static int Latest(SweepArchiveFiles files) =>
+        Directory.EnumerateFiles(files.Resolve("revisions"), "*.json")
+            .Select(path => int.Parse(Path.GetFileNameWithoutExtension(path), CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max();
+
+    /// <summary>Scalar requests use the compact index. New cut definitions use the exact graph and sweep-role checkpoints.</summary>
+    public SweepAnalysisResult Analyze(SweepAnalysisConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var groups = SweepGroups(Measurements);
+        if (groups.Length == 0) throw new InvalidOperationException("This revision has no measured sweep batches.");
+        if (config.Partitions.Count != 0)
+        {
+            var sweep = new MeasuredSweep(groups.Select(group => group.Select(ReadCheckpoint)));
+            return sweep.Analyze(config, _files.Graph(Manifest));
+        }
+        var levels = groups.Select(group =>
+        {
+            var replicas = group.Select(m => new ReplicaMeasurement(m.Task.Replica, m.Task.Budget.Cycles)).ToImmutableArray();
+            var inputs = new TemperatureMeasurements(group.Key, replicas.Sum(r => (long)r.Draws), replicas);
+            return (inputs, group.Aggregate(default(SweepScalarSums), (s, m) => s + m.Sums));
+        });
+        return new MeasuredSweep(Manifest.SiteCount, Manifest.Run.Q, levels).Analyze(config);
+    }
+
+    internal static IGrouping<double, ArchiveMeasurement>[] SweepGroups(IEnumerable<ArchiveMeasurement> measurements) =>
+        measurements.Where(m => m.Task.Role == MeasurementRole.Sweep).OrderBy(m => m.Task.Replica)
+            .GroupBy(m => m.Task.Temperature).OrderBy(g => g.Key).ToArray();
+
+    /// <summary>Recover one sweep or equilibrium task from this revision, verifying its digest and indexed moments.</summary>
+    public Accumulator ReadCheckpoint(string batchId) => ReadCheckpoint(
+        Measurements.FirstOrDefault(m => m.BatchId == batchId) ??
+        throw new KeyNotFoundException($"Revision {Revision} has no measurement '{batchId}'."));
+
+    internal Accumulator ReadCheckpoint(ArchiveMeasurement row)
+    {
+        using var input = _files.OpenVerified(row.Checkpoint);
+        var frame = AccumulatorSerializer.Instance.ReadFrom(input);
+        CheckFrame(Manifest, row.Task, frame);
+        if (SweepScalarSums.From(frame) != row.Sums)
+            throw new InvalidDataException($"Indexed moments differ from checkpoint {row.BatchId}.");
+        return frame;
+    }
+
+    internal static void CheckFrame(SweepArchiveManifest manifest, SweepBatch task, Accumulator f)
+    {
+        if (f.Temperature != task.Temperature || f.ReplicaIndex != task.Replica || f.DrawCount != task.Budget.Cycles ||
+            f.Spins.Length != manifest.SiteCount || f.Q != manifest.Run.Q)
+            throw new InvalidDataException($"Checkpoint identity differs from task {task.Id}.");
+        var r = manifest.Run.Retention;
+        static bool Missing(Array? array, long length) => array?.LongLength != length;
+        long KeptLength(int interval) => (1L + (f.DrawCount - 1) / interval) * manifest.SiteCount;
+        if (!double.IsFinite(f.RunningSumMag) || !double.IsFinite(f.RunningSumMagSq) ||
+            !double.IsFinite(f.RunningSumEnergy) || !double.IsFinite(f.RunningSumEnergySq) ||
+            !double.IsFinite(f.RunningSumSqClusterSizes) || !double.IsFinite(f.RunningSumSqClusterSizesExcl))
+            throw new InvalidDataException($"Non-finite indexed moment in task {task.Id}.");
+        if ((r.CoMembership && Missing(f.CoMembershipCount, manifest.EdgeSlots)) ||
+            (r.Affinities && Missing(f.BondFormedCount, manifest.EdgeSlots)) ||
+            (r.Alignments && Missing(f.SpinAgreementCount, manifest.EdgeSlots)) ||
+            (r.ClusterSizeLandscape && Missing(f.SumClusterSizePerNode, manifest.SiteCount)) ||
+            (r.OrderLandscape && Missing(f.SumInGiantClusterPerNode, manifest.SiteCount)) ||
+            (r.ExactClusterSizeHistogram && Missing(f.ExactClusterSizeHistogram, manifest.SiteCount + 1L)) ||
+            (r.BurnInTrace && (Missing(f.BurnInEnergyPerDraw, task.Budget.BurnIn) || Missing(f.BurnInMagPerDraw, task.Budget.BurnIn) ||
+                Missing(f.BurnInSumSqClusterSizesPerDraw, task.Budget.BurnIn) || Missing(f.BurnInMaxClusterSizePerDraw, task.Budget.BurnIn))) ||
+            (r.PartitionEvery > 0 && (f.PartitionEvery != r.PartitionEvery || Missing(f.KeptPartitions, KeptLength(r.PartitionEvery)))) ||
+            (r.SpinsEvery > 0 && (f.SpinsEvery != r.SpinsEvery || Missing(f.KeptSpins, KeptLength(r.SpinsEvery)))))
+            throw new InvalidDataException($"Checkpoint lacks retained statistics for task {task.Id}.");
+    }
+
+    /// <summary>Reads the committed cuts, resolving and checking any binary label vectors on demand.</summary>
+    public IEnumerable<ArchivedCut> ReadPartitions()
+    {
+        if (_revision is null) yield break;
+        var inputs = SweepGroups(Measurements).ToDictionary(g => g.Key, g => g.Select(m => m.BatchId).ToArray());
+        var seen = new HashSet<(double, string)>();
+        foreach (var cut in _files.Records<ArchivedCut>(_revision.Partitions))
+        {
+            if (!Plan!.Cuts.TryGetValue(cut.Name, out var spec) || spec != cut.Definition ||
+                cut.GraphSha256 != Manifest.Graph.Sha256 || !inputs.TryGetValue(cut.Temperature, out var ids) ||
+                !cut.Inputs.SequenceEqual(ids) || !seen.Add((cut.Temperature, cut.Name)) ||
+                (cut.Labels is null) == (cut.LabelFile is null))
+                throw new InvalidDataException($"Invalid partition record '{cut.Name}' at T={cut.Temperature:R}.");
+            int[] labels;
+            if (cut.LabelFile is { } file)
+            {
+                using var stream = _files.OpenVerified(file);
+                if (stream.Length != (long)Manifest.SiteCount * sizeof(int)) throw new InvalidDataException("Invalid label vector length.");
+                using var reader = new BinaryReader(stream);
+                labels = new int[Manifest.SiteCount];
+                for (int i = 0; i < labels.Length; i++) labels[i] = reader.ReadInt32();
+            }
+            else labels = cut.Labels!;
+            if (labels.Length != Manifest.SiteCount || labels.Any(l => l < 0 || l >= labels.Length))
+                throw new InvalidDataException("Invalid partition labels.");
+            yield return cut with { Labels = labels };
+        }
+        if (seen.Count != (long)inputs.Count * Plan!.Cuts.Count)
+            throw new InvalidDataException("Incomplete partition segment.");
+    }
+}

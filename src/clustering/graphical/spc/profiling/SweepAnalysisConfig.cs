@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -34,6 +35,21 @@ public sealed record TemperatureCutSpec
     public string EdgeStatistic { get; init; } = "spin_agreement_from_fk_connectivity";
     public CorrelationThreshold Threshold { get; init; } = new();
     public string Periphery { get; init; } = "none";
+
+    internal bool ResolvePeripheralCapture(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (At != "each_measured_temperature" || Replicas != "pool_measured_draws" ||
+            EdgeStatistic != "spin_agreement_from_fk_connectivity" || Threshold is null ||
+            !(Threshold.GreaterThan >= 0 && Threshold.GreaterThan <= 1))
+            throw new ArgumentException($"Invalid temperature cut '{name}'. Check its measurement, edge statistic and threshold.");
+        return Periphery switch
+        {
+            "none" => false,
+            "link_to_strongest_neighbor" => true,
+            _ => throw new ArgumentException($"Unknown periphery '{Periphery}' in partition '{name}'.")
+        };
+    }
 }
 
 public sealed record CorrelationThreshold(double GreaterThan = 0.5);
