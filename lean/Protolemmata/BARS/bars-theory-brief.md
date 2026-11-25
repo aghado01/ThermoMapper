@@ -70,7 +70,7 @@ All NEW. These are the guarantees about derivatives, stated so the readout can u
 | A3 | An antiderivative of a curve is a curve of degree p + 1 and order r + 1 | PROVED (S52): `antiderivative`, `agreeOrder_antiderivative`, `hasDerivAt_antiderivative` |
 | A4 | In B-spline form the derivative's coefficients are β′ⱼ = p(βⱼ₊₁ − βⱼ)/(tⱼ₊ₚ₊₁ − tⱼ₊₁) on the knot vector without its two end knots | CITED to de Boor; bridge module |
 | A5 | The r-fold knot-aware difference of β is zero exactly when the curve is a polynomial of degree below r | From A4 and linear independence of B-splines |
-| A6 | B-splines are nonnegative and sum to one, so min β ≤ f ≤ max β and the sup-norm of f is at most max \|β\| | Bridge; gives a sup-norm band from a coefficient band |
+| A6 | B-splines are nonnegative and sum to one, so min β ≤ f ≤ max β and the sup-norm of f is at most max \|β\| | Bridge; gives a sup-norm band from a coefficient band. Under `BasisPremise` PROVED as `Spline.band_le` (S50a), now in the axiom-free `Spline/BasisPremise.lean`; a draw is a curve of the carrier (S84, `drawCurve_spec`), and in two variables `BAMRS.band_le₂` (S86a) |
 | A7 | For a cubic with simple knots, the values of f″ at the breaks are its degree-1 coefficients. So f is convex on a stretch exactly when those values are nonnegative, and the number of inflections equals the number of sign changes in that sequence | PROVED (S54): `nonneg_on_span_iff`, `convexOn_of_secondDeriv_nonneg_at_breaks`, `ncard_zeros_on_span`, `cubic_inflections_eq_signChanges` in `Enthymemata/Spline/FeatureCounts.lean`, with nonzero values at the breaks |
 | A8 | The design has full column rank exactly under the Schoenberg–Whitney interlacing condition | CITED |
 

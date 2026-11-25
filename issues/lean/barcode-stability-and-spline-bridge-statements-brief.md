@@ -205,10 +205,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stage 3. Stages 1 to 4 are reported below; S82 is open, carried as `Rolle450`.
+Updated 2026-11-25, after stage 5. Stages 1 to 5 are reported below; S82 is open, carried as `Rolle450`.
 
-- **Built and committed, verify running:** stage 5 in `e412d984`: `Spline/BasisPremise.lean` (S84a, S84b; `BasisPremise` and `band_le` moved there, `StabilityOnDomain.lean` importing them with its axioms unchanged), `Spline/DrawCurve.lean` (S84c), `BAMRS/TensorBand.lean` (S86a).
-- **Next:** stage 5's report, then stage 6 (S85, S86b).
+- **Building:** stage 6, S85 in `Spline/BSplineBasis.lean`: the recurrence, nonnegativity and support, and the partition of unity on any monotone knots are proved; the pieces, the clamped basis and its premise, and the orders 1 and 2 are next, then S86b.
 
 ### 2026-11-25 — Stage 1: S75 and S76 proved, none false as posed
 
@@ -366,3 +365,43 @@ Updated 2026-11-25, after stage 3. Stages 1 to 4 are reported below; S82 is open
 **The carrier.** On a window, take the ends, the breaks inside and the interior roots of the derivatives of the pieces whose derivative is not zero. Between two consecutive points no break falls, so one piece P is in force, and by continuity the curve equals P on the closed stretch. If P′ = 0 the curve is constant there; otherwise P′ has no root strictly inside, so P is strictly monotone there.
 
 **S80.** The band event is contained in the sandwich event, and in the matching event, by S79a and S78 applied draw by draw; a measure is monotone on all sets.
+
+### 2026-11-25 — Stage 5: S84 and S86a proved; `BasisPremise` moved to an axiom-free module
+
+**Landed:** `e412d984` (S84, S86a), and the commit that adds this entry.
+
+**Per statement.** The three new modules hold 19 declarations, all printing `propext`, `Classical.choice` and `Quot.sound` (the list is `artifacts/barcode-stability/axioms-stage5.lean`). No `sorry`, no axiom.
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| S84a | `Spline/BasisPremise.lean` | proved | `drawCurve hB β` and `drawCurve_spec`: under `BasisPremise B lo hi knots deg`, every β gives a `PiecewisePoly` with breaks among the knots, degree at most `deg`, equal to Σ βᵢ Bᵢ on [lo, hi]. It is `combo`, a finite linear combination of the members' curves on the union of their breaks (`eval_combo`, `degreeLE_combo`, `combo_breaks_subset`). |
+| S84b | `Spline/BasisPremise.lean` | proved | `agreeOrder_combo`: agreement of order r passes to a finite combination. `drawCurveSmooth_spec`: under `BasisSmooth B lo hi knots deg r` the draw agrees to order r; `drawCurveSmooth_inSpace`: at r = deg − 1, deg ≥ 1, it lies in the simple-knot space of order deg + 1. |
+| S84c | `Spline/DrawCurve.lean` | proved, instances | A draw over smooth members is continuous and has an admissible list (`drawCurveSmooth_admissible`, S67 and S78's carrier part). Coefficients within ε give draws within ε (`drawCurveSmooth_band`, `band_le`), so S78, S79a and S80 hold between draws (`drawCurveSmooth_peakBarcode_stable`, `drawCurveSmooth_peakCount_sandwich`, `confidence_draw`). A cubic draw over members agreeing to order 2 has at most #knots + 2 critical points, from S83 through `Rolle450` (`drawCurveSmooth_critical_ncard_le`). S53's candidate set and S54's features are statements on any `PiecewisePoly` and apply to `drawCurveSmooth hS β` as they stand. |
+| S86a | `BAMRS/TensorBand.lean` | proved | `tensor_nonneg`, `tensor_sum_one`: under the premise for B and for C, the products Bⱼ(x)Cₗ(y) are nonnegative and sum to one on the box. `band_le₂`: coefficients within ε give tensor surfaces within ε on the box. |
+
+**Decisions asked for.**
+- *Where `BasisPremise` is stated:* in `Enthymemata/Spline/BasisPremise.lean`, namespace `Spline`, with `band_le`; the module imports no axiom. `StabilityOnDomain.lean` imports it and opens the two names (`open Spline (BasisPremise band_le)`); its axioms, its other theorems and its two witnesses (`indicatorBasis_premise`, `hatBasis_premise`) are unchanged and now witness the moved structure.
+- *Smoothness, field or hypothesis:* **a separate hypothesis,** `BasisSmooth B lo hi knots deg r`. The band and the indicator basis need no smoothness, and the order a basis has depends on the basis (order m − 2 for B-splines of order m at simple knots, less at multiple ones), so a field would fix r in the premise's signature.
+
+**Changes from the posed form.** S84a states the draw's curve as a definition with its properties rather than an existential; S84b's space statement takes deg ≥ 1.
+
+**Witnesses.**
+- *`BasisPremise`:* `indicatorBasis_premise` and `hatBasis_premise` in `StabilityOnDomain.lean`, now instances of `Spline.BasisPremise`.
+- *`BasisSmooth`:* `basisSmooth_indicator`, the one-cell indicator on [0, 1] with the constant 1 as its curve, smooth to every order; with `indicatorBasis_premise` every statement of S84 applies to it.
+- *S86a:* the hypotheses are two instances of the premise, such as the two witnesses above.
+
+**Gates:**
+- `lean` while drafting; `lake build` of the three modules and of `StabilityOnDomain.lean` by name with the linter set: no warnings in the new modules (`Stability.lean` reports its own `sorry`, unchanged).
+- `#print axioms` on all 19 declarations, as above.
+- Clean-archive verify on `e412d984`, the three modules and `StabilityOnDomain.lean`: build exit 0, axioms exit 0, meta-CI exit 0.
+
+**Follow-ups:**
+- *S86b,* the tensor draw as a `BoxSurface`, is stage 6 with S85.
+
+#### Methods
+
+**S84.** A finite combination Σ βᵢ cᵢ of curves of the carrier is a curve on the union of their breaks: between two points with no break of the union in between, every cᵢ keeps its piece, so the combination of the pieces is kept. Its degree is at most the largest, and its iterated derivatives are the combinations of the members', so agreement of order r at every break of the union holds when it holds for each member: at a point that is not a break of cᵢ, cᵢ's two adjacent pieces coincide. A draw is the combination of the members' curves, equal to Σ βᵢ Bᵢ on the window where each curve equals its member. At r = deg − 1 a curve of degree deg agrees to order (deg + 1) − 2, which is membership in the simple-knot space of order deg + 1.
+
+**S84c.** A curve agreeing to some order agrees to order 0, so it is continuous and has an admissible list. The coefficient band bounds the difference of two draws on the window by the convex-combination bound: on the window the members are nonnegative and sum to one. With the band as the hypothesis of S78, S79 and S80, each applies to two draws.
+
+**S86a.** The products are nonnegative where each factor is. Their sum over the pairs is the product of the two sums, each one. The difference of two tensor surfaces is the sum of the coefficient differences with the products as weights, so the convex-combination bound gives ε.
