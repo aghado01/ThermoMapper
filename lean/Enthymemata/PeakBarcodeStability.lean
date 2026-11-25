@@ -395,6 +395,18 @@ theorem peakCount_sandwich {F H : ℝ → ℝ} {lo hi ε : ℝ} {n₁ n₂ : ℕ
     hR₁.peakCount_eq_barCount h₁ cl ch (by linarith)]
   exact hs
 
+/-- **S79a's lower half on curves**, at any gate `g > 0`: `N(F; g + 2ε) ≤ N(H; g)`. It certifies
+the peaks of `H` and needs no lower gate. -/
+theorem peakCount_lower {F H : ℝ → ℝ} {lo hi ε : ℝ} {n₁ n₂ : ℕ} {x₁ : Fin (n₁ + 1) → ℝ}
+    {x₂ : Fin (n₂ + 1) → ℝ} (h₁ : IsAdmissible F lo hi x₁) (h₂ : IsAdmissible H lo hi x₂)
+    (hε : ∀ z ∈ Set.Icc lo hi, |F z - H z| ≤ ε) (cl ch : Bool) {g : ℝ} (hg : 0 < g) :
+    peakCount F lo hi cl ch (g + 2 * ε) ≤ peakCount H lo hi cl ch g := by
+  obtain ⟨m, z, σ₁, σ₂, hR₁, hR₂, hzI⟩ := exists_common_list h₁ h₂
+  have hε0 : 0 ≤ ε := (abs_nonneg _).trans (hε _ (hzI 0))
+  rw [hR₁.peakCount_eq_barCount h₁ cl ch (by linarith), hR₂.peakCount_eq_barCount h₂ cl ch hg]
+  exact (barCount_sandwich (endCuts m cl ch) (f := F ∘ z) (h := H ∘ z)
+    (fun i => hε _ (hzI i)) g).1
+
 /-- The ranges of two curves within `ε` differ by at most `2ε`. -/
 theorem peakRange_close {F H : ℝ → ℝ} {lo hi ε : ℝ} {n₁ n₂ : ℕ} {x₁ : Fin (n₁ + 1) → ℝ}
     {x₂ : Fin (n₂ + 1) → ℝ} (h₁ : IsAdmissible F lo hi x₁) (h₂ : IsAdmissible H lo hi x₂)
@@ -426,6 +438,24 @@ theorem peakCount_relative {F H : ℝ → ℝ} {lo hi ε θ : ℝ} {n₁ n₂ : 
     hR₂.peakCount_eq_barCount h₂ cl ch hHpos,
     hR₁.peakCount_eq_barCount h₁ cl ch (by linarith)]
   exact hs
+
+/-- **S79b's lower half on curves**, at a relative gate with `θ·range H > 0`:
+`N(F; θ·range F + 2ε(1 + θ)) ≤ N(H; θ·range H)`. -/
+theorem peakCount_relative_lower {F H : ℝ → ℝ} {lo hi ε θ : ℝ} {n₁ n₂ : ℕ}
+    {x₁ : Fin (n₁ + 1) → ℝ} {x₂ : Fin (n₂ + 1) → ℝ} (h₁ : IsAdmissible F lo hi x₁)
+    (h₂ : IsAdmissible H lo hi x₂) (hε : ∀ z ∈ Set.Icc lo hi, |F z - H z| ≤ ε) (cl ch : Bool)
+    (hθ : 0 ≤ θ) (hpos : 0 < θ * peakRange H lo hi) :
+    peakCount F lo hi cl ch (θ * peakRange F lo hi + 2 * ε * (1 + θ)) ≤
+      peakCount H lo hi cl ch (θ * peakRange H lo hi) := by
+  obtain ⟨m, z, σ₁, σ₂, hR₁, hR₂, hzI⟩ := exists_common_list h₁ h₂
+  have hε0 : 0 ≤ ε := (abs_nonneg _).trans (hε _ (hzI 0))
+  have hrH := abs_le.1 (peakRange_close h₁ h₂ hε)
+  have hs := barCount_relative (endCuts m cl ch) (f := F ∘ z) (h := H ∘ z)
+    (fun i => hε _ (hzI i)) hθ
+  rw [hR₁.range_eq, hR₂.range_eq, ← peakRange_eq h₁, ← peakRange_eq h₂] at hs
+  rw [hR₁.peakCount_eq_barCount h₁ cl ch (by nlinarith),
+    hR₂.peakCount_eq_barCount h₂ cl ch hpos]
+  exact hs.1
 
 /-- **S79c on curves, `sigCount_locally_constant` in sup norm.** If the lower gate is positive and
 no bar of positive length of `F` has its length within `2ε(1 + θ)` of `θ·range F`, every `H` within

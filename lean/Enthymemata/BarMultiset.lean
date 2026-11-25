@@ -538,6 +538,31 @@ theorem bars_of_refines {h : Fin (n + 1) → ℝ} (hmono : ∀ a b, f a < f b �
     (pathOrder h E).bars f E = barMultiset f E :=
   (levelCompatible_of_refines hmono).bars_eq
 
+/-- **Death at or below birth.** In a level-compatible order every bar dies at a level at or
+below its birth: the edge that kills a vertex comes after it, and among cells that are not cut a
+later cell never has a higher level. -/
+theorem PathOrder.LevelCompatible.death_le {O : PathOrder n} (hO : O.LevelCompatible f E)
+    {x : ℝ × Option ℝ} (hx : x ∈ O.bars f E) {d : ℝ} (hd : x.2 = some d) : d ≤ x.1 := by
+  obtain ⟨v, hv, rfl⟩ := Multiset.mem_map.1 hx
+  have hvE : v ∉ E := by simpa using hv
+  dsimp only at hd ⊢
+  rcases hk : O.killer v with _ | j
+  · rw [hk] at hd
+    exact absurd hd (by simp)
+  · rw [hk, Option.map_some, Option.some.injEq] at hd
+    subst hd
+    have hyv : O.younger j = v := (O.killer_eq_some_iff).1 hk
+    have hlt : O.ord.lt (Sum.inl v) (Sum.inr j) := hyv ▸ O.vtx_younger_lt j
+    by_contra hcon
+    have hgt : level f (Sum.inl v : Cell n) < level f (Sum.inr j : Cell n) := lt_of_not_ge hcon
+    exact @lt_asymm _ O.ord.toPreorder _ _ hlt
+      (hO.2 _ _ (not_isCutCell_inr j) (not_isCutCell_inl hvE) hgt)
+
+/-- **Death at or below birth**, for the bar multiset. -/
+theorem death_le_birth {x : ℝ × Option ℝ} (hx : x ∈ barMultiset f E) {d : ℝ} (hd : x.2 = some d) :
+    d ≤ x.1 :=
+  (pathOrder_levelCompatible f E).death_le hx hd
+
 end Counting
 
 /-! ### Reading the bars through a regular refinement -/
@@ -620,6 +645,14 @@ variable {f E}
 theorem barLength_some (b d : ℝ) : barLength f (b, some d) = b - d := rfl
 
 theorem barLength_none (b : ℝ) : barLength f (b, none) = PathPersistence.range f := rfl
+
+/-- Every bar of the bar multiset has nonnegative length. -/
+theorem barLength_nonneg {x : ℝ × Option ℝ} (hx : x ∈ barMultiset f E) : 0 ≤ barLength f x := by
+  obtain ⟨b, _ | d⟩ := x
+  · rw [barLength_none]
+    exact sub_nonneg.2 ((Finset.inf'_le _ (mem_univ 0)).trans (Finset.le_sup' _ (mem_univ 0)))
+  · rw [barLength_some]
+    exact sub_nonneg.2 (death_le_birth hx rfl)
 
 /-- The length of a vertex's bar in `pathOrder f E` is its prominence. -/
 theorem barLength_bar (i : Fin (n + 1)) :

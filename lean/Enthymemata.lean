@@ -40,6 +40,7 @@ import Enthymemata.HiddenState
 import Enthymemata.PartialSupportRecovery
 import Enthymemata.PathPersistence
 import Enthymemata.PeakBarcodeStability
+import Enthymemata.PeakCountGate
 import Enthymemata.PenalizedAdmission
 import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly

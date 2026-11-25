@@ -808,6 +808,20 @@ theorem exists_merge {lo hi : ℝ} {n₁ n₂ : ℕ} {x₁ : Fin (n₁ + 1) → 
 noncomputable def positiveBars (B : Multiset (ℝ × Option ℝ)) : Multiset (ℝ × Option ℝ) :=
   B.filter fun b => b.2 ≠ some b.1
 
+/-- **The positive bars of a list** are its bars that never die and its bars of positive length,
+since every bar dies at or below its birth (`death_le_birth`). -/
+theorem mem_positiveBars_iff {f : Fin (n + 1) → ℝ} {E : Finset (Fin (n + 1))}
+    {x : ℝ × Option ℝ} : x ∈ positiveBars (barMultiset f E) ↔
+      x ∈ barMultiset f E ∧ (x.2 = none ∨ 0 < barLength f x) := by
+  unfold positiveBars
+  rw [Multiset.mem_filter]
+  refine and_congr_right fun hx => ?_
+  obtain ⟨b, _ | d⟩ := x
+  · simp
+  · have := death_le_birth hx (d := d) rfl
+    simp only [ne_eq, Option.some.injEq, reduceCtorEq, false_or, barLength_some, sub_pos]
+    exact ⟨fun h => lt_of_le_of_ne this h, fun h => h.ne⟩
+
 /-- Bars of length zero leave the bars of positive length as they were. -/
 theorem positiveBars_add_zero {ι : Type*} (B : Multiset (ℝ × Option ℝ)) (s : Multiset ι)
     (h : ι → ℝ) : positiveBars (B + s.map fun y => (h y, some (h y))) = positiveBars B := by
