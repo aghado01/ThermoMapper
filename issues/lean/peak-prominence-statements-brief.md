@@ -137,7 +137,7 @@ Updated 2026-11-24, after the stage.
 - *S68:* (0, 10, 9): the top never dies with both ends closed, dies with the left end cut, and the left end has prominence 0.
 - *S69:* (0, 10, 9) with both ends cut: the top dies at level 9, and `barcode_eq_scan`'s equivalence holds there.
 - *S70 to S72:* (0, 10) and (0, 10, 10 − δ) for 0 < δ < 10, (0, 10, 9) for B3.5, B3.2 and the code's gate at 1/20, the doubled list and the reversed list.
-- *S73:* (0, 3) with 2, 1 inserted: the peak 2 dies at 1, under every E.
+- *S73:* (0, 3) with 2, 1 inserted: the peak 2 dies at 1, under every E; with the gate ½ the new list is regular and the gated count is unchanged (added in `d9b47965`, after the stage's verify).
 - *S74:* (0, 10, 9) and its doubling share one order; near (0, 10, 9) with both ends cut the count at gate ½ is constant.
 
 **Gates:**

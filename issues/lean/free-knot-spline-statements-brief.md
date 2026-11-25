@@ -333,9 +333,9 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, after stage 5.
+Updated 2026-11-24, after stage 6. Every stage of this brief has landed and is reported.
 - **Committed, not yet reported:** nothing.
-- **Running:** stage 6 (S66, the bridge premise-first).
+- **Running:** the closers the supervising session asked for: Theorem 4.53's bound on two curves with an interval zero, and closers 1 to 7.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 
@@ -696,3 +696,44 @@ def AgreeOrder (r : ℕ) : Prop :=
 - *Local maxima.* If the coordinate y_j is off the breaks of axis j, it lies strictly inside the box's side, whose ends are breaks, so moving it slightly keeps the point in the box. The restriction along axis j then has a local maximum at y_j. Off a break the restriction agrees near y_j with the polynomial in force, whose derivative therefore vanishes there. In two variables, sorting by which coordinates are on breaks gives the three strata.
 - *Finiteness.* Vertices are pairs of breaks. A point of an edge, its other coordinate at a break b, has its free coordinate among the candidates of the restriction through b (S53's candidate set on the window), which are finitely many when no piece of that restriction is flat (O2.1). There are finitely many breaks b. The interior points are finite by hypothesis. On −(u − v)² every point of the diagonal attains the global maximum 0, and the diagonal is infinite.
 - *Enclosure.* A critical point lies in some cell of the cover. That cell cannot be discarded, since a discarded cell holds no critical point.
+
+### 2026-11-24 — Stage 6: S66 restated beside the old forms, the band proved under the B-spline premise
+
+**Landed:** `22832b22` (S66, the bridge premise, the theory brief's D1 status), `9622286f` (a nonempty domain for the axiom, found in the closing review) and the commit that adds this entry.
+
+**Per statement.** The module is `lean/Enthymemata/StabilityOnDomain.lean`, namespace `Spc.Stability.OnDomain`, beside `Stability.lean`, whose declarations are unchanged. It has no `sorry`. It **restates an axiom**, as `Stability.lean` does, and **takes a semantic review before it replaces the old forms.** Of its 9 theorems, `band_le` and the four witnesses' lemmas print only the three standard axioms; `peak_stability`, `stability_event_subset_on`, `confidence_pushforward_on` and `peak_stability_of_coeffs` also rest on the new axioms `DgmOn` and `diagram_stability_on` (the list is `artifacts/free-knot-spline/axioms-stage6.lean`).
+
+| | Status | Changes from the posed form, and why |
+|---|---|---|
+| S66a | stated (axiom) | `DgmOn` takes a function on any domain type with a topology. It is an axiom, as the old `Dgm` is, because `PersistenceDiagram` is still opaque. A curve on a window is `curveOn f lo hi`, a surface on a box is `surfaceOn F L U`. |
+| S66b | stated (axiom) | `diagram_stability_on` assumes both functions tame (`Tame`, an opaque predicate until the diagram has a definition) and **the domain nonempty**: on an empty domain the bound below would hold for every ε, negative ones included, and the axiom would claim a distance below every real. **The sup over the domain is a uniform bound** `∀ x, |f x − g x| ≤ ε`, not an opaque `supNorm`, so a band discharges it directly and an unbounded difference makes no claim. |
+| S66c | proved | `peakDgm f` is `DgmOn (−f)`: the readout's peaks are superlevel sets, the sublevel sets of `−f`. `peak_stability`. |
+| S66d | proved | `stability_event_subset_on`, `confidence_pushforward_on`. The draw's tameness is part of the band event. |
+| Bridge | proved under the premise | `BasisPremise` carries the B-spline facts as one premise: nonnegative and summing to one on the window, each supported between two knots, each a polynomial of degree at most `deg` on every span as a curve of the carrier. Under it a coefficient band of width ε bounds the difference of the curves by ε (`band_le`, S50a and A6), which closes the chain to the bottleneck ball on a window with lo ≤ hi (`peak_stability_of_coeffs`). The surface band on merged cells is not stated: it needs the tensor-product form of the premise. |
+
+**Witnesses.**
+- *The premise:* a one-cell indicator basis of degree 0 on [0, 1] (`indicatorBasis_premise`), and two hats of `Lemmas/Spline/` on the knots −1, 0, 1, 2 (`hatBasis_premise`), each equal on the window to the carrier's `hatAt`.
+- *The band:* on the two hats, coefficients (1, 2) and (1, 5/2) give curves within ½.
+- *S66a:* `DgmOn` applies to a curve on a window and to a `BoxSurface` on a box.
+- *Tameness* is opaque, so its satisfiability cannot be exhibited until the diagram is defined; this is the status of the old axiom too.
+
+**Gates:**
+- `lean` on the file while drafting; `lake build Enthymemata.StabilityOnDomain` with the linter set: no warnings in the module. The build prints `Stability.lean`'s existing `sorry` (`landscape_stable`), a dependency left as it is.
+- `#print axioms` on all 9 theorems, as above.
+- `scripts/verify-lean.ps1`'s procedure, with the list copy, on `9622286f` from a clean archive, building the module by name: build exit 0, its only warning `Stability.lean`'s existing `sorry`, all 9 theorems printed, meta-CI `-NoBuild` PASS. A run on `22832b22`, before the nonempty fix, passed the same gates.
+
+**Owed next, in one closers commit at the supervising session's request:** Theorem 4.53's bound checked on two curves with an interval zero, with "Theorem453 at order 1" named as a follow-up; and closers 1 to 7 (the code's count on lists, S69 for the pair in one statement, S73's mirror, S73 with S48b, S67 under weak monotonicity, S58c's certificate on a cell, and an agreement order on `BoxSurface`).
+
+**Follow-ups:**
+- *Semantic review* of the restated axiom, then replacement of the old forms.
+- *The surface band:* a tensor-product `BasisPremise` on merged cells, with S50a's bound on products of weights.
+- *Discharging the premise* for the clamped B-spline basis needs the Cox–de Boor recursion, a later brief.
+- *Tameness:* once the diagram is defined, S53's finiteness discharges it for a curve.
+
+#### Methods
+
+**S66.**
+- *Peaks.* |(−f)(x) − (−g)(x)| = |f(x) − g(x)|, so the sublevel axiom applied to −f and −g bounds the peak diagrams' distance by the same ε.
+- *Events.* A tame draw within ε of the fitted curve everywhere is, by the axiom, within ε in bottleneck distance, so the band event lies inside the ball event and measure monotonicity carries its mass across.
+- *The band.* Σβᵢ Bᵢ(x) − Σγᵢ Bᵢ(x) = Σ Bᵢ(x)(βᵢ − γᵢ), a combination with nonnegative weights summing to one, so its absolute value is at most the largest |βᵢ − γᵢ| (S50a).
+- *The witnesses.* The indicator is 1 on [0, 1], so it sums to one there and is the constant curve 1. The two hats are 1 − x and x on [0, 1], each zero outside a window of width 2 around its peak, and each the carrier's `hatAt` there, whose pieces have degree at most 1.
