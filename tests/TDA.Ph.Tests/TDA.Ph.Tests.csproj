@@ -63,6 +63,7 @@
     <Compile Include="RuVineyardTests.cs" Link="RuVineyardTests.cs" />
     <Compile Include="MagneticLaplacianWeightedTests.cs" Link="MagneticLaplacianWeightedTests.cs" />
     <Compile Include="PersistentGraphLaplacianTests.cs" Link="PersistentGraphLaplacianTests.cs" />
+    <Compile Include="PersistentLaplacianTests.cs" Link="PersistentLaplacianTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

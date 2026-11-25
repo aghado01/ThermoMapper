@@ -94,6 +94,24 @@ public sealed class SimplicialFiltration : IFiltration
 
     public int[] GetBoundaryIndices(int simplexIndex) => GetBoundaryIndicesInternal(simplexIndex);
 
+    /// <summary>
+    /// Signed simplicial boundary <c>∂_q σ = Σ_k (−1)^k [v₀,…,v̂_k,…,v_q]</c> over <c>ℝ/ℤ</c>,
+    /// in ascending vertex-omission order <c>k = 0..q</c>. Satisfies <c>∂_{q−1} ∘ ∂_q = 0</c>.
+    /// </summary>
+    public (int FaceIndex, sbyte Sign)[] GetOrientedBoundary(int simplexIndex)
+    {
+        var v = Simplices[simplexIndex].Vertices;
+        if (v.Length <= 1) return Array.Empty<(int, sbyte)>();
+        var result = new (int FaceIndex, sbyte Sign)[v.Length];
+        for (int k = 0; k < v.Length; k++)
+        {
+            int faceIdx = _index[CombinatorialIndex.PackKey(v.Length - 2, RemoveAt(v, k))];
+            sbyte sign = (k & 1) == 0 ? (sbyte)1 : (sbyte)-1;
+            result[k] = (faceIdx, sign);
+        }
+        return result;
+    }
+
     public int[] GetCoboundaryIndices(int simplexIndex) => _cofacets[simplexIndex];
 
     int[] GetBoundaryIndicesInternal(int j)
