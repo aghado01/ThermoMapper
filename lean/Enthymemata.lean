@@ -4,6 +4,7 @@ import Enthymemata.BAMRS.CubicRidge
 import Enthymemata.BAMRS.MultiAffine
 import Enthymemata.BAMRS.StratifiedCandidates
 import Enthymemata.BAMRS.SurfaceCarrier
+import Enthymemata.BAMRS.TensorBand
 import Enthymemata.BARS
 import Enthymemata.BARS.ConvexHull
 import Enthymemata.BARS.CountInstability
@@ -41,7 +42,9 @@ import Enthymemata.ReversibleJump.CountSchedule
 import Enthymemata.ReversibleJump.MovePairs
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
+import Enthymemata.Spline.BasisPremise
 import Enthymemata.Spline.CountUnconstrained
+import Enthymemata.Spline.DrawCurve
 import Enthymemata.Spline.Enumeration
 import Enthymemata.Spline.FeatureCounts
 import Enthymemata.Spline.Features

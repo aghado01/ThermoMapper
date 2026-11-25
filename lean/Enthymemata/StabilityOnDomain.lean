@@ -3,6 +3,7 @@ import Enthymemata.BARS.ConvexHull
 import Enthymemata.BAMRS.SurfaceCarrier
 import Enthymemata.Spline.CountUnconstrained
 import Enthymemata.Spline.ZeroCount
+import Enthymemata.Spline.BasisPremise
 import Lemmas.Spline.HatDesignRank
 
 /-!
@@ -100,29 +101,9 @@ theorem confidence_pushforward_on {X : Type} [TopologicalSpace X] [Nonempty X] {
 
 /-! ### The bridge, premise-first -/
 
-/-- The B-spline facts a coefficient band needs, as one premise on a family `B` over `[lo, hi]`:
-nonnegative, summing to one, each supported in a bounded interval between knots, and each a
-polynomial of degree at most `deg` on every span, as a curve of the carrier on the knots. -/
-structure BasisPremise {ι : Type*} [Fintype ι] (B : ι → ℝ → ℝ) (lo hi : ℝ) (knots : Finset ℝ)
-    (deg : ℕ) : Prop where
-  nonneg : ∀ i, ∀ x ∈ Icc lo hi, 0 ≤ B i x
-  sum_one : ∀ x ∈ Icc lo hi, ∑ i, B i x = 1
-  local_support : ∀ i, ∃ a ∈ knots, ∃ b ∈ knots, ∀ x, B i x ≠ 0 → x ∈ Icc a b
-  piecewise_poly : ∀ i, ∃ c : Spline.PiecewisePoly, c.breaks ⊆ knots ∧ c.DegreeLE deg ∧
-    ∀ x ∈ Icc lo hi, c.eval x = B i x
-
-/-- **The band (A6, S50a).** Under the premise, coefficients within `ε` of each other give curves
-within `ε` of each other on `[lo, hi]`. -/
-theorem band_le {ι : Type*} [Fintype ι] {B : ι → ℝ → ℝ} {lo hi : ℝ} {knots : Finset ℝ} {deg : ℕ}
-    (hB : BasisPremise B lo hi knots deg) (β γ : ι → ℝ) {ε : ℝ} (hε : ∀ i, |β i - γ i| ≤ ε) :
-    ∀ x ∈ Icc lo hi, |∑ i, β i * B i x - ∑ i, γ i * B i x| ≤ ε := by
-  intro x hx
-  rw [← Finset.sum_sub_distrib]
-  have : ∑ i, (β i * B i x - γ i * B i x) = ∑ i, B i x * (β i - γ i) :=
-    Finset.sum_congr rfl fun i _ => by ring
-  rw [this]
-  exact BARS.abs_weighted_sum_le univ (fun i => B i x) (fun i => β i - γ i)
-    (fun i _ => hB.nonneg i x hx) (hB.sum_one x hx) fun i _ => hε i
+/- `BasisPremise` and its band `band_le` are stated in `Enthymemata/Spline/BasisPremise.lean`, which
+imports no axiom, so the carrier's modules reach them (S84); they are opened here. -/
+open Spline (BasisPremise band_le)
 
 /-- **S66 with the bridge.** Two curves in a B-spline basis whose coefficients are within `ε`
 have peak diagrams within `ε` on the window, if tame. -/
