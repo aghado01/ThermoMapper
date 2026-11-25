@@ -333,10 +333,9 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, after stage 6. Every stage of this brief has landed and is reported.
-- **Committed, not yet reported (closers):** Theorem 4.53's bound with equality on the plus function x₊^(m−1) with one simple knot (`plusCurve_zeroCount`, Z = m from the left-end interval) and on a piecewise constant 1, 0, 1 with an interior zero interval (`gapCurve_zeroCount`, Z = 2 from the parity rule), in `Enthymemata/Spline/ZeroCount.lean`; neither contradicts the count.
-- **Committed, not yet reported (closers 1, 2, 5):** `significantPeakCount_eventually_eq` (the code's count on lists), `relative_barcode_eq_scan` (S69 for the pair), S67 under `MonotoneOn ∨ AntitoneOn`.
-- **Running:** closers 3, 4, 6, 7.
+Updated 2026-11-24, after the closers. Every stage of this brief and every closer the supervising session asked for has landed and is reported.
+- **Committed, not yet reported:** nothing.
+- **Running:** nothing.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 
@@ -738,3 +737,62 @@ def AgreeOrder (r : ℕ) : Prop :=
 - *Events.* A tame draw within ε of the fitted curve everywhere is, by the axiom, within ε in bottleneck distance, so the band event lies inside the ball event and measure monotonicity carries its mass across.
 - *The band.* Σβᵢ Bᵢ(x) − Σγᵢ Bᵢ(x) = Σ Bᵢ(x)(βᵢ − γᵢ), a combination with nonnegative weights summing to one, so its absolute value is at most the largest |βᵢ − γᵢ| (S50a).
 - *The witnesses.* The indicator is 1 on [0, 1], so it sums to one there and is the constant curve 1. The two hats are 1 − x and x on [0, 1], each zero outside a window of width 2 around its peak, and each the carrier's `hatAt` there, whose pieces have degree at most 1.
+
+### 2026-11-24 — Closers: Theorem 4.53 on interval zeros, and the eight closers after stage 6
+
+**Landed:** `8e971019` (Theorem 4.53's bound on two interval zeros), `d1f6e561` (closers 1, 2, 5), `d22f632b` (closers 3, 4), `0c7d3db6` (closer 6), `74dfa1c1` (closer 7), `8e26b699` (witnesses for closers 1 and 2), `c6cfd288` (closer 8), and the commit that adds this entry. Each closer was small. They are five commits rather than one, so each stayed checkable as it landed.
+
+**Per statement.** The six touched modules hold 228 declarations: 211 print `propext`, `Classical.choice` and `Quot.sound`, 13 a subset of them, and 4 none (the list is `artifacts/free-knot-spline/axioms-closers.lean`). No module gained a `sorry` or an axiom.
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| Theorem 4.53, end interval | `Spline/ZeroCount.lean` | proved | `plusCurve m`, the plus function x₊^(m−1) with one simple knot at 0, lies in the space of order m (`plusCurve_inSpace`, m ≥ 1). Its zero interval (−∞, 0) is an end interval and counts m, the only part of Z, so Z = m = m + K − 1 (`plusCurve_zeroCount`, every m). |
+| Theorem 4.53, interior interval | `Spline/ZeroCount.lean` | proved | `gapCurve`, the piecewise constant 1, 0, 1 with breaks 0 and 1, lies in the space of order 1 with two simple knots (`gapCurve_inSpace`). Its zero interval [0, 1) is interior, between pieces of one sign, so the parity rule adds one to m: Z = 2 = m + K − 1 (`gapCurve_zeroCount`). **Neither instance contradicts the bound; both are equalities**, so the end-interval rule and the interior parity rule are each exercised at the bound. |
+| Closer 1 | `BARS/Prominence.lean` | proved | `significantPeakCount_eventually_eq`: at a regular list of positive range where no strict local maximum's coded prominence (both ends cut inside, both closed at an end, `cutSetAt`) equals the gate times the range, the code's `SignificantPeakCount` is locally constant. With `eventually_sameOrder`, `sameOrder_injective`, `isPeak_iff_of_sameOrder`. |
+| Closer 2 | `PathPersistence.lean` | proved | `relative_barcode_eq_scan`: for any reduction of the relative matrix and a vertex outside E, the vertex dies in the pair exactly when some side binds, and its killer's level is the death level. |
+| Closer 3 | `BARS/Prominence.lean` | proved | **Through reversal.** `insertPairFall f k v p` is the rising-step insertion into the reversed list, reversed: v at k + 1 and p at k + 2 (`insertPairFall_v`, `insertPairFall_p`), the old values shifted by `shiftFall` (`insertPairFall_shift`, `val_shiftFall`). With f_{k+1} < v < p < f_k the new peak dies at v (`deathLevel_newPeak_fall`) and every old vertex keeps its death level (`deathLevel_insert_fall`), under every E carried through the two reversals. `deathLevel_rev` is the reversal lemma S72 used inside `prominence_rev`. |
+| Closer 4 | `BARS/Prominence.lean` | proved | `gatedCount_insert_cubic`: for a cubic piece with A > 0 and Δ > 0, the peak and valley are its values at its two critical points; their difference is Δ√Δ/(6A²) (S48's `cubicOf_root_gap`), and the gated count is unchanged while that is below the gate. |
+| Closer 5 | `Spline/SuperlevelRuns.lean` | proved | `superlevel_segment_iff` and `superlevel_mem_run` take `MonotoneOn ∨ AntitoneOn` on each span, so a flat piece with its breaks as listed points is admitted. The proofs carried with the rename. The carrier form's `hgap` is unchanged. |
+| Closer 6 | `BAMRS/StratifiedCandidates.lean` | proved | `no_zero_on_cell₂` carries `bernsteinForm₂_ne_zero` to a cell [c₀, d₀] × [c₁, d₁], as `no_zero_on_cell` does in one variable. `enclosure_bernstein`: with the cells covering the box and F on each the tensor Bernstein form of its coefficients, discarding the cells whose coefficients share a strict sign leaves cells holding every zero of F; for F a partial derivative, every interior critical point. |
+| Closer 8 | `StabilityOnDomain.lean`, the theory brief | docstrings and rows only | From the semantic review of S66. `Tame`'s docstring says it stands for the Main Theorem's whole hypothesis set (a triangulable domain, continuity, finitely many homological critical values, finite-dimensional sublevel homology in every degree, ℤ/2 coefficients), and the axiom cites Cohen-Steiner, Edelsbrunner and Harer (2007). `peakDgm`'s says it is the both-closed barcode, the global maximum's class never dying, so it covers neither a cut end nor the code's value at an end maximum. The module header and D1's row say no theorem applies to a concrete curve while `Tame` is opaque. The theory brief's row for the paper reads against the source. No axiom or theorem changed. |
+| Closer 7 | `BAMRS/SurfaceCarrier.lean` | proved, **a closer and not a stage** | `AgreeAxis i r`: across each break of axis i, the polynomials in force along the axis agree to order r, whatever the other coordinates. Under it every restriction along the axis is a curve of order r (`restrictAxis_agreeOrder`), which is the consequence Tier 1 needs. A continuous surface agrees to order 0 along every axis (`agreeAxis_zero_of_continuous`), and its restriction to any line equals it at every parameter, in every direction (`restrictLine_eval_of_continuous`). |
+
+**Witnesses.**
+- *Theorem 4.53:* the two curves above are themselves the instances.
+- *Closer 1:* near (0, 10, 9) at the gate 1/20 the code's count is constant: its one peak has prominence 1, not ½.
+- *Closer 2:* a reduction of the relative matrix exists for (0, 10, 9) under any E, from the foundation's quotient complex and `exists_gradedReduction`.
+- *Closer 3:* (3, 0) with 1, 2 inserted: the peak 2 dies at 1, under every E.
+- *Closer 4:* the cubic 3/2 − u + u³/3 (A = 1, B = 0, C = −1, Δ = 4) has critical values 13/6 and 5/6 inside the step (0, 3), a gap 4/3 below the gate ½ × 3, and the count is unchanged.
+- *Closer 5:* the line x on [0, 1], as before.
+- *Closer 6:* y₀ − 3/4 on the cells [0, ½] × [0, 1] and [½, 1] × [0, 1]: the left cell's coefficients −3/4, −1/4 are all negative and it is discarded; the zero (3/4, 0) lies in the right cell, kept.
+- *Closer 7:* x₀x₁, continuous, so its axis restrictions are curves of order 0 and its line restrictions are exact.
+
+**Gates:**
+- `lean` on each file while drafting; `lake build` of the six modules by name with the linter set: no warnings.
+- `#print axioms` on all 228 declarations, as above.
+- `scripts/verify-lean.ps1`'s procedure, with the list copy, on `74dfa1c1` from a clean archive, building the six modules by name: build exit 0 with no warnings, all 228 declarations printed, meta-CI `-NoBuild` PASS. `8e26b699` (two witnesses) and `c6cfd288` (docstrings and rows) came after it and build with no warnings in the module's own `lake build`.
+
+**Follow-ups:**
+- *Stability for a cut set,* first: the decided default reads peaks with the ends cut, a statement about a pair, which the restated axiom does not cover. It needs its own source or a proof on lists.
+- *Theorem 4.53 at order 1,* Schumaker's base case: a nonzero piecewise constant with K knots has at most K zeros counted by Definition 4.47. It needs no Rolle step, as the hat basis's `h461_hat` needs none, and it would close the premise's first case.
+- *Closer 2's witness* as a concrete relative reduction, if a statement comes to need one written out.
+- *The change of basis* from a cell's tensor expansion to Bernstein coefficients, so `enclosure_bernstein` applies to a `BoxSurface` directly.
+- *Agreement of order r ≥ 1 from smoothness:* `AgreeAxis` is posed at the cells; a differentiable surface's order-r agreement is not derived.
+
+#### Methods
+
+**Theorem 4.53 on interval zeros.** For the plus function, a point right of 0 has the same nonzero piece x^(m−1) on both sides with no root there, so its isolated multiplicity is 0: the sign test multiplies a cofactor by itself and is never negative, and the order of vanishing is 0, which is even. 0 and the points left of it have a zero piece on one side. No break has a nonzero piece on its left and a zero piece at it, so there is no interior interval. The end interval runs to the first break with a nonzero piece, 0, with no knot before it, and counts m. For the piecewise constant 1, 0, 1, the same argument removes every isolated zero. The one interior interval starts at 0, with 1 just left, and ends at 1, with 1 at it, so no knot lies strictly inside. Its count m + 0 = 1 is odd, and the signs on its two sides agree, so the parity rule adds one.
+
+**Closer 1.** Near a regular list the order type is constant, so the strict local maxima are the same, and the coded prominence at each is a fixed difference of two coordinates under its convention. Near f the range stays positive and each gate inequality keeps its strict sign, so the code's set, and its size, do not change.
+
+**Closer 2.** The relative matrix's lows outside the cut vertices are the absolute ones (`relative_barcode`). By S69, a vertex outside E is killed exactly when a side binds, at its death level. Every edge lies outside the cut set, so each absolute low has a relative counterpart.
+
+**Closer 3.** Reversal maps the right scan of i to the left scan of n − i, swaps the cut ends and keeps the greatest binding floor. Reversing a falling step makes it rising, the inserted v, p read as p, v, and rising-step insertion followed by reversal places v at k + 1 and p at k + 2. The death levels follow from S73's two results under the two reversals.
+
+**Closer 4.** For A > 0 the left critical point of the cubic is its maximum and the right its minimum. S48b gives their values' difference as Δ√Δ/(6A|A|) = Δ√Δ/(6A²), positive for Δ > 0, so the pair is a peak over a valley and S73's count applies with p − v below the gate.
+
+**Closer 5.** On a span where F is monotone, weakly or strictly, F is at least the smaller of its end values; that was the only property S67's proofs used.
+
+**Closer 6.** On a cell, map [0, 1]² affinely onto [c₀, d₀] × [c₁, d₁]. A point of the cell is the image of its cell parameters, where F equals the tensor Bernstein form, a convex combination of the coefficients, so it has their common strict sign. A discarded cell holds no zero, and the cover puts each zero in a kept cell.
+
+**Closer 7.** For a point y with x < yᵢ and no break of axis i in (x, yᵢ], the restriction through y has the pieces at x and at yᵢ in force on either side of yᵢ, so its agreement of order r at yᵢ is `AgreeAxis i r` at y. On a continuous surface, the polynomial in force just left of yᵢ equals the surface on (x, yᵢ); both are continuous, so they agree on the closure, at yᵢ. Along a line, the curve's piece at t equals the surface on (t, probe t], where no merged break falls; continuity carries the equality to t.

@@ -179,3 +179,15 @@ Updated 2026-11-24, after the stage.
 **Fold birth, S73.** Shift every old vertex beyond k by two. For an old vertex, its scan in the new list is the image of its old scan, together with the new pair if the scan reaches it. A right scan reaches the pair only if it has already passed f_k, and a left scan only after passing f_{k+1} and continuing to f_k, since both new values lie strictly between f_k and f_{k+1}. The pair's values exceed f_k, so the floor is unchanged. A higher value met in the pair implies f_{k+1} is higher still, so reaching is unchanged. The cut ends map to the cut ends. The new peak's right scan is {p, v}, stopped by f_{k+1}, so its right floor is v, and its left floor is at most f_k < v. The new valley has a higher neighbour, so its prominence is 0, and the range is unchanged.
 
 **Superlevel runs, S67.** Between consecutive listed points the function is strictly monotone, so on that span it is at least the smaller of the two end values. For a point z between two listed points of a run, take the last listed point at or before it: z lies on the span to the next one, and both ends are in the run. For a point y in the superlevel set, on its span the function rises toward one end, and that end, and the segment between, are at least F(y) ≥ t.
+
+### 2026-11-24 — Closers on this brief's statements
+
+The supervising session asked for five closers on S67 to S74 after the first brief's stage 6. They landed in `d1f6e561`, `d22f632b` and `8e26b699`; the full entry, with witnesses, gates and methods, is the closers entry of the free-knot spline statements brief.
+
+| Closer | Module | Declaration | What it adds |
+|---|---|---|---|
+| 1 | `BARS/Prominence.lean` | `significantPeakCount_eventually_eq` | MP-3 for the code's own count: `SignificantPeakCount` is locally constant at a regular list of positive range where no peak's coded prominence equals the gate times the range |
+| 2 | `PathPersistence.lean` | `relative_barcode_eq_scan` | S69 for the pair in one statement, for any reduction of the relative matrix |
+| 3 | `BARS/Prominence.lean` | `deathLevel_newPeak_fall`, `deathLevel_insert_fall` | S73 on a falling step (v then p), through reversal (`deathLevel_rev`, `insertPairFall`) |
+| 4 | `BARS/Prominence.lean` | `gatedCount_insert_cubic` | S73 with S48b: on a cubic piece with A > 0 the pair's prominence is Δ√Δ/(6A²) |
+| 5 | `Spline/SuperlevelRuns.lean` | `superlevel_segment_iff`, `superlevel_mem_run` | S67 under `MonotoneOn ∨ AntitoneOn`, a flat piece allowed |
