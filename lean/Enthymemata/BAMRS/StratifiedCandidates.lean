@@ -231,6 +231,16 @@ example : (sumSurface.candidateSet ![-1, -1] ![1, 1]).Finite := by
     rw [sumSurface_axisDeriv] at this
     exact absurd this one_ne_zero
 
+/-- Closer 7 on `x₀x₁`: continuous, so it agrees to order 0 along each axis, its restrictions are
+curves of order 0, and its restriction to any line is the surface on the line. -/
+example (y w : Fin 2 → ℝ) (t : ℝ) : (xySurface.restrictAxis 0 y).AgreeOrder 0 ∧
+    (xySurface.restrictLine y w).eval t = xySurface.eval (fun j => y j + t * w j) := by
+  have hc : Continuous xySurface.eval := by
+    rw [show xySurface.eval = fun x => x 0 * x 1 from funext xySurface_eval]
+    fun_prop
+  exact ⟨xySurface.restrictAxis_agreeOrder (xySurface.agreeAxis_zero_of_continuous hc 0) y,
+    xySurface.restrictLine_eval_of_continuous hc y w t⟩
+
 end Witnesses
 end BoxSurface
 

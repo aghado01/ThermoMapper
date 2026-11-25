@@ -274,6 +274,86 @@ theorem restrictLine_degreeLE (y w : Fin d → ℝ) (p : Fin d → ℕ)
   exact Finset.sum_le_sum fun j _ => (natDegree_line_le _ _ _).trans (hp _ α hα j)
 
 end BoxSurface
+
+/-! ### Agreement across the breaks -/
+
+namespace BoxSurface
+
+variable {d : ℕ} {κ : Type*} (S : BoxSurface d κ)
+
+/-- **Agreement of order `r` along axis `i`.** At each break of axis `i`, the polynomial in force
+along the axis just left of the break and the one at the break have equal derivatives of orders
+`0, …, r` there, whatever the other coordinates. -/
+def AgreeAxis (i : Fin d) (r : ℕ) : Prop :=
+  ∀ (y : Fin d → ℝ) (x : ℝ), x < y i → (∀ c ∈ S.breaks i, c ≤ x ∨ y i ≤ c) → ∀ j ≤ r,
+    (derivative^[j] (S.axisPoly i (Function.update y i x))).eval (y i) =
+      (derivative^[j] (S.axisPoly i y)).eval (y i)
+
+/-- Under agreement of order `r` along axis `i`, every restriction along that axis is a curve of
+the carrier of order `r`. -/
+theorem restrictAxis_agreeOrder {i : Fin d} {r : ℕ} (h : S.AgreeAxis i r) (y : Fin d → ℝ) :
+    (S.restrictAxis i y).AgreeOrder r := by
+  intro x b hxb hgap j hj
+  have h' := h (Function.update y i b) x (by rw [Function.update_self]; exact hxb)
+    (by rw [Function.update_self]; exact hgap) j hj
+  rw [Function.update_self, Function.update_idem] at h'
+  exact h'
+
+/-- A continuous surface agrees to order 0 along every axis. -/
+theorem agreeAxis_zero_of_continuous (hc : Continuous S.eval) (i : Fin d) : S.AgreeAxis i 0 := by
+  intro y x hx hgap j hj
+  rw [Nat.le_zero.1 hj]
+  simp only [Function.iterate_zero, id]
+  set P := S.axisPoly i (Function.update y i x)
+  have hg : Continuous fun t => S.eval (Function.update y i t) :=
+    hc.comp (continuous_const.update i continuous_id)
+  have heq : Set.EqOn (fun t => P.eval t) (fun t => S.eval (Function.update y i t))
+      (Set.Ioo x (y i)) := fun t ht => by
+    have hp : (S.restrictAxis i y).piece t = (S.restrictAxis i y).piece x :=
+      (S.restrictAxis i y).piece_eq x t ht.1.le fun c hc => by
+        rcases hgap c hc with h1 | h1
+        · exact Or.inl h1
+        · exact Or.inr (ht.2.trans_le h1)
+    have := S.restrictAxis_eval i y t
+    change (S.axisPoly i (Function.update y i t)).eval t = _ at this
+    change S.axisPoly i (Function.update y i t) = S.axisPoly i (Function.update y i x) at hp
+    rw [hp] at this
+    exact this
+  have hcl := heq.closure (P.continuous) hg
+  rw [closure_Ioo hx.ne] at hcl
+  have hy := hcl ⟨hx.le, le_rfl⟩
+  simp only [Function.update_eq_self] at hy
+  rw [hy]
+  have := S.restrictAxis_eval i y (y i)
+  change (S.axisPoly i (Function.update y i (y i))).eval (y i) = _ at this
+  rw [Function.update_eq_self] at this
+  exact this.symm
+
+/-- On a continuous surface, the restriction to any line equals the surface on the line at every
+parameter, for every direction. -/
+theorem restrictLine_eval_of_continuous (hc : Continuous S.eval) (y w : Fin d → ℝ) (t : ℝ) :
+    (S.restrictLine y w).eval t = S.eval (fun j => y j + t * w j) := by
+  set M := S.lineBreaks y w
+  set q := probe M t
+  set P := S.linePoly y w (S.cell fun j => y j + q * w j)
+  have hq := lt_probe M t
+  have hline : Continuous fun s : ℝ => S.eval (fun j => y j + s * w j) :=
+    hc.comp (continuous_pi fun j => continuous_const.add (continuous_id.mul continuous_const))
+  have heq : Set.EqOn (fun s => P.eval s) (fun s => S.eval (fun j => y j + s * w j))
+      (Set.Ioc t q) := fun s hs => by
+    have hcell : S.cell (fun j => y j + q * w j) = S.cell (fun j => y j + s * w j) :=
+      S.cell_line_eq hs.2 fun m hm => by
+        rcases probe_gap M t m hm with h1 | h1
+        · exact Or.inl (h1.trans_lt hs.1)
+        · exact Or.inr h1
+    change (S.linePoly y w _).eval s = _
+    rw [linePoly_eval, hcell]
+    rfl
+  have hcl := heq.closure (P.continuous) hline
+  rw [closure_Ioc hq.ne] at hcl
+  exact hcl ⟨le_rfl, hq.le⟩
+
+end BoxSurface
 /-! ### S55e: the argmax along `T` is not continuous in `θ` -/
 
 /-- The family `T³ − 3T + θT`. -/
