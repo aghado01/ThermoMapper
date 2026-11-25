@@ -237,6 +237,217 @@ example : (ofPoly X).InSpace 2 (fun _ => 1) ∧
   rw [zeroCount_ofPoly_X]
   simp [ofPoly]
 
+/-! ### Theorem 4.53's bound on curves with an interval zero -/
+
+theorem cofactorAt_of_rootMultiplicity_zero {P : ℝ[X]} {t : ℝ} (h : P.rootMultiplicity t = 0) :
+    cofactorAt P t = P.eval t := by
+  unfold cofactorAt
+  rw [h, pow_zero, divByMonic_one]
+
+/-- A point where the piece in force on both sides does not vanish is no isolated zero. -/
+theorem isolatedMult_self {P : ℝ[X]} {t : ℝ} (h : P.rootMultiplicity t = 0) :
+    isolatedMult P P t = 0 := by
+  unfold isolatedMult
+  rw [h, max_self, if_neg]
+  rintro (⟨-, hlt⟩ | ⟨hne, -⟩)
+  · rw [pow_zero, one_mul] at hlt
+    exact absurd hlt (not_lt.2 (mul_self_nonneg _))
+  · exact hne ⟨0, rfl⟩
+
+/-- The plus function `x₊^(m−1)`: zero left of `0`, `x^(m−1)` from `0`, one simple knot. -/
+noncomputable def plusCurve (m : ℕ) : PiecewisePoly where
+  breaks := {0}
+  piece x := if x < 0 then 0 else X ^ (m - 1)
+  piece_eq x y hxy h := by
+    rcases h 0 (Finset.mem_singleton_self 0) with h0 | h0
+    · simp [not_lt.2 h0, not_lt.2 (h0.trans hxy)]
+    · simp [h0, lt_of_le_of_lt hxy h0]
+
+theorem plusCurve_piece_neg {m : ℕ} {x : ℝ} (hx : x < 0) : (plusCurve m).piece x = 0 := by
+  simp [plusCurve, hx]
+
+theorem plusCurve_piece_nonneg {m : ℕ} {x : ℝ} (hx : 0 ≤ x) :
+    (plusCurve m).piece x = X ^ (m - 1) := by
+  simp [plusCurve, not_lt.2 hx]
+
+theorem plusCurve_leftPiece_zero (m : ℕ) : (plusCurve m).leftPiece 0 = 0 :=
+  plusCurve_piece_neg ((plusCurve m).leftStart_lt 0)
+
+/-- The plus function lies in the space of order `m` with one simple knot. -/
+theorem plusCurve_inSpace {m : ℕ} (hm : 1 ≤ m) : (plusCurve m).InSpace m fun _ => 1 := by
+  refine ⟨fun x => ?_, fun b _ => ⟨le_rfl, hm⟩, fun x b hxb hgap j hj => ?_⟩
+  · rcases lt_or_ge x 0 with hx | hx
+    · rw [plusCurve_piece_neg hx]; simp; omega
+    · rw [plusCurve_piece_nonneg hx, natDegree_X_pow]; omega
+  have hj' : j + 1 < m := hj
+  · rcases hgap 0 (Finset.mem_singleton_self 0) with h0 | h0
+    · rw [plusCurve_piece_nonneg h0, plusCurve_piece_nonneg (h0.trans hxb.le)]
+    · rw [plusCurve_piece_neg (hxb.trans_le h0)]
+      rcases eq_or_lt_of_le h0 with hb | hb
+      · rw [hb, plusCurve_piece_nonneg le_rfl, Polynomial.iterate_derivative_X_pow_eq_smul]
+        simp only [Function.iterate_fixed derivative_zero, eval_zero, eval_smul, eval_pow,
+          eval_X, smul_eq_mul]
+        rw [zero_pow (by omega), mul_zero]
+      · rw [plusCurve_piece_neg hb]
+
+/-- **Theorem 4.53's bound, with equality, on the plus function.** Its zero interval `(−∞, 0)`
+is an end interval and counts `m`, which is `m + K − 1` with one simple knot. -/
+theorem plusCurve_zeroCount (m : ℕ) :
+    (plusCurve m).zeroCount m (fun _ => 1) =
+      m + (∑ b ∈ (plusCurve m).breaks, (fun _ => 1) b) - 1 := by
+  classical
+  have hX : (X ^ (m - 1) : ℝ[X]) ≠ 0 := pow_ne_zero _ X_ne_zero
+  have hiso : (plusCurve m).isolatedPart = 0 := by
+    unfold isolatedPart
+    refine Finset.sum_eq_zero fun t _ => ?_
+    rw [ite_eq_right_iff]
+    rintro ⟨hL, hR⟩
+    rcases lt_trichotomy t 0 with ht | rfl | ht
+    · exact absurd (plusCurve_piece_neg ht) hR
+    · exact absurd (plusCurve_leftPiece_zero m) hL
+    · have hnot : t ∉ (plusCurve m).breaks := by
+        simp only [plusCurve, Finset.mem_singleton]; exact ht.ne'
+      rw [(plusCurve m).leftPiece_eq_of_notMem hnot, plusCurve_piece_nonneg ht.le]
+      exact isolatedMult_self (rootMultiplicity_eq_zero (by simp [ht.ne']))
+  have hint : ((plusCurve m).breaks.filter
+      fun p => (plusCurve m).leftPiece p ≠ 0 ∧ (plusCurve m).piece p = 0) = ∅ := by
+    ext p
+    simp only [plusCurve, Finset.mem_filter, Finset.mem_singleton, Finset.notMem_empty,
+      iff_false, not_and]
+    rintro rfl hL
+    exact absurd (plusCurve_leftPiece_zero m) hL
+  have hlow : (plusCurve m).lowPoint = -1 := by
+    unfold lowPoint
+    rw [dif_pos ⟨0, Finset.mem_singleton_self 0⟩]
+    simp [plusCurve]
+  have hne : ((plusCurve m).breaks.filter fun c => (plusCurve m).piece c ≠ 0).Nonempty :=
+    ⟨0, Finset.mem_filter.2 ⟨Finset.mem_singleton_self 0, by
+      rw [plusCurve_piece_nonneg le_rfl]; exact hX⟩⟩
+  have hmin : ((plusCurve m).breaks.filter fun c => (plusCurve m).piece c ≠ 0).min' hne = 0 := by
+    have hsub : ((plusCurve m).breaks.filter fun c => (plusCurve m).piece c ≠ 0) ⊆ {0} :=
+      Finset.filter_subset _ _
+    have := ((plusCurve m).breaks.filter fun c => (plusCurve m).piece c ≠ 0).min'_mem hne
+    exact Finset.mem_singleton.1 (hsub this)
+  have hend : (plusCurve m).leftEndMult m (fun _ => 1) = m := by
+    unfold leftEndMult
+    rw [if_pos (by rw [hlow]; exact plusCurve_piece_neg (by norm_num)), dif_pos hne, hmin]
+    have : ((plusCurve m).breaks.filter fun c => c < 0) = ∅ := by
+      ext c
+      simp only [plusCurve, Finset.mem_filter, Finset.mem_singleton, Finset.notMem_empty,
+        iff_false, not_and]
+      rintro rfl
+      norm_num
+    rw [this, Finset.sum_empty, add_zero]
+  unfold zeroCount
+  rw [hiso, hint, Finset.sum_empty, hend]
+  simp [plusCurve]
+
+/-- `1`, then `0` on `[0, 1)`, then `1`: a piecewise constant with an interior zero interval. -/
+noncomputable def gapCurve : PiecewisePoly where
+  breaks := {0, 1}
+  piece x := if x < 0 then C 1 else if x < 1 then 0 else C 1
+  piece_eq x y hxy h := by
+    have key : ∀ τ ∈ ({0, 1} : Finset ℝ), (x < τ ↔ y < τ) := fun τ hτ => by
+      rcases h τ hτ with h' | h'
+      · exact ⟨fun hx => absurd h' (not_le.2 hx), fun hy => absurd (h'.trans hxy) (not_le.2 hy)⟩
+      · exact ⟨fun _ => h', fun _ => lt_of_le_of_lt hxy h'⟩
+    simp only [key 0 (by simp), key 1 (by simp)]
+
+/-- The piecewise constant lies in the space of order 1 with two simple knots. -/
+theorem gapCurve_inSpace : gapCurve.InSpace 1 fun _ => 1 := by
+  refine ⟨fun x => ?_, fun b _ => ⟨le_rfl, le_rfl⟩,
+    fun x b _ _ j hj => absurd (show j + 1 < 1 from hj) (by omega)⟩
+  simp only [gapCurve]
+  split_ifs <;> simp
+
+/-- **Theorem 4.53's bound, with equality, on an interior zero interval.** `[0, 1)` lies between
+two pieces of one sign, so it counts `m + 1 = 2`, which is `m + K − 1` with two simple knots. -/
+theorem gapCurve_zeroCount :
+    gapCurve.zeroCount 1 (fun _ => 1) = 1 + (∑ b ∈ gapCurve.breaks, (fun _ => 1) b) - 1 := by
+  classical
+  have hp : ∀ x, x < 0 ∨ 1 ≤ x → gapCurve.piece x = C 1 := fun x hx => by
+    rcases hx with hx | hx
+    · simp [gapCurve, hx]
+    · simp [gapCurve, not_lt.2 hx, not_lt.2 (zero_le_one.trans hx)]
+  have hz : ∀ x, 0 ≤ x → x < 1 → gapCurve.piece x = 0 := fun x h0 h1 => by
+    simp [gapCurve, not_lt.2 h0, h1]
+  have hL0 : gapCurve.leftPiece 0 = C 1 := hp _ (Or.inl (gapCurve.leftStart_lt 0))
+  have hL1 : gapCurve.leftPiece 1 = 0 := by
+    have h1 := gapCurve.leftStart_lt 1
+    have h0 : 0 ≤ gapCurve.leftStart 1 := by
+      rcases gapCurve.leftStart_gap 1 0 (by simp [gapCurve]) with h | h
+      · exact h
+      · norm_num at h
+    exact hz _ h0 h1
+  have hC : (C 1 : ℝ[X]).rootMultiplicity 0 = 0 := rootMultiplicity_eq_zero (by simp)
+  have hiso : gapCurve.isolatedPart = 0 := by
+    unfold isolatedPart
+    refine Finset.sum_eq_zero fun t _ => ?_
+    rw [ite_eq_right_iff]
+    rintro ⟨hL, hR⟩
+    by_cases ht : t ∈ gapCurve.breaks
+    · simp only [gapCurve, Finset.mem_insert, Finset.mem_singleton] at ht
+      rcases ht with rfl | rfl
+      · exact absurd (hz 0 le_rfl one_pos) hR
+      · exact absurd hL1 hL
+    · rw [gapCurve.leftPiece_eq_of_notMem ht]
+      have hR' : gapCurve.piece t = C 1 := by
+        by_contra hne
+        exact hR (hz t (by by_contra h; exact hne (hp t (Or.inl (not_le.1 h))))
+          (by by_contra h; exact hne (hp t (Or.inr (not_lt.1 h)))))
+      rw [hR']
+      exact isolatedMult_self (rootMultiplicity_eq_zero (by simp))
+  have hint : (gapCurve.breaks.filter fun p => gapCurve.leftPiece p ≠ 0 ∧ gapCurve.piece p = 0) =
+      {0} := by
+    have hb : gapCurve.breaks = {0, 1} := rfl
+    ext p
+    simp only [hb, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hp, hL, -⟩
+      rcases hp with rfl | rfl
+      · rfl
+      · exact absurd hL1 hL
+    · rintro rfl
+      exact ⟨Or.inl rfl, by rw [hL0]; simp, hz 0 le_rfl one_pos⟩
+  have hne : (gapCurve.breaks.filter fun c => 0 < c ∧ gapCurve.piece c ≠ 0).Nonempty :=
+    ⟨1, Finset.mem_filter.2 ⟨by simp [gapCurve], one_pos, by rw [hp 1 (Or.inr le_rfl)]; simp⟩⟩
+  have hmin : (gapCurve.breaks.filter fun c => 0 < c ∧ gapCurve.piece c ≠ 0).min' hne = 1 := by
+    have hsub : (gapCurve.breaks.filter fun c => 0 < c ∧ gapCurve.piece c ≠ 0) ⊆ {1} := by
+      intro c hc
+      simp only [gapCurve, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton] at hc
+      rcases hc with ⟨rfl | rfl, h, -⟩
+      · exact absurd h (lt_irrefl 0)
+      · exact Finset.mem_singleton_self 1
+    exact Finset.mem_singleton.1 (hsub (Finset.min'_mem _ hne))
+  have hinside : (gapCurve.breaks.filter fun c => 0 < c ∧ c < 1) = ∅ := by
+    ext c
+    simp only [gapCurve, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton,
+      Finset.notMem_empty, iff_false, not_and]
+    rintro (rfl | rfl) h <;> simp at h ⊢
+  have hcof0 : cofactorAt (gapCurve.leftPiece 0) 0 = 1 := by
+    rw [hL0, cofactorAt_of_rootMultiplicity_zero hC]; simp
+  have hcof1 : cofactorAt (gapCurve.piece 1) 1 = 1 := by
+    rw [hp 1 (Or.inr le_rfl), cofactorAt_of_rootMultiplicity_zero
+      (rootMultiplicity_eq_zero (by simp))]
+    simp
+  have hival : gapCurve.intervalMult 1 (fun _ => 1) 0 = 2 := by
+    unfold intervalMult
+    rw [dif_pos hne, hmin, hinside, Finset.sum_empty, hcof0, hcof1, hL0, hC]
+    norm_num
+  have hend : gapCurve.leftEndMult 1 (fun _ => 1) = 0 := by
+    unfold leftEndMult
+    rw [if_neg]
+    rw [hp _ (Or.inl (by
+      unfold lowPoint
+      rw [dif_pos ⟨0, by simp [gapCurve]⟩]
+      have : gapCurve.breaks.min' ⟨0, by simp [gapCurve]⟩ ≤ 0 :=
+        Finset.min'_le _ 0 (by simp [gapCurve])
+      linarith))]
+    simp
+  unfold zeroCount
+  rw [hiso, hint, Finset.sum_singleton, hival, hend]
+  simp [gapCurve]
+
 end PiecewisePoly
 
 end Spline
