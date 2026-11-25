@@ -205,11 +205,10 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stage 1. Stage 1 (S75, S76) is reported below. The bar multiset's definition, for the checkpoint, is `PathOrder.bars` and `barMultiset` in `lean/Enthymemata/BarMultiset.lean` (`a17ac8b6` quoted it here; the entry below states it).
+Updated 2026-11-25, after stages 2 and 4. Stage 1 (S75, S76), stage 2 (S77, proved outright) and stage 4 (S81, S83 from the premise `Rolle450`; S82 open) are reported below.
 
-- **Built, not yet committed:** S77 in `BarStability.lean`, proved outright by interpolation (no premise); S81 and S83 in `Spline/ZeroCountBound.lean`, S83 from S81 through Rolle's theorem carried as the named premise `Rolle450` (S82 open).
-- **Next:** stage 2's report (S77), stage 4's (S81 to S83, S82 open), then S78 to S80.
-
+- **Building:** stage 3, S78 to S80, in `PeakBarcodeStability.lean`: the list forms of S79a to S79c are proved; the curve forms, S78's matching, the admissible list of a continuous carrier curve and S80 are next.
+- **Then:** stage 5 (S84, S86a), with the two decisions on `BasisPremise`.
 
 ### 2026-11-25 — Stage 1: S75 and S76 proved, none false as posed
 
@@ -258,3 +257,70 @@ Updated 2026-11-25, after stage 1. Stage 1 (S75, S76) is reported below. The bar
 **S76, the order that prefers original points.** For a refinement g of f through σ, read g in the level-compatible order that breaks a tie of levels first by a rank, 0 on the points of σ and 1 on the inserted points, and f in the order with the index alone. On a superlevel set, two points of f are joined in g exactly when they are joined in f: every inserted point between them lies on a monotone stretch whose two ends are between them, so it lies above the lower end. An inserted point above the level is joined, above the level, to the end of its stretch that is at least as high, which is older in the chosen order, so it is never a root. A point of f is then a root in g exactly when it is one in f, since the vertices it is joined to in g are those of f and inserted ones no higher than one of them. So the roots correspond through σ, and of the vertex counts only the inserted points are new. By the count of S75a the bars at (b, d) with d < b, and at (b, none), are unchanged, and those at (b, b) gain the inserted points of level b.
 
 **S76b.** The union of the points of two admissible lists, sorted, is a list through both; each stretch of the union lies inside a stretch of each list, where F is monotone, so F along the union refines F along each list. The added bars have length zero and leave `positiveBars` as it was.
+
+### 2026-11-25 — Stage 2: S77 proved outright, by the held route
+
+**Landed:** `09f2f511` (S77), `3326e9af` (its witness at the tie), and the commit that adds this entry.
+
+**Per statement.** `BarStability.lean` holds 11 declarations, all printing `propext`, `Classical.choice` and `Quot.sound` (the list is `artifacts/barcode-stability/axioms-stage2-4.lean`). No `sorry`, no axiom, **no premise.**
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| S77 | `BarStability.lean` | proved | `barMultiset_stable`: for lists f, h of one length with \|fᵢ − hᵢ\| ≤ ε and any E, `Multiset.Rel (BarClose ε) (barMultiset f E) (barMultiset h E)`. `Multiset.Rel` pairs the two multisets element by element, so it is a bijection of bars; `BarClose ε` asks births within ε and deaths within ε, `none` only with `none`. Bars of length zero are matched too. |
+| route | `BarStability.lean` | proved | `bars_close`: with the order fixed, every bar moves no faster than the list. `levelCompatible_lerp`: between two consecutive crossings of the straight path, the midpoint's filtration order is level-compatible with the list at every point of the closed stretch. `bars_rel_lerp`: the bars at a and at b are matched within (b − a)ε. |
+
+**Decision asked for: S77's route.** The held route. Along `lerp f h t = f + t(h − f)` two vertex values are affine in t, so they agree everywhere or meet at one parameter at most; `crossings` is that finite set. Inside a stretch with no crossing, the order of its midpoint is level-compatible with the list at every point of the closed stretch, its ends included, so S75a reads the bars of each from that one order. S75a thus does the work the posing gave to S74 inside an order type and to S75b at the ties. The stretches are composed by strong induction on the number of crossings inside.
+
+**Changes from the posed form.** The bijection is `Multiset.Rel (BarClose ε)`. Nothing else changed.
+
+**Witnesses.** `twin_stable` (in `BARS/TieRule.lean`): (0, 5, 1, 5, 0) and (0, 5, 1, 5 + δ, 0) are within δ, and their bars (S75c) are matched within δ, (5, 0) with (5 + δ, 0) and the others to themselves.
+
+**Gates:**
+- `lean` while drafting; `lake build` of the module by name with the linter set: no warnings.
+- `#print axioms` on all 11 declarations, as above.
+- Clean-archive verify on `09f2f511`: build exit 0, axioms exit 0, meta-CI exit 0.
+
+**Follow-ups:** none beyond S78 to S80, which build on it.
+
+#### Methods
+
+**S77.** Write f_t = f + t(h − f). For a pair of vertices u, w, the difference f_t(u) − f_t(w) is affine in t; if it is not identically zero it vanishes at one parameter at most, and the parameters so obtained form a finite set C. On an interval (a, b) containing no point of C, take the filtration order O of f at the midpoint. If a cell d has a strictly lower level than a cell c in f_t for some t in [a, b], let u be the vertex of d carrying its level; for every vertex w of c the affine difference f(u) − f(w) is negative at t, and if it were not negative at the midpoint it would vanish strictly between t and the midpoint, a point of (a, b), which is impossible unless it is identically zero, and it is not. So d's level stays strictly lower at the midpoint, and O puts c first: O is level-compatible with f_t on the closed interval, and by S75a the bars of f_a and of f_b are those of O. With O fixed each bar is a vertex value and the minimum of two, so births and deaths move by at most max |f_a − f_b| = (b − a) max |h − f| ≤ (b − a)ε. Between consecutive points of C the matchings compose, a matching within ε₁ and one within ε₂ giving one within ε₁ + ε₂, and the lengths sum to ε over [0, 1].
+
+### 2026-11-25 — Stage 4: S81 proved; S83 proved from S82, which is carried as a named premise
+
+**Landed:** `408722a3` (S81, S83), and the commit that adds this entry. Built ahead of stages 2 and 3, as the checkpoint allowed.
+
+**Per statement.** `Spline/ZeroCountBound.lean` holds 29 declarations, all printing the standard three. No `sorry`, no axiom. One named premise, `Rolle450`.
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| S81 | `Spline/ZeroCountBound.lean` | proved | `theorem453_one : Theorem453 1 fun _ => 1`. A piecewise constant with K simple breaks has at most K zeros in Definitions 4.45 to 4.47, `∃ x, eval x ≠ 0` not even used. |
+| S82 | — | **open, carried as `Rolle450 m`** | Theorem 4.50 at order m with simple knots: for a nonzero member, Z(s) ≤ Z(D₊s) + 1, D₊s counted at order m − 1 with simple knots. Witness: `rolle450_ofPoly_X`, the line x at order 2, with equality. |
+| S83 | `Spline/ZeroCountBound.lean` | proved **from `Rolle450`** | `theorem453_simple (hR : ∀ m ≥ 2, Rolle450 m) : ∀ m ≥ 1, Theorem453 m fun _ => 1`, and `theorem453_cubic`, the instance `cubic_critical_ncard_le` asks for. |
+
+**Changes from the posed form.**
+- *S82* is stated for simple knots, the case S83 uses; there continuity is automatic for m ≥ 2. The general multiplicities of the posing are not stated: a knot of full multiplicity m has derivative multiplicity m − 1, which changes the interval count.
+- *S83's last step* needs no smoothness beyond continuity: a continuous curve whose right derivative vanishes everywhere is constant (`eval_eq_of_derivCurve_zero`), and a nonzero constant has no zeros in the count (`zeroCount_eq_zero_of_const`).
+
+**What S82 lacks.** The proof is written out below in Methods, and its local half reduces to two identities on the definitions: at an isolated zero of a continuous member with orders l, r ≥ 1, the derivative has orders l − 1, r − 1 and cofactors l·Q_L, r·Q_R, so the sign test flips with the parity and the multiplicity drops by exactly one; and a zero interval of the member is a zero interval of the derivative with the same ends, whose count drops by one in m and has the same flipped parity. Its global half is Rolle between consecutive zero sets, where an extremum of the member gives the derivative a zero of count at least one: a sign change through zero, a root of a one-sided piece, or a zero interval on which the member is constant. Neither half is formalized; together they are the next statement of this part.
+
+**Witnesses.**
+- *S81:* the piecewise constant 1, 0, 1 (`gapCurve`) attains the bound, two zeros and two knots (`theorem453_one_gapCurve`, with `gapCurve_zeroCount`).
+- *`Rolle450`:* the line x at order 2, one zero, and its derivative 1 at order 1, none (`rolle450_ofPoly_X`).
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 29 declarations, as above.
+- Clean-archive verify on `09f2f511`, which holds `408722a3`: build exit 0, axioms exit 0, meta-CI exit 0.
+
+**Follow-ups:**
+- *S82 itself,* as the Methods below lay it out, which closes S83 and the cubic bound with no premise.
+- *Theorem 4.53 with multiple knots* stays under Still waiting.
+
+#### Methods
+
+**S81.** A member of order 1 is piecewise constant. At a point that is not a break the pieces on its two sides are one nonzero constant, so Definition 4.45 gives zero; at a break with nonzero constants a and b on its sides it gives 1 when ab < 0 and 0 otherwise. A zero interval of Definition 4.46 starts at a break p, with the piece left of p nonzero and the piece at p zero, and ends at the next break q with a nonzero piece; it counts 1 plus the breaks strictly inside, plus at most 1 by the parity rule, so at most the breaks of [p, q]. Without such a q it counts the breaks of [p, ∞). The left-end interval counts the breaks up to the first nonzero one. Charge each to its set of breaks. Inside the set of a zero interval the piece just left of every break past p is zero, so no other interval starts there and no isolated zero sits there; the same holds in the left-end set. So the charged sets are disjoint subsets of the K breaks, and Z ≤ K = m + K − 1.
+
+**S83 from Rolle.** Induct on m. At m + 1 ≥ 2 a member with Z > m + K has, by Rolle, a derivative with Z ≥ m + K in the space of order m with the same simple knots. If the derivative is not identically zero, the bound at m gives Z ≤ m + K − 1, a contradiction. If it is, the member is continuous with zero right derivative everywhere, hence constant, and a nonzero constant's count is zero, again a contradiction.
+
+**S82, the proof to be formalized.** Let s be continuous of order m with simple knots, s ≠ 0, and list its zero sets in order, points and closed intervals. At an isolated zero t with left and right orders l, r ≥ 1 (continuity gives both), write the pieces (X − t)^l Q_L and (X − t)^r Q_R. The derivative's pieces are (X − t)^(l−1)(l Q_L + (X − t) Q_L′) and likewise, so their orders are l − 1, r − 1 and their cofactors l Q_L(t), r Q_R(t): α drops by one and the sign test (−1)^l Q_L Q_R < 0 becomes its negation, so Definition 4.45's parity rule fires for the derivative exactly when it fires for s, and the multiplicity drops by exactly one. A zero interval of s from the break p to the break q is a zero interval of the derivative between the same breaks: the derivative of a zero piece is zero, and the pieces at the ends are nonzero polynomials vanishing at the end, so their derivatives are nonzero. Its count m + Σ + parity becomes (m − 1) + Σ with the parity rule again unchanged, since the sign test flips with m's parity. So each zero set of s contributes its multiplicity less one to Z(D₊s). Between two consecutive zero sets s does not vanish; at an extremum x* of s there, the right derivative is of one sign and the left of the other or zero, so D₊s has at x* an isolated zero of multiplicity at least one, or a zero interval through x* on which s is constant and nonzero, which counts at least m − 1 ≥ 1. These zeros lie in the open gaps, apart from the zero sets of s, so Z(D₊s) ≥ Σ(zᵢ − 1) + (r − 1) = Z(s) − 1 for r zero sets.
