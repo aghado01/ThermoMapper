@@ -549,7 +549,7 @@ Updated 2026-11-25, after the closers stage. Stages 1 to 9 are reported below. S
 
 **Gates:**
 - `lean` while drafting; `lake build` by name with the linter set: no warnings in the closer modules. The root `Enthymemata` builds; its two `sorry` warnings are `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
-- `#print axioms` on all 98 declarations, as above.
+- `#print axioms` on all 103 declarations, as above.
 - Clean-archive verify on `d3d29b3f` over `Spline/BreakInflection.lean`, `Spline/BSplineSmooth.lean`, `Spline/Rolle.lean`, `PeakCountGate.lean` and `BAMRS/EdgeStep.lean`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`. An earlier verify on `bd2824ed`, before the last two commits, also passed.
 
 **Done.** S75 to S93 are proved without `sorry`, each with its witness. S79's upper half at `g ≤ 2ε` was returned with a counterexample (S79d), and the form at `g > 2ε` is proved, with the lower half at every `g > 0`. Nothing posed is left open. The theory brief's statuses are updated for B1.6, B4.1, B8, C3, C4, C5 and A4.
