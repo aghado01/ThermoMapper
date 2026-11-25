@@ -5,6 +5,7 @@
 > - a deterministic run-directory tree;
 > - one atomic write protocol;
 > - write-once binary checkpoints;
+> - independently compressed typed array chunks;
 > - JSON and JSONL conventions;
 > - tabular projections that write CSV.
 >
@@ -85,6 +86,30 @@ The protocol guarantees atomic *replacement*, not durability. It calls `Flush()`
 - leaves the `.tmp` file behind if the callback throws or the target already exists;
 - uses one fixed `.tmp` name per path, so concurrent writers to the same path collide.
 
+### Compressed dense arrays
+
+`ChunkIO.Write` accepts a source stream of row-major little-endian bytes or a
+typed `ReadOnlyMemory<T>`. Each call writes one independently decodable chunk
+and returns its descriptor. The available codecs are `raw`, `gzip`, and
+`brotli`. Compression defaults to `CompressionLevel.Fastest` when a compressed
+codec is selected. The backend profile permits all three; browser-facing
+containers select raw or gzip. A scalar has shape `[]` and an array with a zero
+dimension has zero decoded bytes.
+
+```csharp
+var spec = new ChunkSpec("kept_spins", ChunkDataType.U8, [keptDraws, sites], ChunkCompression.Brotli);
+ChunkDescriptor descriptor = ChunkIO.Write<byte>(spec, colors, destination);
+```
+
+The owning container records the descriptor and location in its manifest.
+The descriptor carries the SHA-256 of the decoded bytes, so recompressing the
+same colors preserves that checksum. To read just this chunk, position its
+source at the recorded location and call `ChunkIO.Read(descriptor, source,
+destination)`. It verifies length, shape and checksum, consumes the declared
+encoded range, and leaves both streams open. Streamed output is provisional
+until the call succeeds. A file publisher can use `ArtifactFile.WriteAtomic`
+with the read or write as its callback.
+
 ### JSON and JSONL
 
 **`JsonArtifactConventions.Create`.** The defaults are:
@@ -142,7 +167,7 @@ The output is a header row followed by one line per row.
 - **Scope paths are not sandboxed.** `Child` and `File` pass their arguments to `Path.Combine`, so a rooted path or a `..` component can escape the scope. `RunIdentity` normalizes separators but does not reject `..`, and the set of invalid characters depends on the operating system.
 - **Validation depends on the tabular entry point.** The `TabularData` constructor checks only non-blank names and row width. `TabularProjection`, the factory and the indexed and scalar builders also require at least one column and unique names. `TabularBuilder` checks uniqueness as columns are added (and ≥ 1 column in `WithColumns`), but `Build()` on a builder with no columns returns an empty table. `TabularBuilder.Build()` hands out a *live* read-only view of its column list, so clearing the builder later changes the built table.
 - **Culture-dependent CSV.** Numbers are formatted in the current culture. Set an invariant culture on the thread for portable files.
-- **Deliberately minimal binary serialization.** `IBinarySerializer<T>` is a stream contract. The source plans a fuller archive primitive and a merge of `Tabular` into `Archivory`.
+- **Binary serialization.** `IBinarySerializer<T>` owns domain checkpoint formats. `ChunkIO` owns typed chunk encoding and verification. Container manifests and offsets belong to their format owners.
 
 ## Source map
 
@@ -150,6 +175,7 @@ The output is a header row followed by one line per row.
 |---|---|
 | Run tree | `ArtifactScope.cs`, `RunIdentity.cs`, `RunStamp.cs` |
 | Write primitive and binary | `ArtifactFile.cs`, `BinarySerialization.cs` |
+| Dense array chunks | `ChunkIO.cs`, `ChunkDescriptor.cs`, `ChunkStreams.cs` |
 | JSON | `jso/JsonArtifactConventions.cs`, `jso/JsonArtifactWriter.cs` |
 | Tabular | `tabular/TabularBuilder.cs`, `tabular/TabularData.cs`, `tabular/TabularProjection.cs` |
 

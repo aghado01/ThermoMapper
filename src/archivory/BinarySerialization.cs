@@ -13,10 +13,9 @@ namespace Archivory;
 /// <para>The first primitive in the <c>Archivory</c> project — the
 /// long-term home for the repository's persistence layer. The current
 /// shape is intentionally minimal (stream-write + stream-read +
-/// canonical file extension); a fuller blittable-archive primitive
-/// (manifest + compression + seek-able partial reads) is planned to
-/// land here alongside this interface, with concrete consumers
-/// migrating onto it as it matures.</para>
+/// canonical file extension). <see cref="ChunkIO"/> provides independent
+/// compressed arrays for formats that need partial reads; each container
+/// owns its manifest and its chunk locations.</para>
 /// <para>The <c>Tabular</c> project is conceptually a specialization
 /// within <c>Archivory</c>'s broader mission — CSV is a lossy,
 /// human-readable projection — and is expected to fold in here over
