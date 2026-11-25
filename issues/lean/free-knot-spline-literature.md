@@ -75,6 +75,11 @@ From the PDFs' text layers on 2026-11-24, which drop the mathematical symbols, s
 - **Extended persistence is the "closed end".** Edelsbrunner and Harer (VII.3) run the sublevel sets up and the relative homology of the superlevel sets back down, so that every class that is born also dies. Berkouk and Nyckees give the same module for any complex with an injective function, H_p(K₀) → … → H_p(K_n) → H_p(K, L₀) → … → H_p(K, L_n), and four interval types: within the first half, within the second, and two that cross. In the textbook's example the dimension-0 class born at the lowest critical value is paired with the highest. For peaks, read on −f, that pairs the global maximum with the global minimum: the range, which is the value the code gives an end maximum with no higher ground.
 - **The "cut end" is persistence relative to a subcomplex that comes first.** That is what `Lemmas/RelativeHomology.lean` and `RelativePersistence.lean` already verify (`IsInitial`, `RelHomology`, `relative_barcode`), with `exists_intervalDecomposition` and `barcode_unique` behind them and `SimplicialFiltration.toComplex` to build one. By their signatures, a path complex on the candidate list with the cut ends ordered first is an instance. Decision 5's default stands: no merge tree is needed for the barcode.
 - **VIII.1 is about a path of functions,** not about one-variable signals: the diagram changes only where two cells exchange order. That is the established form of MP-3's regular set (no tie between candidate values).
+- **The stability theorem's hypotheses, read from the held paper on 2026-11-24** (Cohen-Steiner, Edelsbrunner and Harer, § 2 and the Main Theorem of § 3; the text layer drops the inequality sign and the norm bars, and the introduction states the bound in words).
+  - *The statement.* The space is triangulable, and both functions are continuous and tame. A function is tame when it has finitely many homological critical values and its sublevel sets have finite-dimensional homology in every degree. Homology is over ℤ/2, the diagram is read from sublevel sets, and it lies in the extended plane, so a class that never dies is a point of it.
+  - *For S66's axiom.* `diagram_stability_on` names tameness alone and takes any topological space. It restates the cited theorem only if its opaque `Tame` stands for triangulability and continuity as well as the two finiteness conditions.
+  - *Which barcode.* On a window the diagram of −f is the barcode with both ends closed, the global maximum's class never dying (S68b, S69). The theorem as cited therefore says nothing about a cut end, the decided default, or about the code's value at an end maximum. Stability for a cut set is a different statement, about the pair of the superlevel set and the cut ends, and needs its own source or a proof on lists.
+  - *Curves meet it.* A continuous piecewise polynomial on a window has finitely many critical values, flat pieces included, and its sublevel sets are finite unions of intervals. This is a reading of the definition, not a statement of the paper.
 
 ### To convert
 
@@ -83,7 +88,7 @@ Asked of the user on 2026-11-24, who converts PDFs to markdown. In order of need
 1. Edelsbrunner and Harer: VII.1 and VII.3 (pages 190–197 and 204–210 of the PDF file), then VIII.1 and VIII.2 (pages 222–234).
 2. Dey and Wang: § 4.5 (pages 129–134 of the PDF file), and § 7.1 (pages 185–186).
 3. Ghosal and van der Vaart, Appendix E, its splines part.
-4. Cohen-Steiner, Edelsbrunner and Harer, if VIII.2 leaves D1's hypotheses unclear.
+4. Cohen-Steiner, Edelsbrunner and Harer: its hypotheses are read (above). § 3 is wanted only if stability is to be proved on lists and not cited.
 5. Tierney (1998). S62 and S64 are posed pointwise and do not wait on it.
 
 Yoo and Ghosal is arXiv 1411.6716, so its TeX can be procured. The gauntlet items already have TeX.
