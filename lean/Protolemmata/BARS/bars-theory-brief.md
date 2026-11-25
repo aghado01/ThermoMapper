@@ -308,7 +308,7 @@ Citations are from memory; confirm editions before acquiring.
 | Edelsbrunner and Harer, *Computational Topology* | Elder rule and extended persistence, for the B3 decision | Not on the shelf |
 | Dey and Wang, *Computational Topology for Data Analysis* | Merge trees, stability | On the shelf (`DeyWang2021`) |
 | Fasy et al. (2014), confidence sets for persistence diagrams | D2's prior art | Listed to acquire in [literature-followup.md](literature-followup.md) |
-| Green (1995); DiMatteo, Genovese and Kass (2001) | E3 to E5 | Held, per that note; not re-checked |
+| Green (1995); DiMatteo, Genovese and Kass (2001) | E1, E3 to E5 | Held as markdown in the BARS compendium. Re-checked on 2026-11-25: the rows match the papers as stated; see [the literature notes](../../../issues/lean/free-knot-spline-literature.md) |
 | Denison, Mallick and Smith (1998) | The uniform birth | Not checked |
 | Tierney (1998), Metropolis–Hastings kernels on general state spaces | E4, E6, E8 in measure-theoretic form | Not checked |
 | Liang et al. (2008); Kass and Wasserman (1995) | E2 and the unit-information prior | Liang held; Kass and Wasserman not checked |

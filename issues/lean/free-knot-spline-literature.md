@@ -81,6 +81,35 @@ From the PDFs' text layers on 2026-11-24, which drop the mathematical symbols, s
   - *Which barcode.* On a window the diagram of −f is the barcode with both ends closed, the global maximum's class never dying (S68b, S69). The theorem as cited therefore says nothing about a cut end, the decided default, or about the code's value at an end maximum. Stability for a cut set is a different statement, about the pair of the superlevel set and the cut ends, and needs its own source or a proof on lists.
   - *Curves meet it.* A continuous piecewise polynomial on a window has finitely many critical values, flat pieces included, and its sublevel sets are finite unions of intervals. This is a reading of the definition, not a statement of the paper.
 
+### The BARS compendium
+
+Pointed out by the user on 2026-11-25. `D:\aghado01\graveyard\bibliotecha\bibliotecha\compendia\bars` holds ten papers as markdown, with `_CONTENTS.md` as the index and each paper's reference list under `references/`. They are the sources the BARS engine was written from. Their PDFs are not located.
+
+| File | Paper | Bears on |
+|---|---|---|
+| `GRE1995.md` | Green, *Reversible Jump Markov Chain Monte Carlo Computation and Bayesian Model Determination* | E3 to E5, S63; the knot prior |
+| `DMGK2001.md` | DiMatteo, Genovese and Kass, *Bayesian Curve-Fitting with Free-Knot Splines* | E1 to E5; the readout |
+| `WLK2008.md` | Wallstrom, Liebner and Kass, *An Implementation of Bayesian Adaptive Regression Splines (BARS) in C with S and R Wrappers* | The readout as shipped |
+| `HYK2024.md` | He, Yang and Kang, with the proofs of its Lemmas 1 and 3 | S60, S61, S63, S64. Only its move schedule was looked at here; the preprint stays the evidence |
+| `BD2005.md`, `HTR2005.md`, `MRA2015.md`, `BM2021.md`, `TN2020.md`, `10.1093.jrsssb-qkaf057.md` | BARS for hierarchical data; Bayesian regression of piecewise constants; adaptive Bayesian penalized splines; a robust spline estimator; reversible jump for flux models; heat-kernel Gaussian processes on manifolds | Not read here |
+
+Read on 2026-11-25: Green § 4.2 and § 4.3; DiMatteo, Genovese and Kass § 2, § 3.1 and Appendix 1, with the feature passages of § 6; Wallstrom, Liebner and Kass § 2.1 and § 3.5 to § 3.7. These conversions keep the mathematics.
+
+**The readout.**
+
+- *It is a push-forward, draw by draw.* Wallstrom, Liebner and Kass § 2.1: each knot draw gets a coefficient draw from its conditional posterior, the curve is evaluated on a grid, and any characteristic φ(f) is sampled by evaluating φ on each draw's grid vector. DiMatteo, Genovese and Kass § 2 give the reason: for functionals of f the uncertainty in β cannot be ignored, so a coefficient vector is drawn for every knot sample. This is S59's rule and the form S80 takes.
+- *What ships is one peak, read off a grid.* § 3.5 to § 3.7: the function's maximum and its location, each with a posterior mean, a posterior mode and a quantile interval (0.025 and 0.975 by default). The location is the argmax of the grid vector. No other feature is built in.
+- *The nearest thing to prominence* is in DiMatteo, Genovese and Kass § 6: the drop from the first, highest peak to the following trough, reported for each condition as a posterior mean and deviation. It is a one-sided depth, the peak's value less its floor on one side (`floorR`), for one named peak.
+- *So the rest is this repository's.* Exact candidates on each span, several peaks, a gate on prominence, the choice at the window's ends, and pooled fields have no statement in these papers. Their grounding is Schumaker and the persistence sources, as the briefs have it. The grid readout is the established baseline that the waiting item on first-pass grid density compares against.
+
+**The sampler.**
+
+- *E1* is DiMatteo, Genovese and Kass § 2: ξ given k is induced by Dir(1, …, 1) on the simplex. Their count prior is Poisson, or uniform on {1, …, K₀}.
+- *E3 to E5* are § 3.1 and Appendix 1, as the theory brief states them. The birth density is the mixture (1/k)·Σᵢ h_B(ξ* ∣ ξᵢ) over the knot that is perturbed, the death picks one of k knots, and (A1) is the pairwise balance of S62a, stated for k ≥ 1. The schedule and b_k·p(k) = d_(k+1)·p(k + 1) are Green's (§ 4.3), who takes c as large as b_k + d_k ≤ 0.9 allows. DiMatteo, Genovese and Kass take c = 0.4 from Denison, Mallick and Smith.
+- *S63's corrected form is in Green.* Green's proposal ratio d_(k+1)·L / (b_k·(k + 1)) holds at every k, with d₀ = 0 and k = 0 included, so the birth from k = 0 and the death back are a ratio pair. The source's pair multiplies to b₀. A knot-centred birth has no knot to centre on at k = 0, and Appendix 1 does not treat it. The engine draws from its base there (`KnotBirthDensity`), as Green's uniform birth does.
+- *Green's knot prior is a different E1.* § 4.2: given k, the positions are the even-numbered order statistics of 2k + 1 uniforms, chosen because a short interval that holds no data is barely penalised by the likelihood. The density is (2k + 1)!/L^(2k+1) times the product of the k + 1 spacings, which gives the birth's prior ratio as Green prints it: 2(k + 1)(2k + 3)/L² · (s* − s_j)(s_(j+1) − s*)/(s_(j+1) − s_j). It is the soft form of what the support gate (E7) does by admission. Not posed as a statement.
+- *A citation to correct in the engine.* `DmgkSchedule.cs` cites Green § 4.1 for the schedule and for the constant. In the held copy § 4.1 is the coal-mining data and both are in § 4.3.
+
 ### To convert
 
 Asked of the user on 2026-11-24, who converts PDFs to markdown. In order of need:
@@ -102,7 +131,7 @@ From memory, and not found in either root by title.
 - **For enclosures.** Reif (2000), Lutterkort and Peters, and Peters and Wu, which are the Supplement's citations; Sederberg and Nishita (1990) on Bézier clipping.
 - **For degree-1 surfaces.** Carr, Snoeyink and Axen (2003) on contour trees; Nielson and Hamann (1991) on the bilinear cell's saddle.
 - **For posterior probabilities of features.** Chaudhuri and Marron (1999), SiZer; Erästö and Holmström (2005), its Bayesian form; Bauer, Munk, Sieling and Wardetzky (2017), modes of one-dimensional signals by persistence; Gasser and Kneip (1995).
-- **For the sampler.** Green (1995) and DiMatteo, Genovese and Kass (2001). The theory brief records them as held; neither root's inventory has them.
+- **For the sampler.** Nothing is missing: Green (1995) and DiMatteo, Genovese and Kass (2001) are held as markdown in the BARS compendium (above), outside both inventoried roots.
 
 ### The inventories
 
