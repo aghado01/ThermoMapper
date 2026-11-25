@@ -174,6 +174,7 @@ All NEW; algebra on one polynomial.
 - B5.4 corrects MP-3's event (a). One feature then has two posterior probabilities: that the pair exists, and that its peak passes the gate.
 - MP-3's `sigCount_locally_constant` stays an OBLIGATION, with the regular set now: no prominence on the threshold, no tie between candidate values, and the boundary case of B3. `catastrophe_set_null` stays CITED.
 - Status 2026-11-24: on lists, `sigCount_locally_constant` PROVED (S74b) for the barcode's gated count under any cut set: `PathPersistence.gatedCount_eventually_eq`, with `isLow_iff_of_sameOrder` (S74a) for the pairing. Its curve form waits on S67's correspondence being carried through a perturbation.
+- Status 2026-11-25: ties need no regular set for the barcode. Every list has one bar multiset, read in any level-compatible order (S75a, `PathPersistence.LevelCompatible.bars_eq`), and through any refinement of its order (S75b). An inserted value between its neighbours adds only a zero-length bar (S76a), so two admissible lists of one curve give one peak barcode (S76b, `peakBarcode_eq`). The code's tie rule disagrees with both neighbouring lists (S75c, `BARS.tie_rule`).
 
 ### B6. Features built from the above
 

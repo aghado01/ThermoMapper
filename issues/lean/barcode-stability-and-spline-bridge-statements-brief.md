@@ -205,27 +205,56 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25. **Checkpoint, stage 1:** the bar multiset's Lean definition, in `lean/Enthymemata/BarMultiset.lean`, for review before S77 is built on it.
+Updated 2026-11-25, after stage 1. Stage 1 (S75, S76) is reported below. The bar multiset's definition, for the checkpoint, is `PathOrder.bars` and `barMultiset` in `lean/Enthymemata/BarMultiset.lean` (`a17ac8b6` quoted it here; the entry below states it).
 
-```lean
--- the edge that kills v: the edge whose younger root it is (PathOrder.younger)
-noncomputable def PathOrder.killer (O : PathOrder n) (v : Fin (n + 1)) : Option (Fin n) :=
-  if h : ∃ j, O.younger j = v then some h.choose else none
+- **Built, not yet committed:** S77 in `BarStability.lean`, proved outright by interpolation (no premise); S81 and S83 in `Spline/ZeroCountBound.lean`, S83 from S81 through Rolle's theorem carried as the named premise `Rolle450` (S82 open).
+- **Next:** stage 2's report (S77), stage 4's (S81 to S83, S82 open), then S78 to S80.
 
--- one bar per vertex outside E: (its level, the level of its killer or none); zero lengths kept
-noncomputable def PathOrder.bars (O : PathOrder n) (f : Fin (n + 1) → ℝ)
-    (E : Finset (Fin (n + 1))) : Multiset (ℝ × Option ℝ) :=
-  (univ.filter fun v => v ∉ E).val.map fun v => (f v, (O.killer v).map (edgeLevel f))
 
-def PathOrder.LevelCompatible (O : PathOrder n) (f) (E) : Prop :=
-  (∀ c d : Cell n, IsCutCell E c → ¬ IsCutCell E d → O.ord.lt c d) ∧
-    ∀ c d : Cell n, ¬ IsCutCell E c → ¬ IsCutCell E d → level f d < level f c → O.ord.lt c d
+### 2026-11-25 — Stage 1: S75 and S76 proved, none false as posed
 
-noncomputable def barMultiset (f : Fin (n + 1) → ℝ) (E : Finset (Fin (n + 1))) :
-    Multiset (ℝ × Option ℝ) := (pathOrder f E).bars f E
-```
+**Landed:** `e35e0023` (S75), `a17ac8b6` (the checkpoint), `8933da38` (S76), and the commit that adds this entry.
 
-`killer_eq_some_iff_isLow`: for any reduction of the boundary, `O.killer v = some j` exactly when `IsLow R (vtx v) (edg j)`, so the bars are those of every reduction. `barLength` (birth less death, the range for `none`) and `barCount f E g` (N_E(f; g), a `countP`) sit beside it; `barCount_eq_gatedCount` ties N at the relative gate to S74's `gatedCount`.
+**Per statement.** The three modules hold 103 declarations: 97 print `propext`, `Classical.choice` and `Quot.sound`, 5 a subset of them, and 1 none (the list is `artifacts/barcode-stability/axioms-stage1.lean`). No `sorry`, no axiom.
 
-- **Built, not yet committed at this update:** S75a (`bars_eq_of_levelCompatible`, `LevelCompatible.bars_eq`), S75b (`bars_of_refines`; `bar_of_refines_some` reads a bar through a regular refinement's scan), S75c (`BARS/TieRule.lean`: `twin_bars`, `twin_coded`, `tie_rule`, `tie_rule_broken`).
-- **Next:** S76 (insertion and admissible lists, through an order that prefers the original vertices at ties), then S81 to S83 while this checkpoint is read.
+| | Module | Status | What it states |
+|---|---|---|---|
+| S75a | `BarMultiset.lean` | proved | `PathOrder.bars O f E`: for each vertex outside E, its level and the level of its killer (`PathOrder.killer`, the edge whose younger root it is), or `none`; zero lengths kept. `barMultiset f E` is the bars of `pathOrder f E`. `bars_eq_of_levelCompatible`: any two level-compatible orders give one multiset; `LevelCompatible.bars_eq`: it is `barMultiset f E`. `killer_eq_some_iff_isLow`: the killer is the low of every reduction of the boundary. |
+| S75b | `BarMultiset.lean` | proved, **no regularity needed** | `bars_of_refines`: if fₐ < f_b implies hₐ < h_b, the bars of `pathOrder h E` with levels read from f are `barMultiset f E`, for any h. For a regular h with the cut vertices among the ends, `bar_of_refines_some` reads a bar off h's scan: death level h w in h gives death level f w. |
+| S75c | `BARS/TieRule.lean` | proved | `twin_bars`: in (0, 5, 1, 5, 0) both ends cut the bars are (5, 0), (1, 1), (5, 1). `twin_coded`: the coded prominence of both peaks is 5. `tie_rule`: at θ = 9/10 the code counts 2 and N counts 1. `tie_rule_broken`: at (0, 5, 1, 5 + δ, 0) both count 1, **for every δ > 0**, not only small δ. |
+| S76a | `BarRefinement.lean` | proved, **every bar kept** | `barMultiset_insert`: inserting v with f_k ≤ v ≤ f_{k+1} or the reverse, the bars become the old bars plus (v, v), under each choice of cut ends (`endCuts`). Not only the positive bars and the bar that never dies: the zero-length bars stay as well. |
+| S76, general | `BarRefinement.lean` | proved | `IsRefinement.barMultiset_eq`: if g holds f at the points of a strictly increasing σ keeping the ends, and g is monotone one way or the other on each stretch between consecutive points, then under any E carried by σ the bars of g are those of f plus (g y, g y) at each inserted y. S76a is one inserted point. |
+| S76b | `BarRefinement.lean` | proved | `positiveBars_admissible`: two admissible lists (`IsAdmissible`) of one function give the same `positiveBars`, the bars whose death is not their birth. `peakBarcode F lo hi cl ch` is defined from any admissible list, and `peakBarcode_eq` reads it from each. `exists_merge` builds the common list on the union of the points. |
+
+**Changes from the posed form.**
+- *The bar multiset* is `Multiset (ℝ × Option ℝ)`: birth, and death or `none`. Death never exceeds birth, so "positive length" is "death is not the birth", and that set includes the bar that never dies (`positiveBars`).
+- *A level-compatible order* is stated on cells: every cut vertex before every other cell, and among the other cells a strictly higher level first. Ties among cut vertices, and between cells of one level, are free.
+- *S75b* needs no regularity of h. Regularity is used only to read the pairs off h's scan.
+- *S76a* is stated for cut sets of ends, as posed ("the cut ends stay the ends"); the general theorem takes any E, carried by σ.
+- *S76b's lists* are strictly increasing functions `Fin (n + 1) → ℝ` from lo to hi, with F `MonotoneOn` or `AntitoneOn` each closed stretch, the closers' form of S67's hypothesis.
+
+**Witnesses.**
+- *S75:* the two lists of S75c are the instances, with the refinements (1, 5, 2, 4, 0) and (1, 5, 2, 5 + δ, 0) through which their bars are read.
+- *S76a:* 5 inserted into (0, 10), under each choice of cut ends (`barMultiset_insert_witness`).
+- *S76b:* the lists (0, 1) and (0, ½, 1) of the line x on [0, 1] are admissible and give one peak barcode (`positiveBars_id`).
+
+**Gates:**
+- `lean` on each file while drafting; `lake build` of the three modules by name with the linter set: no warnings.
+- `#print axioms` on all 103 declarations, as above.
+- Clean-archive verify on `8933da38`: build exit 0, axioms exit 0, meta-CI exit 0.
+
+**Follow-ups:**
+- *Decisions asked for:* S77's route, where `BasisPremise` is stated, and whether it gains smoothness as a field are reported at S77 and S84.
+- *The code's tie rule* stays outside Lean (the brief's list): S75c shows it is the one that disagrees with both neighbouring lists.
+
+#### Methods
+
+**S75a, the union-find invariant.** Fix a filtration order O and a set I of cells closed downward in O. Call v a root of I if it is the oldest vertex joined to it in I, joined meaning every edge between them lies in I. Then v is killed by an edge of I exactly when v is no root of I. If the edge j of I kills v, its older root lies in j's runs, every edge of which comes no later than j, so the older root is joined to v in I and v is no root. Conversely, if v is joined in I to an older vertex, take among the edges of I whose runs hold v and an older vertex the earliest, j. The latest edge between two joined vertices has runs covering both, so such edges exist, and the same fact shows that v is the root of the run of j that holds it: an older vertex of that run would give an earlier such edge. The older vertex then lies in j's other run, whose root is older than v, so v is j's younger root.
+
+**S75a, the count.** For a level-compatible O, the cut vertices together with the cells of level at least d, or above d, are initial in O. The bars at (b, d) are the vertices of level b killed at level at least d less those killed above d; the bars at (b, none) are those killed nowhere. Each count killed inside I is the number of vertices of I at level b less the number of roots of I at level b. Two level-compatible orders have as many roots at each level in a set initial for both: send each root of O to the root of O' of its component. That root is not cut, since a cut vertex is older than v in O; it has v's level, since a strictly higher level would come first in O and a strictly lower one later in O'; and two roots of O with one image are joined, hence equal. So every count agrees, and the multisets agree count by count.
+
+**S75b and S75c.** If h refines f's order, a strictly lower f-level at a cell is a strictly lower h-level, the min of two values keeping the comparison, so `pathOrder h E` is level-compatible with f. When h is regular its pairs are those of the scan; the killing edge's h-level is the value of its lower end, which is also its lower end in f, so the bar's death in f is f at that vertex. In (0, 5, 1, 5, 0) the refinement (1, 5, 2, 4, 0) gives the floors at 1, 2 and 3, and so the bars. The coded prominences are the list's own floors, since `ValleyFloor` passes the equal peak, and both are 5.
+
+**S76, the order that prefers original points.** For a refinement g of f through σ, read g in the level-compatible order that breaks a tie of levels first by a rank, 0 on the points of σ and 1 on the inserted points, and f in the order with the index alone. On a superlevel set, two points of f are joined in g exactly when they are joined in f: every inserted point between them lies on a monotone stretch whose two ends are between them, so it lies above the lower end. An inserted point above the level is joined, above the level, to the end of its stretch that is at least as high, which is older in the chosen order, so it is never a root. A point of f is then a root in g exactly when it is one in f, since the vertices it is joined to in g are those of f and inserted ones no higher than one of them. So the roots correspond through σ, and of the vertex counts only the inserted points are new. By the count of S75a the bars at (b, d) with d < b, and at (b, none), are unchanged, and those at (b, b) gain the inserted points of level b.
+
+**S76b.** The union of the points of two admissible lists, sorted, is a list through both; each stretch of the union lies inside a stretch of each list, where F is monotone, so F along the union refines F along each list. The added bars have length zero and leave `positiveBars` as it was.
