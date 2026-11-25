@@ -2,7 +2,7 @@
 
 Status: protolemma brief, 2026-11-13. Nothing here is compiled.
 
-Queued on 2026-11-24 as statements S46 to S66 in the [free-knot spline statements brief](../../../issues/lean/free-knot-spline-statements-brief.md), which sets the working order, adds the BAMRS statements, and lists what waits on a decision. The statement text stays here. What those statements left open (D1 as a theorem on lists, D3, Theorem 4.53, the B-spline bridge, C4, B8's remaining rows) is posed as S75 to S93 in the [barcode stability and spline bridge statements brief](../../../issues/lean/barcode-stability-and-spline-bridge-statements-brief.md), not yet commissioned.
+Queued on 2026-11-24 as statements S46 to S66 in the [free-knot spline statements brief](../../../issues/lean/free-knot-spline-statements-brief.md), which sets the working order, adds the BAMRS statements, and lists what waits on a decision. The statement text stays here. What those statements left open (D1 as a theorem on lists, D3, Theorem 4.53, the B-spline bridge, C4, B8's remaining rows) is posed as S75 to S93 in the [barcode stability and spline bridge statements brief](../../../issues/lean/barcode-stability-and-spline-bridge-statements-brief.md), commissioned on 2026-11-25.
 
 This brief gathers every mathematical claim the BARS engine rests on, says where each one stands in the Lean estate, and adds the ones that are missing. It covers one method. BAPS and BAMRS have their own theory and are out of scope, so that an application can lean on one set of guarantees.
 

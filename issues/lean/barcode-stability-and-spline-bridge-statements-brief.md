@@ -1,6 +1,6 @@
 # Barcode stability and the spline bridge: what the free-knot spline statements leave open
 
-Date: 2026-11-24. Status: **posed by the main session at the user's request on 2026-11-24** ("Yes, pose them"). **Not commissioned:** no session is assigned, and commissioning is the user's. Nothing here is compiled. It follows the [free-knot spline statements brief](free-knot-spline-statements-brief.md) (S46 to S66) and the [peak prominence statements brief](peak-prominence-statements-brief.md) (S67 to S74), both reported complete, and takes up the follow-ups of their reports and the rows of the first brief's Waiting table that their results unblock.
+Date: 2026-11-24. Status: **posed by the main session at the user's request on 2026-11-24** ("Yes, pose them"). **Commissioned by the user on 2026-11-25** ("Same chip"): the chip of the two earlier briefs works it, and the main session supervises. Nothing here is compiled. It follows the [free-knot spline statements brief](free-knot-spline-statements-brief.md) (S46 to S66) and the [peak prominence statements brief](peak-prominence-statements-brief.md) (S67 to S74), both reported complete, and takes up the follow-ups of their reports and the rows of the first brief's Waiting table that their results unblock.
 
 ## Why
 
@@ -205,4 +205,4 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Not started. No session is assigned.
+Commissioned on 2026-11-25 to the chip of the two earlier briefs. Not started.
