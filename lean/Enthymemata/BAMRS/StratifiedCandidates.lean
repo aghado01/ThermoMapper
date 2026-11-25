@@ -1,5 +1,6 @@
 import Enthymemata.BAMRS.SurfaceCarrier
 import Enthymemata.Spline.Enumeration
+import Enthymemata.BARS.ConvexHull
 import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
@@ -260,5 +261,73 @@ theorem enclosure {ι : Type*} {crit : (Fin 2 → ℝ) → Prop} {box : Set (Fin
 example : ∀ y ∈ (univ : Set (Fin 2 → ℝ)), (fun _ => True) y →
     ∃ k : Unit, ¬ (fun _ => False) k ∧ y ∈ (fun _ => (univ : Set (Fin 2 → ℝ))) k :=
   enclosure _ (fun y _ => mem_iUnion.2 ⟨(), mem_univ y⟩) _ fun _ h => h.elim
+
+
+/-- **S50c on a two-variable cell** `[c₀, d₀] × [c₁, d₁]`: if `F` is, in the cell's coordinates,
+the tensor Bernstein form of `β` and the coefficients share a strict sign, `F` has no zero on the
+cell. -/
+theorem no_zero_on_cell₂ {F : (Fin 2 → ℝ) → ℝ} {c₀ d₀ c₁ d₁ : ℝ} (h₀ : c₀ < d₀) (h₁ : c₁ < d₁)
+    (n m : ℕ) (β : Fin (n + 1) → Fin (m + 1) → ℝ)
+    (hF : ∀ s t : unitInterval, F ![c₀ + (d₀ - c₀) * s, c₁ + (d₁ - c₁) * t] =
+      BARS.bernsteinForm₂ n m β s t)
+    (hβ : (∀ k l, 0 < β k l) ∨ ∀ k l, β k l < 0) :
+    ∀ y : Fin 2 → ℝ, y 0 ∈ Icc c₀ d₀ → y 1 ∈ Icc c₁ d₁ → F y ≠ 0 := by
+  intro y hy0 hy1
+  have hy : y = ![c₀ + (d₀ - c₀) * BARS.cellParam h₀ hy0,
+      c₁ + (d₁ - c₁) * BARS.cellParam h₁ hy1] := by
+    ext i
+    fin_cases i
+    · exact (BARS.cellParam_spec h₀ hy0).symm
+    · exact (BARS.cellParam_spec h₁ hy1).symm
+  rw [hy, hF]
+  exact BARS.bernsteinForm₂_ne_zero n m β hβ _ _
+
+/-- **S58c with its certificate.** Cells `[c₀ k, d₀ k] × [c₁ k, d₁ k]` cover the box, and on each
+`F` is the tensor Bernstein form of `β k`. Discarding the cells whose coefficients share a strict
+sign leaves cells that hold every zero of `F` in the box; for `F` a partial derivative, every
+interior critical point. -/
+theorem enclosure_bernstein {ι : Type*} {F : (Fin 2 → ℝ) → ℝ} {box : Set (Fin 2 → ℝ)}
+    (c₀ d₀ c₁ d₁ : ι → ℝ) (h₀ : ∀ k, c₀ k < d₀ k) (h₁ : ∀ k, c₁ k < d₁ k) (n m : ℕ)
+    (β : ι → Fin (n + 1) → Fin (m + 1) → ℝ)
+    (hF : ∀ k (s t : unitInterval), F ![c₀ k + (d₀ k - c₀ k) * s, c₁ k + (d₁ k - c₁ k) * t] =
+      BARS.bernsteinForm₂ n m (β k) s t)
+    (hcover : box ⊆ ⋃ k, {y | y 0 ∈ Icc (c₀ k) (d₀ k) ∧ y 1 ∈ Icc (c₁ k) (d₁ k)}) :
+    ∀ y ∈ box, F y = 0 → ∃ k, ¬ ((∀ i j, 0 < β k i j) ∨ ∀ i j, β k i j < 0) ∧
+      y ∈ {y | y 0 ∈ Icc (c₀ k) (d₀ k) ∧ y 1 ∈ Icc (c₁ k) (d₁ k)} :=
+  enclosure (crit := fun y => F y = 0) _ hcover _ fun k hk y hy =>
+    no_zero_on_cell₂ (h₀ k) (h₁ k) n m (β k) (hF k) hk y hy.1 hy.2
+
+/-- The coefficients of `y₀ − 3/4` on the cells `[0, ½] × [0, 1]` and `[½, 1] × [0, 1]`. -/
+noncomputable def halfCoeffs : Fin 2 → Fin 2 → Fin 1 → ℝ
+  | 0 => fun i _ => if i = 0 then -3 / 4 else -1 / 4
+  | 1 => fun i _ => if i = 0 then -1 / 4 else 1 / 4
+
+/-- S58c's certificate at work: `y₀ − 3/4` on two cells. The left cell's coefficients are all
+negative, so it is discarded; the zero `(3/4, 0)` lies in the right cell, which is kept. -/
+example : ((∀ i j, halfCoeffs 0 i j < 0) ∧ ¬ ((∀ i j, 0 < halfCoeffs 1 i j) ∨
+      ∀ i j, halfCoeffs 1 i j < 0)) ∧
+    ∃ k, ¬ ((∀ i j, 0 < halfCoeffs k i j) ∨ ∀ i j, halfCoeffs k i j < 0) ∧
+      (![3 / 4, 0] : Fin 2 → ℝ) ∈ {y : Fin 2 → ℝ | y 0 ∈ Icc (![0, 1 / 2] k) (![1 / 2, 1] k) ∧
+        y 1 ∈ Icc ((fun _ => 0 : Fin 2 → ℝ) k) ((fun _ => 1 : Fin 2 → ℝ) k)} := by
+  refine ⟨⟨fun i j => by fin_cases i <;> simp [halfCoeffs] <;> norm_num, fun h => ?_⟩, ?_⟩
+  · rcases h with h | h
+    · have := h 0 0
+      simp [halfCoeffs] at this
+      norm_num at this
+    · have := h 1 0
+      simp [halfCoeffs] at this
+      norm_num at this
+  refine enclosure_bernstein (F := fun y => y 0 - 3 / 4)
+    (box := {y | y 0 ∈ Icc 0 1 ∧ y 1 ∈ Icc 0 1})
+    ![0, 1 / 2] ![1 / 2, 1]
+    (fun _ => 0) (fun _ => 1) (fun k => by fin_cases k <;> norm_num) (fun _ => one_pos) 1 0
+    halfCoeffs (fun k s t => ?_) (fun y hy => ?_) ![3 / 4, 0] ⟨by norm_num, by norm_num⟩
+    (by norm_num)
+  · fin_cases k <;>
+      simp [BARS.bernsteinForm₂, Fintype.sum_prod_type, Fin.sum_univ_two, bernstein_apply,
+        halfCoeffs] <;> ring
+  · rcases le_or_gt (y 0) (1 / 2) with h | h
+    · exact mem_iUnion.2 ⟨0, ⟨⟨hy.1.1, h⟩, hy.2⟩⟩
+    · exact mem_iUnion.2 ⟨1, ⟨⟨h.le, hy.1.2⟩, hy.2⟩⟩
 
 end BAMRS
