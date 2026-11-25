@@ -204,6 +204,8 @@ These serve every reversible-jump engine and sit beside SC-1. None needs the car
 
 These cannot be posed precisely yet. Each takes a number when its blocker clears.
 
+Added 2026-11-24, after the last report: the rows this brief's results unblocked, and the follow-ups of its reports, are posed as S75 to S93 in the [barcode stability and spline bridge statements brief](barcode-stability-and-spline-bridge-statements-brief.md), whose table says where each went. The prominence rows were S67 to S74.
+
 | Objective | IDs | Waits on |
 |---|---|---|
 | The policy-bearing readout, and its equivalence to `SplineExtrema` | O3; ledger steps 3 and 4 | The merge-tree foundation; the prominence decision; the boundary policy |

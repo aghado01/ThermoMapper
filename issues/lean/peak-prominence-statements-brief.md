@@ -76,6 +76,8 @@ Numbering continues the series at S67. Each is the main session's posing. Sharpe
 
 ## Still waiting
 
+Added 2026-11-24, after the report: the sandwich, the pooled fields and ties are posed as S79, S92 and S75 in the [barcode stability and spline bridge statements brief](barcode-stability-and-spline-bridge-statements-brief.md).
+
 - **The sandwich under a perturbation** (B9's last row; D3). It needs stability for one convention, cited or proved on lists, and S66.
 - **The pooled fields** (C4; MP-4), which need a measure carrier on draws.
 - **Two variables.** At degree 1 the lattice with one saddle vertex per bilinear cell (S56d) is the candidate complex. Cubic surfaces wait for Tier 3.
