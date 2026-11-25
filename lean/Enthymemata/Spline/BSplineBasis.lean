@@ -332,16 +332,39 @@ theorem mem_knotSet {N k : ℕ} (hk : k < N) : t k ∈ knotSet t N :=
   mem_image_of_mem t (mem_range.2 hk)
 
 variable (t) in
-/-- **S85d, a member as a curve of the carrier:** on each span its piece, below `lo` and from `hi`
-on the pieces of the end spans, the breaks all the knots. -/
+/-- **S85d, a member as a curve of the carrier:** on each span its piece, below `lo` the piece of
+the first non-empty span `[t_{m−1}, t_m)` and from `hi` that of the last, the breaks all the
+knots. -/
 noncomputable def clampedCurve (m n i : ℕ) : PiecewisePoly where
   breaks := knotSet t (n + 1)
-  piece x := bsplinePoly t m i (spanIdx t n x)
+  piece x := bsplinePoly t m i (max (m - 1) (spanIdx t n x))
   piece_eq x y hxy h := by
     have : spanIdx t n y = spanIdx t n x :=
       findGreatest_congr _ fun k hk => ⟨fun hy => (h _ (mem_knotSet (by omega))).resolve_right
         (not_lt.2 hy), fun hx => hx.trans hxy⟩
     rw [this]
+
+/-- From `lo` on, the span index is at least that of the first non-empty span. -/
+theorem le_spanIdx {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m n lo hi) {x : ℝ} (hx : lo ≤ x) :
+    m - 1 ≤ spanIdx t n x :=
+  Nat.le_findGreatest (by have := hc.order_le; omega)
+    (by rw [hc.low _ (by have := hc.order_pos; omega)]; exact hx)
+
+/-- **S85d.** A member's curve has its breaks among the knots, degree at most `m − 1`, and is the
+member on `[lo, hi]`. -/
+theorem clampedCurve_spec {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m n lo hi) (i : ℕ) :
+    (clampedCurve t m n i).breaks ⊆ knotSet t (n + m) ∧ (clampedCurve t m n i).DegreeLE (m - 1) ∧
+      ∀ x ∈ Icc lo hi, (clampedCurve t m n i).eval x = clamped t m n i x := by
+  have hm := hc.order_pos
+  have hn : t n = hi := hc.high n le_rfl
+  refine ⟨image_subset_image (range_subset_range.2 (by omega)),
+    fun x => natDegree_bsplinePoly_le m i _, fun x hx => ?_⟩
+  change (bsplinePoly t m i (max (m - 1) (spanIdx t n x))).eval x = clamped t m n i x
+  rw [max_eq_right (le_spanIdx hc hx.1)]
+  by_cases hxn : x = t n
+  · rw [clamped, if_pos hxn, hxn, hn, spanIdx_hi hc]
+  · rw [clamped, if_neg hxn, eval_bsplinePoly hc.mono (spanIdx_spec hc
+      ⟨hx.1, lt_of_le_of_ne hx.2 fun h => hxn (h.trans hn.symm)⟩)]
 
 /-- **S85, the premise.** On clamped knots the basis, closed at `hi` by its left limits, meets
 `BasisPremise` on `[lo, hi]` with degree `m − 1`: nonnegative (Theorem 4.17), summing to one
@@ -378,13 +401,7 @@ theorem clamped_premise {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m n lo hi
       refine ⟨h1, h2.le.trans ?_⟩
       rw [hn, ← hc.high (n + m) (by omega)]
       exact hc.mono (by omega)
-  · refine ⟨clampedCurve t m n i, image_subset_image (range_subset_range.2 (by omega)),
-      fun x => natDegree_bsplinePoly_le m i _, fun x hx => ?_⟩
-    change (bsplinePoly t m i (spanIdx t n x)).eval x = clamped t m n i x
-    by_cases hxn : x = t n
-    · rw [clamped, if_pos hxn, hxn, hn, spanIdx_hi hc]
-    · rw [clamped, if_neg hxn, eval_bsplinePoly hc.mono (spanIdx_spec hc
-        ⟨hx.1, lt_of_le_of_ne hx.2 fun h => hxn (h.trans hn.symm)⟩)]
+  · exact ⟨clampedCurve t m n i, clampedCurve_spec hc i⟩
 
 /-! ### Orders 1 and 2 -/
 

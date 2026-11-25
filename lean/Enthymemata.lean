@@ -50,6 +50,7 @@ import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
 import Enthymemata.Spline.AffineInvariance
 import Enthymemata.Spline.BSplineBasis
+import Enthymemata.Spline.BSplineSmooth
 import Enthymemata.Spline.BasisPremise
 import Enthymemata.Spline.BreakInflection
 import Enthymemata.Spline.CountUnconstrained

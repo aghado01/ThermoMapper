@@ -1,5 +1,6 @@
 import Enthymemata.BAMRS.TensorBand
 import Enthymemata.BAMRS.SurfaceCarrier
+import Enthymemata.Spline.BSplineSmooth
 
 /-!
 # A tensor draw is a surface of the carrier (S86b)
@@ -8,7 +9,8 @@ Statement S86b of `issues/lean/barcode-stability-and-spline-bridge-statements-br
 surface `Σ βⱼₗ Bⱼ(x) Cₗ(y)` over two families of curves of the carrier is a `BoxSurface` on their
 two break sets over the monomial factors (`tensorDraw`, `tensorDraw_eval`), continuous when the
 members' curves are (`continuous_tensorDraw`), so S55, S58 and `AgreeAxis` apply to a BAMRS draw
-(`tensorDraw_agreeAxis_zero`).
+(`tensorDraw_agreeAxis_zero`). `tensorDraw_cubic` is the instance at the clamped cubic basis with
+one interior knot on each axis, whose members are continuous by S85e's first rung.
 -/
 
 open Set Finset Polynomial
@@ -137,5 +139,19 @@ theorem tensorDraw_line (z : Fin 2 → ℝ) (i : Fin 2) :
   refine ⟨?_, tensorDraw_agreeAxis_zero hd hd ha ha _ i⟩
   rw [tensorDraw_eval hd hd]
   simp [lineCurve, Spline.PiecewisePoly.eval]
+
+/-- **S86b at the clamped cubic basis.** The bicubic tensor draw over the clamped cubic basis with
+the interior knot `½` on each axis is continuous for every coefficient array, and agrees to order 0
+along both axes. -/
+theorem tensorDraw_cubic (β : Fin 5 → Fin 5 → ℝ) :
+    Continuous (tensorDraw (fun i : Fin 5 => Spline.clampedCurve Spline.cubicKnots 4 5 i)
+        (fun i : Fin 5 => Spline.clampedCurve Spline.cubicKnots 4 5 i) 3 3 β).eval ∧
+      ∀ i, (tensorDraw (fun i : Fin 5 => Spline.clampedCurve Spline.cubicKnots 4 5 i)
+        (fun i : Fin 5 => Spline.clampedCurve Spline.cubicKnots 4 5 i) 3 3 β).AgreeAxis i 0 := by
+  have hd : ∀ i : Fin 5, (Spline.clampedCurve Spline.cubicKnots 4 5 i).DegreeLE 3 := fun i =>
+    (Spline.clampedCurve_spec Spline.clampedKnots_cubicKnots i).2.1
+  have ha : ∀ i : Fin 5, (Spline.clampedCurve Spline.cubicKnots 4 5 i).AgreeOrder 0 := fun i =>
+    Spline.clampedCurve_agreeOrder_zero Spline.clampedKnots_cubicKnots (fun j h1 h2 => by omega) i
+  exact ⟨continuous_tensorDraw hd hd ha ha β, tensorDraw_agreeAxis_zero hd hd ha ha β⟩
 
 end BAMRS
