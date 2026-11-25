@@ -10,6 +10,8 @@ import Enthymemata.BARS.CountInstability
 import Enthymemata.BARS.CubicFold
 import Enthymemata.BARS.DerivativeReading
 import Enthymemata.BARS.Prominence
+import Enthymemata.BARS.TieRule
+import Enthymemata.BarMultiset
 import Enthymemata.BassContractionCover
 import Enthymemata.BassIntegrals
 import Enthymemata.BassSensitivity
