@@ -10,6 +10,7 @@ using Clustering.Graphical.SPC.Runtime.Execution;
 using Clustering.Graphical.SPC.Runtime.Execution.Sinks;
 using Clustering.Graphical.SPC.Runtime.Scheduling;
 using Graphs.Primitives;
+using UserRepl.Commands;
 using Xunit;
 
 namespace VizCore.Tests;
@@ -25,6 +26,63 @@ public sealed class SweepArchiveTests : IDisposable
         """);
     private string Root => _root.FullName;
     public void Dispose() => _root.Delete(recursive: true);
+
+    [Fact]
+    public void MeasuredCutAndParentCarryTheirNativeOriginsIntoTheIndex()
+    {
+        var domain = new VertexDomain("observations", "original", 3);
+        using var writer = SweepArchiveWriter.Create(Root,
+            new("run", "metric-specific-cache", "original", 4, Retention, Observations: domain,
+                WeightKind: Graphs.EdgeWeightKind.Coupling), _graph);
+        var task = Batch(.5);
+        writer.BeginRound(1, [task], Request.Partitions);
+        writer.Store(task, Acquire(task));
+        writer.Publish();
+        var archive = SweepArchive.Open(Root);
+        var selection = new MeasuredCluster("core", "cores", .5, archive.ReadPartitions().Single().Labels![0]);
+        var request = new SpcIndexRequest(Select: selection, BuildTree: new(), TreeScope: selection);
+        var report = SavedMembershipIndex.Query(archive, request);
+        Assert.Equal(domain, report.Reference.Membership.Domain);
+        Assert.Equal(archive.RevisionSha256, report.Origin.Occurrence.RevisionSha256);
+        Assert.Equal(report.Origin, report.TreeScope!.Origin);
+        Assert.Equal(report.Reference.Membership.Id, report.TreeScope.MembershipId);
+        Assert.Equal(new[] { "" }, report.Address!.Prefixes.ToArray());
+        Assert.Throws<ArgumentException>(() => SavedMembershipIndex.Query(archive,
+            request with { WeightKind = Graphs.EdgeWeightKind.Unweighted }));
+    }
+
+    [Fact]
+    public void FrozenMembershipQueriesFollowThermalOrderAcrossArchiveRefinement()
+    {
+        var cold = Batch(.5);
+        var hot = Batch(2);
+        var middle = Batch(1);
+        using var writer = Create(limit: 0);
+        writer.BeginRound(1, [hot, cold], Request.Partitions);
+        writer.Store(hot, Acquire(hot));
+        writer.Store(cold, Acquire(cold));
+        var old = writer.Publish();
+        int label = old.ReadPartitions().Single(c => c.Temperature == .5).Labels![0];
+        var request = new SpcIndexRequest(Select: new("frozen", "cores", .5, label),
+            BuildTree: new(), WeightKind: Graphs.EdgeWeightKind.Coupling);
+        var first = SavedMembershipIndex.Query(old, request);
+        writer.BeginRound(2, [middle]);
+        writer.Store(middle, Acquire(middle));
+        var latest = SavedMembershipIndex.Query(writer.Publish(), request);
+        Assert.Equal(new[] { .5, 1, 2 }, latest.Cuts.Select(c => c.Occurrence.Temperature));
+        Assert.Equal(new[] { .5, 2 }, first.Cuts.Select(c => c.Occurrence.Temperature));
+        Assert.Equal(first.Reference.Membership.Id, latest.Reference.Membership.Id);
+        Assert.Equal(first.Address!.TreeId, latest.Address!.TreeId);
+        Assert.Equal(cold.Id, Assert.Single(latest.Cuts[0].Occurrence.Batches));
+        Assert.Equal(1, latest.Cuts[0].Matches[0].Jaccard);
+        Assert.Throws<ArgumentException>(() => SavedMembershipIndex.Query(old, request with { WeightKind = Graphs.EdgeWeightKind.Distance }));
+        var reordered = SavedMembershipIndex.Query(old, request with
+        {
+            Alignment = new(new("aligned observations", "reverse", 3), [2, 1, 0])
+        });
+        Assert.Equal(first.Reference.Membership.Vertices.Select(v => 2 - v).Order(), reordered.Reference.Membership.Vertices);
+        Assert.Equal(reordered.Reference.Membership.Vertices.ToArray(), reordered.Tree!.Tree.Decode(reordered.Address!).ToArray());
+    }
 
     private SweepArchiveWriter Create(int? limit = null) => SweepArchiveWriter.Create(Root,
         new("run", "triangle", "vertices 0,1,2", 4, Retention, limit), _graph);

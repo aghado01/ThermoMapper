@@ -29,7 +29,8 @@ public sealed class SweepArchive
 
     public static SweepArchive Open(string directory, int? revision = null) => new(new(directory), revision);
 
-    internal CsrGraph ReadGraph() => _files.Graph(Manifest);
+    /// <summary>Open the verified, ordered graph used for the measurements in this archive.</summary>
+    public CsrGraph ReadGraph() => _files.Graph(Manifest);
 
     private SurveyGridDefinition? StoredGrid => Plan?.Grid ?? Manifest.Run.Grid;
     public SurveyGridDefinition? RecordedGrid => StoredGrid?.Enclose(SurveyWindow());

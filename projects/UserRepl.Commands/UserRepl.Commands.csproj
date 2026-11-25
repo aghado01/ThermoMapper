@@ -6,6 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Clustering.Graphical.Indexing/Clustering.Graphical.Indexing.csproj" />
+    <ProjectReference Include="../Graphs.Spectral/Graphs.Spectral.csproj" />
     <ProjectReference Include="../Clustering.Graphical.SPC.Bars/Clustering.Graphical.SPC.Bars.csproj" />
     <ProjectReference Include="..\..\projects\Clustering.Graphical.SPC\Clustering.Graphical.SPC.csproj" />
     <ProjectReference Include="..\..\projects\Clustering.Dendrograms\Clustering.Dendrograms.csproj" />

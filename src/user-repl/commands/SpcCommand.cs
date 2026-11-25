@@ -132,7 +132,9 @@ public static class SpcCommand
             using var writer = request is null ? null : SweepArchiveWriter.Create(Path.Combine(runDirectory, "sweep-archive"),
                 new(runId.Family + "/" + Path.GetFileName(runDirectory), GraphConstructionPersistence.ComputeDatasetFingerprint(dataset, distanceMetric),
                     "input-row-order", options.Q, options.Accumulation, Grid: grid.Definition,
-                    Sampling: new(options.SweepBudget, options.Seed)), prebuiltGraph);
+                    Sampling: new(options.SweepBudget, options.Seed),
+                    Observations: new(GraphConstructionPersistence.ComputeDatasetFingerprint(dataset, null),
+                        "input-row-order", prebuiltGraph.NodeCount), WeightKind: graphConfig.Projection.Kind), prebuiltGraph);
             var acquisition = writer is null ? null : new SweepArchiveAcquisition(writer, request!.Partitions);
             var sweepStrategy = BuildSweepStrategy(options, checkpointDirectory, grid.Temperatures, analyzerInput, acquisition);
             Console.WriteLine($"Sweep strategy     : {sweepStrategy.GetType().Name} ({grid.Temperatures.Length} temperatures)");
