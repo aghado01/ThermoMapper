@@ -335,7 +335,8 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 Updated 2026-11-24, after stage 6. Every stage of this brief has landed and is reported.
 - **Committed, not yet reported (closers):** Theorem 4.53's bound with equality on the plus function x₊^(m−1) with one simple knot (`plusCurve_zeroCount`, Z = m from the left-end interval) and on a piecewise constant 1, 0, 1 with an interior zero interval (`gapCurve_zeroCount`, Z = 2 from the parity rule), in `Enthymemata/Spline/ZeroCount.lean`; neither contradicts the count.
-- **Running:** closers 1 to 7.
+- **Committed, not yet reported (closers 1, 2, 5):** `significantPeakCount_eventually_eq` (the code's count on lists), `relative_barcode_eq_scan` (S69 for the pair), S67 under `MonotoneOn ∨ AntitoneOn`.
+- **Running:** closers 3, 4, 6, 7.
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 

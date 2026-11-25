@@ -1413,6 +1413,32 @@ theorem relative_isLow_iff [DecidablePred (IsCut (f := f) E)]
     (pathOrder f E).isReduction h' a b).1, ha, hb,
     (pathOrder f E).isLow_vtx_edg_iff (pathOrder f E).isReduction]
 
+/-- **S69 for the pair.** For any reduction of the relative matrix (the cut vertices' rows and
+columns deleted) and a vertex `i ∉ E`: `i` dies in the pair exactly when some side binds, and the
+edge that kills it has the greatest floor over the binding sides as its level. -/
+theorem relative_barcode_eq_scan (hf : Function.Injective f)
+    (hE : ∀ v ∈ E, v = 0 ∨ v = Fin.last n) [DecidablePred (IsCut (f := f) E)]
+    {R' U' : Matrix {x // ¬ IsCut (f := f) E x} {x // ¬ IsCut (f := f) E x} (ZMod 2)}
+    (h' : IsReduction (rel (IsCut (f := f) E) (pathOrder f E).complex.boundary) R' U')
+    {i : Fin (n + 1)} (hi : i ∉ E) (a : {x // ¬ IsCut (f := f) E x})
+    (ha : a.1 = (pathOrder f E).vtx i) :
+    ((∃ b, IsLow R' a b) ↔ (deathLevel f E i).isSome) ∧
+      ∀ b, IsLow R' a b →
+        ∃ j, b.1 = (pathOrder f E).edg j ∧ deathLevel f E i = some (edgeLevel f j) := by
+  have hR := (pathOrder f E).isReduction
+  have hrel : ∀ b, IsLow R' a b ↔ IsLow (pathOrder f E).R₀ ((pathOrder f E).vtx i) b.1 :=
+    fun b => by
+      rw [(relative_barcode (pathOrder f E).complex.boundary_sq isFirstSubcomplex_cut hR h' a b).1,
+        ha]
+  obtain ⟨hiff, hkill⟩ := barcode_eq_scan hf hE hR hi
+  refine ⟨⟨fun ⟨b, hb⟩ => hiff.1 ⟨b.1, (hrel b).1 hb⟩, fun hs => ?_⟩,
+    fun b hb => hkill b.1 ((hrel b).1 hb)⟩
+  obtain ⟨b', hb'⟩ := hiff.2 hs
+  obtain ⟨j, -, rfl⟩ := ((pathOrder f E).isLow_iff hR _ _).1 hb'
+  have hnc : ¬ IsCut (f := f) E ((pathOrder f E).edg j) := fun ⟨v, _, hv⟩ =>
+    (pathOrder f E).vtx_ne_edg v j hv.symm
+  exact ⟨⟨_, hnc⟩, (hrel _).2 hb'⟩
+
 end List
 
 end PathPersistence

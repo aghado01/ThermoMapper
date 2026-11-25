@@ -1157,6 +1157,96 @@ theorem gatedCount_insert {E : Finset (Fin (n + 1))} (hf : Function.Injective f)
 
 end FoldBirth
 
+/-! ### The code's count is locally constant (MP-3 on lists) -/
+
+section CodedCount
+
+open Topology
+
+variable {n : ℕ} {f : Fin (n + 1) → ℝ}
+
+/-- The cut ends the code's convention uses at `i`: both inside the list, none at an end. -/
+noncomputable def cutSetAt (n : ℕ) (i : Fin (n + 1)) : Finset (Fin (n + 1)) :=
+  if 0 < (i : ℕ) ∧ (i : ℕ) < n then {0, Fin.last n} else ∅
+
+theorem sameOrder_injective {g : Fin (n + 1) → ℝ} (hf : Function.Injective f)
+    (h : SameOrder f g) : Function.Injective g := fun a b hab => hf (by
+  rcases lt_trichotomy (f a) (f b) with hlt | heq | hgt
+  · exact absurd hab ((h a b).1 hlt).ne
+  · exact heq
+  · exact absurd hab ((h b a).1 hgt).ne')
+
+theorem isPeak_iff_of_sameOrder {g : Fin (n + 1) → ℝ} (h : SameOrder f g) (i : Fin (n + 1)) :
+    IsPeak g i ↔ IsPeak f i :=
+  forall_congr' fun w => imp_congr_right fun _ => (h w i).symm
+
+theorem eventually_sameOrder (hf : Function.Injective f) : ∀ᶠ g in 𝓝 f, SameOrder f g := by
+  have hmono : ∀ᶠ g in 𝓝 f, ∀ a b : Fin (n + 1), f a < f b → g a < g b := by
+    refine Filter.eventually_all.2 fun a => Filter.eventually_all.2 fun b => ?_
+    by_cases hab : f a < f b
+    · exact ((continuous_apply a).continuousAt.eventually_lt
+        (continuous_apply b).continuousAt hab).mono fun g hg _ => hg
+    · exact Filter.Eventually.of_forall fun g h => absurd h hab
+  refine hmono.mono fun g hg a b => ⟨hg a b, fun h => ?_⟩
+  by_contra hn
+  rcases lt_or_eq_of_le (not_lt.1 hn) with hlt | heq
+  · exact lt_asymm h (hg b a hlt)
+  · rw [hf heq] at h
+    exact lt_irrefl _ h
+
+/-- **MP-3 on lists, the code's count.** At a regular list of positive range where no strict local
+maximum's coded prominence equals the gate times the range, `SignificantPeakCount` is locally
+constant. The coded prominence is the both-cut one inside and the both-closed one at an end
+(S70), written through `cutSetAt`. -/
+theorem significantPeakCount_eventually_eq (hf : Function.Injective f) (hn : 0 < n)
+    (hr : 0 < PathPersistence.range f) (θ : ℝ)
+    (hθ : ∀ i, IsPeak f i → prominence f (cutSetAt n i) i ≠ θ * PathPersistence.range f) :
+    ∀ᶠ g in 𝓝 f, significantPeakCount g θ = significantPeakCount f θ := by
+  classical
+  have hsame := eventually_sameOrder hf
+  have hc : Continuous fun g : Fin (n + 1) → ℝ => g (argmax f) - g (argmin f) := by fun_prop
+  have hpos : ∀ᶠ g in 𝓝 f, 0 < PathPersistence.range g := by
+    have h0 : (fun _ : Fin (n + 1) → ℝ => (0 : ℝ)) f < f (argmax f) - f (argmin f) := by
+      rw [← range_eq_of_sameOrder SameOrder.rfl]
+      exact hr
+    filter_upwards [hsame, continuousAt_const.eventually_lt hc.continuousAt h0] with g hg h
+    rw [range_eq_of_sameOrder hg]
+    exact h
+  have hgate : ∀ i, ∀ᶠ g in 𝓝 f, IsPeak f i →
+      (θ * (g (argmax f) - g (argmin f)) ≤
+          g (promTop f (cutSetAt n i) i) - g (promBot f (cutSetAt n i) i) ↔
+        θ * PathPersistence.range f ≤ prominence f (cutSetAt n i) i) := by
+    intro i
+    by_cases hi : IsPeak f i
+    · have h1 := hθ i hi
+      rw [prominence_eq_coords SameOrder.rfl i, range_eq_of_sameOrder SameOrder.rfl] at h1 ⊢
+      have hc1 : Continuous fun g : Fin (n + 1) → ℝ => θ * (g (argmax f) - g (argmin f)) := by
+        fun_prop
+      have hc2 : Continuous fun g : Fin (n + 1) → ℝ =>
+          g (promTop f (cutSetAt n i) i) - g (promBot f (cutSetAt n i) i) := by fun_prop
+      rcases lt_or_gt_of_ne h1 with hlt | hgt
+      · exact (hc2.continuousAt.eventually_lt hc1.continuousAt hlt).mono fun g hg _ =>
+          ⟨fun h => absurd h (not_le.2 hg), fun h => absurd h (not_le.2 hlt)⟩
+      · exact (hc1.continuousAt.eventually_lt hc2.continuousAt hgt).mono fun g hg _ =>
+          ⟨fun _ => hgt.le, fun _ => hg.le⟩
+    · exact Filter.Eventually.of_forall fun _ h => absurd h hi
+  filter_upwards [hsame, hpos, Filter.eventually_all.2 hgate] with g hg hgpos hgall
+  unfold significantPeakCount
+  congr 1
+  ext i
+  rw [mem_significantPeaks (sameOrder_injective hf hg) hn hgpos, mem_significantPeaks hf hn hr,
+    isPeak_iff_of_sameOrder hg]
+  refine and_congr_right fun hp => ?_
+  have hcut : ∀ h : Fin (n + 1) → ℝ,
+      (if 0 < (i : ℕ) ∧ (i : ℕ) < n then prominence h {0, Fin.last n} i else prominence h ∅ i) =
+        prominence h (cutSetAt n i) i := fun h => by
+    unfold cutSetAt
+    split_ifs <;> rfl
+  rw [hcut, hcut, prominence_eq_coords hg, range_eq_of_sameOrder hg]
+  exact hgall i hp
+
+end CodedCount
+
 /-! ### Witnesses -/
 
 section Witnesses

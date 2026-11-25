@@ -4,7 +4,7 @@ import Enthymemata.Spline.FeatureCounts
 # A candidate list is faithful to its curve (S67)
 
 Statement S67 of `issues/lean/peak-prominence-statements-brief.md`. For a continuous function on
-`[lo, hi]` that is strictly monotone between consecutive points of a sorted list
+`[lo, hi]` that is monotone, weakly, between consecutive points of a sorted list
 `lo = x₀ < … < xₙ = hi`, and any level `t`:
 
 * `superlevel_mem_run` (a): every point of the superlevel set `{F ≥ t}` is joined, within it, to a
@@ -24,18 +24,18 @@ namespace Spline
 namespace PiecewisePoly
 
 theorem le_of_monotone_span {F : ℝ → ℝ} {a b z : ℝ} (hz : z ∈ Icc a b)
-    (h : StrictMonoOn F (Icc a b) ∨ StrictAntiOn F (Icc a b)) : min (F a) (F b) ≤ F z := by
+    (h : MonotoneOn F (Icc a b) ∨ AntitoneOn F (Icc a b)) : min (F a) (F b) ≤ F z := by
   rcases h with hm | ha
-  · exact (min_le_left _ _).trans (hm.monotoneOn ⟨le_rfl, hz.1.trans hz.2⟩ hz hz.1)
-  · exact (min_le_right _ _).trans (ha.antitoneOn hz ⟨hz.1.trans hz.2, le_rfl⟩ hz.2)
+  · exact (min_le_left _ _).trans (hm ⟨le_rfl, hz.1.trans hz.2⟩ hz hz.1)
+  · exact (min_le_right _ _).trans (ha hz ⟨hz.1.trans hz.2, le_rfl⟩ hz.2)
 
 variable {F : ℝ → ℝ} {n : ℕ} {x : Fin (n + 1) → ℝ}
 
 /-- **S67b.** Two points of the list in the superlevel set are joined within it exactly when every
 point of the list between them is in it. -/
 theorem superlevel_segment_iff (hx : StrictMono x)
-    (hmono : ∀ i : Fin n, StrictMonoOn F (Icc (x i.castSucc) (x i.succ)) ∨
-      StrictAntiOn F (Icc (x i.castSucc) (x i.succ))) (t : ℝ) {a b : Fin (n + 1)} :
+    (hmono : ∀ i : Fin n, MonotoneOn F (Icc (x i.castSucc) (x i.succ)) ∨
+      AntitoneOn F (Icc (x i.castSucc) (x i.succ))) (t : ℝ) {a b : Fin (n + 1)} :
     (∀ z ∈ Icc (x a) (x b), t ≤ F z) ↔ ∀ c, a ≤ c → c ≤ b → t ≤ F (x c) := by
   constructor
   · intro h c hac hcb
@@ -82,8 +82,8 @@ theorem superlevel_segment_iff (hx : StrictMono x)
 /-- **S67a.** Every point of the superlevel set is joined, within it, to a point of the list in
 it. -/
 theorem superlevel_mem_run
-    (hmono : ∀ i : Fin n, StrictMonoOn F (Icc (x i.castSucc) (x i.succ)) ∨
-      StrictAntiOn F (Icc (x i.castSucc) (x i.succ))) (t : ℝ) {y : ℝ}
+    (hmono : ∀ i : Fin n, MonotoneOn F (Icc (x i.castSucc) (x i.succ)) ∨
+      AntitoneOn F (Icc (x i.castSucc) (x i.succ))) (t : ℝ) {y : ℝ}
     (hy : y ∈ Icc (x 0) (x (Fin.last n))) (hty : t ≤ F y) :
     ∃ i, t ≤ F (x i) ∧ ∀ z ∈ uIcc y (x i), t ≤ F z := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -94,13 +94,13 @@ theorem superlevel_mem_run
     exact hty
   · obtain ⟨i, hi⟩ := exists_span_mem x hn hy
     rcases hmono i with hm | ha
-    · refine ⟨i.succ, hty.trans (hm.monotoneOn hi ⟨hi.1.trans hi.2, le_rfl⟩ hi.2), fun z hz => ?_⟩
+    · refine ⟨i.succ, hty.trans (hm hi ⟨hi.1.trans hi.2, le_rfl⟩ hi.2), fun z hz => ?_⟩
       rw [uIcc_of_le hi.2] at hz
-      exact hty.trans (hm.monotoneOn hi ⟨hi.1.trans hz.1, hz.2⟩ hz.1)
-    · refine ⟨i.castSucc, hty.trans (ha.antitoneOn ⟨le_rfl, hi.1.trans hi.2⟩ hi hi.1),
+      exact hty.trans (hm hi ⟨hi.1.trans hz.1, hz.2⟩ hz.1)
+    · refine ⟨i.castSucc, hty.trans (ha ⟨le_rfl, hi.1.trans hi.2⟩ hi hi.1),
         fun z hz => ?_⟩
       rw [uIcc_of_ge hi.1] at hz
-      exact hty.trans (ha.antitoneOn ⟨hz.1, hz.2.trans hi.2⟩ hi hz.2)
+      exact hty.trans (ha ⟨hz.1, hz.2.trans hi.2⟩ hi hz.2)
 
 /-- **S67** on the carrier: a continuous curve with its candidate list on a window. -/
 theorem superlevel_runs_carrier (f : PiecewisePoly) (h0 : f.AgreeOrder 0) {lo hi : ℝ}
@@ -110,10 +110,11 @@ theorem superlevel_runs_carrier (f : PiecewisePoly) (h0 : f.AgreeOrder 0) {lo hi
     (∀ y ∈ Icc lo hi, t ≤ f.eval y → ∃ i, t ≤ f.eval (x i) ∧ ∀ z ∈ uIcc y (x i), t ≤ f.eval z) ∧
       ∀ a b : Fin (n + 1),
         ((∀ z ∈ Icc (x a) (x b), t ≤ f.eval z) ↔ ∀ c, a ≤ c → c ≤ b → t ≤ f.eval (x c)) := by
-  have hmono : ∀ i : Fin n, StrictMonoOn f.eval (Icc (x i.castSucc) (x i.succ)) ∨
-      StrictAntiOn f.eval (Icc (x i.castSucc) (x i.succ)) := fun i =>
-    f.strictMonoOn_or_strictAntiOn_between h0 (hx Fin.castSucc_lt_succ)
-      (hlo ▸ hx.monotone (Fin.zero_le _)) (hhi ▸ hx.monotone (Fin.le_last _)) (hgap i)
+  have hmono : ∀ i : Fin n, MonotoneOn f.eval (Icc (x i.castSucc) (x i.succ)) ∨
+      AntitoneOn f.eval (Icc (x i.castSucc) (x i.succ)) := fun i =>
+    (f.strictMonoOn_or_strictAntiOn_between h0 (hx Fin.castSucc_lt_succ)
+      (hlo ▸ hx.monotone (Fin.zero_le _)) (hhi ▸ hx.monotone (Fin.le_last _)) (hgap i)).imp
+      StrictMonoOn.monotoneOn StrictAntiOn.antitoneOn
   exact ⟨fun y hy hty => superlevel_mem_run hmono t (by rwa [hlo, hhi]) hty,
     fun a b => superlevel_segment_iff hx hmono t⟩
 
