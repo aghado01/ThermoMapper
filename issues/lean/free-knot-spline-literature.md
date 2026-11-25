@@ -90,7 +90,7 @@ Pointed out by the user on 2026-11-25. `D:\aghado01\graveyard\bibliotecha\biblio
 | `GRE1995.md` | Green, *Reversible Jump Markov Chain Monte Carlo Computation and Bayesian Model Determination* | E3 to E5, S63; the knot prior |
 | `DMGK2001.md` | DiMatteo, Genovese and Kass, *Bayesian Curve-Fitting with Free-Knot Splines* | E1 to E5; the readout |
 | `WLK2008.md` | Wallstrom, Liebner and Kass, *An Implementation of Bayesian Adaptive Regression Splines (BARS) in C with S and R Wrappers* | The readout as shipped |
-| `HYK2024.md` | He, Yang and Kang, with the proofs of its Lemmas 1 and 3 | S60, S61, S63, S64. Only its move schedule was looked at here; the preprint stays the evidence |
+| `HYK2024.md` | He, Yang and Kang, the arXiv preprint (v1), with the proofs of its Lemmas 1 and 3 | S60, S61, S63, S64. Only its move schedule was looked at here. The later version did not reach arXiv, is behind a paywall and is not held. Its apparent differences in method are reconciled, from the supplement and the authors' code, in the user's BAMRS planning under `issues/regression/abmrs-bamrs` |
 | `BD2005.md`, `HTR2005.md`, `MRA2015.md`, `BM2021.md`, `TN2020.md`, `10.1093.jrsssb-qkaf057.md` | BARS for hierarchical data; Bayesian regression of piecewise constants; adaptive Bayesian penalized splines; a robust spline estimator; reversible jump for flux models; heat-kernel Gaussian processes on manifolds | Not read here |
 
 Read on 2026-11-25: Green § 4.2 and § 4.3; DiMatteo, Genovese and Kass § 2, § 3.1 and Appendix 1, with the feature passages of § 6; Wallstrom, Liebner and Kass § 2.1 and § 3.5 to § 3.7. These conversions keep the mathematics.
