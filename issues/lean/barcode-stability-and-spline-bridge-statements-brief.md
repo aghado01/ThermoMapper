@@ -205,10 +205,10 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stages 2 and 4. Stage 1 (S75, S76), stage 2 (S77, proved outright) and stage 4 (S81, S83 from the premise `Rolle450`; S82 open) are reported below.
+Updated 2026-11-25, after stage 3. Stages 1 to 4 are reported below; S82 is open, carried as `Rolle450`.
 
-- **Building:** stage 3, S78 to S80, in `PeakBarcodeStability.lean`: the list forms of S79a to S79c are proved; the curve forms, S78's matching, the admissible list of a continuous carrier curve and S80 are next.
-- **Then:** stage 5 (S84, S86a), with the two decisions on `BasisPremise`.
+- **Built and committed, verify running:** stage 5 in `e412d984`: `Spline/BasisPremise.lean` (S84a, S84b; `BasisPremise` and `band_le` moved there, `StabilityOnDomain.lean` importing them with its axioms unchanged), `Spline/DrawCurve.lean` (S84c), `BAMRS/TensorBand.lean` (S86a).
+- **Next:** stage 5's report, then stage 6 (S85, S86b).
 
 ### 2026-11-25 — Stage 1: S75 and S76 proved, none false as posed
 
@@ -324,3 +324,45 @@ Updated 2026-11-25, after stages 2 and 4. Stage 1 (S75, S76), stage 2 (S77, prov
 **S83 from Rolle.** Induct on m. At m + 1 ≥ 2 a member with Z > m + K has, by Rolle, a derivative with Z ≥ m + K in the space of order m with the same simple knots. If the derivative is not identically zero, the bound at m gives Z ≤ m + K − 1, a contradiction. If it is, the member is continuous with zero right derivative everywhere, hence constant, and a nonzero constant's count is zero, again a contradiction.
 
 **S82, the proof to be formalized.** Let s be continuous of order m with simple knots, s ≠ 0, and list its zero sets in order, points and closed intervals. At an isolated zero t with left and right orders l, r ≥ 1 (continuity gives both), write the pieces (X − t)^l Q_L and (X − t)^r Q_R. The derivative's pieces are (X − t)^(l−1)(l Q_L + (X − t) Q_L′) and likewise, so their orders are l − 1, r − 1 and their cofactors l Q_L(t), r Q_R(t): α drops by one and the sign test (−1)^l Q_L Q_R < 0 becomes its negation, so Definition 4.45's parity rule fires for the derivative exactly when it fires for s, and the multiplicity drops by exactly one. A zero interval of s from the break p to the break q is a zero interval of the derivative between the same breaks: the derivative of a zero piece is zero, and the pieces at the ends are nonzero polynomials vanishing at the end, so their derivatives are nonzero. Its count m + Σ + parity becomes (m − 1) + Σ with the parity rule again unchanged, since the sign test flips with m's parity. So each zero set of s contributes its multiplicity less one to Z(D₊s). Between two consecutive zero sets s does not vanish; at an extremum x* of s there, the right derivative is of one sign and the left of the other or zero, so D₊s has at x* an isolated zero of multiplicity at least one, or a zero interval through x* on which s is constant and nonzero, which counts at least m − 1 ≥ 1. These zeros lie in the open gaps, apart from the zero sets of s, so Z(D₊s) ≥ Σ(zᵢ − 1) + (r − 1) = Z(s) − 1 for r zero sets.
+
+### 2026-11-25 — Stage 3: S78 to S80 proved; S79 on curves needs the lower gate positive
+
+**Landed:** `f15255d1` (S78 to S80), and the commit that adds this entry.
+
+**Per statement.** `PeakBarcodeStability.lean` imports neither stability module and holds 33 declarations: 31 print `propext`, `Classical.choice` and `Quot.sound`, 2 a subset (the list is `artifacts/barcode-stability/axioms-stage3.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S78 | proved | `peakBarcode_stable`: for F, H with admissible lists and \|F − H\| ≤ ε on [lo, hi], under any cut ends, `peakBarcode F = A₁ + A₂`, `peakBarcode H = B₁ + B₂` with `Multiset.Rel (BarClose ε) A₁ B₁` and every bar of A₂ and of B₂ dying with length at most 2ε. The bar that never dies is never unmatched, since `BarClose` pairs `none` only with `none`. |
+| S78, the carrier | proved, **flat pieces included** | `exists_admissible`: a continuous curve of the carrier has an admissible list on every window lo ≤ hi: the ends, the breaks inside, and the interior roots of the derivatives of the pieces that are not flat. |
+| S79a | proved; **on curves for g > 2ε** | Lists: `barCount_sandwich`, at every gate, zero lengths counted. Curves: `peakCount_sandwich`, N(F; g + 2ε) ≤ N(H; g) ≤ N(F; g − 2ε) for g > 2ε. |
+| S79b | proved; **on curves with 2ε(1 + θ) < θ·range F** | Lists: `barCount_relative`, θ ≥ 0. Curves: `peakCount_relative`, `peakRange` the range read from any admissible list, and `peakRange_close`: ranges within 2ε. |
+| S79c | proved | `barCount_locally_constant`, `peakCount_locally_constant`: with no bar's length within 2ε(1 + θ) of θ·range F, and on curves the lower gate positive, every H within ε has F's gated count. The regular set is the gap alone: ties impose nothing. |
+| S79d | a remark, sharpened | On curves the bound needs the lower gate positive. At g ≤ 2ε it fails: F ≡ 0 on [0, 4] with the list (0, …, 4) and H the two-tent curve through (0, ε, 0, ε, 0), both ends closed, give N(H; ε) = 2 (the peak of length ε and the bar that never dies, length ε) while N(F; −ε) = 1 (F's bar that never dies). This is S51b's regime; on lists, which count the bars of length zero, the bound holds at every gate. The counterexample is computed by hand here, not in Lean. |
+| S80 | proved | `confidence_peakCount`, `confidence_peakMatching`: if μ gives `ENNReal.ofReal (1 − α)` to the band \|F_ω − F̂\| ≤ ε on the window, it gives at least that to the sandwich, at g > 2ε, and to S78's matching. Measure monotonicity; no measurability. The coefficient band on draws is stage 5's `confidence_draw`. |
+
+**Changes from the posed form.**
+- *N on curves* is `peakCount`: the bars of the peak barcode of length at least g, the bar that never dies taking the range, read from any admissible list (`peakCount_eq`). On curves the bars of length zero are not counted, which is why the sandwich needs a positive lower gate; on lists they are, and it holds at every gate.
+- *S78's matching* is stated as a split of each barcode into a matched part and an unmatched part, the matched parts related by `Multiset.Rel (BarClose ε)`.
+- *S80* takes α real, with `ENNReal.ofReal (1 − α)` as in `confidence_pushforward`.
+
+**Witnesses.** `admissible_of_monotoneOn`; `exists_admissible_line` (the carrier's line x on [0, 1]); `peakCount_sandwich_line` (x and x + ε on [0, 1]); and S80 at a point mass on the line, inside the band of width 0.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 33 declarations, as above.
+- Clean-archive verify on `f15255d1`: build exit 0, axioms exit 0, meta-CI exit 0.
+
+**Follow-ups:**
+- *S79d's counterexample in Lean,* if the remark is to be a statement: two five-point lists, read through refinements as in S75c.
+- *The code's count at an end maximum* stays outside, as the brief has it: S79 bounds the barcode's count.
+
+#### Methods
+
+**Lists.** S77 matches the bars of f and h within ε. A bar's length is birth less death, or the range for the bar that never dies, and the ranges of lists within ε differ by at most 2ε, since the maximum and the minimum each move by at most ε. So matched bars have lengths within 2ε, and the matching carries the bars of f of length at least g + 2ε into those of h of length at least g, and back with the gates exchanged. With θ ≥ 0 the relative gates differ from the absolute ones by at most 2εθ, which gives the relative form; if no bar's length lies within 2ε(1 + θ) of the gate, the two outer counts agree and squeeze the middle one.
+
+**Curves.** Two admissible lists, one of F and one of H, lie on the union of their points. Along it F refines F's list and H refines H's, so by S76 the bars of positive length are F's and H's peak barcodes, and the ranges are kept: each inserted value lies between the two ends of its monotone stretch. S77 on the common list matches all bars within ε. Splitting the matching by length, a positive bar matched to a bar of length zero has birth and death within ε of one value, so it dies with length at most 2ε; the rest is the matched part. At a positive gate the bars of length zero do not count, so the curves' counts are the lists' counts there.
+
+**The carrier.** On a window, take the ends, the breaks inside and the interior roots of the derivatives of the pieces whose derivative is not zero. Between two consecutive points no break falls, so one piece P is in force, and by continuity the curve equals P on the closed stretch. If P′ = 0 the curve is constant there; otherwise P′ has no root strictly inside, so P is strictly monotone there.
+
+**S80.** The band event is contained in the sandwich event, and in the matching event, by S79a and S78 applied draw by draw; a measure is monotone on all sets.
