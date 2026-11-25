@@ -44,4 +44,5 @@ import Enthymemata.Spline.PiecewisePoly
 import Enthymemata.Spline.SuperlevelRuns
 import Enthymemata.Spline.ZeroCount
 import Enthymemata.Stability
+import Enthymemata.StabilityOnDomain
 import Enthymemata.TimeFrequency

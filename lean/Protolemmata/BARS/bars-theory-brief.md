@@ -245,7 +245,7 @@ Status 2026-11-24: the lemma PROVED (S54) with three corollaries, local maxima, 
 
 | | Statement | Status |
 |---|---|---|
-| D1 | `diagram_stability`: the diagram moves no further in bottleneck distance than the curve in sup-norm | AXIOM, to be restated |
+| D1 | `diagram_stability`: the diagram moves no further in bottleneck distance than the curve in sup-norm | AXIOM, restated (S66) beside the old form in `Enthymemata/StabilityOnDomain.lean`: `diagram_stability_on` on any domain type, with tameness and the sup over the domain; `peak_stability` reads peaks through `−f`; awaiting semantic review before it replaces the old form |
 | D2 | `stability_event_subset`, `confidence_pushforward` | PROVED |
 | D3 | The gated-count sandwich of B9 | OBLIGATION |
 | D4 | A band on f gives no band on f′; features of f′ need a band on f′ itself | PROVED (S49c): `no_band_on_derivative` |
