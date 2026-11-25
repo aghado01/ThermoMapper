@@ -29,7 +29,7 @@ public sealed record LineagePersistenceConfig
     /// <summary>The default <see cref="SplitShare"/>. Fitted to five graphs (iris, the BWD toy, Landsat and
     /// BlattHierarchy under two kernels, each at one K) and provisional: on Landsat the best share moves with K.
     /// Stopping primer §13.15–§13.16.</summary>
-    public const double DefaultSplitShare = 0.10;
+    public const double DefaultSplitShare = SuccessorRule.DefaultSplitShare;
 
     /// <summary>Clusters below this size are ignored when building lineages: the overclustering-tail filter.</summary>
     public int MinClusterSize { get; init; } = 3;
@@ -234,26 +234,14 @@ public static class LineagePersistence
         // Distribute each cluster's members over the clusters one level hotter: the plurality is its
         // continuation, and a second successor holding the split share ends the lineage.
         var uf = new UnionFind(clusters.Count);
-        for (int gi = 0; gi < clusters.Count; gi++)
+        var rule = new SuccessorRule(config.MinClusterSize, config.SplitShare);
+        for (int w = 0; w + 1 < levelIdx.Count; w++)
         {
-            var (w, _, members) = clusters[gi];
-            if (w + 1 >= levelIdx.Count) continue;
-            int[] nextLabels = stack.Levels[levelIdx[w + 1]].Partition.Labels;
-            Dictionary<int, int> nextMap = clusterIndexByLevelLabel[w + 1];
-
-            var tally = new Dictionary<int, int>();   // successor gi' → shared count
-            foreach (int p in members)
-            {
-                int lab = nextLabels[p];
-                if (lab == Assignment.Unassigned || !nextMap.TryGetValue(lab, out int gj)) continue;
-                tally[gj] = (tally.TryGetValue(gj, out int c) ? c : 0) + 1;
-            }
-            if (tally.Count == 0) continue;
-
-            var ordered = tally.OrderByDescending(kv => kv.Value).ToArray();
-            double secondShare = ordered.Length > 1 ? (double)ordered[1].Value / members.Length : 0.0;
-            if (secondShare >= config.SplitShare) continue;   // a split: the lineage ends
-            uf.Union(gi, ordered[0].Key);
+            var transfer = PartitionTransfer.Between(stack.Levels[levelIdx[w]].Partition.Labels,
+                stack.Levels[levelIdx[w + 1]].Partition.Labels);
+            foreach (var decision in transfer.Interpret(rule))
+                if (decision.Successor is int successor)
+                    uf.Union(clusterIndexByLevelLabel[w][decision.From], clusterIndexByLevelLabel[w + 1][successor]);
         }
 
         // ── Reduce each lineage, keeping its levels. ──

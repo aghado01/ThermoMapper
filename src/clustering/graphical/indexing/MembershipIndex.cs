@@ -58,6 +58,30 @@ public sealed record NamedMembership
 
 public sealed record PartitionObservation<T>(T Source, Assignment Assignment);
 public sealed record MembershipOccurrence<T>(T Source, int Label, ClusterMembership Membership);
+
+/// <summary>A measured partition, including a cut for which every observation was unassigned.</summary>
+public sealed class IndexedPartition<T>
+{
+    public T Source { get; }
+    public VertexDomain Domain { get; }
+    public ImmutableArray<MembershipOccurrence<T>> Clusters { get; }
+    internal ImmutableArray<int> Labels { get; }
+
+    internal IndexedPartition(T source, VertexDomain domain, ImmutableArray<MembershipOccurrence<T>> clusters, int[] labels)
+    {
+        Source = source;
+        Domain = domain;
+        Clusters = clusters;
+        Labels = [.. labels];
+    }
+
+    public PartitionTransfer TransfersTo(IndexedPartition<T> target)
+    {
+        if (target.Domain != Domain) throw new ArgumentException("Align the observations before comparing partitions.");
+        return PartitionTransfer.Between(Labels.AsSpan(), target.Labels.AsSpan());
+    }
+}
+
 public sealed record MembershipMatch<T>(MembershipOccurrence<T> Occurrence, int Intersection, int ReferenceSize)
 {
     public int CandidateSize => Occurrence.Membership.Vertices.Length;
@@ -73,6 +97,7 @@ public sealed class MembershipIndex<T>
 {
     public VertexDomain Domain { get; }
     public ImmutableArray<MembershipOccurrence<T>> Occurrences { get; }
+    public ImmutableArray<IndexedPartition<T>> Partitions { get; }
     private readonly ILookup<string, MembershipOccurrence<T>> _byId;
 
     public MembershipIndex(VertexDomain domain, IEnumerable<PartitionObservation<T>> partitions)
@@ -80,12 +105,14 @@ public sealed class MembershipIndex<T>
         ArgumentNullException.ThrowIfNull(domain);
         Domain = domain;
         var entries = ImmutableArray.CreateBuilder<MembershipOccurrence<T>>();
+        var levels = ImmutableArray.CreateBuilder<IndexedPartition<T>>();
         var distinct = new Dictionary<ImmutableArray<int>, ClusterMembership>(new MemberComparer());
         var digests = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (source, assignment) in partitions)
         {
             if (assignment.PointCount != domain.Count || assignment.Count < 0 || assignment.Count > domain.Count)
                 throw new ArgumentException("Partition size or label count is inconsistent with its domain.");
+            var clusters = ImmutableArray.CreateBuilder<MembershipOccurrence<T>>();
             foreach (var group in assignment.Assigned.GroupBy(item => item.Label))
             {
                 if ((uint)group.Key >= assignment.Count) throw new ArgumentException("Invalid assigned label.");
@@ -96,9 +123,13 @@ public sealed class MembershipIndex<T>
                     if (!digests.Add(membership.Id)) throw new InvalidOperationException("Membership digest collision.");
                     distinct.Add(vertices, membership);
                 }
-                entries.Add(new(source, group.Key, membership));
+                clusters.Add(new(source, group.Key, membership));
             }
+            var measured = clusters.ToImmutable();
+            entries.AddRange(measured);
+            levels.Add(new(source, domain, measured, assignment.Labels));
         }
+        Partitions = levels.ToImmutable();
         Occurrences = entries.ToImmutable();
         _byId = Occurrences.ToLookup(o => o.Membership.Id, StringComparer.Ordinal);
     }
