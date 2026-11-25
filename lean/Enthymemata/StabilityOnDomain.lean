@@ -39,10 +39,12 @@ opaque Tame {X : Type} [TopologicalSpace X] (f : X → ℝ) : Prop
 /-- **S66a.** The diagram of a function on a domain type, read from its sublevel sets. -/
 axiom DgmOn {X : Type} [TopologicalSpace X] : (X → ℝ) → PersistenceDiagram
 
-/-- **S66b, AXIOM.** For tame functions on one domain, the diagram moves no further (bottleneck)
-than the functions differ anywhere on the domain. The cited stability theorem (REF-PH §5.2,
-BCKL2010 §2.2), restated with its tameness hypothesis and the sup over the domain. -/
-axiom diagram_stability_on {X : Type} [TopologicalSpace X] (f g : X → ℝ) (hf : Tame f)
+/-- **S66b, AXIOM.** For tame functions on one nonempty domain, the diagram moves no further
+(bottleneck) than the functions differ anywhere on the domain. The cited stability theorem
+(REF-PH §5.2, BCKL2010 §2.2), restated with its tameness hypothesis and the sup over the domain.
+The domain is nonempty: on an empty one the bound would hold for every `ε`, negative ones
+included. -/
+axiom diagram_stability_on {X : Type} [TopologicalSpace X] [Nonempty X] (f g : X → ℝ) (hf : Tame f)
     (hg : Tame g) {ε : ℝ} (hε : ∀ x, |f x - g x| ≤ ε) : bottleneck (DgmOn f) (DgmOn g) ≤ ε
 
 /-- A curve on a window `[lo, hi]`. -/
@@ -56,7 +58,7 @@ noncomputable def peakDgm {X : Type} [TopologicalSpace X] (f : X → ℝ) : Pers
   DgmOn fun x => -f x
 
 /-- **S66c.** Stability of the peak diagram. -/
-theorem peak_stability {X : Type} [TopologicalSpace X] (f g : X → ℝ)
+theorem peak_stability {X : Type} [TopologicalSpace X] [Nonempty X] (f g : X → ℝ)
     (hf : Tame fun x => -f x) (hg : Tame fun x => -g x) {ε : ℝ} (hε : ∀ x, |f x - g x| ≤ ε) :
     bottleneck (peakDgm f) (peakDgm g) ≤ ε :=
   diagram_stability_on _ _ hf hg fun x => by
@@ -65,7 +67,7 @@ theorem peak_stability {X : Type} [TopologicalSpace X] (f g : X → ℝ)
 
 /-- **S66d.** A sup band around `fhat`, among tame functions, sits inside the bottleneck ball
 around its peak diagram. -/
-theorem stability_event_subset_on {X : Type} [TopologicalSpace X] (fhat : X → ℝ)
+theorem stability_event_subset_on {X : Type} [TopologicalSpace X] [Nonempty X] (fhat : X → ℝ)
     (hfhat : Tame fun x => -fhat x) (ε : ℝ) :
     {f : X → ℝ | Tame (fun x => -f x) ∧ ∀ x, |f x - fhat x| ≤ ε} ⊆
       {f : X → ℝ | bottleneck (peakDgm f) (peakDgm fhat) ≤ ε} :=
@@ -73,7 +75,8 @@ theorem stability_event_subset_on {X : Type} [TopologicalSpace X] (fhat : X → 
 
 /-- **S66d.** The confidence pushforward on a domain: mass at least `1 − α` on the tame sup band
 around `fhat` is mass at least `1 − α` on the bottleneck ball around its peak diagram. -/
-theorem confidence_pushforward_on {X : Type} [TopologicalSpace X] {Ω : Type*} [MeasurableSpace Ω]
+theorem confidence_pushforward_on {X : Type} [TopologicalSpace X] [Nonempty X] {Ω : Type*}
+    [MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω) (f : Ω → X → ℝ) (fhat : X → ℝ)
     (hfhat : Tame fun x => -fhat x) (ε α : ℝ)
     (hband : ENNReal.ofReal (1 - α) ≤
@@ -111,12 +114,14 @@ theorem band_le {ι : Type*} [Fintype ι] {B : ι → ℝ → ℝ} {lo hi : ℝ}
 /-- **S66 with the bridge.** Two curves in a B-spline basis whose coefficients are within `ε`
 have peak diagrams within `ε` on the window, if tame. -/
 theorem peak_stability_of_coeffs {ι : Type*} [Fintype ι] {B : ι → ℝ → ℝ} {lo hi : ℝ}
-    {knots : Finset ℝ} {deg : ℕ} (hB : BasisPremise B lo hi knots deg) (β γ : ι → ℝ) {ε : ℝ}
+    (hlh : lo ≤ hi) {knots : Finset ℝ} {deg : ℕ} (hB : BasisPremise B lo hi knots deg)
+    (β γ : ι → ℝ) {ε : ℝ}
     (hε : ∀ i, |β i - γ i| ≤ ε)
     (hf : Tame fun x => -curveOn (fun y => ∑ i, β i * B i y) lo hi x)
     (hg : Tame fun x => -curveOn (fun y => ∑ i, γ i * B i y) lo hi x) :
     bottleneck (peakDgm (curveOn (fun y => ∑ i, β i * B i y) lo hi))
       (peakDgm (curveOn (fun y => ∑ i, γ i * B i y) lo hi)) ≤ ε :=
+  haveI : Nonempty (Icc lo hi) := ⟨⟨lo, left_mem_Icc.2 hlh⟩⟩
   peak_stability _ _ hf hg fun x => band_le hB β γ hε x x.2
 
 /-! ### Witnesses of the premise -/
