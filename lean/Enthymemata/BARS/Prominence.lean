@@ -1498,5 +1498,33 @@ example : gatedCount (insertPair ![(0 : ℝ), 3] 0 (cubicOf 1 0 (-1) (3 / 2) (ve
     (by rw [hpv.2]; norm_num) (by rw [hpv.1]; norm_num) (by rw [hpv.1, hpv.2]; exact hreg) ?_
   norm_num [discrim, hs, hr]
 
+/-- Closer 1 on `(0, 10, 9)` at the gate `1/20`: its one peak has prominence `1`, not `½`, so the
+code's count is constant nearby. -/
+example : ∀ᶠ g in 𝓝 topList,
+    significantPeakCount g (1 / 20) = significantPeakCount topList (1 / 20) := by
+  refine significantPeakCount_eventually_eq topList_injective two_pos
+    (by rw [global_max_cut.2]; norm_num) _ fun i hi => ?_
+  fin_cases i
+  · exfalso
+    have := hi 1 (Or.inr rfl)
+    norm_num [topList] at this
+  · change prominence topList (cutSetAt 2 1) 1 ≠ 1 / 20 * PathPersistence.range topList
+    rw [show cutSetAt 2 1 = {0, Fin.last 2} by simp [cutSetAt], global_max_cut.1,
+      global_max_cut.2]
+    norm_num
+  · exfalso
+    have := hi 1 (Or.inl rfl)
+    norm_num [topList] at this
+
+/-- Closer 2's hypotheses: a reduction of the relative matrix exists, from the foundation's
+quotient complex. -/
+example (E : Finset (Fin 3)) [DecidablePred (IsCut (f := topList) E)] :
+    ∃ R' U', RelativePersistence.IsReduction
+      (RelativePersistence.rel (IsCut (f := topList) E) (pathOrder topList E).complex.boundary)
+      R' U' := by
+  obtain ⟨R, V, g⟩ := ((pathOrder topList E).complex.quotient (K := IsCut (f := topList) E)
+    (isFirstSubcomplex_cut (f := topList) (E := E)).initial).exists_gradedReduction
+  exact ⟨R, V⁻¹, g.toIsReduction⟩
+
 end Witnesses
 end BARS
