@@ -1232,5 +1232,24 @@ example (E : Finset (Fin 2)) :
     deathLevel (insertPair ![(0 : ℝ), 3] 0 2 1) (E.image (shiftPos 0)) (newPeak 0) = some 1 :=
   deathLevel_newPeak (by simp) (by norm_num) (by simp; norm_num) E
 
+/-- S73's count: with `2, 1` inserted into `(0, 3)` and the gate `½` (so `½·3 > 2 − 1`), the
+gated count is unchanged. -/
+example : gatedCount (insertPair ![(0 : ℝ), 3] 0 2 1) ((∅ : Finset (Fin 2)).image (shiftPos 0))
+    (1 / 2) = gatedCount ![(0 : ℝ), 3] ∅ (1 / 2) := by
+  have hf : Function.Injective ![(0 : ℝ), 3] := by
+    intro a b h
+    fin_cases a <;> fin_cases b <;> simp_all
+  have hreg : Function.Injective (insertPair ![(0 : ℝ), 3] 0 2 1) := by
+    intro a b h
+    fin_cases a <;> fin_cases b <;> first | rfl | (norm_num [insertPair] at h)
+  have hr : PathPersistence.range ![(0 : ℝ), 3] = 3 := by
+    rw [range_of_bounds (a := 1) (b := 0) (fun w => by fin_cases w <;> norm_num)
+      (fun w => by fin_cases w <;> norm_num)]
+    norm_num
+  refine gatedCount_insert (by simp) (by norm_num) (by simp; norm_num) hf
+    (fun w hw => absurd hw (Finset.notMem_empty w)) hreg ?_
+  rw [hr]
+  norm_num
+
 end Witnesses
 end BARS
