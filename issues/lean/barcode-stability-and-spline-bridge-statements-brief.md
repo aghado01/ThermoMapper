@@ -205,4 +205,27 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Commissioned on 2026-11-25 to the chip of the two earlier briefs. Not started.
+Updated 2026-11-25. **Checkpoint, stage 1:** the bar multiset's Lean definition, in `lean/Enthymemata/BarMultiset.lean`, for review before S77 is built on it.
+
+```lean
+-- the edge that kills v: the edge whose younger root it is (PathOrder.younger)
+noncomputable def PathOrder.killer (O : PathOrder n) (v : Fin (n + 1)) : Option (Fin n) :=
+  if h : ∃ j, O.younger j = v then some h.choose else none
+
+-- one bar per vertex outside E: (its level, the level of its killer or none); zero lengths kept
+noncomputable def PathOrder.bars (O : PathOrder n) (f : Fin (n + 1) → ℝ)
+    (E : Finset (Fin (n + 1))) : Multiset (ℝ × Option ℝ) :=
+  (univ.filter fun v => v ∉ E).val.map fun v => (f v, (O.killer v).map (edgeLevel f))
+
+def PathOrder.LevelCompatible (O : PathOrder n) (f) (E) : Prop :=
+  (∀ c d : Cell n, IsCutCell E c → ¬ IsCutCell E d → O.ord.lt c d) ∧
+    ∀ c d : Cell n, ¬ IsCutCell E c → ¬ IsCutCell E d → level f d < level f c → O.ord.lt c d
+
+noncomputable def barMultiset (f : Fin (n + 1) → ℝ) (E : Finset (Fin (n + 1))) :
+    Multiset (ℝ × Option ℝ) := (pathOrder f E).bars f E
+```
+
+`killer_eq_some_iff_isLow`: for any reduction of the boundary, `O.killer v = some j` exactly when `IsLow R (vtx v) (edg j)`, so the bars are those of every reduction. `barLength` (birth less death, the range for `none`) and `barCount f E g` (N_E(f; g), a `countP`) sit beside it; `barCount_eq_gatedCount` ties N at the relative gate to S74's `gatedCount`.
+
+- **Built, not yet committed at this update:** S75a (`bars_eq_of_levelCompatible`, `LevelCompatible.bars_eq`), S75b (`bars_of_refines`; `bar_of_refines_some` reads a bar through a regular refinement's scan), S75c (`BARS/TieRule.lean`: `twin_bars`, `twin_coded`, `tie_rule`, `tie_rule_broken`).
+- **Next:** S76 (insertion and admissible lists, through an order that prefers the original vertices at ties), then S81 to S83 while this checkpoint is read.
