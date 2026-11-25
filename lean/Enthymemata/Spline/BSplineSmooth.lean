@@ -252,7 +252,8 @@ theorem clampedCurve_agreeOrder {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m
   intro x b hxb hgap j hj
   change (derivative^[j] (bsplinePoly t m i (max (m - 1) (spanIdx t n x)))).eval b =
     (derivative^[j] (bsplinePoly t m i (max (m - 1) (spanIdx t n b)))).eval b
-  have hbrk : ∀ j ≤ n, t j ≤ x ∨ b ≤ t j := fun j hj => hgap _ (mem_knotSet (by omega))
+  have hbrk : ∀ j, m ≤ j → j ≤ n - 1 → t j ≤ x ∨ b ≤ t j := fun j h1 h2 =>
+    hgap _ (mem_interiorKnots h1 (by omega))
   have hle : ∀ j ≤ n - 1, t j ≤ x → j ≤ spanIdx t n x := fun j hj h => Nat.le_findGreatest hj h
   have hmono : spanIdx t n x ≤ spanIdx t n b :=
     Nat.findGreatest_mono_left (fun k h => h.trans hxb.le) _
@@ -272,7 +273,7 @@ theorem clampedCurve_agreeOrder {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m
   have htK : t K ≤ b := Nat.findGreatest_of_ne_zero hK (by omega)
   have hsk : spanIdx t n x ≤ k := hk ▸ le_max_right _ _
   have hbK : t K = b := by
-    rcases hbrk K (by omega) with h | h
+    rcases hbrk K (by omega) (by omega) with h | h
     · exact absurd (hle K hKn h) (by omega)
     · exact le_antisymm htK h
   have hinner := hc.inner K (by omega) (by omega)
@@ -289,7 +290,7 @@ theorem clampedCurve_agreeOrder {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m
   have hτ : ∀ j, k + 1 ≤ j → j ≤ k + (K - k) → t j = b := by
     intro j h1 h2
     refine le_antisymm (hbK ▸ hc.mono (by omega)) ?_
-    rcases hbrk j (by omega) with h | h
+    rcases hbrk j (by omega) (by omega) with h | h
     · exact absurd (hle j (by omega) h) (by omega)
     · exact h
   have hμ : K - k + 1 + r ≤ m := by
@@ -309,6 +310,14 @@ theorem clampedCurve_agreeOrder {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m
   have := iterate_derivative_bsplinePoly_jump_eq hc.mono hkb hτ (by omega)
     (by rw [show k + (K - k) = K by omega, hbK]; exact hK1) j m (by omega) i
   rwa [show k + (K - k) = K by omega, eq_comm] at this
+
+/-- **S85e, on the interior knots.** The members' curves change only at the interior knots, so the
+clamped basis meets `BasisSmooth` at order `r` on the interior knots alone. -/
+theorem clamped_smooth_interior {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m n lo hi) (r : ℕ)
+    (hmult : ∀ j, m ≤ j → j + (m - r) ≤ n → t j < t (j + (m - r) - 1)) :
+    BasisSmooth (fun i : Fin n => clamped t m n i) lo hi (interiorKnots t m n) (m - 1) r :=
+  fun i => ⟨clampedCurve t m n i, subset_rfl, (clampedCurve_spec hc i).2.1,
+    clampedCurve_agreeOrder hc r hmult i, (clampedCurve_spec hc i).2.2⟩
 
 /-- **S85e, as the premise.** The clamped basis meets `BasisSmooth` at order `r` when its interior
 knots have multiplicity at most `m − 1 − r`: at simple knots, `r = m − 2`. -/
@@ -360,8 +369,9 @@ theorem confidence_draw_cubic {Ω : Type*} [MeasurableSpace Ω] (μ : MeasureThe
 /-- The clamped cubic basis with one interior knot meets `BasisSmooth` at `r = 2`: its draws are
 twice continuously differentiable. -/
 theorem clamped_smooth_cubic_two :
-    BasisSmooth (fun i : Fin 5 => clamped cubicKnots 4 5 i) 0 1 (knotSet cubicKnots 9) 3 2 :=
-  clamped_smooth clampedKnots_cubicKnots 2 fun j h1 h2 => by omega
+    BasisSmooth (fun i : Fin 5 => clamped cubicKnots 4 5 i) 0 1 (interiorKnots cubicKnots 4 5)
+      3 2 :=
+  clamped_smooth_interior clampedKnots_cubicKnots 2 fun j h1 h2 => by omega
 
 /-- The knots `0, 0, 0, 0, ⅓, ⅔, 1, 1, 1, 1`: two simple interior knots, so that the multiplicity
 premise of `clamped_smooth` is not vacuous. -/
@@ -411,5 +421,20 @@ theorem critical_ncard_le_cubic (β : Fin 5 → ℝ)
       (derivative ((drawCurveSmooth clamped_smooth_cubic_two β).piece x)).eval x = 0}.ncard ≤
       (drawCurveSmooth clamped_smooth_cubic_two β).breaks.card + 2 :=
   drawCurveSmooth_critical_ncard_le_of_rolle clamped_smooth_cubic_two β hD
+
+/-- **Theorem 4.53's `K + 2` at the cubic draw.** The draw's breaks lie among its one interior knot,
+so it has at most `3` critical points off its breaks that are not flat. -/
+theorem critical_ncard_le_three (β : Fin 5 → ℝ)
+    (hD : ∃ x, (drawCurveSmooth clamped_smooth_cubic_two β).derivCurve.eval x ≠ 0) :
+    {x | x ∉ (drawCurveSmooth clamped_smooth_cubic_two β).breaks ∧
+      derivative ((drawCurveSmooth clamped_smooth_cubic_two β).piece x) ≠ 0 ∧
+      (derivative ((drawCurveSmooth clamped_smooth_cubic_two β).piece x)).eval x = 0}.ncard ≤
+      3 := by
+  have h := critical_ncard_le_cubic β hD
+  have hb : (drawCurveSmooth clamped_smooth_cubic_two β).breaks.card ≤ 1 := by
+    refine (Finset.card_le_card (drawCurveSmooth_spec clamped_smooth_cubic_two β).1).trans ?_
+    unfold interiorKnots
+    exact card_image_le.trans (by decide)
+  omega
 
 end Spline

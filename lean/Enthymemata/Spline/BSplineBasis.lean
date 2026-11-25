@@ -332,17 +332,31 @@ theorem mem_knotSet {N k : ℕ} (hk : k < N) : t k ∈ knotSet t N :=
   mem_image_of_mem t (mem_range.2 hk)
 
 variable (t) in
+/-- The interior knots `t_m, …, t_{n−1}`. -/
+noncomputable def interiorKnots (m n : ℕ) : Finset ℝ := ((Finset.range n).filter (m ≤ ·)).image t
+
+theorem mem_interiorKnots {m n k : ℕ} (h1 : m ≤ k) (h2 : k < n) : t k ∈ interiorKnots t m n :=
+  mem_image_of_mem t (mem_filter.2 ⟨mem_range.2 h2, h1⟩)
+
+variable (t) in
 /-- **S85d, a member as a curve of the carrier:** on each span its piece, below `lo` the piece of
-the first non-empty span `[t_{m−1}, t_m)` and from `hi` that of the last, the breaks all the
-knots. -/
+the first non-empty span `[t_{m−1}, t_m)` and from `hi` that of the last, so that the piece changes
+only at the interior knots, its breaks. -/
 noncomputable def clampedCurve (m n i : ℕ) : PiecewisePoly where
-  breaks := knotSet t (n + 1)
+  breaks := interiorKnots t m n
   piece x := bsplinePoly t m i (max (m - 1) (spanIdx t n x))
   piece_eq x y hxy h := by
-    have : spanIdx t n y = spanIdx t n x :=
-      findGreatest_congr _ fun k hk => ⟨fun hy => (h _ (mem_knotSet (by omega))).resolve_right
-        (not_lt.2 hy), fun hx => hx.trans hxy⟩
-    rw [this]
+    have hmono : spanIdx t n x ≤ spanIdx t n y :=
+      Nat.findGreatest_mono_left (fun k hk => hk.trans hxy) _
+    rcases le_or_gt (spanIdx t n y) (m - 1) with hb | hb
+    · rw [max_eq_left hb, max_eq_left (hmono.trans hb)]
+    · have hyne : spanIdx t n y ≠ 0 := by omega
+      have hty : t (spanIdx t n y) ≤ y :=
+        Nat.findGreatest_of_ne_zero (P := fun k => t k ≤ y) (n := n - 1) rfl hyne
+      have hle : spanIdx t n y ≤ n - 1 := Nat.findGreatest_le _
+      rcases h _ (mem_interiorKnots (k := spanIdx t n y) (by omega) (by omega)) with h' | h'
+      · rw [le_antisymm hmono (Nat.le_findGreatest hle h')]
+      · exact absurd hty (not_le.2 h')
 
 /-- From `lo` on, the span index is at least that of the first non-empty span. -/
 theorem le_spanIdx {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m n lo hi) {x : ℝ} (hx : lo ≤ x) :
@@ -357,7 +371,8 @@ theorem clampedCurve_spec {m n : ℕ} {lo hi : ℝ} (hc : ClampedKnots t m n lo 
       ∀ x ∈ Icc lo hi, (clampedCurve t m n i).eval x = clamped t m n i x := by
   have hm := hc.order_pos
   have hn : t n = hi := hc.high n le_rfl
-  refine ⟨image_subset_image (range_subset_range.2 (by omega)),
+  refine ⟨image_subset_image fun k hk => mem_range.2 (by
+      have := mem_range.1 (mem_filter.1 hk).1; omega),
     fun x => natDegree_bsplinePoly_le m i _, fun x hx => ?_⟩
   change (bsplinePoly t m i (max (m - 1) (spanIdx t n x))).eval x = clamped t m n i x
   rw [max_eq_right (le_spanIdx hc hx.1)]

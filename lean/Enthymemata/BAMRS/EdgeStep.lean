@@ -1,6 +1,7 @@
 import Enthymemata.BAMRS.BernsteinCoefficients
 import Enthymemata.BAMRS.SmoothAgreement
 import Enthymemata.BAMRS.TensorDraw
+import Mathlib.Analysis.Calculus.Deriv.Pi
 
 /-!
 # S87's edge step
@@ -14,8 +15,9 @@ value along the edge, so their polynomials in `x₀` are one (`cellPoly₀_top`)
 derivatives; the corner combines the two.
 
 * `hasDerivAt_restrict₀`: that partial is the derivative of the restriction along axis 0.
-* `enclosure_partial₀_of_agree`: so the kept cells hold every zero of the partial in the box, every
-  point where the restriction along axis 0 is stationary among them. Stated from `AgreeAxis`, it
+* `enclosure_partial₀_of_agree`, `enclosure_critical_of_agree`: so the kept cells hold every zero
+  of the partial in the box, every point where the restriction along axis 0 is stationary among
+  them, and so every critical point of the surface. Stated from `AgreeAxis`, it
   does not wait on S85e; a bicubic draw at simple knots agrees to order 2 along both axes.
 * `tensorDraw_cubic_agreeAxis`: the bicubic tensor draw over the clamped cubic basis with one
   interior knot agrees to order 2 along both axes (S85e with S88), so it meets the edge step.
@@ -174,6 +176,33 @@ theorem enclosure_partial₀_of_agree {ι : Type*} {n m : ℕ}
     z c₀ d₀ c₁ d₁ h₀ h₁ (fun k w hw0 hw1 => ?_) hcover y hy
     (hstat.unique (S.hasDerivAt_restrict₀ h0 y)).symm
   exact S.partial₀_eq h0 h1 (h₀ k) (h₁ k) (z k) (hcell k) w hw0 hw1
+
+/-- **S87 at the critical points.** Under the hypotheses of `enclosure_partial₀_of_agree`, every
+critical point of the surface in the box, a point where its derivative is zero, lies in a cell whose
+Bernstein coefficients for the first partial do not share a strict sign: the restriction along
+axis 0 is stationary there. -/
+theorem enclosure_critical_of_agree {ι : Type*} {n m : ℕ}
+    (hdeg₀ : ∀ k, (S.factor 0 k).natDegree ≤ n + 1) (hdeg₁ : ∀ k, (S.factor 1 k).natDegree ≤ m)
+    (h0 : S.AgreeAxis 0 1) (h1 : S.AgreeAxis 1 0) {box : Set (Fin 2 → ℝ)} (z : ι → Fin 2 → ℝ)
+    (c₀ d₀ c₁ d₁ : ι → ℝ) (h₀ : ∀ k, c₀ k < d₀ k) (h₁ : ∀ k, c₁ k < d₁ k)
+    (hcell : ∀ k, ∀ w : Fin 2 → ℝ, w 0 ∈ Ico (c₀ k) (d₀ k) → w 1 ∈ Ico (c₁ k) (d₁ k) →
+      S.cell w = S.cell (z k))
+    (hcover : box ⊆ ⋃ k, {y | y 0 ∈ Icc (c₀ k) (d₀ k) ∧ y 1 ∈ Icc (c₁ k) (d₁ k)}) :
+    ∀ y ∈ box, HasFDerivAt S.eval (0 : (Fin 2 → ℝ) →L[ℝ] ℝ) y →
+      ∃ k, ¬ ((∀ (i : Fin (n + 1)) (j : Fin (m + 1)), 0 <
+        ∑ α ∈ (S.cell (z k)).1, (S.cell (z k)).2 α *
+          bernCoeff (derivative (S.factor 0 (α 0))) (c₀ k) (d₀ k) n i *
+          bernCoeff (S.factor 1 (α 1)) (c₁ k) (d₁ k) m j) ∨
+        ∀ (i : Fin (n + 1)) (j : Fin (m + 1)), ∑ α ∈ (S.cell (z k)).1, (S.cell (z k)).2 α *
+          bernCoeff (derivative (S.factor 0 (α 0))) (c₀ k) (d₀ k) n i *
+          bernCoeff (S.factor 1 (α 1)) (c₁ k) (d₁ k) m j < 0) ∧
+      y ∈ {y | y 0 ∈ Icc (c₀ k) (d₀ k) ∧ y 1 ∈ Icc (c₁ k) (d₁ k)} := by
+  intro y hy hcrit
+  refine S.enclosure_partial₀_of_agree hdeg₀ hdeg₁ h0 h1 z c₀ d₀ c₁ d₁ h₀ h₁ hcell hcover y hy ?_
+  have hc : HasFDerivAt S.eval (0 : (Fin 2 → ℝ) →L[ℝ] ℝ) (Function.update y 0 (y 0)) := by
+    rwa [Function.update_eq_self]
+  have := hc.comp_hasDerivAt (y 0) (hasDerivAt_update y 0 (y 0))
+  simpa [Function.comp_def] using this
 
 end BoxSurface
 
