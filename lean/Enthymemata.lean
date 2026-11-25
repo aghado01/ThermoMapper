@@ -7,6 +7,7 @@ import Enthymemata.BARS.ConvexHull
 import Enthymemata.BARS.CountInstability
 import Enthymemata.BARS.CubicFold
 import Enthymemata.BARS.DerivativeReading
+import Enthymemata.BARS.Prominence
 import Enthymemata.BassContractionCover
 import Enthymemata.BassIntegrals
 import Enthymemata.BassSensitivity
@@ -24,6 +25,7 @@ import Enthymemata.GenerativePrior
 import Enthymemata.GuardedEstimator
 import Enthymemata.HiddenState
 import Enthymemata.PartialSupportRecovery
+import Enthymemata.PathPersistence
 import Enthymemata.PenalizedAdmission
 import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly
