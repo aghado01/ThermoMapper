@@ -102,3 +102,56 @@ No posed statement was false.
 - At `M = 2`, a support `{a, b}` gives `w_a + w_b = 0` and `w_a e^{iφ_a} + w_b e^{iφ_b} = 0`, so `w_a(e^{iφ_a} − e^{iφ_b}) = 0`. A support of one or no source is immediate.
 
 **Sharpness.** `e^{iπ} = −1` and `e^{±iπ/2} = ±i`, so the off-diagonal entries cancel in both pairs and the diagonal sums to `2`.
+
+### Addendum: the counts for every `M` (Lean chip, 2026-11-24)
+
+This was returned on f8c98bef with three reach items for general `M`. All three are proved without `sorry`, and no link needed a named hypothesis.
+
+**Checks.**
+- The module now has 30 results (11 new), all printing `[propext, Classical.choice, Quot.sound]`.
+- The TimeFrequency build has 0 warnings.
+- Meta-CI marks the module `PROOF-CLOSED`. Its one violation is the untracked `Enthymemata/Spline/Features.lean`, which the aggregate import leaves out; that file belongs to another session.
+- The module now imports Mathlib's `Vandermonde` and `Complex.Log`, and `HarmonicPhase`. From `HarmonicPhase` it reuses `root_sum_zero` and `not_dvd_small` rather than restating them.
+
+**Results.**
+- **Item 1: the `M²` family.**
+  - `count_attained`: for every `M`, the `M²` matrices `rankOne (sqVec p)`, `p ∈ Fin M × Fin M`, are Hermitian and independent over `ℝ`.
+  - The vectors are: `sqVec (a, a) = e_a`; `sqVec (a, b) = e_a + e_b` for `a < b`; and `sqVec (a, b) = e_b + i·e_a` for `a > b`. The last is `e_j + i·e_k` with `j = b < k = a`.
+  - `count_sq_exact`: such a family exists, and with `card_le_sq` every independent Hermitian family has at most `M²` members.
+- **Item 2: Vandermonde for the line array.**
+  - `array_independent`: take `0 < M`, `n ≤ 2M − 1` and `φ : Fin n → ℝ` with the `e^{iφ_i}` distinct. Then the `arrayCov M (φ_i)` are independent over `ℝ`.
+  - `array_subsets`: in a family with distinct `e^{iφ}`, every finite subset of at most `2M − 1` members is independent.
+  - `array_count_attained`: the bound is reached at `φ_i = 2πi/(2M − 1)`.
+  - `array_count_exact`: for every `M ≥ 1`, `2M − 1` is attained, and by `lag_bound` no larger family is independent at any angles.
+  - `array_sparse`: take any finite set of candidate angles with distinct `e^{iφ}`. Two real power vectors with at most `M − 1` nonzero entries each and the same covariance are equal. This holds for every `M ≥ 1`. The case `M = 1` is the trivial `k = 0`, and the requested `M ≥ 2` is included.
+- **Item 3: sharpness.**
+  - `roots_cover`: for every `M` and every `c`, unit powers on the angles `2πj/M + c`, `j < M`, give `M·1`.
+  - `array_sharp`: the `2M` candidate angles `π·t/M`, `t < 2M`, are distinct. Unit powers on the even `t` and unit powers on the odd `t` both give `M·1`.
+  - `array_not_determined`: for every `M ≥ 1`, uniqueness fails on these `2M` candidates. It fails for nonnegative powers with at most `M` active sources each.
+- **Together.** On any finite set of distinct candidate angles, `M − 1` active sources are determined, even with signed powers. `M` active sources are not determined in general, even with nonnegative powers; the failure is exhibited on the `2M` candidates `π·t/M`.
+
+**Changes from the posed route.**
+- **Item 2.** The proof reads only row 0 and column 0 of the covariance and does not go through `lag`. Entry `(m, 0)` is `z^m` and entry `(0, m)` is `z^{−m}`, so a vanishing combination gives `Σ v_i z_i^{±m} = 0` for `m < M`. The shift `w_i = v_i z_i^{−(M−1)}` is the posed one. The count is stated for every `n ≤ 2M − 1`, not only `n = 2M − 1`, because the subset corollary needs it.
+- **Item 3.** The angles `2πj/M` and their shifts by `π/M` form one family indexed by `Fin M ⊕ Fin M`. The index is `t = 2j` or `t = 2j + 1`, and the angle is `2π/(2M)·t`. So distinctness is the same lemma, `angle_eq`, at `K = 2M`.
+
+**Methods.**
+- **The `M²` family.**
+  - For `j < k`, entry `(j, k)` of `rankOne (sqVec p)` is `1` at `p = (j, k)` and `−i` at `p = (k, j)`; the latter is `1·conj(i)`. It is `0` otherwise (`sqVec_offdiag`, by case analysis on the index values).
+  - So a real combination `g` summing to zero has `(j, k)` entry `g_{jk} − i·g_{kj} = 0`. Its real and imaginary parts give `g_{jk} = g_{kj} = 0`.
+  - With every off-diagonal coefficient zero, the diagonal entry `(a, a)` receives only `g_{aa}·1` (`sqVec_diag`), so `g_{aa} = 0`.
+- **Vandermonde.**
+  - Let `z_i = e^{iφ_i}`, which is nonzero, and let `V` be the `n × n` Vandermonde matrix `V_{ij} = z_i^j`.
+  - `(w ᵥ* V)_j = Σ_i v_i z_i^{j−(M−1)}`. Since `j < n ≤ 2M − 1`, the exponent lies in `[−(M−1), M−1]`. So each coordinate is a column-0 sum when `j ≥ M − 1`, or a row-0 sum when `j < M − 1`, and vanishes.
+  - `det V ≠ 0` because `z` is injective (`det_vandermonde_ne_zero_iff`). So `w = 0` (`eq_zero_of_vecMul_eq_zero`), and `v = 0` because `z_i^{−(M−1)} ≠ 0`.
+  - Subsets are reindexed through `Finset.equivFin`.
+- **Distinct angles (`angle_eq`).**
+  - `e^{2πis/K} = e^{2πit/K}` gives `2πs/K = 2πt/K + 2πn` for an integer `n`, by `exp_eq_exp_iff_exists_int` and imaginary parts. So `s − t = nK`.
+  - `|s − t| < K` then forces `s = t`.
+- **Corollaries.**
+  - Exactness pairs the attainment with `lag_bound`: the lag map is an injective real-linear map into `ℝ^M × ℝ^{M−1}`, of dimension `2M − 1`.
+  - Sparsity is `sparse_unique` with `k = M − 1`, since every subset of size `2(M − 1) ≤ 2M − 1` is independent.
+- **Sharpness.**
+  - Entry `(m, n)` of `Σ_j arrayCov(2πj/M + c)` is `Σ_j e^{i(m−n)(2πj/M + c)}`. On the diagonal this is `M`.
+  - Off the diagonal, `0 < |m − n| < M`, so `M ∤ m − n` (`not_dvd_small`). The root-of-unity sum then vanishes (`root_sum_zero` with phase `(m − n)c`).
+  - The even block is `c = 0` and the odd block is `c = π/M`.
+  - The two block indicators are nonnegative, have `M` active entries each, give the same matrix, and differ at `t = 0`.

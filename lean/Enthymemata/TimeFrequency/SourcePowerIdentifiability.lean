@@ -4,6 +4,9 @@ import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Enthymemata.TimeFrequency.HarmonicPhase
 
 /-!
 # Which source powers a covariance determines (speech-hearing slice 5)
@@ -263,7 +266,7 @@ theorem mix_eq_zero_of_lag (φ : ι → ℝ) {v : ι → ℝ} (hv : ∀ k < M, l
     refine sum_congr rfl fun i _ => ?_
     rw [lag_term_conj, Nat.cast_sub h.le]
     congr 3
-    ring
+    ring_nf
 
 theorem lag_zero_of_lagMap {φ : ι → ℝ} {v : ι → ℝ} (hv : lagMap M φ v = 0) :
     ∀ k < M, lag φ v k = 0 := by
@@ -458,6 +461,282 @@ theorem array_two_sharp :
     fin_cases m <;> fin_cases n <;>
       simp [arrayCov_two, hA, hB, hC, hD, exp_pi_div_two_mul_I] <;> norm_num
 
+/-! ### Reach: the counts for every `M` -/
+
+/-- The standard vector `e_a`. -/
+def stdVec (a : Fin M) : Fin M → ℂ := fun m => if m = a then 1 else 0
+
+/-- The `M²` vectors: `e_a` for `a = b`, `e_a + e_b` for `a < b` and `e_b + i·e_a` for `a > b`. -/
+def sqVec (p : Fin M × Fin M) : Fin M → ℂ := fun m =>
+  if p.1 = p.2 then stdVec p.1 m
+  else if p.1 < p.2 then stdVec p.1 m + stdVec p.2 m
+  else stdVec p.2 m + I * stdVec p.1 m
+
+theorem sqVec_offdiag {j k : Fin M} (hjk : j < k) (p : Fin M × Fin M) :
+    rankOne (sqVec p) j k = if p = (j, k) then 1 else if p = (k, j) then -I else 0 := by
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := p
+  obtain ⟨j, hj⟩ := j
+  obtain ⟨k, hk⟩ := k
+  rw [Fin.mk_lt_mk] at hjk
+  simp only [rankOne, vecMulVec_apply, Pi.star_apply, sqVec, stdVec, Prod.mk.injEq, Fin.mk.injEq,
+    Fin.mk_lt_mk]
+  split_ifs <;> first | omega | simp
+
+theorem sqVec_diag (a j : Fin M) : rankOne (sqVec (a, a)) j j = if a = j then 1 else 0 := by
+  simp only [rankOne, vecMulVec_apply, Pi.star_apply, sqVec, stdVec]
+  split_ifs <;> simp_all
+
+/-- **The count `M²` is attained for every `M`:** the `M²` rank-one matrices of `sqVec` are
+Hermitian and independent over `ℝ`. -/
+theorem count_attained (M : ℕ) :
+    LinearIndependent ℝ (fun p : Fin M × Fin M => rankOne (sqVec p)) ∧
+      (∀ p : Fin M × Fin M, (rankOne (sqVec p)).IsHermitian) ∧
+        Fintype.card (Fin M × Fin M) = M ^ 2 := by
+  refine ⟨?_, fun p => rankOne_isHermitian _, by simp [sq]⟩
+  rw [Fintype.linearIndependent_iff]
+  intro g hg
+  have hentry : ∀ j k : Fin M, ∑ p, (g p : ℂ) * rankOne (sqVec p) j k = 0 := fun j k => by
+    have := congrFun (congrFun hg j) k
+    rw [Matrix.sum_apply] at this
+    simpa [Matrix.smul_apply, Complex.real_smul] using this
+  have hoff : ∀ j k : Fin M, j < k → g (j, k) = 0 ∧ g (k, j) = 0 := fun j k hjk => by
+    have h := hentry j k
+    simp_rw [sqVec_offdiag hjk] at h
+    have hne : ((k, j) : Fin M × Fin M) ≠ (j, k) := by simp [hjk.ne']
+    rw [Fintype.sum_eq_add (j, k) (k, j) hne.symm (fun p hp => by
+      rw [if_neg hp.1, if_neg hp.2, mul_zero])] at h
+    rw [if_pos rfl, if_neg hne, if_pos rfl] at h
+    exact ⟨by simpa using congrArg Complex.re h, by simpa using congrArg Complex.im h⟩
+  have hg0 : ∀ p : Fin M × Fin M, p.1 ≠ p.2 → g p = 0 := fun p hp => by
+    obtain ⟨a, b⟩ := p
+    rcases lt_or_gt_of_ne hp with h | h
+    · exact (hoff a b h).1
+    · exact (hoff b a h).2
+  intro p
+  by_cases hp : p.1 = p.2
+  · obtain ⟨a, b⟩ := p
+    simp only at hp
+    subst hp
+    have h := hentry a a
+    have hz : ∀ q ≠ (a, a), (g q : ℂ) * rankOne (sqVec q) a a = 0 := fun q hq => by
+      obtain ⟨c, d⟩ := q
+      by_cases hcd : c = d
+      · subst hcd
+        rw [sqVec_diag, if_neg (fun h => hq (by rw [h])), mul_zero]
+      · rw [hg0 (c, d) hcd, Complex.ofReal_zero, zero_mul]
+    rw [Fintype.sum_eq_single (a, a) hz, sqVec_diag, if_pos rfl, mul_one] at h
+    exact_mod_cast h
+  · exact hg0 p hp
+
+/-- **`M²` is exact for every `M`.** -/
+theorem count_sq_exact (M : ℕ) :
+    (∃ C : Fin M × Fin M → Matrix (Fin M) (Fin M) ℂ, (∀ p, (C p).IsHermitian) ∧
+      LinearIndependent ℝ C) ∧
+      ∀ {κ : Type} [Fintype κ] (C : κ → Matrix (Fin M) (Fin M) ℂ), (∀ i, (C i).IsHermitian) →
+        LinearIndependent ℝ C → Fintype.card κ ≤ Fintype.card (Fin M × Fin M) := by
+  obtain ⟨h1, h2, h3⟩ := count_attained M
+  refine ⟨⟨_, h2, h1⟩, fun C hC hind => ?_⟩
+  rw [h3]
+  exact card_le_sq C hC hind
+
+/-! #### The line array: Vandermonde -/
+
+theorem arrayCov_col_zero {M : ℕ} (hM : 0 < M) (φ : ℝ) (m : Fin M) :
+    arrayCov M φ m ⟨0, hM⟩ = exp ((φ : ℂ) * I) ^ (m : ℕ) := by
+  rw [arrayCov_apply, ← exp_nat_mul]
+  congr 1
+  push_cast
+  ring
+
+theorem arrayCov_row_zero {M : ℕ} (hM : 0 < M) (φ : ℝ) (m : Fin M) :
+    arrayCov M φ ⟨0, hM⟩ m = (exp ((φ : ℂ) * I))⁻¹ ^ (m : ℕ) := by
+  rw [arrayCov_apply, inv_pow, ← exp_nat_mul, ← exp_neg]
+  congr 1
+  push_cast
+  ring
+
+/-- **Vandermonde.** At most `2M − 1` angles with distinct `e^{iφ}` give array covariances that are
+independent over `ℝ`. -/
+theorem array_independent {M n : ℕ} (hM : 0 < M) (hn : n ≤ 2 * M - 1) (φ : Fin n → ℝ)
+    (hφ : Function.Injective fun i => exp ((φ i : ℂ) * I)) :
+    LinearIndependent ℝ (fun i => arrayCov M (φ i)) := by
+  rw [Fintype.linearIndependent_iff]
+  intro v hv
+  have hz0 : ∀ i, exp ((φ i : ℂ) * I) ≠ 0 := fun i => exp_ne_zero _
+  have hlow : ∀ m < M, ∑ i, (v i : ℂ) * exp ((φ i : ℂ) * I) ^ m = 0 := fun m hm => by
+    have := congrFun (congrFun hv ⟨m, hm⟩) ⟨0, hM⟩
+    rw [Matrix.sum_apply] at this
+    simpa [Matrix.smul_apply, Complex.real_smul, arrayCov_col_zero hM] using this
+  have hup : ∀ m < M, ∑ i, (v i : ℂ) * (exp ((φ i : ℂ) * I))⁻¹ ^ m = 0 := fun m hm => by
+    have := congrFun (congrFun hv ⟨0, hM⟩) ⟨m, hm⟩
+    rw [Matrix.sum_apply] at this
+    simpa [Matrix.smul_apply, Complex.real_smul, arrayCov_row_zero hM] using this
+  have hw : (fun i => (v i : ℂ) * (exp ((φ i : ℂ) * I))⁻¹ ^ (M - 1)) ᵥ*
+      vandermonde (fun i => exp ((φ i : ℂ) * I)) = 0 := by
+    funext j
+    simp only [vecMul, dotProduct, vandermonde_apply, Pi.zero_apply]
+    have hj := j.2
+    rcases le_or_gt (M - 1) (j : ℕ) with h | h
+    · obtain ⟨d, hd⟩ : ∃ d, (j : ℕ) = (M - 1) + d := ⟨j - (M - 1), by omega⟩
+      rw [← hlow d (by omega)]
+      refine sum_congr rfl fun i _ => ?_
+      rw [hd, pow_add, show (v i : ℂ) * (exp ((φ i : ℂ) * I))⁻¹ ^ (M - 1) *
+        (exp ((φ i : ℂ) * I) ^ (M - 1) * exp ((φ i : ℂ) * I) ^ d) = v i *
+          exp ((φ i : ℂ) * I) ^ d * ((exp ((φ i : ℂ) * I))⁻¹ ^ (M - 1) *
+            exp ((φ i : ℂ) * I) ^ (M - 1)) by ring, ← mul_pow, inv_mul_cancel₀ (hz0 i), one_pow,
+        mul_one]
+    · obtain ⟨d, hd⟩ : ∃ d, M - 1 = (j : ℕ) + d := ⟨(M - 1) - j, by omega⟩
+      rw [← hup d (by omega)]
+      refine sum_congr rfl fun i _ => ?_
+      rw [hd, pow_add, show (v i : ℂ) * ((exp ((φ i : ℂ) * I))⁻¹ ^ (j : ℕ) *
+        (exp ((φ i : ℂ) * I))⁻¹ ^ d) * exp ((φ i : ℂ) * I) ^ (j : ℕ) = v i *
+          (exp ((φ i : ℂ) * I))⁻¹ ^ d * ((exp ((φ i : ℂ) * I))⁻¹ ^ (j : ℕ) *
+            exp ((φ i : ℂ) * I) ^ (j : ℕ)) by ring, ← mul_pow, inv_mul_cancel₀ (hz0 i), one_pow,
+        mul_one]
+  have hdet := det_vandermonde_ne_zero_iff.2 hφ
+  have h0 := eq_zero_of_vecMul_eq_zero hdet hw
+  intro i
+  have hwi := congrFun h0 i
+  simp only [Pi.zero_apply] at hwi
+  have := (mul_eq_zero.1 hwi).resolve_right (pow_ne_zero _ (inv_ne_zero (hz0 i)))
+  exact_mod_cast this
+
+omit [Fintype ι] in
+/-- **Every at most `2M − 1` covariances at distinct angles are independent.** -/
+theorem array_subsets {M : ℕ} (hM : 0 < M) (φ : ι → ℝ)
+    (hφ : ∀ i j, exp ((φ i : ℂ) * I) = exp ((φ j : ℂ) * I) → i = j) (s : Finset ι)
+    (hs : s.card ≤ 2 * M - 1) : LinearIndependent ℝ (fun i : s => arrayCov M (φ i)) := by
+  have h := array_independent hM hs (fun k => φ (s.equivFin.symm k)) (fun a b hab =>
+    s.equivFin.symm.injective (Subtype.ext (hφ _ _ hab)))
+  exact (linearIndependent_equiv s.equivFin.symm).1 h
+
+theorem angle_eq {K s t : ℕ} (hK : 0 < K) (hs : s < K) (ht : t < K)
+    (h : exp (((2 * π / K * s : ℝ) : ℂ) * I) = exp (((2 * π / K * t : ℝ) : ℂ) * I)) : s = t := by
+  obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.1 h
+  have him : 2 * π / K * s = 2 * π / K * t + n * (2 * π) := by
+    simpa using congrArg Complex.im hn
+  have hK' : (K : ℝ) ≠ 0 := by exact_mod_cast hK.ne'
+  have hc : 2 * π / K * K = 2 * π := div_mul_cancel₀ _ hK'
+  have hc0 : 2 * π / K ≠ 0 := div_ne_zero (by positivity) hK'
+  have h2 : 2 * π / K * ((s : ℝ) - t - n * K) = 0 := by
+    have e : 2 * π / K * ((s : ℝ) - t - n * K) =
+        2 * π / K * s - (2 * π / K * t + n * (2 * π / K * K)) := by ring
+    rw [e, hc, him, sub_self]
+  have e : (s : ℝ) - t = n * K := by
+    have := (mul_eq_zero.1 h2).resolve_left hc0
+    linarith
+  have e' : ((s : ℤ) - t) = n * K := by exact_mod_cast e
+  have hdvd : (K : ℤ) ∣ ((s : ℤ) - t) := ⟨n, by rw [e']; ring⟩
+  have := Int.eq_zero_of_abs_lt_dvd hdvd (by rw [abs_lt]; constructor <;> omega)
+  omega
+
+/-- The angles `2πi/(2M − 1)` give `2M − 1` independent array covariances. -/
+theorem array_count_attained {M : ℕ} (hM : 0 < M) :
+    LinearIndependent ℝ
+      (fun i : Fin (2 * M - 1) => arrayCov M (2 * π / ((2 * M - 1 : ℕ) : ℝ) * (i : ℕ))) :=
+  array_independent hM le_rfl _ fun a b hab =>
+    Fin.ext (angle_eq (by omega) a.2 b.2 (by simpa using hab))
+
+/-- **`2M − 1` is exact for every `M ≥ 1`:** it is attained, and no more array covariances are
+independent at any angles. -/
+theorem array_count_exact {M : ℕ} (hM : 0 < M) :
+    (∃ φ : Fin (2 * M - 1) → ℝ, LinearIndependent ℝ (fun i => arrayCov M (φ i))) ∧
+      ∀ {κ : Type} [Fintype κ] (φ : κ → ℝ), LinearIndependent ℝ (fun i => arrayCov M (φ i)) →
+        Fintype.card κ ≤ 2 * M - 1 :=
+  ⟨⟨_, array_count_attained hM⟩, fun φ h => lag_bound hM φ h⟩
+
+/-- **At most `M − 1` active sources among any distinct candidate angles are determined,** for
+every `M ≥ 1`. -/
+theorem array_sparse {M : ℕ} (hM : 0 < M) (φ : ι → ℝ)
+    (hφ : ∀ i j, exp ((φ i : ℂ) * I) = exp ((φ j : ℂ) * I) → i = j) {v v' : ι → ℝ}
+    (hv : (univ.filter fun i => v i ≠ 0).card ≤ M - 1)
+    (hv' : (univ.filter fun i => v' i ≠ 0).card ≤ M - 1)
+    (h : mix (fun i => arrayCov M (φ i)) v = mix (fun i => arrayCov M (φ i)) v') : v = v' :=
+  sparse_unique (fun i => arrayCov M (φ i)) (M - 1)
+    (fun s hs => array_subsets hM φ hφ s (by omega)) hv hv' h
+
+/-! #### Sharpness for every `M` -/
+
+/-- **Unit powers on the `M` angles `2πj/M + c` give `M·1`.** -/
+theorem roots_cover {M : ℕ} (c : ℝ) :
+    mix (fun j : Fin M => arrayCov M (2 * π / M * (j : ℕ) + c)) (fun _ => 1) =
+      (M : ℝ) • (1 : Matrix (Fin M) (Fin M) ℂ) := by
+  ext m n
+  rw [mix_apply, Matrix.sum_apply, Matrix.smul_apply, Matrix.one_apply]
+  simp only [Matrix.smul_apply, one_smul, arrayCov_apply]
+  by_cases hmn : m = n
+  · subst hmn
+    simp
+  · rw [if_neg hmn, smul_zero]
+    have hm := m.2
+    have hn := n.2
+    have hk : ¬ ((M : ℤ) ∣ ((m : ℕ) - (n : ℕ) : ℤ)) := by
+      refine TimeFrequency.HarmonicPhase.not_dvd_small (fun h => hmn (Fin.ext (by omega))) ?_
+      rw [abs_lt]
+      constructor <;> omega
+    have h := TimeFrequency.HarmonicPhase.root_sum_zero hk (((m : ℕ) - (n : ℕ) : ℝ) * c)
+    rw [Finset.sum_range] at h
+    refine Eq.trans (sum_congr rfl fun j _ => ?_) h
+    congr 1
+    push_cast
+    ring
+
+/-- The candidate index `t < 2M` of the angle `π·t/M`: `2j` for `2πj/M`, `2j + 1` for
+`2πj/M + π/M`. -/
+def sharpIndex (M : ℕ) : Fin M ⊕ Fin M → ℕ
+  | .inl j => 2 * j
+  | .inr j => 2 * j + 1
+
+theorem sharpIndex_lt (M : ℕ) (a : Fin M ⊕ Fin M) : sharpIndex M a < 2 * M := by
+  cases a with
+  | inl j => simp only [sharpIndex]; omega
+  | inr j => simp only [sharpIndex]; omega
+
+theorem sharpIndex_injective (M : ℕ) : Function.Injective (sharpIndex M) := by
+  intro a b h
+  cases a <;> cases b <;> simp only [sharpIndex] at h <;>
+    first | (congr 1; exact Fin.ext (by omega)) | omega
+
+/-- **Two power vectors give `M·1`.** The `2M` candidate angles `π·t/M` are distinct, and unit
+powers on the even ones and unit powers on the odd ones both give `M·1`. -/
+theorem array_sharp {M : ℕ} (hM : 0 < M) :
+    (∀ a b, exp (((2 * π / ((2 * M : ℕ) : ℝ) * sharpIndex M a : ℝ) : ℂ) * I) =
+        exp (((2 * π / ((2 * M : ℕ) : ℝ) * sharpIndex M b : ℝ) : ℂ) * I) → a = b) ∧
+      mix (fun a => arrayCov M (2 * π / ((2 * M : ℕ) : ℝ) * sharpIndex M a))
+          (Sum.elim (fun _ => 1) (fun _ => 0)) = (M : ℝ) • (1 : Matrix (Fin M) (Fin M) ℂ) ∧
+      mix (fun a => arrayCov M (2 * π / ((2 * M : ℕ) : ℝ) * sharpIndex M a))
+          (Sum.elim (fun _ => 0) (fun _ => 1)) = (M : ℝ) • (1 : Matrix (Fin M) (Fin M) ℂ) := by
+  have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
+  refine ⟨fun a b hab => sharpIndex_injective M (angle_eq (by omega) (sharpIndex_lt M a)
+    (sharpIndex_lt M b) hab), ?_, ?_⟩
+  · rw [mix_apply, Fintype.sum_sum_type, ← roots_cover 0, mix_apply]
+    simp only [Sum.elim_inl, Sum.elim_inr, zero_smul, sum_const_zero, add_zero, sharpIndex]
+    refine sum_congr rfl fun j _ => ?_
+    congr 2
+    push_cast
+    field_simp
+  · rw [mix_apply, Fintype.sum_sum_type, ← roots_cover (π / M), mix_apply]
+    simp only [Sum.elim_inl, Sum.elim_inr, zero_smul, sum_const_zero, zero_add, sharpIndex]
+    refine sum_congr rfl fun j _ => ?_
+    congr 2
+    push_cast
+    field_simp
+
+/-- **`M` active sources are not determined, for every `M ≥ 1`:** on the `2M` distinct candidate
+angles `π·t/M`, uniqueness fails for nonnegative powers with at most `M` active sources each. -/
+theorem array_not_determined {M : ℕ} (hM : 0 < M) :
+    ¬ ∀ v v' : Fin M ⊕ Fin M → ℝ, (∀ a, 0 ≤ v a) → (∀ a, 0 ≤ v' a) →
+      (univ.filter fun a => v a ≠ 0).card ≤ M → (univ.filter fun a => v' a ≠ 0).card ≤ M →
+      mix (fun a => arrayCov M (2 * π / ((2 * M : ℕ) : ℝ) * sharpIndex M a)) v =
+        mix (fun a => arrayCov M (2 * π / ((2 * M : ℕ) : ℝ) * sharpIndex M a)) v' → v = v' := by
+  intro h
+  obtain ⟨-, h1, h2⟩ := array_sharp hM
+  have e := h _ _ (fun a => by cases a <;> simp) (fun a => by cases a <;> simp)
+    (by simp [Finset.card_filter, Fintype.sum_sum_type])
+    (by simp [Finset.card_filter, Fintype.sum_sum_type]) (h1.trans h2.symm)
+  have := congrFun e (.inl ⟨0, hM⟩)
+  simp at this
+
 #print axioms mix_injective_iff
 #print axioms card_le_sq
 #print axioms single_source_determined
@@ -477,6 +756,17 @@ theorem array_two_sharp :
 #print axioms array_two_pairs
 #print axioms array_two_sparse
 #print axioms array_two_sharp
+#print axioms count_attained
+#print axioms count_sq_exact
+#print axioms array_independent
+#print axioms array_subsets
+#print axioms angle_eq
+#print axioms array_count_attained
+#print axioms array_count_exact
+#print axioms array_sparse
+#print axioms roots_cover
+#print axioms array_sharp
+#print axioms array_not_determined
 
 end
 
