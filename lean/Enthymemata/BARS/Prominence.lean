@@ -739,4 +739,498 @@ theorem prominence_rev (hf : Function.Injective f) (hE : ∀ v ∈ E, v = 0 ∨ 
   simp only [Function.comp, Fin.rev_rev]
 
 end Invariance
+
+/-! ### S73: a pair born on a monotone step leaves every other bar alone -/
+
+section FoldBirth
+
+variable {n : ℕ} (f : Fin (n + 1) → ℝ) (k : Fin n) (p v : ℝ)
+
+/-- The list with `p, v` inserted between the positions `k` and `k + 1`. -/
+noncomputable def insertPair (x : Fin (n + 3)) : ℝ :=
+  if h : (x : ℕ) ≤ k then f ⟨x, by have := k.isLt; omega⟩
+  else if (x : ℕ) = k + 1 then p
+  else if (x : ℕ) = k + 2 then v
+  else f ⟨x - 2, by have := x.isLt; omega⟩
+
+/-- Where an old vertex goes. -/
+def shiftPos (u : Fin (n + 1)) : Fin (n + 3) :=
+  if (u : ℕ) ≤ k then ⟨u, by omega⟩ else ⟨u + 2, by omega⟩
+
+variable {f k p v}
+
+theorem val_shiftPos (u : Fin (n + 1)) :
+    ((u : ℕ) ≤ k ∧ (shiftPos k u : ℕ) = u) ∨ ((k : ℕ) < u ∧ (shiftPos k u : ℕ) = u + 2) := by
+  unfold shiftPos
+  split_ifs with h
+  · exact Or.inl ⟨h, rfl⟩
+  · exact Or.inr ⟨by omega, rfl⟩
+
+theorem insertPair_shift (u : Fin (n + 1)) : insertPair f k p v (shiftPos k u) = f u := by
+  unfold insertPair
+  rcases val_shiftPos (k := k) u with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [dif_pos (by omega)]
+    congr 1
+    exact Fin.ext h2
+  · rw [dif_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    congr 1
+    exact Fin.ext (by simp only [h2]; omega)
+
+theorem insertPair_p {x : Fin (n + 3)} (hx : (x : ℕ) = k + 1) : insertPair f k p v x = p := by
+  unfold insertPair
+  rw [dif_neg (by omega), if_pos hx]
+
+theorem insertPair_v {x : Fin (n + 3)} (hx : (x : ℕ) = k + 2) : insertPair f k p v x = v := by
+  unfold insertPair
+  rw [dif_neg (by omega), if_neg (by omega), if_pos hx]
+
+theorem cases_insert (x : Fin (n + 3)) :
+    (x : ℕ) = k + 1 ∨ (x : ℕ) = k + 2 ∨ ∃ u, shiftPos k u = x := by
+  by_cases h1 : (x : ℕ) ≤ k
+  · refine Or.inr (Or.inr ⟨⟨x, by have := k.isLt; omega⟩, Fin.ext ?_⟩)
+    rcases val_shiftPos (k := k) ⟨x, by have := k.isLt; omega⟩ with ⟨_, h⟩ | ⟨h, -⟩
+    · exact h
+    · simp at h; omega
+  · by_cases h2 : (x : ℕ) = k + 1
+    · exact Or.inl h2
+    · by_cases h3 : (x : ℕ) = k + 2
+      · exact Or.inr (Or.inl h3)
+      · refine Or.inr (Or.inr ⟨⟨x - 2, by have := x.isLt; omega⟩, Fin.ext ?_⟩)
+        rcases val_shiftPos (k := k) ⟨x - 2, by have := x.isLt; omega⟩ with ⟨h, -⟩ | ⟨_, h⟩
+        · simp at h; omega
+        · simp only [h]; omega
+
+theorem shiftPos_injective : Function.Injective (shiftPos k) := fun a b h => by
+  have ha := val_shiftPos (k := k) a
+  have hb := val_shiftPos (k := k) b
+  have := congrArg Fin.val h
+  exact Fin.ext (by omega)
+
+variable (hk : f k.castSucc < v) (hvp : v < p) (hp : p < f k.succ)
+include hk hvp hp
+
+omit hk in
+theorem shift_mem_scanR {u w : Fin (n + 1)} (hw : w ∈ scanR f u) :
+    shiftPos k w ∈ scanR (insertPair f k p v) (shiftPos k u) := by
+  obtain ⟨h1, h2⟩ := mem_scanR.1 hw
+  have hu := val_shiftPos (k := k) u
+  have hw' := val_shiftPos (k := k) w
+  refine mem_scanR.2 ⟨by omega, fun x hx1 hx2 => ?_⟩
+  rw [insertPair_shift]
+  rcases cases_insert (k := k) x with hx | hx | ⟨y, rfl⟩
+  · have := h2 k.succ (by simp; omega) (by simp; omega)
+    rw [insertPair_p hx]
+    linarith
+  · have := h2 k.succ (by simp; omega) (by simp; omega)
+    rw [insertPair_v hx]
+    linarith
+  · have hy := val_shiftPos (k := k) y
+    rw [insertPair_shift]
+    exact h2 y (by omega) (by omega)
+
+omit hk in
+theorem shift_mem_scanL {u w : Fin (n + 1)} (hw : w ∈ scanL f u) :
+    shiftPos k w ∈ scanL (insertPair f k p v) (shiftPos k u) := by
+  obtain ⟨h1, h2⟩ := mem_scanL.1 hw
+  have hu := val_shiftPos (k := k) u
+  have hw' := val_shiftPos (k := k) w
+  have hku : (k : ℕ) + 1 ≤ u → (w : ℕ) ≤ k + 1 → f k.succ ≤ f u := fun h hwk => by
+    rcases eq_or_lt_of_le h with h' | h'
+    · rw [show k.succ = u from Fin.ext (by rw [Fin.val_succ]; omega)]
+    · exact h2 k.succ (by rw [Fin.val_succ]; omega) (by rw [Fin.val_succ]; omega)
+  refine mem_scanL.2 ⟨by omega, fun x hx1 hx2 => ?_⟩
+  rw [insertPair_shift]
+  rcases cases_insert (k := k) x with hx | hx | ⟨y, rfl⟩
+  · have := hku (by omega) (by omega)
+    rw [insertPair_p hx]
+    linarith
+  · have := hku (by omega) (by omega)
+    rw [insertPair_v hx]
+    linarith
+  · have hy := val_shiftPos (k := k) y
+    rw [insertPair_shift]
+    exact h2 y (by omega) (by omega)
+
+theorem floorR_insert (u : Fin (n + 1)) :
+    floorR (insertPair f k p v) (shiftPos k u) = floorR f u := by
+  have hu := val_shiftPos (k := k) u
+  apply le_antisymm
+  · obtain ⟨w₀, hw₀, he⟩ := Finset.exists_mem_eq_inf' ⟨u, self_mem_scanR f u⟩ f
+    have := floorR_le (shift_mem_scanR hvp hp hw₀)
+    rw [insertPair_shift] at this
+    exact this.trans_eq he.symm
+  · refine le_floorR fun x hx => ?_
+    obtain ⟨hx1, hx2⟩ := mem_scanR.1 hx
+    have hkm : (k : ℕ) + 1 ≤ x → (x : ℕ) ≤ k + 2 → (shiftPos k u : ℕ) < x →
+        k.castSucc ∈ scanR f u := fun hy1 hy2 hy3 => mem_scanR.2 ⟨by rw [Fin.val_castSucc]; omega,
+      fun z hz1 hz2 => by
+        have hz := val_shiftPos (k := k) z
+        rw [Fin.val_castSucc] at hz2
+        have := hx2 (shiftPos k z) (by omega) (by omega)
+        rwa [insertPair_shift, insertPair_shift] at this⟩
+    rcases cases_insert (k := k) x with h | h | ⟨y, rfl⟩
+    · have hx0 : (shiftPos k u : ℕ) < x := by
+        rcases eq_or_lt_of_le hx1 with he | he
+        · exfalso; omega
+        · exact he
+      have := floorR_le (hkm (by omega) (by omega) hx0)
+      rw [insertPair_p h]
+      linarith
+    · have hx0 : (shiftPos k u : ℕ) < x := by
+        rcases eq_or_lt_of_le hx1 with he | he
+        · exfalso; omega
+        · exact he
+      have := floorR_le (hkm (by omega) (by omega) hx0)
+      rw [insertPair_v h]
+      linarith
+    · have hy := val_shiftPos (k := k) y
+      rw [insertPair_shift]
+      refine floorR_le (mem_scanR.2 ⟨by omega, fun z hz1 hz2 => ?_⟩)
+      have hz := val_shiftPos (k := k) z
+      have := hx2 (shiftPos k z) (by omega) (by omega)
+      rwa [insertPair_shift, insertPair_shift] at this
+
+theorem floorL_insert (u : Fin (n + 1)) :
+    floorL (insertPair f k p v) (shiftPos k u) = floorL f u := by
+  have hu := val_shiftPos (k := k) u
+  apply le_antisymm
+  · obtain ⟨w₀, hw₀, he⟩ := Finset.exists_mem_eq_inf' ⟨u, self_mem_scanL f u⟩ f
+    have := floorL_le (shift_mem_scanL hvp hp hw₀)
+    rw [insertPair_shift] at this
+    exact this.trans_eq he.symm
+  · refine le_floorL fun x hx => ?_
+    obtain ⟨hx1, hx2⟩ := mem_scanL.1 hx
+    have hkm : (k : ℕ) + 1 ≤ x → (x : ℕ) ≤ k + 2 → (x : ℕ) < shiftPos k u →
+        k.castSucc ∈ scanL f u := fun hy1 hy2 hy3 => by
+      have hku : (k : ℕ) < u := by omega
+      have hsk : f k.succ ≤ f u := by
+        rcases eq_or_lt_of_le (show (k : ℕ) + 1 ≤ u by omega) with h' | h'
+        · rw [show k.succ = u from Fin.ext (by rw [Fin.val_succ]; omega)]
+        · have hs := val_shiftPos (k := k) k.succ
+          rw [Fin.val_succ] at hs
+          have := hx2 (shiftPos k k.succ) (by omega) (by omega)
+          rwa [insertPair_shift, insertPair_shift] at this
+      refine mem_scanL.2 ⟨by rw [Fin.val_castSucc]; omega, fun z hz1 hz2 => ?_⟩
+      rw [Fin.val_castSucc] at hz1
+      rcases eq_or_lt_of_le hz1 with he | he
+      · rw [show z = k.castSucc from Fin.ext (by rw [Fin.val_castSucc]; omega)]
+        linarith
+      · have hz := val_shiftPos (k := k) z
+        have := hx2 (shiftPos k z) (by omega) (by omega)
+        rwa [insertPair_shift, insertPair_shift] at this
+    rcases cases_insert (k := k) x with h | h | ⟨y, rfl⟩
+    · have hx0 : (x : ℕ) < shiftPos k u := by
+        rcases eq_or_lt_of_le hx1 with he | he
+        · exfalso; omega
+        · exact he
+      have := floorL_le (hkm (by omega) (by omega) hx0)
+      rw [insertPair_p h]
+      linarith
+    · have hx0 : (x : ℕ) < shiftPos k u := by
+        rcases eq_or_lt_of_le hx1 with he | he
+        · exfalso; omega
+        · exact he
+      have := floorL_le (hkm (by omega) (by omega) hx0)
+      rw [insertPair_v h]
+      linarith
+    · have hy := val_shiftPos (k := k) y
+      rw [insertPair_shift]
+      refine floorL_le (mem_scanL.2 ⟨by omega, fun z hz1 hz2 => ?_⟩)
+      have hz := val_shiftPos (k := k) z
+      have := hx2 (shiftPos k z) (by omega) (by omega)
+      rwa [insertPair_shift, insertPair_shift] at this
+
+omit hk in
+theorem reachesR_insert (u : Fin (n + 1)) :
+    ReachesR (insertPair f k p v) (shiftPos k u) ↔ ReachesR f u := by
+  have hu := val_shiftPos (k := k) u
+  constructor
+  · rintro ⟨x, hx, hgt⟩
+    rw [insertPair_shift] at hgt
+    rcases cases_insert (k := k) x with h | h | ⟨y, rfl⟩
+    · rw [insertPair_p h] at hgt
+      exact ⟨k.succ, by simp; omega, by linarith⟩
+    · rw [insertPair_v h] at hgt
+      exact ⟨k.succ, by simp; omega, by linarith⟩
+    · have hy := val_shiftPos (k := k) y
+      rw [insertPair_shift] at hgt
+      exact ⟨y, by omega, hgt⟩
+  · rintro ⟨w, hw, hgt⟩
+    have hw' := val_shiftPos (k := k) w
+    exact ⟨shiftPos k w, by omega, by rw [insertPair_shift, insertPair_shift]; exact hgt⟩
+
+omit hk in
+theorem reachesL_insert (u : Fin (n + 1)) :
+    ReachesL (insertPair f k p v) (shiftPos k u) ↔ ReachesL f u := by
+  have hu := val_shiftPos (k := k) u
+  constructor
+  · rintro ⟨x, hx, hgt⟩
+    rw [insertPair_shift] at hgt
+    have hlt : ∀ q, q < f k.succ → f u < q → (k : ℕ) + 1 ≤ u → ReachesL f u := by
+      intro q hq hq' hu1
+      rcases eq_or_lt_of_le hu1 with he | he
+      · exfalso
+        rw [show u = k.succ from Fin.ext (by rw [Fin.val_succ]; omega)] at hq'
+        linarith
+      · exact ⟨k.succ, by rw [Fin.val_succ]; omega, by linarith⟩
+    rcases cases_insert (k := k) x with h | h | ⟨y, rfl⟩
+    · rw [insertPair_p h] at hgt
+      exact hlt p hp hgt (by omega)
+    · rw [insertPair_v h] at hgt
+      exact hlt v (by linarith) hgt (by omega)
+    · have hy := val_shiftPos (k := k) y
+      rw [insertPair_shift] at hgt
+      exact ⟨y, by omega, hgt⟩
+  · rintro ⟨w, hw, hgt⟩
+    have hw' := val_shiftPos (k := k) w
+    exact ⟨shiftPos k w, by omega, by rw [insertPair_shift, insertPair_shift]; exact hgt⟩
+
+omit hk hvp hp in
+theorem shiftPos_zero : shiftPos k (0 : Fin (n + 1)) = 0 := by
+  unfold shiftPos
+  rw [if_pos (by simp)]
+  rfl
+
+omit hk hvp hp in
+theorem shiftPos_last : shiftPos k (Fin.last n) = Fin.last (n + 2) := by
+  unfold shiftPos
+  rw [if_neg (by have := k.isLt; simp only [Fin.val_last]; omega)]
+  ext
+  simp
+
+theorem deathLevel_insert {E : Finset (Fin (n + 1))} (u : Fin (n + 1)) :
+    deathLevel (insertPair f k p v) (E.image (shiftPos k)) (shiftPos k u) = deathLevel f E u := by
+  have hu := val_shiftPos (k := k) u
+  have hmem : ∀ w, shiftPos k w ∈ E.image (shiftPos k) ↔ w ∈ E := fun w =>
+    ⟨fun h => by
+      obtain ⟨y, hy, he⟩ := Finset.mem_image.1 h
+      rwa [shiftPos_injective he] at hy, fun h => Finset.mem_image_of_mem _ h⟩
+  have hbL : BindsL (insertPair f k p v) (E.image (shiftPos k)) (shiftPos k u) ↔ BindsL f E u := by
+    unfold BindsL
+    rw [reachesL_insert hvp hp, ← shiftPos_zero (k := k), hmem]
+    exact or_congr Iff.rfl (and_congr (by omega) Iff.rfl)
+  have hbR : BindsR (insertPair f k p v) (E.image (shiftPos k)) (shiftPos k u) ↔ BindsR f E u := by
+    unfold BindsR
+    rw [reachesR_insert hvp hp, ← shiftPos_last (k := k), hmem]
+    exact or_congr Iff.rfl (and_congr (by have := u.isLt; omega) Iff.rfl)
+  obtain ⟨a11, a10, a01, a00⟩ :=
+    deathLevel_cases (insertPair f k p v) (E.image (shiftPos k)) (shiftPos k u)
+  obtain ⟨b11, b10, b01, b00⟩ := deathLevel_cases f E u
+  by_cases hL : BindsL f E u <;> by_cases hR : BindsR f E u
+  · rw [a11 (hbL.2 hL) (hbR.2 hR), b11 hL hR, floorL_insert hk hvp hp, floorR_insert hk hvp hp]
+  · rw [a10 (hbL.2 hL) (mt hbR.1 hR), b10 hL hR, floorL_insert hk hvp hp]
+  · rw [a01 (mt hbL.1 hL) (hbR.2 hR), b01 hL hR, floorR_insert hk hvp hp]
+  · rw [a00 (mt hbL.1 hL) (mt hbR.1 hR), b00 hL hR]
+
+/-- The new peak: inserted at `k + 1`. -/
+def newPeak (k : Fin n) : Fin (n + 3) := ⟨k + 1, by omega⟩
+
+/-- **S73.** In the new list, under every `E`, the vertex of value `p` has death level `v`. -/
+theorem deathLevel_newPeak (E : Finset (Fin (n + 1))) :
+    deathLevel (insertPair f k p v) (E.image (shiftPos k)) (newPeak k) = some v := by
+  have hgk : (insertPair f k p v) ⟨k, by omega⟩ = f k.castSucc := by
+    have := insertPair_shift (f := f) (k := k) (p := p) (v := v) k.castSucc
+    have hs := val_shiftPos (k := k) k.castSucc
+    rw [show shiftPos k k.castSucc = ⟨k, by omega⟩ from Fin.ext (by simp at hs ⊢; omega)] at this
+    exact this
+  have hg3 : (insertPair f k p v) ⟨k + 3, by omega⟩ = f k.succ := by
+    have := insertPair_shift (f := f) (k := k) (p := p) (v := v) k.succ
+    have hs := val_shiftPos (k := k) k.succ
+    rw [show shiftPos k k.succ = ⟨k + 3, by omega⟩ from Fin.ext (by simp at hs ⊢; omega)] at this
+    exact this
+  have hgp : (insertPair f k p v) (newPeak k) = p := insertPair_p rfl
+  have hR : ReachesR (insertPair f k p v) (newPeak k) :=
+    ⟨⟨k + 3, by omega⟩, by simp [newPeak], by rw [hgp, hg3]; exact hp⟩
+  have hbR : BindsR (insertPair f k p v) (E.image (shiftPos k)) (newPeak k) := Or.inl hR
+  have hfR : floorR (insertPair f k p v) (newPeak k) = v := by
+    have hvm : (⟨k + 2, by omega⟩ : Fin (n + 3)) ∈ scanR (insertPair f k p v) (newPeak k) :=
+      mem_scanR.2 ⟨by simp [newPeak], fun z hz1 hz2 => by
+        rw [hgp, insertPair_v (by simp [newPeak] at hz1 hz2 ⊢; omega)]
+        exact hvp.le⟩
+    refine le_antisymm ((floorR_le hvm).trans_eq (insertPair_v rfl)) (le_floorR fun z hz => ?_)
+    obtain ⟨hz1, hz2⟩ := mem_scanR.1 hz
+    simp only [newPeak] at hz1
+    rcases eq_or_lt_of_le hz1 with he | he
+    · rw [show z = newPeak k from Fin.ext he.symm, hgp]
+      exact hvp.le
+    · rcases eq_or_lt_of_le (show (k : ℕ) + 2 ≤ z by omega) with he' | he'
+      · rw [insertPair_v he'.symm]
+      · exfalso
+        have := hz2 ⟨k + 3, by omega⟩ (by simp [newPeak]) (by simp; omega)
+        rw [hg3, hgp] at this
+        linarith
+  have hfL : floorL (insertPair f k p v) (newPeak k) < v := by
+    have hkm : (⟨k, by omega⟩ : Fin (n + 3)) ∈ scanL (insertPair f k p v) (newPeak k) :=
+      mem_scanL.2 ⟨by simp [newPeak], fun z hz1 hz2 => by
+        rw [hgp, show z = ⟨k, by omega⟩ from Fin.ext (by simp [newPeak] at hz1 hz2 ⊢; omega),
+          hgk]
+        linarith⟩
+    calc floorL (insertPair f k p v) (newPeak k) ≤
+        (insertPair f k p v) ⟨k, by omega⟩ := floorL_le hkm
+      _ = f k.castSucc := hgk
+      _ < v := hk
+  unfold deathLevel
+  by_cases hbL : BindsL (insertPair f k p v) (E.image (shiftPos k)) (newPeak k)
+  · rw [if_pos hbL, if_pos hbR, hfR, max_eq_right hfL.le]
+  · rw [if_neg hbL, if_pos hbR, hfR]
+
+/-- **S73, the count.** If the pair's height `p − v` is below the gate and the gate is positive,
+the gated count is unchanged by the birth. -/
+theorem gatedCount_insert {E : Finset (Fin (n + 1))} (hf : Function.Injective f)
+    (hE : ∀ w ∈ E, w = 0 ∨ w = Fin.last n)
+    (hreg : Function.Injective (insertPair f k p v)) {θ : ℝ}
+    (hpv : p - v < θ * PathPersistence.range f) :
+    gatedCount (insertPair f k p v) (E.image (shiftPos k)) θ = gatedCount f E θ := by
+  classical
+  obtain ⟨a, -, ha⟩ := exists_max_image univ f univ_nonempty
+  obtain ⟨b, -, hb⟩ := exists_min_image univ f univ_nonempty
+  have hlo : f b ≤ f k.castSucc := hb _ (mem_univ _)
+  have hhi : f k.succ ≤ f a := ha _ (mem_univ _)
+  have hval : ∀ x, f b ≤ (insertPair f k p v) x ∧ (insertPair f k p v) x ≤ f a := by
+    intro x
+    rcases cases_insert (k := k) x with h | h | ⟨y, rfl⟩
+    · rw [insertPair_p h]
+      constructor <;> linarith
+    · rw [insertPair_v h]
+      constructor <;> linarith
+    · rw [insertPair_shift]
+      exact ⟨hb y (mem_univ _), ha y (mem_univ _)⟩
+  have hrange : PathPersistence.range (insertPair f k p v) = PathPersistence.range f := by
+    rw [range_of_bounds (a := shiftPos k a) (b := shiftPos k b)
+        (fun x => by rw [insertPair_shift]; exact (hval x).2)
+        (fun x => by rw [insertPair_shift]; exact (hval x).1),
+      insertPair_shift, insertPair_shift,
+      range_of_bounds (fun w => ha w (mem_univ w)) (fun w => hb w (mem_univ w))]
+  have hE' : ∀ x ∈ E.image (shiftPos k), x = 0 ∨ x = Fin.last (n + 2) := by
+    intro x hx
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 hx
+    rcases hE y hy with rfl | rfl
+    · exact Or.inl shiftPos_zero
+    · exact Or.inr shiftPos_last
+  have hnot : ∀ x : Fin (n + 3), ((x : ℕ) = k + 1 ∨ (x : ℕ) = k + 2) →
+      x ∉ E.image (shiftPos k) := by
+    intro x hx hm
+    obtain ⟨y, -, rfl⟩ := Finset.mem_image.1 hm
+    have := val_shiftPos (k := k) y
+    omega
+  have hprom : ∀ u, u ∉ E → prominence (insertPair f k p v) (E.image (shiftPos k)) (shiftPos k u) =
+      prominence f E u := by
+    intro u hu
+    have hu' : shiftPos k u ∉ E.image (shiftPos k) := fun h => by
+      obtain ⟨y, hy, he⟩ := Finset.mem_image.1 h
+      rw [shiftPos_injective he] at hy
+      exact hu hy
+    rw [prominence_eq_deathLevel hreg hE' hu', prominence_eq_deathLevel hf hE hu,
+      deathLevel_insert hk hvp hp, hrange, insertPair_shift]
+  have hpeak : prominence (insertPair f k p v) (E.image (shiftPos k)) (newPeak k) = p - v := by
+    rw [prominence_eq_deathLevel hreg hE' (hnot _ (Or.inl rfl)), deathLevel_newPeak hk hvp hp]
+    change (insertPair f k p v) (newPeak k) - v = p - v
+    rw [insertPair_p rfl]
+  have hvalley : prominence (insertPair f k p v) (E.image (shiftPos k)) ⟨k + 2, by omega⟩ = 0 := by
+    refine prominence_eq_zero hreg hE' (hnot _ (Or.inr rfl)) fun hpk => ?_
+    have := hpk (newPeak k) (Or.inl rfl)
+    rw [insertPair_p rfl, insertPair_v rfl] at this
+    linarith
+  unfold gatedCount
+  rw [hrange]
+  have hfil : (univ.filter fun x => x ∉ E.image (shiftPos k) ∧
+      θ * PathPersistence.range f ≤ prominence (insertPair f k p v) (E.image (shiftPos k)) x) =
+      (univ.filter fun u => u ∉ E ∧ θ * PathPersistence.range f ≤ prominence f E u).image
+        (shiftPos k) := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+    constructor
+    · rintro ⟨hx, hge⟩
+      rcases cases_insert (k := k) x with h | h | ⟨u, rfl⟩
+      · rw [show x = newPeak k from Fin.ext h, hpeak] at hge
+        linarith
+      · rw [show x = ⟨k + 2, by omega⟩ from Fin.ext h, hvalley] at hge
+        linarith
+      · have hu : u ∉ E := fun h' => hx ⟨u, h', rfl⟩
+        exact ⟨u, ⟨hu, by rwa [hprom u hu] at hge⟩, rfl⟩
+    · rintro ⟨u, ⟨hu, hge⟩, rfl⟩
+      refine ⟨fun h => ?_, by rwa [hprom u hu]⟩
+      obtain ⟨y, hy, he⟩ := h
+      rw [shiftPos_injective he] at hy
+      exact hu hy
+  rw [hfil, Finset.card_image_of_injective _ shiftPos_injective]
+
+end FoldBirth
+
+/-! ### Witnesses -/
+
+section Witnesses
+
+open Topology
+
+/-- S68b: in `(0, 10, 9)` with both ends closed the top never dies. -/
+example : ¬ ∃ b, RelativePersistence.IsLow (pathOrder topList ∅).R₀
+    ((pathOrder topList ∅).vtx 1) b :=
+  (survives_iff_closed topList_injective (pathOrder topList ∅).isReduction 1).2
+    (fun w => by fin_cases w <;> norm_num [topList])
+
+/-- S68b: with the left end cut, every other vertex dies. -/
+example : ∃ b, RelativePersistence.IsLow (pathOrder topList {0}).R₀
+    ((pathOrder topList {0}).vtx 1) b :=
+  dies_of_cut topList_injective ⟨0, Finset.mem_singleton_self 0⟩
+    (pathOrder topList {0}).isReduction (by simp)
+
+/-- S68c: the left end of `(0, 10, 9)` is no peak, so its prominence is zero. -/
+example : prominence topList ∅ 0 = 0 :=
+  prominence_eq_zero topList_injective (fun v hv => absurd hv (Finset.notMem_empty v))
+    (Finset.notMem_empty _) fun h => by
+      have := h 1 (Or.inr rfl)
+      norm_num [topList] at this
+
+/-- S69 on `(0, 10, 9)` with both ends cut: the top dies, at level `9`. -/
+example : deathLevel topList {0, Fin.last 2} 1 = some 9 ∧
+    ((∃ b, RelativePersistence.IsLow (pathOrder topList {0, Fin.last 2}).R₀
+      ((pathOrder topList {0, Fin.last 2}).vtx 1) b) ↔
+      (deathLevel topList {0, Fin.last 2} 1).isSome) := by
+  refine ⟨?_, (barcode_eq_scan topList_injective cutEnds_sub
+    (pathOrder topList {0, Fin.last 2}).isReduction (by simp)).1⟩
+  rw [deathLevel_both_cut (by simp) (by simp),
+    floorL_one (by simp [topList]) (by simp [topList])
+      (fun v => by fin_cases v <;> simp [topList]), floorR_top]
+  norm_num
+
+/-- S74a: an affine image has the same filtration order. -/
+example : pathOrder topList {0} = pathOrder (fun i => 2 * topList i + 1) {0} :=
+  pathOrder_eq (sameOrder_affine two_pos)
+
+/-- S74b: near `(0, 10, 9)`, with both ends cut, the count at the gate `½` is constant. -/
+example : ∀ᶠ g in 𝓝 topList,
+    gatedCount g {0, Fin.last 2} (1 / 2) = gatedCount topList {0, Fin.last 2} (1 / 2) := by
+  refine gatedCount_eventually_eq topList_injective _ fun i hi => ?_
+  fin_cases i
+  · simp at hi
+  · change prominence topList {0, Fin.last 2} 1 ≠ 1 / 2 * PathPersistence.range topList
+    rw [global_max_cut.1, global_max_cut.2]
+    norm_num
+  · simp at hi
+
+/-- S70c: at the top of `(0, 10, 9)` the coded prominence `1` is below the closed one. -/
+example : codedProminence topList 1 ≤ (prominence topList ∅ 1 : EReal) :=
+  (codedProminence_le_closed topList_injective topList_peak (by simp) (by simp)).1
+
+/-- S70d: the top of `(0, 10, 9)` passes the gate `1/20` of the code. -/
+example : (1 : Fin 3) ∈ significantPeaks topList (1 / 20) := by
+  rw [mem_significantPeaks topList_injective two_pos (by rw [global_max_cut.2]; norm_num)]
+  refine ⟨topList_peak, ?_⟩
+  rw [if_pos ⟨by simp, by simp⟩, global_max_cut.1, global_max_cut.2]
+  norm_num
+
+/-- S72: doubling the list doubles the prominence, and reversal keeps it. -/
+example : prominence (fun i => 2 * topList i + 1) {0, Fin.last 2} 1 = 2 ∧
+    prominence (topList ∘ Fin.rev) (({0, Fin.last 2} : Finset (Fin 3)).image Fin.rev)
+      (Fin.rev 1) = 1 := by
+  refine ⟨by rw [prominence_affine two_pos, global_max_cut.1]; norm_num, ?_⟩
+  exact (prominence_rev topList_injective cutEnds_sub (by simp)).trans global_max_cut.1
+
+/-- S73: inserting `2, 1` into `(0, 3)` gives a peak of value `2` that dies at `1`. -/
+example (E : Finset (Fin 2)) :
+    deathLevel (insertPair ![(0 : ℝ), 3] 0 2 1) (E.image (shiftPos 0)) (newPeak 0) = some 1 :=
+  deathLevel_newPeak (by simp) (by norm_num) (by simp; norm_num) E
+
+end Witnesses
 end BARS
