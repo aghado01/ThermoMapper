@@ -236,4 +236,24 @@ theorem cubePlus_flattest :
   · change 0 < (derivative (X ^ 3 + X : ℝ[X])).eval 0 * (derivative^[3] (X ^ 3 + X : ℝ[X])).eval 0
     rw [h3]; simp
 
+/-- **S91's witness, one sign, the other branch:** `x³ − x`, with `f″(0) = 0`, `f′(0) = −1` and
+`f‴ = 6` on both sides, so `f′(0)·f‴(0) = −6 < 0` and `|f′|` has a local maximum at its steepest
+point `0`. -/
+theorem cubeMinus_steepest :
+    IsLocalMax (fun x => |(ofPoly (X ^ 3 - X)).derivCurve.eval x|) 0 := by
+  have hdeg : (ofPoly (X ^ 3 - X)).DegreeLE 3 := fun _ => by
+    change (X ^ 3 - X : ℝ[X]).natDegree ≤ 3
+    compute_degree!
+  have h2 : (ofPoly (X ^ 3 - X)).AgreeOrder 2 := fun _ _ _ _ _ _ => rfl
+  have h3 : (derivative^[3] (X ^ 3 - X : ℝ[X])).eval 0 = 6 := by
+    rw [iterate_three_eval]; simp; norm_num
+  refine ((ofPoly (X ^ 3 - X)).inflection_kind_at_break hdeg h2 0 ?_ ?_).1 ?_
+  · change (derivative^[2] (X ^ 3 - X : ℝ[X])).eval 0 = 0
+    rw [iterate_two_eval]; simp
+  · change 0 < (derivative^[3] (X ^ 3 - X : ℝ[X])).eval 0 *
+      (derivative^[3] (X ^ 3 - X : ℝ[X])).eval 0
+    rw [h3]; norm_num
+  · change (derivative (X ^ 3 - X : ℝ[X])).eval 0 * (derivative^[3] (X ^ 3 - X : ℝ[X])).eval 0 < 0
+    rw [h3]; simp
+
 end Spline.PiecewisePoly
