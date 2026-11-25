@@ -103,7 +103,7 @@ NEW. A feature defined by zeros of the j-th derivative needs that derivative con
 | O2.3 | Between consecutive candidates the curve is strictly monotone | PROVED (S53): `strictMonoOn_or_strictAntiOn_between` |
 | O2.4 | An interior candidate is a strict local maximum exactly when it exceeds both neighbours | PROVED (S53): `isStrictLocalMax_iff_neighbours` |
 | O2.5 | The enumeration agrees with `CriticalPoints`, under a stated numerical contract | PROVED (S53) for the contract: `strictMono_of_close`, `closeContract_affine`; the code's tolerances are not yet scale-relative |
-| B1.6 | A span of degree p has at most p − 1 interior critical points and p − 2 inflections | PROVED (S53): `card_critical_le`, `card_inflection_le`; globally, Schumaker's Theorem 4.53 as a premise gives k + 2 for a cubic with k simple knots (`cubic_critical_ncard_le`) |
+| B1.6 | A span of degree p has at most p − 1 interior critical points and p − 2 inflections | PROVED (S53): `card_critical_le`, `card_inflection_le`; globally, Schumaker's Theorem 4.53 as a premise gives k + 2 for a cubic with k simple knots (`cubic_critical_ncard_le`); Theorem 4.53 PROVED at order 1 (S81, `theorem453_one`) and for simple knots at every order from Theorem 4.50 carried as the premise `Rolle450` (S83, `theorem453_simple`) |
 | B1.7 | The same five results hold for f′ and f″, with A2 supplying the carrier | PROVED (S53) by instantiation: `steepest_mem_candidates`, `strictMonoOn_or_strictAntiOn_derivCurve`, `inflection_root` |
 
 A flat span is a stated degeneracy with its own result, as O2 says.
@@ -246,7 +246,7 @@ Status 2026-11-24: the lemma PROVED (S54) with three corollaries, local maxima, 
 
 | | Statement | Status |
 |---|---|---|
-| D1 | `diagram_stability`: the diagram moves no further in bottleneck distance than the curve in sup-norm | AXIOM, restated (S66) beside the old form in `Enthymemata/StabilityOnDomain.lean`: `diagram_stability_on` on any domain type, with tameness and the sup over the domain; `peak_stability` reads peaks through `−f`, the both-closed barcode, not a cut end; reviewed and accepted as a restatement, the old form stays. `Tame` is opaque, so neither form applies to a concrete curve inside Lean |
+| D1 | `diagram_stability`: the diagram moves no further in bottleneck distance than the curve in sup-norm | AXIOM, restated (S66) beside the old form in `Enthymemata/StabilityOnDomain.lean`: `diagram_stability_on` on any domain type, with tameness and the sup over the domain; `peak_stability` reads peaks through `−f`, the both-closed barcode, not a cut end; reviewed and accepted as a restatement, the old form stays. `Tame` is opaque, so neither form applies to a concrete curve inside Lean. On lists, PROVED with no axiom (S77): `PathPersistence.barMultiset_stable`, every cut set, zero-length bars matched too |
 | D2 | `stability_event_subset`, `confidence_pushforward` | PROVED |
 | D3 | The gated-count sandwich of B9 | OBLIGATION |
 | D4 | A band on f gives no band on f′; features of f′ need a band on f′ itself | PROVED (S49c): `no_band_on_derivative` |
