@@ -205,9 +205,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stage 5. Stages 1 to 5 are reported below; S82 is open, carried as `Rolle450`.
+Updated 2026-11-25, after stage 6. Stages 1 to 6 are reported below. Open: S82 (carried as `Rolle450`) and S85e's second tier.
 
-- **Building:** stage 6, S85 in `Spline/BSplineBasis.lean`: the recurrence, nonnegativity and support, and the partition of unity on any monotone knots are proved; the pieces, the clamped basis and its premise, and the orders 1 and 2 are next, then S86b.
+- **Building:** stage 7, S87 to S89.
 
 ### 2026-11-25 — Stage 1: S75 and S76 proved, none false as posed
 
@@ -405,3 +405,45 @@ Updated 2026-11-25, after stage 5. Stages 1 to 5 are reported below; S82 is open
 **S84c.** A curve agreeing to some order agrees to order 0, so it is continuous and has an admissible list. The coefficient band bounds the difference of two draws on the window by the convex-combination bound: on the window the members are nonnegative and sum to one. With the band as the hypothesis of S78, S79 and S80, each applies to two draws.
 
 **S86a.** The products are nonnegative where each factor is. Their sum over the pairs is the product of the two sums, each one. The difference of two tensor surfaces is the sum of the coefficient differences with the products as weights, so the convex-combination bound gives ε.
+
+### 2026-11-25 — Stage 6: S85a to S85d, S85f and S86b proved; S85e's second tier open
+
+**Landed:** `a9b6f89b` (S85, S86b), and the commit that adds this entry.
+
+**Per statement.** `Spline/BSplineBasis.lean` and `BAMRS/TensorDraw.lean` hold 29 declarations: 27 print `propext`, `Classical.choice` and `Quot.sound`, 2 a subset (the list is `artifacts/barcode-stability/axioms-stage6.lean`). No `sorry`, no axiom.
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| S85a | `Spline/BSplineBasis.lean` | proved | `bspline t m i`: order 1 the indicator of [tᵢ, tᵢ₊₁), order m + 2 by Theorem 4.15's recurrence with the weight (x − tᵢ)/(t_{i+k} − tᵢ), zero on a span of length zero. |
+| S85b | same | proved | `bspline_nonneg_support` (Theorem 4.17): on monotone knots, nonnegative and zero outside [tᵢ, tᵢ₊ₘ). |
+| S85c | same | proved, **on any monotone knots** | `sum_bspline_Ico` (Theorem 4.20): on [t_{a+m−1}, t_b) the indices a ≤ i < b sum to one. On clamped knots, closed at hi by the left limits (`clamped`), the sum is one on the closed window (`sum_bsplinePoly_last`). |
+| S85d | same | proved | `bsplinePoly t m i k`, the piece on [t_k, t_{k+1}), of degree at most m − 1; `clampedCurve`, a member as a curve of the carrier; `clamped_premise`: on `ClampedKnots t m n lo hi` the basis meets `BasisPremise` on [lo, hi] with degree m − 1. |
+| S85e | — | **open** | The derivative formula (Theorem 4.16), the derivative's coefficients (Theorem 5.9, A4) and agreement to order m − 2 at a simple knot are not formalized, so `BasisSmooth` for B-splines remains a premise. |
+| S85f | same | proved | `clamped_order_one`: on the knots 0, 1, 1, … the clamped basis of order 1 is the indicator of [0, 1], the function `indicatorBasis`. `bspline_two_eq_hat`: order 2 is `Spline.hat` of `Lemmas/Spline/`, on any knots. |
+| S86b | `BAMRS/TensorDraw.lean` | proved | `tensorDraw c e p q β`: a `BoxSurface 2 ℕ` on the two families' breaks over the monomial factors, each cell the monomial expansion of Σ βⱼₗ Pⱼ(x)Qₗ(y). `tensorDraw_eval`: it is Σ βⱼₗ cⱼ(x) eₗ(y). `continuous_tensorDraw` and `tensorDraw_agreeAxis_zero`: with continuous members it is continuous and agrees to order 0 along both axes, so S55's and S58's restrictions apply. |
+
+**Changes from the posed form.**
+- *The end convention (S85c).* The half-open spans give every B-spline the value 0 at hi = tₙ. `clamped` takes there the left limit of each member, the value of its piece on the last span, which is the end form of Theorem 4.13. Under it the sum is one on the closed window, and each member is still a curve of the carrier, whose piece from hi on is the last span's.
+- *Clamped knots* (`ClampedKnots`) have m-fold end knots and interior knots strictly inside (lo, hi), so the last span is not empty.
+- *S86b's surface* indexes its cells by exponent pairs up to (p, q), the members' degrees.
+
+**Witnesses.** `clampedKnots_linear` (0, 0, 1, 1) and `clampedKnots_cubic` (0, 0, 0, 0, ½, 1, 1, 1, 1), so `clamped_premise` gives the linear and the cubic clamped bases on [0, 1]; `tensorDraw_line`, x·y as a tensor draw of two lines, continuous along both axes.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 29 declarations, as above.
+- Clean-archive verify on `a9b6f89b`: build exit 0, axioms exit 0, meta-CI exit 0.
+
+**Follow-ups:**
+- *S85e,* which would make `BasisSmooth` for B-splines a theorem and close A4.
+- *`EvaluateBasis` against S85* stays a test, outside Lean.
+
+#### Methods
+
+**Support and sign.** By induction on the order: a nonzero term of the recurrence has its lower-order B-spline nonzero, so x lies in that B-spline's span, inside [tᵢ, tᵢ₊ₘ); there the weight's denominator is positive, so the first weight lies in [0, 1) and one less the second in (0, 1].
+
+**The sum.** Fix x in [t_{a+m}, t_b). Splitting the recurrence and shifting the second sum's index, the terms at a and at b drop out, because x is past the support of the B-spline of index a and before that of index b, and the two weights of every inner index add to one. What remains is the sum of order m over a + 1 to b − 1, on the same interval, which is one by induction; at order 1 exactly one half-open span of [t_a, t_b) holds x.
+
+**The pieces and the premise.** The same recurrence on polynomials, with the weight as the linear polynomial, gives on each span the polynomial that agrees with the B-spline there, of degree at most m − 1. A member's curve reads its piece at x from the last span with t_k ≤ x, so it changes only at knots. On clamped knots the pieces of the last span sum to one on that span, an infinite set, hence as polynomials, hence at hi; each is nonnegative on the span and so at its right end by continuity. A member is supported between tᵢ and hi.
+
+**S86b.** The product of two polynomial pieces is the double sum of their coefficients times the monomials; summed over the members with the coefficients β it is a monomial expansion whose coefficients change only where a member's piece does, at the union of the breaks of each axis. The surface is then the finite sum Σ βⱼₗ cⱼ(x) eₗ(y), continuous with its members.
