@@ -312,9 +312,10 @@ theorem theorem453_one : Theorem453 1 fun _ => 1 := by
 
 /-! ### S83 from Rolle's theorem for continuous splines -/
 
-/-- **Theorem 4.50, Rolle for continuous splines**, at order `m` with simple knots, as a named
-premise: a nonzero member's derivative, in its own space of order `m − 1` with simple knots
-(Theorem 4.49), has at most one zero fewer. For `m ≥ 2` simple knots make the member continuous. -/
+/-- **Theorem 4.50, Rolle for continuous splines**, at order `m` with simple knots: a nonzero
+member's derivative, in its own space of order `m − 1` with simple knots (Theorem 4.49), has at
+most one zero fewer. For `m ≥ 2` simple knots make the member continuous. Proved for every `m ≥ 2`
+in `Spline/Rolle.lean` (`rolle450`, S82). -/
 def Rolle450 (m : ℕ) : Prop :=
   ∀ g : PiecewisePoly, g.InSpace m (fun _ => 1) → (∃ x, g.eval x ≠ 0) →
     g.zeroCount m (fun _ => 1) ≤ g.derivCurve.zeroCount (m - 1) (fun _ => 1) + 1

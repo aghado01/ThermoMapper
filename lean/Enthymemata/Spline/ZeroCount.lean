@@ -19,8 +19,9 @@ count an interval zero, and Theorem 4.53's bound stands beside B1.6.
   isolated part over `zeroSupport`, the breaks and the roots of the pieces, misses no zero.
 * `Theorem453`: Schumaker's Theorem 4.53, `Z(s) ≤ m + K − 1` for `s ≠ 0` in the space, carried as a
   named premise, as S7e carries Theorem 4.61. Its proof goes through Rolle's theorem for continuous
-  splines (Theorem 4.50) and the smoothing of `m`-tuple knots (Lemmas 4.51, 4.52), which are not
-  formalized here. `zeroCount_ofPoly_X` checks one instance with equality.
+  splines (Theorem 4.50) and the smoothing of `m`-tuple knots (Lemmas 4.51, 4.52). For simple knots
+  it is proved in `Spline/Rolle.lean` (`theorem453_simple_of_rolle`, S82 and S83); the smoothing
+  of `m`-tuple knots is not formalized. `zeroCount_ofPoly_X` checks one instance with equality.
 * `derivCurve_zeroCount_le` (Theorem 4.53 at `D₊f`, through Theorem 4.49), and
   `cubic_critical_ncard_le`: a cubic with `k` simple knots has at most `k + 2` critical points
   inside its spans, counting each once; with multiplicity the bound is on `zeroCount`.
