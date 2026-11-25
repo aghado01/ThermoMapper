@@ -333,10 +333,10 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, after stage 4.
+Updated 2026-11-24, after the prominence brief (S67 to S74, reported in that brief).
 - **Committed, not yet reported:** nothing.
-- **Running:** `issues/lean/peak-prominence-statements-brief.md` (S67 to S74) as one stage. Its own In progress entry is in that brief.
-- **Next:** stages 5 and 6.
+- **Running:** stage 5 (S55, S58 on the surface carrier).
+- **Next:** stage 6 (S66, the bridge premise-first).
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 

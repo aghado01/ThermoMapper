@@ -103,7 +103,79 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-24, during the stage.
-- **Committed, not yet reported:** S68, S69, S74 in `lean/Enthymemata/PathPersistence.lean`, and S70, S71, S72 in `lean/Enthymemata/BARS/Prominence.lean` (`ed1940c7`). None false as posed so far. The barcode is read from an explicit reduction of the path's boundary (`PathOrder.graded`), so `isLow_iff_of_reductions` carries it to any reduction.
-- **Running:** S73.
-- **Next:** S67, then the stage report.
+Updated 2026-11-24, after the stage.
+- **Committed, not yet reported:** nothing.
+- **Running:** nothing in this brief. The chip returns to stages 5 and 6 of the free-knot spline statements brief.
+
+### 2026-11-24 — S67 to S74 proved, none false as posed
+
+**Landed:** `ed1940c7` (S68, S69, S74; S70 to S72), `12a19fb5` (S73, S67, the witnesses), `c320a806` (the theory brief's statuses), the In progress entries `52175b16` and the commit that adds this entry.
+
+**Per statement.** 167 declarations: 150 print `propext`, `Classical.choice` and `Quot.sound`, 13 a subset of them, and 4 none (the list is `artifacts/peak-prominence/axioms.lean`). The three modules are PROOF-CLOSED: `lean/Enthymemata/PathPersistence.lean` (namespace `PathPersistence`, S68, S69, S74), `lean/Enthymemata/BARS/Prominence.lean` (namespace `BARS`, S70 to S73 and the witnesses) and `lean/Enthymemata/Spline/SuperlevelRuns.lean` (S67). The three Lemma modules are imported and unchanged.
+
+| | Module | Status | Changes from the posed form, and why |
+|---|---|---|---|
+| S67 | `Spline/SuperlevelRuns.lean` | proved | **As two facts:** every point of {F ≥ t} is joined within it to a listed point in it (`superlevel_mem_run`), and two listed points are joined within it exactly when every listed point between them is in it (`superlevel_segment_iff`). A connected subset of the line is an interval, so these are the one-to-one correspondence with maximal runs; lowering t enlarges the set, so runs merge and none split. The hypothesis is strict monotonicity between consecutive listed points; on the carrier it comes from O2.3 (`superlevel_runs_carrier`). |
+| S68a | `PathPersistence.lean` | proved | **For any order, not only a regular list's.** `PathOrder` is a linear order on the cells with each edge after both ends, and `filtration` is a `SimplicialFiltration` for every such order. The list order `pathOrder f E` breaks every tie by kind and index, so it is defined for any list. The cut vertices are initial and form a first subcomplex (`isFirstSubcomplex_cut`), and `relative_isLow_iff` reads the pair's barcode through `relative_barcode`. |
+| S68b | `PathPersistence.lean` | proved | As posed (`survives_iff_closed`, `dies_of_cut`), both from one count for any order: exactly the oldest vertex never dies (`dies_iff`). |
+| S68c | `PathPersistence.lean` | proved | As posed, for a vertex outside E (`prominence_eq_zero`). **Prominence** is read from the barcode (`prominence`, `prominence_eq_of_isLow`, `prominence_eq_range`): its level less the killing edge's, or the range. |
+| S69 | `PathPersistence.lean` | proved | As posed, with E ⊆ {0, n} as a hypothesis and the death level as an `Option ℝ` (`deathLevel`, none when no side binds): `barcode_eq_scan`, for any reduction. Both ends cut (`deathLevel_both_cut`) and both closed (`bindsL_closed`, `bindsR_closed`). |
+| S70a | `BARS/Prominence.lean` | proved | **The code's infinities in `EReal`.** `ValleyFloor` starts at +∞ and an end's column is −∞; `codedProminence` keeps both. `codedProminence_eq_cut`. |
+| S70b | `BARS/Prominence.lean` | proved | As posed at both ends, for lists of at least two values, as the code requires (`codedProminence_zero_closed`, `codedProminence_zero_cut_far`, `codedProminence_last_closed`, `codedProminence_last_cut_far`). |
+| S70c | `BARS/Prominence.lean` | proved | As posed (`codedProminence_le_closed`). |
+| S70d | `BARS/Prominence.lean` | proved | `significantPeaks` is `SignificantPeaks` on a value list, empty for a non-positive range; `mem_significantPeaks` is the union of the two conventions. The span level lies strictly between the column and the peak (`spanLevel_mem_Ioo`, through S54a's `dropLevel_mem_Ioo`). The model is checked against the code by reading it. |
+| S71a | `BARS/Prominence.lean` | proved | Lists (`jump_coded`) and curves (`jump_curves`): the line 10x, and the curve with one break at p = 1 − δ/10, slope 10/p before it and −10 after. Their candidates on [0, 1] are {0, 1} and {0, p, 1}, their values are the two lists, and they are within δ on [0, 1]. |
+| S71b | `BARS/Prominence.lean` | proved | As posed (`jump_closed`, `jump_cut`). "No bar" is `¬ IsBar`: a cut vertex starts no bar of the pair. |
+| S71c | `BARS/Prominence.lean` | proved | As posed (`global_max_cut`). |
+| S72 | `BARS/Prominence.lean` | proved | **Affine maps** for the barcode's prominence, the range, the barcode's gated count and the code's set (`prominence_affine`, `range_affine`, `gatedCount_affine`, `significantPeaks_affine`). **Reversal** with E reflected (`prominence_rev`). A list carries x only through its order, so increasing maps of x need no statement. |
+| S73 | `BARS/Prominence.lean` | proved | **The inserted order is p then v,** the only order that makes a peak: f_k < p > v < f_{k+1}. E becomes its image under the shift of positions. `deathLevel_insert` for every old vertex, `deathLevel_newPeak` for the new peak. The count (`gatedCount_insert`) assumes the new list regular and p − v below the gate, whose positivity follows. S48b's value Δ√Δ/(6A²) for p − v is `cubicOf_root_gap`; the two are not composed into one theorem. |
+| S74a | `PathPersistence.lean` | proved | As posed (`pathOrder_eq`, `isLow_iff_of_sameOrder`). |
+| S74b | `PathPersistence.lean` | proved | The coordinates are i and the vertex where the killing edge's level is attained, or the maximum and the minimum (`prominence_eq_coords`). Local constancy in the product topology (`gatedCount_eventually_eq`), at a regular list where no prominence outside E equals the gate times the range. |
+
+**Witnesses.**
+- *S67:* the line x on [0, 1] with its candidates 0 and 1.
+- *S68:* (0, 10, 9): the top never dies with both ends closed, dies with the left end cut, and the left end has prominence 0.
+- *S69:* (0, 10, 9) with both ends cut: the top dies at level 9, and `barcode_eq_scan`'s equivalence holds there.
+- *S70 to S72:* (0, 10) and (0, 10, 10 − δ) for 0 < δ < 10, (0, 10, 9) for B3.5, B3.2 and the code's gate at 1/20, the doubled list and the reversed list.
+- *S73:* (0, 3) with 2, 1 inserted: the peak 2 dies at 1, under every E.
+- *S74:* (0, 10, 9) and its doubling share one order; near (0, 10, 9) with both ends cut the count at gate ½ is constant.
+
+**Gates:**
+- `lean` on each file while drafting; `lake build` of the three modules by name with the linter set: no warnings after fixes. The aggregate `Enthymemata.lean` imports them.
+- `#print axioms` on all 167 declarations: standard axioms only.
+- `scripts/verify-lean.ps1`'s procedure, with the list copy, on `12a19fb5` from a clean archive, building the three modules by name: build exit 0 with no warnings, all 167 declarations printed, meta-CI `-NoBuild` PASS.
+
+**Follow-ups:**
+- *Ties.* Regular lists only, as the brief leaves them; the code's rule for equal peaks is not posed.
+- *The code against the model.* `significantPeaks` is the code read, not run. A test in `tests/` that compares `SignificantPeaks` with the model on random lists would close it; that is outside this chip.
+- *MP-3 on curves.* S74b is on lists. The curve form needs S67 carried through a perturbation of the curve, and S66.
+- *S73 composed with S48b* into one statement about a cubic piece.
+- *Promotion review* of the three modules.
+
+#### Methods
+
+**The filtration and its reduction.**
+- *Cells.* The path on n + 1 vertices has the vertices i and the edges {j, j + 1}. A filtration order is any linear order on these cells with each edge after both of its ends. With faces of an edge being its two ends, the cells form a `SimplicialFiltration`, and its ℤ/2 boundary has a 1 exactly at (vertex, edge) pairs where the vertex is an end.
+- *Runs and roots.* For an edge j, its left run is the longest stretch of edges ending at j that all come before j, and its right run likewise. The vertices they span are the two components that j joins. Each component's root is its oldest vertex, first in the order.
+- *The reduction.* The column operations add, to the column of j, the columns of all edges strictly between the two roots. Their boundaries telescope over ℤ/2, so the reduced column of j has exactly two nonzero entries, at the two roots, and its low is the younger of them. These operations stay within edges and add only earlier ones, so they are a graded reduction.
+- *Distinct lows.* If v is the younger root at j₁, it is the root of no run of a later edge j₂. The run of j₂ holding v holds the whole of j₁'s runs, because every edge of those runs comes before j₁ and so before j₂, and j₂ is not among them. That run then holds j₁'s older root, which is older than v. So lows are distinct, and `isLow_iff_of_reductions` carries the pairing to every reduction: the elder rule.
+- *One survivor.* The n edges kill n distinct vertices, none of them the oldest, which is older than every root. n vertices other than the oldest remain, so each of them is killed.
+
+**The scan computes the barcode.**
+- *The order of a list.* Cut vertices first, then falling level, a vertex before an edge at one level, then index, as a lexicographic key. For a regular list and v ∉ E, a vertex u is older than v exactly when u ∈ E or f(u) > f(v). An edge before another is at least as high.
+- *Levels in a run.* Every vertex of the runs of j has value at least j's level ℓ, since it ends an edge of the runs. The edge just beyond each run comes after j, so it is no higher than ℓ.
+- *The killed vertex.* Let j kill i, with i the root of the left run and the right root o older. Then i ∉ E, every vertex from the left run's start to j is lower than i and outside E, and o is either a higher vertex or the cut end n. Scanning right from i, the values up to j are not higher than fᵢ. So j, and j + 1 if it is not higher, are in the scan, and the floor is at most ℓ. Every vertex of the scan lies within the right run, because a vertex beyond it would put o inside the scan, and o is neither higher nor, being n, followed by anything. So the floor is at least ℓ. The right side binds, by reaching o or by the cut end. On the left, if the run starts at 0 the side cannot bind: no vertex there is higher, and 0 is not cut. Otherwise the edge just before the run is no higher than ℓ, so the left floor is at most ℓ. The greatest floor over binding sides is ℓ. The other case is the mirror.
+- *Who dies.* A binding side names an older vertex, a higher one or a cut end, so i is not the oldest and dies. A vertex that dies has a killer, whose level is the death level. So i dies exactly when some side binds.
+- *S68c.* A higher neighbour stops the scan at once, so that side binds with floor fᵢ, and every floor is at most fᵢ.
+
+**Order type, S74.** The key compares cut ranks, levels, kinds and indices, and each level is the value at a vertex fixed by the order type (an edge's lower end). Lists with the same order type therefore have the same filtration order, the same roots and the same pairs. Each prominence is then fᵢ less the value at the killer's lower end, or the maximum less the minimum, at vertices fixed by the order type. Near a regular list the order type is constant, since it is a finite set of strict inequalities. Prominence less gate times range is then a fixed linear function of the list, whose nonzero sign persists nearby.
+
+**What the code computes, S70.** For a strict local maximum, the code's valley floor on a side with a neighbour is the least value of the scan with fᵢ removed. The neighbour is lower and is in the scan, so removing fᵢ does not change the minimum, and the column is the floor. With both columns the coded prominence is fᵢ − max(floorL, floorR), the prominence with both ends cut. At an end the outer column is −∞, so the coded prominence is fᵢ − floor on the one side. With both ends closed that side binds exactly when it reaches. If it does not, the end is the global maximum and the scan covers the list, so fᵢ − floor is the range. With the far end cut, the side binds. B3.2: with both ends closed the death level is the greatest floor over the sides that reach, at most the greater floor, or there is none and the prominence is the range, at least fᵢ − min f.
+
+**The jump, S71.** The floors of the three lists are found from their scans. In (0, 10) the top is the last end, so the coded value is 10 − 0. In (0, 10, 10 − δ) it is interior, and 10 − max(0, 10 − δ) = δ. With both ends closed the top reaches nothing on either side and has the range, 10, in both. With both ends cut it is a cut vertex in the first list and has prominence δ in the second. For the curves, the first segment of the second curve exceeds the line by xδ/p, at most δ, and after the break the difference is linear from −δ at p to δ at 1. The candidates are the ends and the break, since neither piece's slope vanishes.
+
+**Invariance, S72.** g = af + b with a > 0 has the same order type, so the coordinates of every prominence are the same and its value is multiplied by a, as is the range. Reversal maps the right scan of i to the left scan of n − i, swaps the two cut ends, and leaves the greatest binding floor unchanged.
+
+**Fold birth, S73.** Shift every old vertex beyond k by two. For an old vertex, its scan in the new list is the image of its old scan, together with the new pair if the scan reaches it. A right scan reaches the pair only if it has already passed f_k, and a left scan only after passing f_{k+1} and continuing to f_k, since both new values lie strictly between f_k and f_{k+1}. The pair's values exceed f_k, so the floor is unchanged. A higher value met in the pair implies f_{k+1} is higher still, so reaching is unchanged. The cut ends map to the cut ends. The new peak's right scan is {p, v}, stopped by f_{k+1}, so its right floor is v, and its left floor is at most f_k < v. The new valley has a higher neighbour, so its prominence is 0, and the range is unchanged.
+
+**Superlevel runs, S67.** Between consecutive listed points the function is strictly monotone, so on that span it is at least the smaller of the two end values. For a point z between two listed points of a run, take the last listed point at or before it: z lies on the span to the next one, and both ends are in the run. For a point y in the superlevel set, on its span the function rises toward one end, and that end, and the segment between, are at least F(y) ≥ t.
