@@ -205,9 +205,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stage 6. Stages 1 to 6 are reported below. Open: S82 (carried as `Rolle450`) and S85e's second tier.
+Updated 2026-11-25, after stage 7. Stages 1 to 7 are reported below. Open: S82 (carried as `Rolle450`) and S85e's second tier.
 
-- **Building:** stage 7, S87 to S89.
+- **Building:** stage 8: S92 in `BARS/PooledFields.lean` is proved; S93, S90 and S91 next.
 
 ### 2026-11-25 — Stage 1: S75 and S76 proved, none false as posed
 
@@ -447,3 +447,35 @@ Updated 2026-11-25, after stage 6. Stages 1 to 6 are reported below. Open: S82 (
 **The pieces and the premise.** The same recurrence on polynomials, with the weight as the linear polynomial, gives on each span the polynomial that agrees with the B-spline there, of degree at most m − 1. A member's curve reads its piece at x from the last span with t_k ≤ x, so it changes only at knots. On clamped knots the pieces of the last span sum to one on that span, an infinite set, hence as polynomials, hence at hi; each is nonnegative on the span and so at its right end by continuity. A member is supported between tᵢ and hi.
 
 **S86b.** The product of two polynomial pieces is the double sum of their coefficients times the monomials; summed over the members with the coefficients β it is a monomial expansion whose coefficients change only where a member's piece does, at the union of the breaks of each axis. The surface is then the finite sum Σ βⱼₗ cⱼ(x) eₗ(y), continuous with its members.
+
+### 2026-11-25 — Stage 7: S87 to S89 proved; S87's surface step takes the partial cellwise
+
+**Landed:** `2bbd0034` (S87 to S89), and the commit that adds this entry.
+
+**Per statement.** `BAMRS/BernsteinCoefficients.lean`, `BAMRS/SmoothAgreement.lean` and `BAMRS/BassCell.lean` hold 13 declarations, all printing `propext`, `Classical.choice` and `Quot.sound` (the list is `artifacts/barcode-stability/axioms-stage7.lean`). No `sorry`, no axiom.
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| S87 | `BAMRS/BernsteinCoefficients.lean` | proved | `pow_eq_sum_bernstein`: sʲ = Σₖ (C(k, j)/C(n, j))·bₙ,ₖ(s) for j ≤ n. `bernCoeff`, `eval_eq_bernstein`: a polynomial of degree at most n is, on any interval, the Bernstein form of explicit coefficients. `tensor_eq_bernsteinForm₂`: a finite sum Σ a·P(x)·Q(y) with deg P ≤ n, deg Q ≤ m, which includes every tensor expansion over monomials, is on any box the tensor Bernstein form of Σ a·bernCoeff P·bernCoeff Q. `enclosure_tensor`: so `enclosure_bernstein` applies to any function given cellwise by such sums; `enclosure_partial₀`: in particular to a `BoxSurface`'s first partial, cell by cell. |
+| S88 | `BAMRS/SmoothAgreement.lean` | proved | `agreeOrder_of_contDiff`: a curve of the carrier with Cʳ value agrees to order r. `agreeAxis_of_contDiff`: a `BoxSurface` with Cʳ value satisfies `AgreeAxis i r` on every axis; `agreeAxis_zero_of_continuous` is r = 0. |
+| S89 | `BAMRS/BassCell.lean` | proved | `tensorExpansion_eq_cellExpansion`: `BASS.tensorExpansion` is `cellExpansion` over the Legendre factors, by definition; `bassSurface`: a BASS draw as a `BoxSurface` with no breaks. `BassIntegrals.lean` is imported as it stands. |
+
+**Changes from the posed form.** *S87's surface step* takes the partial cellwise: `enclosure_partial₀` asks that the function equal, on each closed subdivision cell, the first partial of the cell of the surface in force there (`hF`). That holds inside the surface's cells; on a shared edge it needs the partials of the two cells to agree, which S88 gives for a C¹ surface but which is not assembled here, so the step from "the surface's partial vanishes at y" to "the function vanishes at y" is the caller's on edges. The second axis is the same statement with the axes exchanged.
+
+**Witnesses.** `bernCoeff_line`: the line x on [2, 4] has the degree-1 Bernstein coefficients 2 and 4, its end values. S88's hypothesis holds for any polynomial surface, such as `tensorDraw_line`'s x·y; S89 is definitional.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 13 declarations, as above.
+- Clean-archive verify on `2bbd0034`: build exit 0, axioms exit 0, meta-CI exit 0.
+
+**Follow-ups:**
+- *The edge step of S87 on a C¹ surface:* with S88 at r = 1 on both axes, the cell partials agree on shared edges, so the cellwise function is the surface's partial everywhere.
+
+#### Methods
+
+**S87.** Write sʲ = sʲ(s + (1 − s))ⁿ⁻ʲ and expand by the binomial theorem; the term of (1 − s)ⁿ⁻ᵏ sᵏ has coefficient C(n − j, k − j), which is C(k, j)C(n, k)/C(n, j) by C(n, k)C(k, j) = C(n, j)C(n − j, k − j). A polynomial P of degree at most n composed with s ↦ c + (d − c)s has degree at most n; expanding it in monomials and each monomial in the Bernstein basis gives its Bernstein coefficients. A product P(x)Q(y) is then the product of two Bernstein forms, a tensor Bernstein form, and sums of tensor forms are tensor forms of the summed coefficients. On a closed subdivision cell, the map of the unit square onto the cell carries the function to that tensor form, which is the hypothesis of `enclosure_bernstein`.
+
+**S88.** Along a curve with Cʳ value, the j-th derivative of the value, j ≤ r, is continuous. On the open interval left of a break the value is the left piece, so there the j-th derivative is the piece's j-th derivative, and by continuity also at the break; on the right likewise with the piece at the break. The two pieces' j-th derivatives therefore agree at the break. A surface's restriction to an axis line is such a curve, Cʳ as the composition of the surface with the line.
+
+**S89.** Both expansions are Σ_α a_α Π_v P_{α_v}(x_v) with P the Legendre polynomials; they are equal by definition.
