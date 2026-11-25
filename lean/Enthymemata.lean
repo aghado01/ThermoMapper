@@ -13,6 +13,7 @@ import Enthymemata.BARS.Prominence
 import Enthymemata.BARS.TieRule
 import Enthymemata.BarMultiset
 import Enthymemata.BarRefinement
+import Enthymemata.BarStability
 import Enthymemata.BassContractionCover
 import Enthymemata.BassIntegrals
 import Enthymemata.BassSensitivity
@@ -46,6 +47,7 @@ import Enthymemata.Spline.Features
 import Enthymemata.Spline.PiecewisePoly
 import Enthymemata.Spline.SuperlevelRuns
 import Enthymemata.Spline.ZeroCount
+import Enthymemata.Spline.ZeroCountBound
 import Enthymemata.Stability
 import Enthymemata.StabilityOnDomain
 import Enthymemata.TimeFrequency
