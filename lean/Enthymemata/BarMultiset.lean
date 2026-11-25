@@ -353,6 +353,17 @@ theorem PathOrder.LevelCompatible.initial {O : PathOrder n} (hO : O.LevelCompati
   have hlt : level f c < level f d := lt_of_not_ge fun h => hPc (hP _ _ hd h)
   exact absurd (hO.2 d c hdc hc hlt) (@lt_asymm _ O.ord.toPreorder _ _ hcd)
 
+variable (f E) in
+open Classical in
+/-- The vertices outside `E` at level `b`. -/
+noncomputable def vertsAt (b : ℝ) : ℕ := (univ.filter fun v => v ∉ E ∧ f v = b).card
+
+variable (f E) in
+open Classical in
+/-- The vertices outside `E` at level `b` in the set of cells `I`. -/
+noncomputable def vertsIn (b : ℝ) (I : Set (Cell n)) : ℕ :=
+  (univ.filter fun v => v ∉ E ∧ f v = b ∧ (Sum.inl v : Cell n) ∈ I).card
+
 namespace PathOrder
 
 variable (O : PathOrder n) (f E)
@@ -369,14 +380,14 @@ noncomputable def rootsIn (b : ℝ) (I : Set (Cell n)) : ℕ :=
 
 variable {O f E}
 
-open Classical in
 /-- Each vertex of `I` is a root of `I` or killed inside `I`. -/
 theorem killedIn_add_rootsIn {I : Set (Cell n)} (hI : O.Initial I) (b : ℝ) :
-    O.killedIn f E b I + O.rootsIn f E b I =
-      (univ.filter fun v => v ∉ E ∧ f v = b ∧ (Sum.inl v : Cell n) ∈ I).card := by
+    O.killedIn f E b I + O.rootsIn f E b I = vertsIn f E b I := by
+  classical
   have hmem : ∀ v, ¬ O.IsRoot I v → (Sum.inl v : Cell n) ∈ I := fun v h => by
     obtain ⟨j, hjI, rfl⟩ := O.exists_killer_of_not_isRoot hI h
     exact hI _ _ hjI (O.vtx_younger_lt j)
+  unfold vertsIn
   rw [← card_filter_add_card_filter_not (fun v => ¬ O.IsRoot I v), filter_filter,
     filter_filter]
   unfold killedIn rootsIn
@@ -456,10 +467,10 @@ theorem count_bars_some (b d : ℝ) :
 /-- The bars at `(b, none)` are the vertices of birth `b` killed nowhere. -/
 theorem count_bars_none (b : ℝ) :
     (O.bars f E).count (b, none) + O.killedIn f E b (levelSet f E fun _ => True) =
-      (univ.filter fun v => v ∉ E ∧ f v = b).card := by
+      vertsAt f E b := by
   classical
   rw [bars, Multiset.count_map, ← Finset.filter_val, Finset.card_val, filter_filter]
-  unfold killedIn
+  unfold killedIn vertsAt
   rw [← card_union_of_disjoint]
   · congr 1
     ext v
