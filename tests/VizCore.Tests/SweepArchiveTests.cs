@@ -64,13 +64,29 @@ public sealed class SweepArchiveTests : IDisposable
         var old = writer.Publish();
         int label = old.ReadPartitions().Single(c => c.Temperature == .5).Labels![0];
         var request = new SpcIndexRequest(Select: new("frozen", "cores", .5, label),
-            BuildTree: new(), WeightKind: Graphs.EdgeWeightKind.Coupling);
+            BuildTree: new(), WeightKind: Graphs.EdgeWeightKind.Coupling, Lineage: new(new(1)));
         var first = SavedMembershipIndex.Query(old, request);
         writer.BeginRound(2, [middle]);
         writer.Store(middle, Acquire(middle));
         var latest = SavedMembershipIndex.Query(writer.Publish(), request);
         Assert.Equal(new[] { .5, 1, 2 }, latest.Cuts.Select(c => c.Occurrence.Temperature));
         Assert.Equal(new[] { .5, 2 }, first.Cuts.Select(c => c.Occurrence.Temperature));
+        Assert.Equal((.5, 2.0), (first.Lineage!.Steps.Single().Cold, first.Lineage.Steps.Single().Hot));
+        Assert.Equal(new[] { (.5, 1.0), (1.0, 2.0) }, latest.Lineage!.Steps.Select(s => (s.Cold, s.Hot)));
+        Assert.All(latest.Lineage.Levels, l => Assert.Equal(2, l.Occurrence.Revision));
+        Assert.All(latest.Lineage.Steps, s => Assert.Equal(3, s.Transfers.Sum(c => c.Count)));
+        Assert.Equal(first.Reference.Membership.Id, latest.Lineage.Trace.Observations[0].Occurrence.Membership.Id);
+        string json = Path.Combine(Root, "index-request.json"), output = Path.Combine(Root, "query.json");
+        File.WriteAllText(json, """
+            {"select":{"name":"cold core","cut":"cores","temperature":0.5,"label":LABEL},
+             "lineage":{"rule":{"min_cluster_size":1,"split_share":0.1}}}
+            """.Replace("LABEL", label.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        Assert.Equal(0, UserRepl.SubcommandRouter.Run(["spc-index", "--run-dir", Root, "--revision", "1",
+            "--request", json, "--output", output]));
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(output));
+        var lineage = document.RootElement.GetProperty("lineage");
+        Assert.Equal("cold core", lineage.GetProperty("anchor_name").GetString());
+        Assert.Equal(2, lineage.GetProperty("steps")[0].GetProperty("hot").GetDouble());
         Assert.Equal(first.Reference.Membership.Id, latest.Reference.Membership.Id);
         Assert.Equal(first.Address!.TreeId, latest.Address!.TreeId);
         Assert.Equal(cold.Id, Assert.Single(latest.Cuts[0].Occurrence.Batches));

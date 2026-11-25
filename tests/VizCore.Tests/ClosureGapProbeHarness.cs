@@ -353,7 +353,7 @@ public sealed class ClosureGapProbeHarness
     private static IEnumerable<(int K, int M)> ThinCutSettings() =>
         new[] { (0, 1) }.Concat(ThinCutEdges.SelectMany(k => ThinCutSizes.Select(m => (k, m))));
 
-    private static (double Temperature, double[] Column)[] KeptColumns(string path, int edges)
+    internal static (double Temperature, double[] Column)[] KeptColumns(string path, int edges)
     {
         var levels = new List<(double, double[])>();
         using var reader = new BinaryReader(File.OpenRead(path));

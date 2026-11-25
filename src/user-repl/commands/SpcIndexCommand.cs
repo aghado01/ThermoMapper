@@ -21,14 +21,20 @@ public sealed record MeasuredCluster(string Name, string Cut, double Temperature
 public sealed record VertexAlignment(VertexDomain Domain, ImmutableArray<int> SourceToDomain);
 public sealed record SpcIndexRequest(MeasuredCluster? Select = null, string? ReferenceFrom = null,
     SpectralTreeConfig? BuildTree = null, string? TreeFrom = null, MeasuredCluster? TreeScope = null,
-    EdgeWeightKind? WeightKind = null, VertexAlignment? Alignment = null, string? Cut = null);
+    EdgeWeightKind? WeightKind = null, VertexAlignment? Alignment = null, string? Cut = null, SpcLineageRequest? Lineage = null);
+public sealed record SpcLineageRequest(SuccessorRule? Rule = null, MeasuredCluster? Anchor = null);
+public sealed record LineageCluster(int Label, string MembershipId, int Size);
+public sealed record LineageCut(CutOccurrence Occurrence, ImmutableArray<LineageCluster> Clusters);
+public sealed record SpcThermalReport(string Cut, string AnchorName, SuccessorRule Rule, ImmutableArray<LineageCut> Levels,
+    ImmutableArray<ThermalStep> Steps, ThermalTrace<CutOccurrence> Trace);
 public sealed record ClusterHit(int Label, string MembershipId, int Size, int Intersection,
     double ReferenceFraction, double CandidateFraction, double Jaccard);
 public sealed record CutMatches(CutOccurrence Occurrence, ImmutableArray<ClusterHit> Matches);
 public sealed record ReferenceOrigin(CutOccurrence Occurrence, int Label);
 public sealed record MeasuredTreeScope(string Name, string MembershipId, ReferenceOrigin Origin);
 public sealed record SpcIndexReport(NamedMembership Reference, ReferenceOrigin Origin, SpectralTreeResult? Tree, VertexAddress? Address,
-    MeasuredTreeScope? TreeScope, ImmutableArray<CutMatches> Cuts);
+    MeasuredTreeScope? TreeScope, ImmutableArray<CutMatches> Cuts,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SpcThermalReport? Lineage = null);
 
 /// <summary>Read measured cuts once per revision. Thermal ordering belongs to this adapter.</summary>
 public static class SavedMembershipIndex
@@ -115,14 +121,48 @@ public static class SavedMembershipIndex
         if (request.Cut != null && !archive.Plan!.Cuts.ContainsKey(request.Cut))
             throw new ArgumentException($"Unknown query cut '{request.Cut}'.");
         var matches = index.Overlaps(reference.Membership).ToLookup(m => m.Occurrence.Source);
-        var cuts = index.Occurrences.Select(o => o.Source).Distinct()
+        var cuts = index.Partitions.Select(p => p.Source)
             .Where(s => request.Cut == null || s.Cut == request.Cut)
             .OrderBy(s => s.Temperature).ThenBy(s => s.Cut, StringComparer.Ordinal)
             .Select(s => new CutMatches(s, [.. matches[s].OrderByDescending(m => m.Jaccard)
                 .ThenBy(m => m.Occurrence.Membership.Id, StringComparer.Ordinal)
                 .Select(m => new ClusterHit(m.Occurrence.Label, m.Occurrence.Membership.Id, m.CandidateSize,
                     m.Intersection, m.ReferenceFraction, m.CandidateFraction, m.Jaccard))]));
-        return new(reference, origin, tree, address, treeScope, [.. cuts]);
+        SpcThermalReport? lineage = null;
+        if (request.Lineage is { } tracking)
+        {
+            string cut = request.Cut ?? tracking.Anchor?.Cut ?? origin.Occurrence.Cut;
+            var family = ThermalFamily(index, cut, tracking.Rule);
+            double temperature = tracking.Anchor?.Temperature ?? origin.Occurrence.Temperature;
+            var level = family.Levels.SingleOrDefault(l => l.Temperature == temperature) ??
+                throw new ArgumentException("The anchor temperature must be measured in the target family.");
+            int label;
+            if (tracking.Anchor is { } anchor)
+            {
+                if (anchor.Cut != cut) throw new ArgumentException("The lineage anchor must belong to the selected cut.");
+                ArgumentException.ThrowIfNullOrWhiteSpace(anchor.Name);
+                label = Resolve(anchor).Label;
+            }
+            else label = level.Partition.Clusters.SingleOrDefault(c => c.Membership.Id == reference.Membership.Id &&
+                c.Membership.Vertices.AsSpan().SequenceEqual(reference.Membership.Vertices.AsSpan()))?.Label ??
+                throw new ArgumentException("The frozen reference does not recur at its origin temperature here. Supply a measured lineage anchor.");
+            lineage = new(cut, tracking.Anchor?.Name ?? reference.Name, family.Rule, [.. family.Levels.Select(l => new LineageCut(l.Partition.Source,
+                [.. l.Partition.Clusters.Select(c => new LineageCluster(c.Label, c.Membership.Id, c.Membership.Vertices.Length))]))],
+                family.Steps, family.Trace(temperature, label));
+        }
+        return new(reference, origin, tree, address, treeScope, [.. cuts], lineage);
+    }
+
+    public static ThermalLineage<CutOccurrence> ThermalFamily(MembershipIndex<CutOccurrence> index, string cut,
+        SuccessorRule? rule = null)
+    {
+        var levels = index.Partitions.Where(p => p.Source.Cut == cut).ToArray();
+        if (levels.Length == 0) throw new ArgumentException($"No measured partitions for cut '{cut}'.");
+        var first = levels[0].Source;
+        if (levels.Any(p => p.Source.RunId != first.RunId || p.Source.RevisionSha256 != first.RevisionSha256 ||
+            p.Source.GraphSha256 != first.GraphSha256 || p.Source.Definition != first.Definition))
+            throw new ArgumentException("A thermal family requires one run, revision, graph and cut definition.");
+        return new(levels.Select(p => new ThermalLevel<CutOccurrence>(p.Source.Temperature, p)), rule);
     }
 }
 
@@ -158,6 +198,8 @@ internal static class SpcIndexCommand
                     Use an exact measured temperature. Use reference_from or tree_from to reopen a previous report.
                     tree_scope selects a measured parent. Cut rules: fiedler_median, fiedler_minimum_conductance, row_order_median.
                     alignment declares a canonical domain and a source_to_domain permutation for reordered archives.
+                    lineage optionally tracks the selected cluster cold to hot and includes every adjacent transfer.
+                    Example: "lineage":{"rule":{"min_cluster_size":3,"split_share":0.1}}
                     """);
                 return 0;
             }
