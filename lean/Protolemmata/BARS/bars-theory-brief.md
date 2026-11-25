@@ -158,6 +158,8 @@ B4.3 is Rolle and counting on f′, which vanishes at both ends of the stretch (
 
 Status 2026-11-24: B4.2 PROVED in `Enthymemata/BARS/CubicFold.lean` (S48): `quadOf_vertex_mul`, with `steepest_of_discrim_pos` and `flattest_of_discrim_neg` for the two kinds. B4.1 PROVED (S54) at an inflection inside a span: `steepest_of_inflection`, `flattest_of_inflection` and their carrier forms in `Enthymemata/Spline/Features.lean`. B4.3 PROVED (S54) with a weaker hypothesis, finitely many zeros of f″ in place of simple critical points of f′, for any curve of order 2: `steepest_eq_flattest_add_one` in `Enthymemata/Spline/FeatureCounts.lean`, through the counting lemma `turns_count`. B4.4 PROVED (S54): `ncard_zeros_sum_eq_signChanges`, `cubic_inflections_eq_signChanges`.
 
+Status 2026-11-25: B4.1 at a break PROVED (S91) in `Enthymemata/Spline/BreakInflection.lean`, on a twice continuously differentiable cubic spline: `inflection_kind_at_break` with the one-sided third derivatives of one sign; with them of opposite signs f″ keeps one sign across the break and the point is no inflection (`no_inflection_at_break`).
+
 ### B5. The cubic normal form and the fold
 
 All NEW; algebra on one polynomial.
@@ -210,6 +212,8 @@ These are the statements that keep the engine free of any application's units. T
 
 Status 2026-11-24: the lemma PROVED (S54) with three corollaries, local maxima, slopes and the inflection's kind: `isLocalMax_affine_iff`, `hasDerivAt_affine`, `kind_affine` in `Enthymemata/Spline/Features.lean`; the enumeration contract's invariance is S53's `closeContract_affine`. Prominence and the gate wait on B3; total variation, widths, curvature and arc length are not yet stated.
 
+Status 2026-11-25: total variation, widths, arc length and curvature PROVED (S90) in `Enthymemata/Spline/AffineInvariance.lean`: `eVariationOn_affine` and `eVariationOn_comp_monotone`, `levelWidth_affine` at the level mapped with the curve, and with one shared unit `arcLength_affine` and `curvature_affine`, the last two stated on the derivative's values. Prominence and the gate are S72.
+
 ### B9. Counts
 
 | | Statement | Status |
@@ -227,19 +231,19 @@ Status 2026-11-24: the lemma PROVED (S54) with three corollaries, local maxima, 
 | C2 | Var f(x) = Var(conditional mean) + E(conditional variance) | PROVED (S59c) as the instance `readout_total_variance`. This is `FitSd` (`BarsEnsemble.cs:560`) |
 | C3 | Argmax, count and width do not commute with averaging | See below |
 | C4 | Intensity and coverage | See below |
-| C5 | A count of one in every draw does not imply a unimodal location posterior | OBLIGATION (MP-2′, measure form) |
+| C5 | A count of one in every draw does not imply a unimodal location posterior | PROVED (S92e) on two draws of weight ½: `twoAtoms_spec` in `Enthymemata/BARS/PooledFields.lean`; the measure form of λ's additivity is `intensity_lintegral_union` (S92f) |
 | C6 | f′(x) and f″(x) are affine in β, so C1 and C2 apply with derivative design rows | PROVED (S59a): `condExp_readout` takes any rows fixed by the knots. `ConditionalVariance` already takes any rows (`BarsEnsemble.cs:974`) |
 
 - **C3, the witnesses.**
   - Argmax: f = −a(x − u)², g = −b(x − v)². The mean peaks at (au + bv)/(a + b), which is not (u + v)/2 when a ≠ b and u ≠ v. PROVED (`isMaxOn_mean_parabolas_iff`, `parabola_argmax_eq_midpoint_iff`).
   - Count: MP-2 (`mp2F`, `mp2G`) and MP-2′ (tilted corners), both PROVED.
-  - Width: `levelWidth_not_affine` and `fwhm_of_mean_ne_mean_of_fwhm`, both PROVED; the second on two tents of half-base 1 and 2. The branch-relative form with ℓ = h − ρ(h − c) is an OBLIGATION, restricted to the carrier (ledger step 5).
+  - Width: `levelWidth_not_affine` and `fwhm_of_mean_ne_mean_of_fwhm`, both PROVED; the second on two tents of half-base 1 and 2. The branch-relative form with ℓ = h − ρ(h − c) is PROVED (S93) on the same two tents as curves of the carrier, with c = 0 from S69's death level: `branchWidth_mean_ne` in `Enthymemata/BARS/BranchWidth.lean` (ledger step 5).
 - **C4, as coded** (`PeakCounts`, `CoveredGridPoints`).
-  - λ at a grid cell is the mean number of significant peaks whose location is nearest that cell. Summed over the grid it equals the mean count exactly, since each peak lands in one cell. NEW, a finite identity.
-  - λ is additive over disjoint sets (`peak_intensity_additive`, OBLIGATION, MP-4).
-  - π at a grid point is the probability that the point lies in some significant span, counted once per draw, so 0 ≤ π ≤ 1. NEW.
-  - Binning moves a location by at most half a cell. NEW; it is the only approximation in the pooled fields.
-  - A fixed-K vector of peaks has no canonical labelling when the count varies (`fixedK_readout_ill_posed`, OBLIGATION).
+  - λ at a grid cell is the mean number of significant peaks whose location is nearest that cell. Summed over the grid it equals the mean count exactly, since each peak lands in one cell. PROVED (S92a): `sum_binValue`.
+  - λ is additive over disjoint sets (`peak_intensity_additive`, MP-4). PROVED (S92a, S92f): `intensity_union`, `intensity_window`, and the measure form `intensity_lintegral_union`.
+  - π at a grid point is the probability that the point lies in some significant span, counted once per draw, so 0 ≤ π ≤ 1. PROVED (S92b): `coverage_mem`.
+  - Binning moves a location by at most half a cell. PROVED (S92c): `cellOf_dist`; it is the only approximation in the pooled fields.
+  - A fixed-K vector of peaks has no canonical labelling when the count varies (`fixedK_readout_ill_posed`). PROVED (S92d) as two theorems: the component-wise mean depends on the labelling (`fixedK_labelling`), and with counts that vary no K fits every draw (`fixedK_no_common_count`).
 - **`PeakModes`** reads the pooled fields, and nested modes share one span. It is a summary of λ and π, with no per-draw statement to prove.
 
 ## Layer D: stability

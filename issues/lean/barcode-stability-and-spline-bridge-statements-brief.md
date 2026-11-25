@@ -205,9 +205,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stage 7. Stages 1 to 7 are reported below. Open: S82 (carried as `Rolle450`) and S85e's second tier.
+Updated 2026-11-25, after stage 8. Stages 1 to 8 are reported below. Open: S82 (carried as `Rolle450`) and S85e.
 
-- **Building:** stage 8: S92 in `BARS/PooledFields.lean` is proved; S93, S90 and S91 next.
+- **Building:** the closers stage, in this order: S85e's first rung, `BasisSmooth` at r = 0 for the clamped basis, with `confidence_draw` and `continuous_tensorDraw` at the cubic witness; S82; S85e's rest (Theorems 4.16 and 5.9, agreement to order m − 2 at simple knots); S79d's counterexample in Lean, the lower half of S79 at g > 0, and death at or below birth; S87's edge step from `AgreeAxis 1`, with a two-cell witness for `enclosure_tensor`.
 
 ### 2026-11-25 — Stage 1: S75 and S76 proved, none false as posed
 
@@ -479,3 +479,44 @@ Updated 2026-11-25, after stage 7. Stages 1 to 7 are reported below. Open: S82 (
 **S88.** Along a curve with Cʳ value, the j-th derivative of the value, j ≤ r, is continuous. On the open interval left of a break the value is the left piece, so there the j-th derivative is the piece's j-th derivative, and by continuity also at the break; on the right likewise with the piece at the break. The two pieces' j-th derivatives therefore agree at the break. A surface's restriction to an axis line is such a curve, Cʳ as the composition of the surface with the line.
 
 **S89.** Both expansions are Σ_α a_α Π_v P_{α_v}(x_v) with P the Legendre polynomials; they are equal by definition.
+
+### 2026-11-25 — Stage 8: S90 to S93 proved
+
+**Landed:** `ec9230a2` (S90 to S93), and the commit that adds this entry.
+
+**Per statement.** `Spline/AffineInvariance.lean`, `Spline/BreakInflection.lean`, `BARS/PooledFields.lean` and `BARS/BranchWidth.lean` hold 34 theorems, all printing `propext`, `Classical.choice` and `Quot.sound` (the list is `artifacts/barcode-stability/axioms-stage8.lean`). No `sorry`, no axiom.
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| S90 | `Spline/AffineInvariance.lean` | proved | Under g(x) = a·f((x − x₀)/s) + b with a, s > 0. `eVariationOn_affine`: the total variation over [x₀ + s·lo, x₀ + s·hi] is a times that of f over [lo, hi]; `eVariationOn_comp_monotone`: it is unchanged by any increasing map of x. `levelWidth_affine`: the width of the superlevel set over the mapped window, at the level a·ℓ + b, is s times that of f at ℓ. `hasDerivAt_affine_unit`: with a = s, g′(x₀ + s·u) = f′(u). `arcLength_affine`: ∫ √(1 + f′((x − x₀)/s)²) over the mapped window is s times ∫ √(1 + f′²) over the window. `curvature`, `curvature_affine`: f″/(1 + f′²)^{3/2} with f′ kept and f″ divided by s is divided by s. |
+| S91 | `Spline/BreakInflection.lean` | proved | On a curve of the carrier with `DegreeLE 3` and `AgreeOrder 2`, at any b with f″(b) = 0. `deriv_near`: f′(x) = f′(b) + f‴(b±)(x − b)²/2 on either side of b. `inflection_kind_at_break`: with the third derivatives of the left piece and of the piece at b of one sign, \|f′\| has a local maximum at b when f′(b)·f‴(b⁺) < 0 and a local minimum when f′(b)·f‴(b⁺) > 0. `no_inflection_at_break`: with them of opposite signs, f‴(b⁺)·f″(x) > 0 for every x ≠ b within some δ of b, so f″ keeps one sign across b. |
+| S92 | `BARS/PooledFields.lean` | proved | `Ensemble M`: nonnegative weights summing to one, a finite set of peak locations and a finite set of spans per draw; `intensity`, `meanCount`, `cellOf`, `binValue`, `coverage`. a: `intensity_union`, `intensity_window`, `sum_binValue`. b: `coverage_mem`. c: `cellOf_dist`. d: `fixedK_labelling`, `fixedK_no_common_count`. e: `twoAtoms_spec`. f: `intensity_lintegral_union`. |
+| S93 | `BARS/BranchWidth.lean` | proved | `branchWidth_mean_ne`: the tents of half-base 1 and 2 (`tentCurve`), curves of the carrier on [−2, 2], read at −2, 0, 2, are (0, 1, 0), and so is their mean; S69's `deathLevel` at the top, both ends cut, is 0 for all three; with h = 1 and ρ = ½ the span level is ½, where the widths are 1 and 2 and the width of the mean is 4/3 ≠ 3/2. |
+
+**Changes from the posed form.**
+- *S90's arc length and curvature* are stated on the derivative. Arc length is the integral of √(1 + f′((x − x₀)/s)²), which is √(1 + g′(x)²) by `hasDerivAt_affine_unit`. Curvature is stated on the values f′ and f″ at a point: g′ is f′((x − x₀)/s), so g″ is f″·(1/s) by `PiecewisePoly.hasDerivAt_affine` with A = 1 applied to f′, and `curvature_affine` takes that value. The posed pointer `eVariationOn_eq_sum` is not used: Mathlib's `eVariationOn.comp_eq_of_monotoneOn` gives the increasing map directly. The width is `BARS.levelWidth`, the measure of a superlevel set over a window, at any level mapped with the curve; a span's drop level is one such level.
+- *S91* is stated at any point b, a break or not. The one-sided third derivatives are those of `leftPiece b` and of `piece b`; f″(b) = 0 is read from `piece b`, and the left piece agrees there by `AgreeOrder 2`. The posed f′·f‴ takes the right third derivative, which under one sign has the sign of the left. No inflection is stated as a sign: f‴(b⁺)·f″ > 0 on a punctured neighbourhood of b.
+- *S92d* restates `fixedK_readout_ill_posed` as two theorems. The component-wise mean of a fixed-K vector depends on how each draw's peaks are labelled, even when every draw has K peaks (`fixedK_labelling`: draws {0, 1} and {0, 3} of weight ½ give the pooled vector (0, 2) under increasing labels and (3/2, 1/2) with the second draw's labels exchanged). When two draws' counts differ, no K fits every draw (`fixedK_no_common_count`). *S92a*'s window is any set holding every peak, and the binning identity holds over any finite set of cells holding every peak's cell. The nearest cell is `round ((x − x₀)/Δ)`, which takes the upper cell on a tie. The peak sets are any finite sets; S70's gated peak set is one instance. *S92f* asks measurability of the count in A only.
+- *S93*: c is S69's death level on the candidate list, the curve read at −2, 0, 2.
+
+**Witnesses.** S90's statements are identities with no hypothesis beyond a, s > 0. S91: `cubeAbs_no_inflection`, \|x\|³ as the pieces −x³ and x³ meeting at the break 0 with value, slope and curvature 0 and third derivatives −6 and 6, so f″ > 0 on both sides; `cubePlus_flattest`, x³ + x with no break, f″(0) = 0 and f′(0)·f‴(0) = 6 > 0, so \|f′\| has a local minimum at 0. x³ − x meets the local-maximum branch (f′(0)·f‴(0) = −6); not formalized. S92: `pairEnsemble` (d), `twoAtoms` (e). S93 is its own witness.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings in the four modules; the root `Enthymemata` builds, its two `sorry` warnings being `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
+- `#print axioms` on all 34 declarations, as above.
+- Clean-archive verify on `ec9230a2`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:**
+- *g″ as one statement:* a `HasDerivAt` chain giving g″(x₀ + s·u) = f″(u)/s, so that `curvature_affine` reads on g directly.
+- *S92 on S70's set:* `Ensemble.peaks` instantiated with each draw's gated peaks from S70.
+- *The closers stage, next:* S85e's first rung (continuity of the clamped basis's draws), S82, S85e's rest, S79d's counterexample in Lean, the lower half of S79 at g > 0, death at or below birth, and S87's edge step.
+
+#### Methods
+
+**S90.** Total variation is the supremum over increasing finite sequences in the set of Σ\|F(xᵢ₊₁) − F(xᵢ)\|. A monotone φ carries increasing sequences in t to increasing sequences in φ(t), so the variation of F∘φ on t is that of F on φ(t) (`eVariationOn.comp_eq_of_monotoneOn`); x ↦ (x − x₀)/s maps [x₀ + s·lo, x₀ + s·hi] onto [lo, hi]. Each increment of a·F + b is a times the increment of F, so the sums scale by a and, a being a constant factor, so does their supremum. The superlevel set of g at a·ℓ + b over the mapped window is the preimage of F's superlevel set at ℓ over [lo, hi] under x ↦ s⁻¹(x − x₀); Lebesgue measure is invariant under the translation and multiplied by \|s\| under the preimage of multiplication by s⁻¹. With a = s the chain rule gives g′(x₀ + s·u) = s·f′(u)·(1/s) = f′(u). The substitution x = x₀ + s·u carries the arc-length integral over the mapped window to s times the integral over the window. Curvature f″/(1 + f′²)^{3/2} with f′ unchanged and f″ divided by s is divided by s.
+
+**S91.** Near b the curve is the left piece on (leftStart b, b] and the piece at b on [b, b′) for some b′ > b. On each side f′ is the derivative of a cubic, a polynomial Q of degree at most 2 with Q(b) = f′(b) and Q′(b) = f″(b) = 0 by agreement of order 2, and Q″ the piece's third derivative, so Taylor's formula for degree 2 gives f′(x) = f′(b) + f‴(b±)(x − b)²/2. With the two third derivatives of one sign, f′(x) − f′(b) has, on both sides, the weak sign of f‴(b⁺). If f′(b)·f‴(b⁺) < 0, then f′(b) ≠ 0, f′ keeps the sign of f′(b) near b by continuity, and (f′(x) − f′(b))·f′(b) ≤ 0, so \|f′(x)\| ≤ \|f′(b)\|; the local minimum is the same argument with the inequality reversed. The second derivative is, on each side, the derivative of Q, of degree at most 1 with value 0 at b, so f″(x) = f‴(b±)(x − b). With f‴(b⁻) and f‴(b⁺) of opposite signs, f‴(b⁻)(x − b) for x < b and f‴(b⁺)(x − b) for x > b both have the sign of f‴(b⁺).
+
+**S92.** Every pooled field is a finite weighted sum over draws of a finite count, so each identity holds draw by draw. The count of a draw's peaks in A ∪ B, A and B disjoint, is Σ_p 1[p ∈ A ∪ B] = Σ_p (1[p ∈ A] + 1[p ∈ B]); a window holding every peak filters nothing out. Binning assigns each peak one cell, so the counts over the cells of a set holding every peak's cell sum to the draw's count (a fibre decomposition), and exchanging the sums over cells and draws gives the mean count. The binned location x₀ + Δ·round((x − x₀)/Δ) is within Δ/2 of x since \|y − round y\| ≤ ½. Coverage weights each draw by an indicator of whether any of its spans holds x, so each term lies in [0, wᵢ] and the sum in [0, 1]. The fixed-K labelling and the two atoms are computed on their two-draw ensembles. The measure form is the finite identity under the integral, with additivity of the lower integral when one summand is measurable.
+
+**S93.** A tent of half-base w ∈ [1, 2] is 0 at ±2 and 1 at 0, so the two tents and their mean read (0, 1, 0) at the candidate list. S69's death level with both ends cut is the larger of the lowest values left and right of the top vertex, both 0. The span level 1 − ½(1 − 0) is then the half maximum, and the widths there are the full widths at half maximum already proved: 1 and 2 for the tents, and 4/3 for the mean, which on \|x\| ≤ 1 is 1 − 3\|x\|/4 and reaches ½ at \|x\| = 2/3. The mean of the widths is 3/2. The death level, read at the candidate list, is the same for both curves and their mean, while the widths at that shared level do not average.
