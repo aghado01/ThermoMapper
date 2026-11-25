@@ -101,4 +101,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ## Report
 
-None yet.
+### In progress
+
+Updated 2026-11-24, at the start of the stage.
+- **Committed, not yet reported:** nothing.
+- **Running:** S68, S69 and S74: the path filtration of a value list, an explicit reduction of its boundary, and the scan read against it, in `lean/Enthymemata/PathPersistence.lean`.
+- **Next:** S70 to S73 in namespace `BARS`, then S67.
