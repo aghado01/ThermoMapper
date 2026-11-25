@@ -4,26 +4,16 @@ A survey measures a fixed Potts graph at specified physical temperatures. Each t
 
 ## Acquire and fit
 
-Run the commands from the repository root using the built `UserRepl` executable, or substitute `dotnet run --project projects/UserRepl/UserRepl.csproj -c Release --` for `UserRepl`. Save the following as `fit.json`. This small budget exercises the workflow. The [Iris fit preset](../../presets/spc/bars-iris-magnetization.json) gives a four-chain example with separate cold and warm peak intervals.
-
-```json
-{
-  "response": "magnetization_fluctuation",
-  "coordinate": "Log",
-  "evaluation_count": 101,
-  "retain_draws": true,
-  "regression": { "chains": 2, "master_seed": 22, "burn_in": 100, "max_samples": 200 }
-}
-```
+Run from the repository root with the built `UserRepl` executable, or substitute `dotnet run --project projects/UserRepl/UserRepl.csproj -c Release --` for `UserRepl`. The example fits magnetization variance with four BARS chains, each using 6,000 burn-in and 8,000 retained draws. The fit request also specifies the log-temperature axis and separate cold and warm peak intervals. [Iris BARS preset](../../presets/spc/bars-iris-magnetization.json)
 
 ```text
 UserRepl spc-grid --config presets/spc/bwd1997-iris-profile.json --temperatures logspace:1e-7,0.15,25 --replicas 2
-UserRepl spc --config presets/spc/bwd1997-iris-profile.json --survey-only --temperatures logspace:1e-7,0.15,25 --replicas 2 --sweep burnin=20,cycles=40 --bars-fit fit.json
+UserRepl spc --config presets/spc/bwd1997-iris-profile.json --survey-only --temperatures logspace:1e-7,0.15,25 --replicas 2 --sweep burnin=20,cycles=40 --bars-fit presets/spc/bars-iris-magnetization.json
 UserRepl bars-read <fit-dir>
 UserRepl bars-read <fit-dir> --temperatures 0.01,0.04,0.07 --output draws.csv
 ```
 
-`<run>` is the run directory and `<fit-dir>` is its printed analysis directory containing `bars-fit.json`. The example measures 25 temperatures with two replicas and 40 post-burn-in draws each. The 101 spline evaluation points cost no additional SW draws. For the preset's full temperature grid, omit `--temperatures` on `spc` (451 points from $10^{-12}$ to 0.2).
+`<run>` is the run directory and `<fit-dir>` is its printed analysis directory containing `bars-fit.json`. The two SW replicas contribute 40 measured draws each at each of 25 temperatures, giving BARS 25 pooled responses. The 32,000 retained spline draws and 361 evaluation points require no additional SW sampling. For the acquisition preset's full grid, omit `--temperatures` on `spc` (451 points from $10^{-12}$ to 0.2).
 
 The [acquisition preset](../../presets/spc/bwd1997-iris-profile.json) supplies the graph, $q$, SW settings, retention, named series and per-temperature cuts. `--analysis <file>` supplies a custom analysis request. Define the fit response in `analysis.series`. Acquisition retains the edge statistics required by requested cuts. Use `retention.edge_statistics` to save others, or `--accumulation partitions=10,spins=10` to keep every tenth FK partition and spin vector. Later cuts require the corresponding saved statistics. [Analysis request and available observables](./SpcAnalysis.md#post-run-sweep-analysis)
 
@@ -65,7 +55,7 @@ For the Iris cut, $c_{ij}$ is the fraction of pooled draws in which edge endpoin
 ```text
 UserRepl spc-grid --run-dir <run> --revision 1 --bisect --output bisect.json
 UserRepl spc-acquire --run-dir <run> --plan bisect.json
-UserRepl extract --run-dir <run> --revision 2 --bars-fit fit.json
+UserRepl extract --run-dir <run> --revision 2 --bars-fit presets/spc/bars-iris-magnetization.json
 UserRepl spc-grid --run-dir <run> --revision 2 --add-replica 0.15 --output replica.json
 UserRepl spc-acquire --run-dir <run> --plan replica.json
 UserRepl extract --run-dir <run> --revision 3 --replica 0 --spin-occupancy
