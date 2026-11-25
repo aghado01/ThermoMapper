@@ -103,7 +103,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-24, at the start of the stage.
-- **Committed, not yet reported:** nothing.
-- **Running:** S68, S69 and S74: the path filtration of a value list, an explicit reduction of its boundary, and the scan read against it, in `lean/Enthymemata/PathPersistence.lean`.
-- **Next:** S70 to S73 in namespace `BARS`, then S67.
+Updated 2026-11-24, during the stage.
+- **Committed, not yet reported:** S68, S69, S74 in `lean/Enthymemata/PathPersistence.lean`, and S70, S71, S72 in `lean/Enthymemata/BARS/Prominence.lean` (`ed1940c7`). None false as posed so far. The barcode is read from an explicit reduction of the path's boundary (`PathOrder.graded`), so `isLow_iff_of_reductions` carries it to any reduction.
+- **Running:** S73.
+- **Next:** S67, then the stage report.
