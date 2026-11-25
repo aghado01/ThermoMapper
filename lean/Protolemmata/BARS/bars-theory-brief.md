@@ -135,11 +135,11 @@ This is the definition the code runs, read from `SignificantPeaks` and `ValleyFl
 
 | | Statement | Status |
 |---|---|---|
-| B3.1 | The coded prominence, as a function of the candidate list | NEW definition |
-| B3.2 | It equals elder-rule persistence when both sides have higher ground, and is at most it otherwise | NEW |
-| B3.3 | The boundary witness above | NEW, one witness |
-| B3.4 | Prominence is unchanged by increasing maps of x and scales with positive affine maps of y; the gate is unchanged by both | NEW |
-| B3.5 | The global maximum can fail the gate | NEW, one witness: an interior maximum whose curve barely descends to one end |
+| B3.1 | The coded prominence, as a function of the candidate list | DEFINED (S70): `BARS.codedProminence`, with `valleyFloorL`, `valleyFloorR`, `significantPeaks`, `spanLevel` in `Enthymemata/BARS/Prominence.lean` |
+| B3.2 | It equals elder-rule persistence when both sides have higher ground, and is at most it otherwise | PROVED (S70c): `codedProminence_le_closed`; S70a, S70b identify it as the prominence with both ends cut at an interior maximum and with both ends closed at an end (`codedProminence_eq_cut`, `codedProminence_zero_closed`, `codedProminence_last_closed`) |
+| B3.3 | The boundary witness above | PROVED (S71): `jump_coded`, `jump_closed`, `jump_cut`, with the two carrier curves within δ (`jump_curves`) |
+| B3.4 | Prominence is unchanged by increasing maps of x and scales with positive affine maps of y; the gate is unchanged by both | PROVED (S72) on lists: `prominence_affine`, `range_affine`, `gatedCount_affine`, `significantPeaks_affine`, `prominence_rev`; a list depends on x only through its order |
+| B3.5 | The global maximum can fail the gate | PROVED (S71c): `global_max_cut`, prominence 1 against a range of 10 in (0, 10, 9) with both ends cut |
 
 A search of `PeakTests.cs` for boundary, edge and endpoint finds nothing, so no test pins this behaviour. Which definition is the specification is a decision (below). O3's instruction stands either way: prominence comes from the carrier-generic merge-tree foundation, not from a second definition local to BARS.
 
@@ -169,10 +169,11 @@ All NEW; algebra on one polynomial.
 | B5.3 | For Δ < 0 there is no critical point and the least \|f′\| is \|Δ\|/(4\|A\|) |
 | B5.4 | A pair born at Δ = 0 on a monotone stretch has prominence equal to the height difference of B5.2, which is 0 at birth. So for θ > 0 the gated count is unchanged across the fold |
 
-- Status 2026-11-24: B5.1 to B5.3 PROVED in `Enthymemata/BARS/CubicFold.lean` (S48): `cubicOf_normal_form`, `quadOf_eq_zero_iff`, `cubicOf_root_gap`, `abs_quadOf_ge`. B5.4 waits on a prominence definition.
+- Status 2026-11-24: B5.1 to B5.3 PROVED in `Enthymemata/BARS/CubicFold.lean` (S48): `cubicOf_normal_form`, `quadOf_eq_zero_iff`, `cubicOf_root_gap`, `abs_quadOf_ge`. B5.4 PROVED (S73) on lists, for a pair inserted on a rising step under any cut set: `deathLevel_insert`, `deathLevel_newPeak`, `gatedCount_insert` in `Enthymemata/BARS/Prominence.lean`; with S48's `cubicOf_root_gap` the pair's prominence is Δ^(3/2)/(6A²).
 - B5.1 is the depressed cubic of Cardano's method, so the crossing solver and the feature reading share one normal form.
 - B5.4 corrects MP-3's event (a). One feature then has two posterior probabilities: that the pair exists, and that its peak passes the gate.
 - MP-3's `sigCount_locally_constant` stays an OBLIGATION, with the regular set now: no prominence on the threshold, no tie between candidate values, and the boundary case of B3. `catastrophe_set_null` stays CITED.
+- Status 2026-11-24: on lists, `sigCount_locally_constant` PROVED (S74b) for the barcode's gated count under any cut set: `PathPersistence.gatedCount_eventually_eq`, with `isLow_iff_of_sameOrder` (S74a) for the pairing. Its curve form waits on S67's correspondence being carried through a perturbation.
 
 ### B6. Features built from the above
 
