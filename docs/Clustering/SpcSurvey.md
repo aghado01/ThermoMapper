@@ -15,7 +15,36 @@ UserRepl bars-read <fit-dir> --temperatures 0.01,0.04,0.07 --output draws.csv
 
 `<run>` is the run directory and `<fit-dir>` is its printed analysis directory containing `bars-fit.json`. The two SW replicas contribute 40 measured draws each at each of 25 temperatures, giving BARS 25 pooled responses. The 32,000 retained spline draws and 361 evaluation points require no additional SW sampling. For the acquisition preset's full grid, omit `--temperatures` on `spc` (451 points from $10^{-12}$ to 0.2).
 
-The [acquisition preset](../../presets/spc/bwd1997-iris-profile.json) supplies the graph, $q$, SW settings, retention, named series and per-temperature cuts. `--analysis <file>` supplies a custom analysis request. Define the fit response in `analysis.series`. Acquisition retains the edge statistics required by requested cuts. Use `retention.edge_statistics` to save others, or `--accumulation partitions=10,spins=10` to keep every tenth FK partition and spin vector. Later cuts require the corresponding saved statistics. [Analysis request and available observables](./SpcAnalysis.md#post-run-sweep-analysis)
+Define the fit response in `analysis.series`. The Iris acquisition preset also requests a cluster cut at each measured temperature. A custom analysis request can be supplied with `--analysis <file>`. [Iris acquisition preset](../../presets/spc/bwd1997-iris-profile.json) · [Analysis request and available observables](./SpcAnalysis.md#post-run-sweep-analysis)
+
+## Choose what the survey keeps
+
+**Susceptibility or BARS only.** A checkpoint saves one final spin per site and the RNG state for continuation. The default survey also saves scalar moments, the log-binned cluster-size histogram and a record of energy, magnetization, sum of squared FK cluster sizes and largest FK cluster size for every measured draw. These suffice for both `chi_m * T / N` and `chi_m / N`. For a lightweight survey, use the following fields in a dataset and graph preset, omitting `partitions`, `retention` and `accumulation`. The response name matches the Iris BARS fit request.
+
+```json
+{
+  "survey_only": true,
+  "analysis": { "series": { "magnetization_fluctuation": "chi_m * T / N" } }
+}
+```
+
+**Cuts at each temperature.** A declared FK-based cut automatically enables co-membership counts along graph edges. To defer the choice of cut until replay, add the following field to the survey preset. It saves one count per graph edge slot, accumulated across draws. Those counts and the archived graph support later threshold changes. The color and FK partition histories can both stay off.
+
+```json
+{
+  "retention": { "edge_statistics": ["fk_co_membership"] }
+}
+```
+
+**Node colors or FK partitions on individual draws.** Use independent thinning intervals when an analysis needs the sampled configurations themselves. With the following field, a 40-draw measurement saves colors at zero-based draws 0, 10, 20 and 30 and FK partitions at draws 0 and 25. An omitted or zero interval disables that history. The setting applies to each temperature and replica. BARS's `retain_draws` controls the fitted spline draws separately.
+
+```json
+{
+  "accumulation": "spins=10,partitions=25"
+}
+```
+
+The run manifest records the effective survey settings under `sweep.retention`. Archive refinements reuse `run.retention` from `sweep-archive/archive.json`, so choose the histories needed for later analysis before the first acquisition. `survey_only` ends after the survey. In a full fixed-grid clustering run, a separately sampled equilibrium pass at the chosen temperature collects bond formation, spin agreement and FK co-membership with both draw histories off. [Engine settings and checkpoint encoding](./SpcEngine.md#configuration)
 
 ## Temperatures and coordinates
 
@@ -45,7 +74,7 @@ For the Iris cut, $c_{ij}$ is the fraction of pooled draws in which edge endpoin
 
 | Output in `<fit-dir>` | Interpretation |
 |---|---|
-| `analysis.json`, `sweep.csv`, `memberships.csv` | Measurement provenance, named series and requested size ranks, and measured node labels for requested cuts. `extract --replica r --spin-occupancy` also writes `spin-occupancy.csv` with maximum spin-label count and largest FK component size per draw. |
+| `analysis.json`, `sweep.csv`, `memberships.csv` | Measurement provenance, named series and requested size ranks, and measured node labels for requested cuts. `extract --replica r --spin-occupancy` recovers the largest color-class count from the saved magnetization and pairs it with the largest FK component size per draw in `spin-occupancy.csv`. It works with the default survey record. |
 | `bars-curve.csv` | Physical $T$, fit coordinate $x$, fitted mean, posterior SD, pointwise $\hat R$, expected significant-peak count in the mesh bin, and probability that a significant peak span covers the point. |
 | `bars-fit.json` | Revision digest, transform, measured observations, mesh, global argmax and peak readouts. Named `peak_intervals` use physical bounds. Each draw contributes its highest significant interior peak in the interval if detected. The median and central 95% interval condition on detection. Read them alongside detections by chain and the convergence verdict. |
 | `posterior/` | Generic BARS summary. With `retain_draws: true`, `bars-read --temperatures … --output …` evaluates the stored joint spline draws at new in-window temperatures, one row per chain and draw. Partitions require SW measurements at the requested temperature. |

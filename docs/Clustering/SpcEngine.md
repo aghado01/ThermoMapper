@@ -125,8 +125,8 @@ Swendsen–Wang passes the raw coupling to the bond kernel. The [cumulative-fiel
 - Each optional per-edge count adds 4 bytes per slot.
 - Each optional per-node landscape adds 8 bytes per node.
 - The per-draw record adds 28 bytes per measured draw, and the optional burn-in trace 28 bytes per burn-in draw.
-- The optional exact cluster-size histogram adds 8 bytes per node.
-- The optional kept partitions add 4N bytes and the kept spins N bytes per kept draw, ⌈D/k⌉ of them. Thinned to about one draw per autocorrelation time, a few hundred partitions per run suffice: 0.8 MB per run at N = 1,000 and 200 kept draws. Keeping every draw at scale is what would need Archivory's chunk engine.
+- The optional exact cluster-size histogram has $N+1$ 64-bit counters.
+- With $D$ measured draws on $N$ sites, retained color data uses $N\lceil D/k_s\rceil$ bytes for a positive spin interval $k_s$. FK partitions use $4N\lceil D/k_p\rceil$ bytes for a positive partition interval $k_p$. An interval of zero allocates no history for that quantity. For example, 200 retained partitions on 1,000 sites contain 800,000 bytes of labels per replica at one temperature. The sampler holds those arrays in memory. Archivory compresses them in blocks when the checkpoint is written.
 
 ### Observables
 
@@ -204,13 +204,23 @@ With D retained draws:
 
 ## Configuration
 
+The survey default, `AccumulationSpec.None`, leaves all optional measurements off. Each checkpoint contains the final spin vector and RNG state needed to continue the chain. In JSON presets, `accumulation` accepts the same comma-separated tokens as `--accumulation`. The `retention.edge_statistics` list adds named edge counts to those selections. [Survey preset examples](./SpcSurvey.md#choose-what-the-survey-keeps)
+
+| Optional survey measurement | Preset setting | C# property on `AccumulationSpec` |
+|---|---|---|
+| Per-edge bond formation, spin agreement or FK co-membership | List any of `bond_formation`, `spin_agreement`, `fk_co_membership` in `retention.edge_statistics` | `Affinities`, `Alignments`, `CoMembership`, respectively |
+| Per-node mean cluster size or giant-component participation | `cluster-size-landscape` or `order-landscape` in `accumulation` | `ClusterSizeLandscape`, `OrderLandscape` |
+| Four per-draw series during burn-in | `burnin-trace` in `accumulation` | `BurnInTrace` |
+| Counts at each exact cluster size | `exact-cluster-size-histogram` in `accumulation` | `ExactClusterSizeHistogram` |
+| FK labels per node on sampled draws | `partitions=K` in `accumulation` | `PartitionEvery` |
+| Post-recoloring Potts colors per node on sampled draws | `spins=K` in `accumulation` | `SpinsEvery` (requires $q\le256$ when enabled) |
+
+Declaring a per-temperature cut enables FK co-membership. `checkpoint_encoding` selects the on-disk codec and compression level for arrays the sampler has already collected. [SPCX layout and codec options](#execution-seeds-and-checkpoints)
+
 | Setting | Default | Meaning |
 |---|---|---|
 | `PottsModelConfig.Q` | 20 | Number of Potts colors |
 | `AccumulationSpec` | `None` | Scalar moments, the per-draw record and the histogram only; `Currencies` adds all three edge counts |
-| `AccumulationSpec.BurnInTrace` | off | Keep the burn-in draws' per-draw record (E, m, Σ\|c\|², c_max), one entry per discarded draw |
-| `AccumulationSpec.ExactClusterSizeHistogram` | off | Count the clusters at each exact size 1..N beside the log-binned bins, reset with them |
-| `AccumulationSpec.PartitionEvery` / `SpinsEvery` | 0 (off) | Keep every k-th measured draw's FK partition (canonical labels) or spins (bytes, q ≤ 256); REPL `--accumulation partitions=K,spins=K` |
 | `FixedGridSweepConfig` Replicas / SweepBudget / EquilibriumBudget | 1 / (200, 1000) / (1000, 5000) | (burn-in, measured cycles) |
 | `FixedGridSweepConfig` SusceptibilityKind / BaseSeed / CheckpointDirectory | `FkCluster` / null / null | Primary χ; OS entropy; no checkpoints (`NullFrameSink`) |
 | `FixedGridSweepConfig` Sampler / Parallelism | `new PottsModelConfig()` / `new WorkerBudgetPolicy()` | — |
