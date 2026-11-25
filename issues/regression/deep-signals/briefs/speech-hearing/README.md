@@ -11,6 +11,7 @@ Each slice turns one finding of the dive into a small exact statement. Together 
 | 3 | [One stream or two: alternating tones on the link graph](03-alternating-tone-streams-brief.md). Three regimes from the two-link theorem, what one listening demonstration fixes, and the two streams as components of a cut graph. | S31 (`RandomClusterTemperature.lean`), S30 (`RandomClusterCut.lean`) |
 | 4 | [A state that moves toward a target](04-target-directed-state-brief.md). Reach, early identification of the target and memory under observation. | S27 (`ScalarKalman.lean`) |
 | 5 | [Which source powers a covariance determines](05-source-power-identifiability-brief.md). The counts M², 2M − 1 and M − 1, and the one-channel case. | Linear algebra only |
+| 6 | [Two streams over a long sequence](06-stream-length-brief.md). A first-exit bound on leaking out of a group, and a two-stream window that does not depend on the number of tones. | Slice 3; S28 (`RandomClusterOpening.lean`), S30 (`RandomClusterCut.lean`) |
 
 The slices are independent of one another apart from slice 2's use of slice 1's likelihood. All five pose statements for proof. Claims about hearing and about recorded speech stay identifiable as hypotheses in the reports: the theorems are about the models.
 
@@ -29,6 +30,16 @@ The coordinating session checked every number the slices state before queuing, w
 | 5 | The explicit family has rank M² for M = 1, …, 5. On a line array any 2M − 1 distinct angles are independent and any 2M dependent (M = 1, …, 5, 50 draws each). The two-microphone pair of power vectors with equal covariance. |
 
 **One gate failed on its first reading.** The slice 4 test of the periodic endpoint iterated 400 segments and compared at 10⁻⁸ where the transient had not yet died (one frame per segment with a above 0.95). The formula was not at fault. The test was replaced by the statement itself, one segment from −x* ends at +x*, and rerun on the same seed.
+
+**Slice 6, posed 2026-11-25, not queued.** It was posed at the user's request ("Yes, pose it") after slices 1 to 5 and their returns were accepted, to settle the open point of slice 3. The same done criteria and working rules apply. Checked before posing by exhaustive enumeration of the random-cluster law, with gates fixed before the first run (seed 20261127, 6 gates, all passing on the first run):
+
+| Part | Checked |
+| --- | --- |
+| 1, 2 | Two-sided product bounds for random sets of pairs on 150 random graphs of 3 to 5 vertices, q in {1, 1.5, 2, 5}. |
+| 3 | On the same graphs, for a random group and a vertex in it: the leak is at most the sum of exit terms, and each term at most the inside connection times the pair's parameter. |
+| 4 | On 3 to 8 tones, 40 parameter draws: every tone's probability of joining the other stream is at most 2·p_x·(1 + p_s)/(1 − p_s). The largest ratio to the bound was 0.80. |
+| 5 | At (q, θ) = (2, 1/2), (1, 1/2) and (5, 0.3), on 3, 4, 6 and 8 tones at a ratio 1% above the stated constant: neighbours in a stream connect with probability at least θ and every cross pair with less. 20·log 3 = 21.97, and the cut bound passes it at n − 1 = 13.86. |
+| 6 | Two tones give ρ(p_x, q) exactly; 3, 4 and 5 tones give at least ρ_x + (1 − p_x)·ρ_s·ρ_x, on 60 parameter draws. |
 
 **Order.** 1, 2, 3, 4, 5. Slices 3, 4 and 5 can be taken in any order.
 
