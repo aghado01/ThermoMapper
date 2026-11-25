@@ -1,4 +1,5 @@
 import Enthymemata.PathPersistence
+import Enthymemata.BARS.CubicFold
 import Enthymemata.Spline.FeatureCounts
 import Mathlib.Data.EReal.Operations
 
@@ -1157,6 +1158,122 @@ theorem gatedCount_insert {E : Finset (Fin (n + 1))} (hf : Function.Injective f)
 
 end FoldBirth
 
+/-! ### S73 on a falling step, and with S48b on a cubic piece -/
+
+section FallingStep
+
+variable {n : ℕ} {f : Fin (n + 1) → ℝ} {k : Fin n} {v p : ℝ}
+
+/-- Reversal keeps the death level, with the cut ends reflected. -/
+theorem deathLevel_rev {E : Finset (Fin (n + 1))} (i : Fin (n + 1)) :
+    deathLevel (f ∘ Fin.rev) (E.image Fin.rev) (Fin.rev i) = deathLevel f E i := by
+  obtain ⟨a11, a10, a01, a00⟩ := deathLevel_cases (f ∘ Fin.rev) (E.image Fin.rev) (Fin.rev i)
+  obtain ⟨b11, b10, b01, b00⟩ := deathLevel_cases f E i
+  by_cases hL : BindsL f E i <;> by_cases hR : BindsR f E i
+  · rw [a11 (bindsL_rev.2 hR) (bindsR_rev.2 hL), b11 hL hR, floorL_rev, floorR_rev, max_comm]
+  · rw [a01 (mt bindsL_rev.1 hR) (bindsR_rev.2 hL), b10 hL hR, floorR_rev]
+  · rw [a10 (bindsL_rev.2 hR) (mt bindsR_rev.1 hL), b01 hL hR, floorL_rev]
+  · rw [a00 (mt bindsL_rev.1 hR) (mt bindsR_rev.1 hL), b00 hL hR]
+
+variable (f k v p) in
+/-- The list with `v, p` inserted between the positions `k` and `k + 1` of a falling step: the
+rising-step insertion into the reversed list, reversed. -/
+noncomputable def insertPairFall : Fin (n + 3) → ℝ :=
+  insertPair (f ∘ Fin.rev) (Fin.rev k) p v ∘ Fin.rev
+
+variable (k) in
+/-- Where an old vertex goes. -/
+def shiftFall (u : Fin (n + 1)) : Fin (n + 3) := Fin.rev (shiftPos (Fin.rev k) (Fin.rev u))
+
+theorem val_shiftFall (u : Fin (n + 1)) :
+    ((u : ℕ) ≤ k ∧ (shiftFall k u : ℕ) = u) ∨ ((k : ℕ) < u ∧ (shiftFall k u : ℕ) = u + 2) := by
+  have h := val_shiftPos (k := Fin.rev k) (Fin.rev u)
+  have hu := u.isLt
+  have hk := k.isLt
+  simp only [Fin.val_rev] at h
+  unfold shiftFall
+  rw [Fin.val_rev]
+  omega
+
+theorem insertPairFall_v : insertPairFall f k v p ⟨k + 1, by omega⟩ = v := by
+  unfold insertPairFall
+  have hx : ((Fin.rev (⟨k + 1, by omega⟩ : Fin (n + 3)) : Fin (n + 3)) : ℕ) =
+      (Fin.rev k : ℕ) + 2 := by
+    simp only [Fin.val_rev]
+    have := k.isLt
+    omega
+  exact insertPair_v hx
+
+theorem insertPairFall_p : insertPairFall f k v p ⟨k + 2, by omega⟩ = p := by
+  unfold insertPairFall
+  have hx : ((Fin.rev (⟨k + 2, by omega⟩ : Fin (n + 3)) : Fin (n + 3)) : ℕ) =
+      (Fin.rev k : ℕ) + 1 := by
+    simp only [Fin.val_rev]
+    have := k.isLt
+    omega
+  exact insertPair_p hx
+
+theorem insertPairFall_shift (u : Fin (n + 1)) : insertPairFall f k v p (shiftFall k u) = f u := by
+  unfold insertPairFall shiftFall
+  simp only [Function.comp, Fin.rev_rev, insertPair_shift]
+
+/-- **S73 on a falling step.** Insert `v, p` with `f_{k+1} < v < p < f_k`: under every `E`, the
+new peak of value `p` has death level `v`. -/
+theorem deathLevel_newPeak_fall (hk : f k.succ < v) (hvp : v < p) (hp : p < f k.castSucc)
+    (E : Finset (Fin (n + 1))) :
+    deathLevel (insertPairFall f k v p)
+      (((E.image Fin.rev).image (shiftPos (Fin.rev k))).image Fin.rev) ⟨k + 2, by omega⟩ =
+      some v := by
+  have hpos : (⟨k + 2, by omega⟩ : Fin (n + 3)) = Fin.rev (newPeak (Fin.rev k)) := by
+    ext
+    simp only [newPeak, Fin.val_rev]
+    have := k.isLt
+    omega
+  rw [hpos]
+  unfold insertPairFall
+  rw [deathLevel_rev]
+  refine deathLevel_newPeak ?_ hvp ?_ (E.image Fin.rev)
+  · simpa [Function.comp, Fin.rev_castSucc] using hk
+  · simpa [Function.comp, Fin.rev_succ] using hp
+
+/-- **S73 on a falling step.** Every old vertex keeps its death level. -/
+theorem deathLevel_insert_fall (hk : f k.succ < v) (hvp : v < p) (hp : p < f k.castSucc)
+    {E : Finset (Fin (n + 1))} (u : Fin (n + 1)) :
+    deathLevel (insertPairFall f k v p)
+      (((E.image Fin.rev).image (shiftPos (Fin.rev k))).image Fin.rev) (shiftFall k u) =
+      deathLevel f E u := by
+  unfold insertPairFall shiftFall
+  rw [deathLevel_rev, deathLevel_insert (by simpa [Function.comp, Fin.rev_castSucc] using hk) hvp
+    (by simpa [Function.comp, Fin.rev_succ] using hp), deathLevel_rev]
+
+end FallingStep
+
+section CubicBirth
+
+variable {n : ℕ} {f : Fin (n + 1) → ℝ} {k : Fin n}
+
+/-- **S73 with S48b.** A pair born on a cubic piece with `A > 0` and `Δ > 0`: its peak and valley
+are the cubic's values at its two critical points, their difference is `Δ√Δ/(6A²)`, and the gated
+count is unchanged while that is below the gate. -/
+theorem gatedCount_insert_cubic {A B C d θ : ℝ} (hA : 0 < A) (hΔ : 0 < discrim A B C)
+    {E : Finset (Fin (n + 1))} (hf : Function.Injective f) (hE : ∀ w ∈ E, w = 0 ∨ w = Fin.last n)
+    (hk : f k.castSucc < cubicOf A B C d (vertex A B + halfGap A B C))
+    (hp : cubicOf A B C d (vertex A B - halfGap A B C) < f k.succ)
+    (hreg : Function.Injective (insertPair f k (cubicOf A B C d (vertex A B - halfGap A B C))
+      (cubicOf A B C d (vertex A B + halfGap A B C))))
+    (hgate : discrim A B C * Real.sqrt (discrim A B C) / (6 * A ^ 2) <
+      θ * PathPersistence.range f) :
+    gatedCount (insertPair f k (cubicOf A B C d (vertex A B - halfGap A B C))
+        (cubicOf A B C d (vertex A B + halfGap A B C))) (E.image (shiftPos k)) θ =
+      gatedCount f E θ := by
+  have hgap := cubicOf_root_gap hA.ne' hΔ.le d
+  have h6 : 6 * A * |A| = 6 * A ^ 2 := by rw [abs_of_pos hA]; ring
+  rw [h6] at hgap
+  have hpos : 0 < discrim A B C * Real.sqrt (discrim A B C) / (6 * A ^ 2) := by positivity
+  exact gatedCount_insert hk (by linarith) hp hf hE hreg (by rw [hgap]; exact hgate)
+
+end CubicBirth
+
 /-! ### The code's count is locally constant (MP-3 on lists) -/
 
 section CodedCount
@@ -1340,6 +1457,46 @@ example : gatedCount (insertPair ![(0 : ℝ), 3] 0 2 1) ((∅ : Finset (Fin 2)).
     (fun w hw => absurd hw (Finset.notMem_empty w)) hreg ?_
   rw [hr]
   norm_num
+
+/-- S73 on a falling step: inserting `1, 2` into `(3, 0)` gives a peak of value `2` that dies at
+`1`, under every `E`. -/
+example (E : Finset (Fin 2)) :
+    deathLevel (insertPairFall ![(3 : ℝ), 0] 0 1 2)
+      (((E.image Fin.rev).image (shiftPos (Fin.rev 0))).image Fin.rev) ⟨0 + 2, by omega⟩ =
+      some 1 :=
+  deathLevel_newPeak_fall (by simp) (by norm_num) (by simp; norm_num) E
+
+/-- S73 with S48b: the cubic `3/2 − u + u³/3` has `Δ = 4`, critical values `13/6` and `5/6`,
+which lie inside the rising step `(0, 3)`, and with the gate `½` the count is unchanged. -/
+example : gatedCount (insertPair ![(0 : ℝ), 3] 0 (cubicOf 1 0 (-1) (3 / 2) (vertex 1 0 -
+      halfGap 1 0 (-1))) (cubicOf 1 0 (-1) (3 / 2) (vertex 1 0 + halfGap 1 0 (-1))))
+    ((∅ : Finset (Fin 2)).image (shiftPos 0)) (1 / 2) = gatedCount ![(0 : ℝ), 3] ∅ (1 / 2) := by
+  have hv : vertex 1 0 = 0 := by simp [vertex]
+  have hs : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hh : halfGap 1 0 (-1) = 1 := by
+    simp only [halfGap, discrim]
+    norm_num
+    rw [hs]
+    norm_num
+  have hpv : cubicOf 1 0 (-1) (3 / 2) (vertex 1 0 - halfGap 1 0 (-1)) = 13 / 6 ∧
+      cubicOf 1 0 (-1) (3 / 2) (vertex 1 0 + halfGap 1 0 (-1)) = 5 / 6 := by
+    rw [hv, hh]
+    constructor <;> norm_num [cubicOf]
+  have hf : Function.Injective ![(0 : ℝ), 3] := by
+    intro a b h
+    fin_cases a <;> fin_cases b <;> simp_all
+  have hr : PathPersistence.range ![(0 : ℝ), 3] = 3 := by
+    rw [range_of_bounds (a := 1) (b := 0) (fun w => by fin_cases w <;> norm_num)
+      (fun w => by fin_cases w <;> norm_num)]
+    norm_num
+  have hreg : Function.Injective (insertPair ![(0 : ℝ), 3] 0 (13 / 6) (5 / 6)) := by
+    intro a b h
+    fin_cases a <;> fin_cases b <;> first | rfl | (norm_num [insertPair] at h)
+  refine gatedCount_insert_cubic (A := 1) (B := 0) (C := -1) (d := 3 / 2) one_pos
+    (by norm_num [discrim]) hf (fun w hw => absurd hw (Finset.notMem_empty w))
+    (by rw [hpv.2]; norm_num) (by rw [hpv.1]; norm_num) (by rw [hpv.1, hpv.2]; exact hreg) ?_
+  norm_num [discrim, hs, hr]
 
 end Witnesses
 end BARS
