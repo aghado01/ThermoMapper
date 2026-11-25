@@ -256,4 +256,9 @@ theorem enclosure {ι : Type*} {crit : (Fin 2 → ℝ) → Prop} {box : Set (Fin
   obtain ⟨k, hk⟩ := mem_iUnion.1 (hcover hy)
   exact ⟨k, fun hd => hcert k hd y hk hc, hk⟩
 
+/-- S58c's hypotheses hold for the single cell `univ` and nothing discarded. -/
+example : ∀ y ∈ (univ : Set (Fin 2 → ℝ)), (fun _ => True) y →
+    ∃ k : Unit, ¬ (fun _ => False) k ∧ y ∈ (fun _ => (univ : Set (Fin 2 → ℝ))) k :=
+  enclosure _ (fun y _ => mem_iUnion.2 ⟨(), mem_univ y⟩) _ fun _ h => h.elim
+
 end BAMRS

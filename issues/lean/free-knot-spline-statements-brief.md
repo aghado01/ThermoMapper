@@ -333,10 +333,9 @@ Taken from the readouts slice, where the Lean slice is silent: the spread's two 
 
 ### In progress
 
-Updated 2026-11-24, after the prominence brief (S67 to S74, reported in that brief).
+Updated 2026-11-24, after stage 5.
 - **Committed, not yet reported:** nothing.
-- **Running:** stage 5 (S55, S58 on the surface carrier).
-- **Next:** stage 6 (S66, the bridge premise-first).
+- **Running:** stage 6 (S66, the bridge premise-first).
 
 ### 2026-11-24 — Stage 1: S46 and S47 proved, none false as posed
 
@@ -651,3 +650,49 @@ def AgreeOrder (r : ℕ) : Prop :=
 - *Counting the maxima of F.* Take every node value nonzero. A local maximum x of F in [0, N − 1] has L(x) = 0, so x is not a node; it lies in some (j, j + 1), where the chord vanishes only if vⱼvⱼ₊₁ < 0, at zⱼ = j + vⱼ/(vⱼ − vⱼ₊₁). The chord has the sign of vⱼ before zⱼ and of vⱼ₊₁ after it, so F rises then falls through zⱼ exactly when vⱼ > 0 > vⱼ₊₁; with vⱼ < 0, F falls into zⱼ and has no maximum there. The maxima are therefore the zⱼ over the + → − changes, distinct because each lies in its own span.
 - *Linearity.* The mean of two such antiderivatives has derivative (L_f + L_g)/2, the hat sum of the averaged nodes, so its maxima are read from the averaged sequence in the same way.
 - *The layout.* N = 2k + 2m + 2n + 2 nodes. In the first 2k nodes f has 3 and g alternates −4, −2, so the mean alternates −½, ½ and changes from + to − k times, while f is positive and g negative. A separator node follows. In the next 2m nodes f alternates −3, 3 and g is −10, so f changes m times and the mean stays negative. In the last 2n nodes g alternates 1, −1 and f is 3, so g changes n times and the mean stays positive. Filtering the node pairs by the + → − condition gives images of `range k`, `range m` and `range n` under injective maps.
+
+### 2026-11-24 — Stage 5: S55, S58 proved, none false as posed
+
+**Landed:** `711097e1` (S55, S58, the BAMRS note's rows) and the commit that adds this entry with S58c's witness.
+
+**Per statement.** Every declaration prints only `propext`, `Classical.choice` and `Quot.sound` (25 declarations; the list is `artifacts/free-knot-spline/axioms-stage5.lean`). The two modules are PROOF-CLOSED, in namespace `BAMRS` under `lean/Enthymemata/BAMRS/`: `SurfaceCarrier.lean` (S55) and `StratifiedCandidates.lean` (S58). `BassIntegrals.lean` and `tensorExpansion` are unchanged.
+
+| | Module | Status | Changes from the posed form, and why |
+|---|---|---|---|
+| S55a | `BAMRS/SurfaceCarrier.lean` | proved | As posed, over finite index sets (`sum_exchange`). **The surface carrier,** at the steer: `BoxSurface d κ` is a break set per axis, a factor family per axis, and the terms and coefficients in force at each point, the same at any two points on the same side of every break. Cells are half-open on the right in every axis, as the curve carrier's spans are. A cell's data is the pair (terms, coefficients) of `tensorExpansion`, so BASS's expansion is `cellExpansion` with Legendre factors on every axis; that lemma is left to a module that may import `BassIntegrals.lean`. |
+| S55b | `BAMRS/SurfaceCarrier.lean` | proved | **Any axis of any `d`**, the two-variable case included (`restrictAxis`, `restrictAxis_eval`). The degree assumes every factor of that axis in force has degree at most `p` (`restrictAxis_degreeLE`). |
+| S55c | `BAMRS/SurfaceCarrier.lean` | proved | **Equal to the surface off the merged breaks, and everywhere when the direction has no negative coordinate** (`restrictLine_eval_of_notMem`, `restrictLine_eval_of_nonneg`). Along a direction with a negative coordinate the line leaves a cell through the cell's closed side, so at such a break the cell in force at the point and the one just past it differ. The curve takes the one just past, as its own spans require; the two values agree when the surface is continuous across that edge, which the carrier does not assume. The degree is at most `Σ p j`, 6 for a bicubic (`restrictLine_degreeLE`). |
+| S55d | `BAMRS/SurfaceCarrier.lean` | proved | As posed, along any axis (`contrast`). |
+| S55e | `BAMRS/SurfaceCarrier.lean` | proved | **With explicit intervals** (`argmax_jump`): for θ > 0 the maximum over [−2, 2] is at 2 and nowhere else; for θ ∈ (−½, 0) every point outside [−3/2, −½] is below the value at −1, so every maximiser lies there; at θ = 0 the two tie at 2. |
+| S58a | `BAMRS/StratifiedCandidates.lean` | proved | **Relative to a domain box whose ends are breaks,** as S56b, and for any `d`: at a local maximum the derivative of the polynomial in force along every axis whose coordinate is off a break vanishes (`axisDeriv_eq_zero`). In two variables that is the three strata (`localMax_strata`). |
+| S58b | `BAMRS/StratifiedCandidates.lean` | proved | **The cells' hypothesis is taken for the box at once:** finitely many interior critical points in all, the same as each of the finitely many cells holding finitely many. "No edge restriction is flat": along each line through an edge, the pieces of the restriction have a nonzero derivative inside the window (`candidates_finite`). The failing case: `−(u − v)²` has a local maximum at every point of the diagonal (`diagonal_maxima_infinite`). |
+| S58c | `BAMRS/StratifiedCandidates.lean` | proved | **For any cover and any certificate** (`enclosure`). S50c's `no_zero_on_cell` and `bernsteinForm₂_ne_zero`, applied to a partial derivative, are such certificates; their composition with a cell's Bernstein form needs the change of basis from a tensor expansion to Bernstein coefficients, which is not stated. |
+
+**Witnesses.**
+- *S55:* x₀x₁ as one cell with breaks ±1: its restriction along axis 0 has degree at most 1, along the diagonal it is t² of degree at most 2, and the contrast between x₀ = 1 and x₀ = −1 along axis 1. S55e is concrete.
+- *S58:* x₀ + x₁ on [−1, 1]², whose maximum is the vertex (1, 1), with no flat edge restriction and no interior critical point, so its candidate set is finite; −(u − v)² for the failing hypothesis; the single cell `univ` for the enclosure.
+
+**Gates:**
+- `lean` on each file while drafting; `lake build` of the two modules by name with the linter set: no warnings after fixes. The aggregate `Enthymemata.lean` imports them.
+- `#print axioms` on all 25 declarations: only the three standard axioms.
+- `scripts/verify-lean.ps1`'s procedure, with the list copy, on `711097e1` from a clean archive, building the two modules by name: build exit 0, all 25 declarations on the three standard axioms, meta-CI `-NoBuild` PASS. S58c's witness, added after, builds with no warnings.
+
+**Follow-ups:**
+- *`tensorExpansion` as an instance* of `cellExpansion`, by one lemma in a module that imports `BassIntegrals.lean`.
+- *Continuity of a surface* across its edges, an agreement order for `BoxSurface`. With it S55c's restriction equals the surface everywhere for every direction.
+- *A cell's Bernstein coefficients* from its tensor expansion, to make S50c's certificate a concrete instance of S58c.
+- *Promotion review* of the two modules.
+
+#### Methods
+
+**S55, the carrier and its restrictions.**
+- *The carrier.* A point's cell is fixed by which side of every break each coordinate lies on, with a coordinate equal to a break counted on its right. Two points on the same side of every break share terms and coefficients.
+- *Along an axis.* Fix every coordinate but the i-th. Each term of the cell's expansion is then a constant, the product of the other axes' factors at their fixed coordinates, times the i-th factor, so the cell's value is a polynomial in the i-th coordinate. Moving that coordinate without crossing a break of axis i keeps every coordinate on the same side of every break, so the polynomial changes only at axis i's breaks, and with the right-closed convention the restriction is a curve of the carrier. Its degree is at most the largest degree of axis i's factors in force.
+- *Along a line.* On t ↦ y + t·w, coordinate j meets a break c of its axis at t = (c − y_j)/w_j when w_j ≠ 0; these values are the merged breaks. Between two merged breaks every coordinate stays on one side of every break, since y_j + t·w_j − c = w_j(t − τ) keeps its sign while t does not pass τ. Each term becomes a product of the factors composed with the affine maps t ↦ y_j + t·w_j, a polynomial in t of degree at most the sum of the factors' degrees. The cell used at t is the one at a parameter just past t, before the next merged break, so the pieces change only at merged breaks and at a break the right piece is in force. Off the merged breaks that cell is the one at t itself. When no coordinate of w is negative, a coordinate equal to a break at t stays at or above it just past t, so the cells agree at the breaks too.
+- *Contrast.* The two parallel restrictions are curves on the same breaks, and their difference is one on the union, the same set.
+- *The argmax jump.* f_θ(2) − f_θ(T) = (T + 1)²(2 − T) + θ(2 − T), positive for T < 2 when θ > 0. f_θ(−1) − f_θ(T) = (T + 1)²(2 − T) − θ(1 + T). For T > −½ both terms are positive when θ < 0. For T < −3/2 the first exceeds (¼)(7/2) = 7/8 and the second is at least −½ when θ > −½ and T ≥ −2.
+
+**S58, the stratified candidates.**
+- *Local maxima.* If the coordinate y_j is off the breaks of axis j, it lies strictly inside the box's side, whose ends are breaks, so moving it slightly keeps the point in the box. The restriction along axis j then has a local maximum at y_j. Off a break the restriction agrees near y_j with the polynomial in force, whose derivative therefore vanishes there. In two variables, sorting by which coordinates are on breaks gives the three strata.
+- *Finiteness.* Vertices are pairs of breaks. A point of an edge, its other coordinate at a break b, has its free coordinate among the candidates of the restriction through b (S53's candidate set on the window), which are finitely many when no piece of that restriction is flat (O2.1). There are finitely many breaks b. The interior points are finite by hypothesis. On −(u − v)² every point of the diagonal attains the global maximum 0, and the diagonal is infinite.
+- *Enclosure.* A critical point lies in some cell of the cover. That cell cannot be discarded, since a discarded cell holds no critical point.
