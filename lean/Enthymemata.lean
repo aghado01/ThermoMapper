@@ -1,7 +1,10 @@
 import Enthymemata.ActiveSubspace
 import Enthymemata.Ascent
+import Enthymemata.BAMRS.BassCell
+import Enthymemata.BAMRS.BernsteinCoefficients
 import Enthymemata.BAMRS.CubicRidge
 import Enthymemata.BAMRS.MultiAffine
+import Enthymemata.BAMRS.SmoothAgreement
 import Enthymemata.BAMRS.StratifiedCandidates
 import Enthymemata.BAMRS.SurfaceCarrier
 import Enthymemata.BAMRS.TensorBand
