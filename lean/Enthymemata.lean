@@ -10,10 +10,12 @@ import Enthymemata.BAMRS.SurfaceCarrier
 import Enthymemata.BAMRS.TensorBand
 import Enthymemata.BAMRS.TensorDraw
 import Enthymemata.BARS
+import Enthymemata.BARS.BranchWidth
 import Enthymemata.BARS.ConvexHull
 import Enthymemata.BARS.CountInstability
 import Enthymemata.BARS.CubicFold
 import Enthymemata.BARS.DerivativeReading
+import Enthymemata.BARS.PooledFields
 import Enthymemata.BARS.Prominence
 import Enthymemata.BARS.TieRule
 import Enthymemata.BarMultiset
@@ -46,8 +48,10 @@ import Enthymemata.ReversibleJump.CountSchedule
 import Enthymemata.ReversibleJump.MovePairs
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
+import Enthymemata.Spline.AffineInvariance
 import Enthymemata.Spline.BSplineBasis
 import Enthymemata.Spline.BasisPremise
+import Enthymemata.Spline.BreakInflection
 import Enthymemata.Spline.CountUnconstrained
 import Enthymemata.Spline.DrawCurve
 import Enthymemata.Spline.Enumeration
