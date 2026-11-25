@@ -15,6 +15,8 @@ agrees to order `r` at its breaks, so the basis meets `BasisSmooth` at `r`; at s
   span `k`, at `τ`, is `[i = k + μ + 1 − m] − [i = k]` for `m ≤ μ + 1`, and zero from `μ + 1` on.
 * `derivative_bsplinePoly` (Theorem 4.16): on a nonempty span the derivative of the piece of order
   `j + 1` is `j·(P_{j,i}/(t_{i+j} − t_i) − P_{j,i+1}/(t_{i+1+j} − t_{i+1}))`.
+* `derivative_sum_bsplinePoly` (A4): the derivative of a draw's piece has, in the basis of order
+  `j`, the coefficients `j·(βᵢ − β_{i−1})/(t_{i+j} − t_i)`; on clamped knots the end terms vanish.
 * `iterate_derivative_bsplinePoly_jump_eq` (Theorem 5.9's agreement): the `r`-th derivatives of
   the two pieces agree at `τ` for `m ≥ μ + 1 + r`.
 * `clampedCurve_agreeOrder`, `clamped_smooth`: the members agree to order `r`; `_zero` is `r = 0`.
@@ -190,6 +192,34 @@ theorem derivative_bsplinePoly (ht : Monotone t) {k : ℕ} (hk : t k < t (k + 1)
     simp only [map_sub, map_mul, map_add] at hBz hDz
     simp only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, map_add, map_one, map_ofNat]
     linear_combination (C (j' : ℝ) + 1) * hBz + (C (j' : ℝ) + 1) * hDz
+
+/-- **A4 on a nonempty span.** For coefficients `β` vanishing from index `N` on, the derivative of
+the piece of `Σ_{i<N} βᵢ B_{i,j+1}` is `j·Σ_{i≤N} (βᵢ − β_{i−1})/(t_{i+j} − t_i)·P_{j,i}`, with
+`β_{−1} = 0`: the derivative's coefficients in the basis of order `j`. On clamped knots the terms
+`i = 0` and `i = N` have `t_{i+j} = t_i` and vanish, which is the knot vector without its end
+knots. -/
+theorem derivative_sum_bsplinePoly (ht : Monotone t) {k : ℕ} (hk : t k < t (k + 1)) (j : ℕ)
+    (hj : 1 ≤ j) (N : ℕ) (β : ℕ → ℝ) (hβ : β N = 0) :
+    derivative (∑ i ∈ Finset.range N, C (β i) * bsplinePoly t (j + 1) i k) =
+      C (j : ℝ) * ∑ i ∈ Finset.range (N + 1), C ((β i - if i = 0 then 0 else β (i - 1)) *
+        (t (i + j) - t i)⁻¹) * bsplinePoly t j i k := by
+  simp only [derivative_sum, derivative_C_mul, derivative_bsplinePoly ht hk j hj]
+  rw [Finset.mul_sum]
+  have hsplit : ∀ i ∈ Finset.range (N + 1), C (j : ℝ) * (C ((β i - if i = 0 then 0 else β (i - 1)) *
+      (t (i + j) - t i)⁻¹) * bsplinePoly t j i k) =
+      C (j : ℝ) * (C (β i) * (C (t (i + j) - t i)⁻¹ * bsplinePoly t j i k)) -
+        C (j : ℝ) * (C (if i = 0 then 0 else β (i - 1)) *
+          (C (t (i + j) - t i)⁻¹ * bsplinePoly t j i k)) := fun i _ => by
+    simp only [map_mul, map_sub]
+    ring
+  rw [Finset.sum_congr rfl hsplit, Finset.sum_sub_distrib, Finset.sum_range_succ,
+    Finset.sum_range_succ', hβ]
+  rw [Polynomial.C_0, if_pos rfl, Polynomial.C_0]
+  simp only [zero_mul, mul_zero, add_zero]
+  rw [← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [if_neg (by omega), Nat.add_sub_cancel]
+  ring
 
 /-- **S85e, Theorem 5.9's agreement.** At a knot `τ = t_{k+1} = ⋯ = t_{k+μ}` between the nonempty
 spans `k` and `k + μ`, the pieces of the B-splines of order `m ≥ μ + 1 + r` on the two sides agree
