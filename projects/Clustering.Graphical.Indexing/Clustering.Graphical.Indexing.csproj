@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Clustering.Graphical.Indexing</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/clustering/graphical/indexing/**/*.cs" Link="indexing/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ProjectReference Include="../Graphs.Primitives/Graphs.Primitives.csproj" />
+    <ProjectReference Include="../Clustering.Primitives/Clustering.Primitives.csproj" />
+  </ItemGroup>
+</Project>
