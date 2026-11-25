@@ -24,8 +24,8 @@ B7.3, B8). B4.3, B4.4 with A7, B7.1, and S46's witnesses on the carrier (S54e) a
   `∫(f″)² = h(a² + ab + b²)/3`; `∫|f″| = h(|a| + |b|)/2` when they share a sign and
   `h(a² + b²)/(2(|a| + |b|))` otherwise.
 * `isLocalMax_affine_iff`, `hasDerivAt_affine`, `kind_affine` (B8): under
-  `g(x) = A·f((x − x₀)/s) + B` with `A, s > 0`, local maxima correspond, slopes scale by `A/s`, and the sign of `f′·f‴` (the
-  inflection's kind) is kept.
+  `g(x) = A·f((x − x₀)/s) + B` with `A, s > 0`, local maxima correspond, slopes scale by `A/s`,
+  and the sign of `f′·f‴` (the inflection's kind) is kept.
 * S54e, S46's witnesses as curves of the carrier, is in `FeatureCounts.lean`.
 -/
 

@@ -71,7 +71,7 @@ All NEW. These are the guarantees about derivatives, stated so the readout can u
 | A4 | In B-spline form the derivative's coefficients are β′ⱼ = p(βⱼ₊₁ − βⱼ)/(tⱼ₊ₚ₊₁ − tⱼ₊₁) on the knot vector without its two end knots | CITED to de Boor; bridge module |
 | A5 | The r-fold knot-aware difference of β is zero exactly when the curve is a polynomial of degree below r | From A4 and linear independence of B-splines |
 | A6 | B-splines are nonnegative and sum to one, so min β ≤ f ≤ max β and the sup-norm of f is at most max \|β\| | Bridge; gives a sup-norm band from a coefficient band |
-| A7 | For a cubic with simple knots, the values of f″ at the breaks are its degree-1 coefficients. So f is convex on a stretch exactly when those values are nonnegative, and the number of inflections equals the number of sign changes in that sequence | Elementary: f″ is continuous and linear on each span |
+| A7 | For a cubic with simple knots, the values of f″ at the breaks are its degree-1 coefficients. So f is convex on a stretch exactly when those values are nonnegative, and the number of inflections equals the number of sign changes in that sequence | PROVED (S54): `nonneg_on_span_iff`, `convexOn_of_secondDeriv_nonneg_at_breaks`, `ncard_zeros_on_span`, `cubic_inflections_eq_signChanges` in `Enthymemata/Spline/FeatureCounts.lean`, with nonzero values at the breaks |
 | A8 | The design has full column rank exactly under the Schoenberg–Whitney interlacing condition | CITED |
 
 - **Checked numerically this session**, on a clamped cubic basis with 25 even knots: A4 against a central difference (error 5.5e-8, the difference's own accuracy), and A5 for a line at order 2 (2e-13) and x² at order 3 (1e-11). The plain difference of the coefficients is not zero for a line on that basis (h/3 at the first two and last two positions), so A5 needs the knot-aware form.
@@ -89,7 +89,7 @@ All NEW. These are the guarantees about derivatives, stated so the readout can u
 | Inflections, steepest and flattest points | f″ = 0 | p ≥ 3 |
 | Extrema of curvature f″ | f‴ = 0 | p ≥ 4 |
 
-NEW. A feature defined by zeros of the j-th derivative needs that derivative continuous and not piecewise constant: p ≥ j + 1. On a cubic, f‴ is piecewise constant, so a maximum of f″ is always a knot or an end. Reading one as a feature of the curve needs degree 4 or more. `SplineBasis` takes any degree.
+NEW. A feature defined by zeros of the j-th derivative needs that derivative continuous and not piecewise constant: p ≥ j + 1. On a cubic, f‴ is piecewise constant, so a maximum of f″ is always a knot or an end (PROVED (S53) for strict maxima: `secondDeriv_extremum_mem_breaks`; on a span where f″ is constant every point is a non-strict one). Reading one as a feature of the curve needs degree 4 or more. `SplineBasis` takes any degree.
 
 ### B1. Candidate sets and enumeration
 
@@ -116,8 +116,8 @@ A flat span is a stated degeneracy with its own result, as O2 says.
 | SP-2 | `unique_crossing_in_monotone_bracket` and its antitone dual | PROVED |
 | | `superlevel_of_peak_bracket`: on a rise-then-fall bracket the superlevel set is the interval between the two crossings | PROVED |
 | | `peak_width_eq_bracket_roots` | PROVED |
-| B2.5 | With ℓ = h − ρ(h − c) and 0 < ρ < 1, c < ℓ < h. Scanning outward from the peak, the first candidate at or below ℓ and its inward neighbour form a monotone bracket straddling ℓ | NEW. From O2.3; this is the step `SignificantPeakSpans` relies on before it calls the crossing solver |
-| B2.6 | If no candidate on a side is at or below ℓ, the curve stays above ℓ to the domain end: the span is clipped there, and no crossing exists | NEW |
+| B2.5 | With ℓ = h − ρ(h − c) and 0 < ρ < 1, c < ℓ < h. Scanning outward from the peak, the first candidate at or below ℓ and its inward neighbour form a monotone bracket straddling ℓ | PROVED (S54): `dropLevel_mem_Ioo`, `crossing_right`, `crossing_left` in `Enthymemata/Spline/Features.lean`; this is the step `SignificantPeakSpans` relies on before it calls the crossing solver |
+| B2.6 | If no candidate on a side is at or below ℓ, the curve stays above ℓ to the domain end: the span is clipped there, and no crossing exists | PROVED (S54): `above_of_candidates_above` |
 
 `levelWidth` keeps the name the draft gives it: occupancy above a level, a width only on a single-peak bracket.
 
@@ -156,7 +156,7 @@ All NEW.
 
 B4.3 is Rolle and counting on f′, which vanishes at both ends of the stretch (`exists_deriv_eq_zero`).
 
-Status 2026-11-24: B4.2 PROVED in `Enthymemata/BARS/CubicFold.lean` (S48): `quadOf_vertex_mul`, with `steepest_of_discrim_pos` and `flattest_of_discrim_neg` for the two kinds. B4.1, B4.3 and B4.4 are S54's.
+Status 2026-11-24: B4.2 PROVED in `Enthymemata/BARS/CubicFold.lean` (S48): `quadOf_vertex_mul`, with `steepest_of_discrim_pos` and `flattest_of_discrim_neg` for the two kinds. B4.1 PROVED (S54) at an inflection inside a span: `steepest_of_inflection`, `flattest_of_inflection` and their carrier forms in `Enthymemata/Spline/Features.lean`. B4.3 PROVED (S54) with a weaker hypothesis, finitely many zeros of f″ in place of simple critical points of f′, for any curve of order 2: `steepest_eq_flattest_add_one` in `Enthymemata/Spline/FeatureCounts.lean`, through the counting lemma `turns_count`. B4.4 PROVED (S54): `ncard_zeros_sum_eq_signChanges`, `cubic_inflections_eq_signChanges`.
 
 ### B5. The cubic normal form and the fold
 
@@ -192,6 +192,8 @@ NEW.
 | B7.2 | On a cubic span of width h with end values a, b of f″: ∫(f″)² = h(a² + ab + b²)/3 |
 | B7.3 | ∫\|f″\| = h(\|a\| + \|b\|)/2 when a and b share a sign, and h(a² + b²)/(2(\|a\| + \|b\|)) otherwise |
 
+Status 2026-11-24: B7.1 to B7.3 PROVED (S54): `eVariationOn_eq_sum` in `Enthymemata/Spline/FeatureCounts.lean`; `integral_sq_linear`, `integral_abs_linear_same_sign`, `integral_abs_linear_opp_sign` in `Enthymemata/Spline/Features.lean`.
+
 ### B8. Invariance
 
 NEW. One equivariance lemma for g(x) = a·f((x − x₀)/s) + b with a, s > 0, and its corollaries:
@@ -204,11 +206,13 @@ NEW. One equivariance lemma for g(x) = a·f((x − x₀)/s) + b with a, s > 0, a
 
 These are the statements that keep the engine free of any application's units. They fail in code wherever a tolerance is absolute.
 
+Status 2026-11-24: the lemma PROVED (S54) with three corollaries, local maxima, slopes and the inflection's kind: `isLocalMax_affine_iff`, `hasDerivAt_affine`, `kind_affine` in `Enthymemata/Spline/Features.lean`; the enumeration contract's invariance is S53's `closeContract_affine`. Prominence and the gate wait on B3; total variation, widths, curvature and arc length are not yet stated.
+
 ### B9. Counts
 
 | | Statement | Status |
 |---|---|---|
-| | `count_of_mean_unconstrained (m n k)`: any three counts are attainable by two curves and their mean | OBLIGATION (revisions note) |
+| | `count_of_mean_unconstrained (m n k)`: any three counts are attainable by two curves and their mean | PROVED (S51c) in `Enthymemata/Spline/CountUnconstrained.lean`, with curves of the carrier of degree 2 and order 1 |
 | | `peakCount_unstable`: a sup-norm perturbation of any size can add any number of peaks | PROVED (S51b), for strict maxima and any continuous curve |
 | | The gated count is sandwiched between gated counts at θ ± 2δ under a δ perturbation | OBLIGATION, downstream of D1, and subject to B3 |
 

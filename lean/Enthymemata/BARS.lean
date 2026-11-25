@@ -520,6 +520,82 @@ theorem halfMax_eq_of_isGreatest {f : ℝ → ℝ} {a b M : ℝ} (h : IsGreatest
 /-- A tent of height one and half-base `w`. -/
 noncomputable def tent (w x : ℝ) : ℝ := max 0 (1 - |x| / w)
 
+theorem continuous_tent (w : ℝ) : Continuous (tent w) :=
+  continuous_const.max (continuous_const.sub (continuous_abs.div_const w))
+
+theorem tent_isGreatest {w : ℝ} (hw : 0 < w) : IsGreatest (tent w '' Icc (-2) 2) 1 := by
+  refine ⟨⟨0, by norm_num, by simp [tent]⟩, ?_⟩
+  rintro _ ⟨y, -, rfl⟩
+  exact max_le zero_le_one (by linarith [div_nonneg (abs_nonneg y) hw.le])
+
+theorem tent_mean_isGreatest :
+    IsGreatest ((fun x => (tent 1 x + tent 2 x) / 2) '' Icc (-2) 2) 1 := by
+  refine ⟨⟨0, by norm_num, by simp [tent]⟩, ?_⟩
+  rintro _ ⟨y, -, rfl⟩
+  have h1 : tent 1 y ≤ 1 := max_le zero_le_one (by linarith [abs_nonneg y, div_one |y|])
+  have h2 : tent 2 y ≤ 1 :=
+    max_le zero_le_one (by linarith [div_nonneg (abs_nonneg y) zero_le_two])
+  linarith
+
+/-- The tent of half-base 1 has half-maximum width 1 on `[−2, 2]`. -/
+theorem fwhm_tent_one : fwhm (tent 1) (-2) 2 = 1 := by
+  rw [fwhm, halfMax_eq_of_isGreatest (tent_isGreatest one_pos)]
+  have := levelWidth_eq_of_superlevel_eq (f := tent 1) (a := -2) (b := 2) (ℓ := 1 / 2)
+    (c := -1 / 2) (d := 1 / 2) (by norm_num) (by
+      ext x
+      simp only [mem_setOf_eq, mem_Icc, tent, div_one, le_max_iff]
+      constructor
+      · rintro ⟨-, h | h⟩
+        · norm_num at h
+        · exact ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩
+      · intro hx
+        have : |x| ≤ 1 / 2 := abs_le.2 ⟨by linarith [hx.1], hx.2⟩
+        exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, Or.inr (by linarith)⟩)
+  rw [this]; norm_num
+
+/-- The tent of half-base 2 has half-maximum width 2. -/
+theorem fwhm_tent_two : fwhm (tent 2) (-2) 2 = 2 := by
+  rw [fwhm, halfMax_eq_of_isGreatest (tent_isGreatest two_pos)]
+  have := levelWidth_eq_of_superlevel_eq (f := tent 2) (a := -2) (b := 2) (ℓ := 1 / 2)
+    (c := -1) (d := 1) (by norm_num) (by
+      ext x
+      simp only [mem_setOf_eq, mem_Icc, tent, le_max_iff]
+      constructor
+      · rintro ⟨-, h | h⟩
+        · norm_num at h
+        · exact ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩
+      · intro hx
+        have : |x| ≤ 1 := abs_le.2 hx
+        exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, Or.inr (by linarith)⟩)
+  rw [this]; norm_num
+
+/-- Their mean has half-maximum width 4/3. -/
+theorem fwhm_tent_mean : fwhm (fun x => (tent 1 x + tent 2 x) / 2) (-2) 2 = 4 / 3 := by
+  rw [fwhm, halfMax_eq_of_isGreatest tent_mean_isGreatest]
+  have := levelWidth_eq_of_superlevel_eq (f := fun x => (tent 1 x + tent 2 x) / 2)
+    (a := -2) (b := 2) (ℓ := 1 / 2) (c := -2 / 3) (d := 2 / 3) (by norm_num) (by
+      ext x
+      simp only [mem_setOf_eq, mem_Icc, tent, div_one]
+      have ha := abs_nonneg x
+      constructor
+      · rintro ⟨-, h⟩
+        suffices hle : |x| ≤ 2 / 3 from
+          ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩
+        by_contra hlt
+        push Not at hlt
+        rcases le_total (1 - |x|) 0 with h1 | h1
+        · rw [max_eq_left h1] at h
+          have h3 : max 0 (1 - |x| / 2) ≤ 1 / 2 := max_le (by norm_num) (by linarith)
+          linarith
+        · rw [max_eq_right h1, max_eq_right (by linarith)] at h
+          linarith
+      · intro hx
+        have hx' : |x| ≤ 2 / 3 := abs_le.2 ⟨by linarith [hx.1], hx.2⟩
+        refine ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, ?_⟩
+        rw [max_eq_right (by linarith), max_eq_right (by linarith)]
+        linarith)
+  rw [this]; norm_num
+
 /-- **SP-3.** The global half-maximum width does not commute with averaging, even for
 continuous single-peak curves with the level tied to each curve. Witness on `[−2, 2]`: tents
 of half-base `1` and `2` have widths `1` and `2`; their mean is `1 − 3|x|/4` on `[−1, 1]`, with
@@ -528,75 +604,9 @@ theorem fwhm_of_mean_ne_mean_of_fwhm :
     ∃ (f g : ℝ → ℝ) (a b : ℝ), a < b ∧
       ContinuousOn f (Icc a b) ∧ ContinuousOn g (Icc a b) ∧
       fwhm (fun x => (f x + g x) / 2) a b ≠ (fwhm f a b + fwhm g a b) / 2 := by
-  have hcont : ∀ w, Continuous (tent w) := fun w =>
-    continuous_const.max (continuous_const.sub (continuous_abs.div_const w))
-  have hsup : ∀ w, 0 < w → w ≤ 2 → IsGreatest (tent w '' Icc (-2) 2) 1 := by
-    intro w hw _
-    refine ⟨⟨0, by norm_num, by simp [tent]⟩, ?_⟩
-    rintro _ ⟨y, -, rfl⟩
-    exact max_le zero_le_one (by linarith [div_nonneg (abs_nonneg y) hw.le])
-  have hsupm : IsGreatest ((fun x => (tent 1 x + tent 2 x) / 2) '' Icc (-2) 2) 1 := by
-    refine ⟨⟨0, by norm_num, by simp [tent]⟩, ?_⟩
-    rintro _ ⟨y, -, rfl⟩
-    have h1 : tent 1 y ≤ 1 := max_le zero_le_one (by linarith [abs_nonneg y, div_one |y|])
-    have h2 : tent 2 y ≤ 1 :=
-      max_le zero_le_one (by linarith [div_nonneg (abs_nonneg y) zero_le_two])
-    linarith
-  have w1 : fwhm (tent 1) (-2) 2 = 1 := by
-    rw [fwhm, halfMax_eq_of_isGreatest (hsup 1 one_pos one_le_two)]
-    have := levelWidth_eq_of_superlevel_eq (f := tent 1) (a := -2) (b := 2) (ℓ := 1 / 2)
-      (c := -1 / 2) (d := 1 / 2) (by norm_num) (by
-        ext x
-        simp only [mem_setOf_eq, mem_Icc, tent, div_one, le_max_iff]
-        constructor
-        · rintro ⟨-, h | h⟩
-          · norm_num at h
-          · exact ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩
-        · intro hx
-          have : |x| ≤ 1 / 2 := abs_le.2 ⟨by linarith [hx.1], hx.2⟩
-          exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, Or.inr (by linarith)⟩)
-    rw [this]; norm_num
-  have w2 : fwhm (tent 2) (-2) 2 = 2 := by
-    rw [fwhm, halfMax_eq_of_isGreatest (hsup 2 two_pos le_rfl)]
-    have := levelWidth_eq_of_superlevel_eq (f := tent 2) (a := -2) (b := 2) (ℓ := 1 / 2)
-      (c := -1) (d := 1) (by norm_num) (by
-        ext x
-        simp only [mem_setOf_eq, mem_Icc, tent, le_max_iff]
-        constructor
-        · rintro ⟨-, h | h⟩
-          · norm_num at h
-          · exact ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩
-        · intro hx
-          have : |x| ≤ 1 := abs_le.2 hx
-          exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, Or.inr (by linarith)⟩)
-    rw [this]; norm_num
-  have wm : fwhm (fun x => (tent 1 x + tent 2 x) / 2) (-2) 2 = 4 / 3 := by
-    rw [fwhm, halfMax_eq_of_isGreatest hsupm]
-    have := levelWidth_eq_of_superlevel_eq (f := fun x => (tent 1 x + tent 2 x) / 2)
-      (a := -2) (b := 2) (ℓ := 1 / 2) (c := -2 / 3) (d := 2 / 3) (by norm_num) (by
-        ext x
-        simp only [mem_setOf_eq, mem_Icc, tent, div_one]
-        have ha := abs_nonneg x
-        constructor
-        · rintro ⟨-, h⟩
-          suffices hle : |x| ≤ 2 / 3 from
-            ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩
-          by_contra hlt
-          push Not at hlt
-          rcases le_total (1 - |x|) 0 with h1 | h1
-          · rw [max_eq_left h1] at h
-            have h3 : max 0 (1 - |x| / 2) ≤ 1 / 2 := max_le (by norm_num) (by linarith)
-            linarith
-          · rw [max_eq_right h1, max_eq_right (by linarith)] at h
-            linarith
-        · intro hx
-          have hx' : |x| ≤ 2 / 3 := abs_le.2 ⟨by linarith [hx.1], hx.2⟩
-          refine ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, ?_⟩
-          rw [max_eq_right (by linarith), max_eq_right (by linarith)]
-          linarith)
-    rw [this]; norm_num
-  refine ⟨tent 1, tent 2, -2, 2, by norm_num, (hcont 1).continuousOn, (hcont 2).continuousOn, ?_⟩
-  rw [wm, w1, w2]
+  refine ⟨tent 1, tent 2, -2, 2, by norm_num, (continuous_tent 1).continuousOn,
+    (continuous_tent 2).continuousOn, ?_⟩
+  rw [fwhm_tent_mean, fwhm_tent_one, fwhm_tent_two]
   norm_num
 
 /-! ### The closed-span argmax (O1) -/
