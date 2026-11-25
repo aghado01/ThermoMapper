@@ -12,6 +12,10 @@ Statement S66 of `issues/lean/free-knot-spline-statements-brief.md`: D1's three 
 `Stability.lean`, whose declarations are unchanged. This module restates that file's axiom in a new
 form and **takes a semantic review before it replaces the old forms.**
 
+**No theorem here applies to a concrete curve inside Lean.** `Tame` is opaque, so its hypothesis
+cannot be met for any function until the diagram has a definition. The results are the shape of
+the argument, not results about draws.
+
 * `DgmOn` (S66a): the diagram of a function on any domain type, so a curve on a window
   (`curveOn`) and a surface on a box (`surfaceOn`) are both instances.
 * `diagram_stability_on` (S66b, AXIOM): stability with a tameness hypothesis on both functions and
@@ -32,16 +36,21 @@ open Set Finset Spc.Stability
 
 namespace Spc.Stability.OnDomain
 
-/-- Tameness of a function on a domain, the hypothesis of stability. Opaque until the diagram has
-a definition. -/
+/-- Tameness of a function on a domain: it stands for the whole hypothesis set of the Main
+Theorem of Cohen-Steiner, Edelsbrunner and Harer, *Stability of persistence diagrams* (Discrete
+Comput. Geom. 37, 2007): a triangulable domain, a continuous function, finitely many homological
+critical values, and finite-dimensional sublevel homology in every degree, with ℤ/2 coefficients.
+Opaque until the diagram has a definition, so no concrete function is known to satisfy it. -/
 opaque Tame {X : Type} [TopologicalSpace X] (f : X → ℝ) : Prop
 
-/-- **S66a.** The diagram of a function on a domain type, read from its sublevel sets. -/
+/-- **S66a.** The diagram of a function on a domain type, read from its sublevel sets, a multiset
+in the extended plane as in the cited Main Theorem. -/
 axiom DgmOn {X : Type} [TopologicalSpace X] : (X → ℝ) → PersistenceDiagram
 
 /-- **S66b, AXIOM.** For tame functions on one nonempty domain, the diagram moves no further
-(bottleneck) than the functions differ anywhere on the domain. The cited stability theorem
-(REF-PH §5.2, BCKL2010 §2.2), restated with its tameness hypothesis and the sup over the domain.
+(bottleneck) than the functions differ anywhere on the domain. The Main Theorem of Cohen-Steiner,
+Edelsbrunner and Harer (2007), §3 (also REF-PH §5.2, BCKL2010 §2.2), restated with its tameness
+hypothesis (`Tame`, standing for the theorem's whole set) and the sup over the domain.
 The domain is nonempty: on an empty one the bound would hold for every `ε`, negative ones
 included. -/
 axiom diagram_stability_on {X : Type} [TopologicalSpace X] [Nonempty X] (f g : X → ℝ) (hf : Tame f)
@@ -53,7 +62,11 @@ def curveOn (f : ℝ → ℝ) (lo hi : ℝ) : Icc lo hi → ℝ := fun x => f x
 /-- A surface on a box `[L, U]`. -/
 def surfaceOn {d : ℕ} (F : (Fin d → ℝ) → ℝ) (L U : Fin d → ℝ) : Icc L U → ℝ := fun x => F x
 
-/-- **S66c.** The diagram of the peaks: superlevel sets of `f`, the sublevel sets of `−f`. -/
+/-- **S66c.** The diagram of the peaks: superlevel sets of `f`, the sublevel sets of `−f`. On a
+window this is ordinary superlevel persistence, the both-closed barcode of S68b and S69, in which
+the global maximum's class never dies. It does not cover a cut end, the decided default, nor the
+code's value at an end maximum; stability for a cut set is a statement about a pair and needs its
+own source or a proof on lists. -/
 noncomputable def peakDgm {X : Type} [TopologicalSpace X] (f : X → ℝ) : PersistenceDiagram :=
   DgmOn fun x => -f x
 

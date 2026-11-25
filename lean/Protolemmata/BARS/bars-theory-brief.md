@@ -245,7 +245,7 @@ Status 2026-11-24: the lemma PROVED (S54) with three corollaries, local maxima, 
 
 | | Statement | Status |
 |---|---|---|
-| D1 | `diagram_stability`: the diagram moves no further in bottleneck distance than the curve in sup-norm | AXIOM, restated (S66) beside the old form in `Enthymemata/StabilityOnDomain.lean`: `diagram_stability_on` on any domain type, with tameness and the sup over the domain; `peak_stability` reads peaks through `−f`; awaiting semantic review before it replaces the old form |
+| D1 | `diagram_stability`: the diagram moves no further in bottleneck distance than the curve in sup-norm | AXIOM, restated (S66) beside the old form in `Enthymemata/StabilityOnDomain.lean`: `diagram_stability_on` on any domain type, with tameness and the sup over the domain; `peak_stability` reads peaks through `−f`, the both-closed barcode, not a cut end; reviewed and accepted as a restatement, the old form stays. `Tame` is opaque, so neither form applies to a concrete curve inside Lean |
 | D2 | `stability_event_subset`, `confidence_pushforward` | PROVED |
 | D3 | The gated-count sandwich of B9 | OBLIGATION |
 | D4 | A band on f gives no band on f′; features of f′ need a band on f′ itself | PROVED (S49c): `no_band_on_derivative` |
@@ -303,7 +303,7 @@ Citations are from memory; confirm editions before acquiring.
 | de Boor, *A Practical Guide to Splines* | A4, A5, A6, A8, variation diminishing, knot insertion | Not on the textbook shelf |
 | Schumaker, *Spline Functions: Basic Theory* | Zeros of splines, sign-change counts, the Markov-type inequality | Not on the shelf |
 | Piegl and Tiller, *The NURBS Book* | The derivative algorithm beside A2.2, which the code already cites | Not on the shelf |
-| Cohen-Steiner, Edelsbrunner and Harer (2007), stability of persistence diagrams | D1's exact hypotheses | Not checked |
+| Cohen-Steiner, Edelsbrunner and Harer (2007), stability of persistence diagrams | D1's exact hypotheses | Read against the source (Main Theorem, §§2 and 3): a triangulable space, continuous tame functions (finitely many homological critical values, finite-dimensional sublevel homology in every degree), ℤ/2 coefficients, diagrams in the extended plane. `Tame` in `StabilityOnDomain.lean` stands for the whole set |
 | Edelsbrunner and Harer, *Computational Topology* | Elder rule and extended persistence, for the B3 decision | Not on the shelf |
 | Dey and Wang, *Computational Topology for Data Analysis* | Merge trees, stability | On the shelf (`DeyWang2021`) |
 | Fasy et al. (2014), confidence sets for persistence diagrams | D2's prior art | Listed to acquire in [literature-followup.md](literature-followup.md) |
