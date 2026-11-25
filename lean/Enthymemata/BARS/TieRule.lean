@@ -1,4 +1,5 @@
 import Enthymemata.BarMultiset
+import Enthymemata.BarStability
 import Enthymemata.BARS.Prominence
 
 /-!
@@ -293,6 +294,15 @@ theorem tie_rule_broken {δ : ℝ} (hδ : 0 < δ) :
   simp only [Multiset.insert_eq_cons, ← Multiset.cons_zero, Multiset.countP_cons,
     Multiset.countP_zero, barLength_some]
   split_ifs <;> first | rfl | (exfalso; linarith)
+
+/-- **S77's instance at the tie:** the lists `(0, 5, 1, 5, 0)` and `(0, 5, 1, 5 + δ, 0)` are within
+`δ`, so their bars are matched within `δ`: `(5, 0)` with `(5 + δ, 0)`, and the others to
+themselves. -/
+theorem twin_stable {δ : ℝ} (hδ : 0 < δ) :
+    Multiset.Rel (BarClose δ) (barMultiset twinList {0, Fin.last 4})
+      (barMultiset (twinListUp δ) {0, Fin.last 4}) :=
+  barMultiset_stable _ fun i => by
+    fin_cases i <;> simp [twinList, twinListUp, abs_of_pos hδ, hδ.le]
 
 end TieRule
 
