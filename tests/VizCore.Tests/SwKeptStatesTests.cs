@@ -150,12 +150,18 @@ public sealed class SwKeptStatesTests
         original.Run(61);
         Accumulator cp = original.GetCheckpoint();
         var resumed = Engine(spec, seed: 2);
-        resumed.Restore(cp);
+        resumed.Restore(SwDrawRecordTests.RoundTrip(cp));
         original.Run(30);
         resumed.Run(30);
 
-        Assert.Equal(original.GetCheckpoint().KeptPartitions, resumed.GetCheckpoint().KeptPartitions);
-        Assert.Equal(original.GetCheckpoint().KeptSpins, resumed.GetCheckpoint().KeptSpins);
+        var expected = original.GetCheckpoint();
+        var actual = resumed.GetCheckpoint();
+        Assert.Equal(expected.KeptPartitions, actual.KeptPartitions);
+        Assert.Equal(expected.KeptSpins, actual.KeptSpins);
+        Assert.Equal(expected.Spins, actual.Spins);
+        Assert.Equal(expected.EnergyPerDraw, actual.EnergyPerDraw);
+        Assert.Equal((expected.RngState0, expected.RngState1, expected.RngState2, expected.RngState3),
+            (actual.RngState0, actual.RngState1, actual.RngState2, actual.RngState3));
 
         Assert.Throws<InvalidOperationException>(() => Engine(AccumulationSpec.None, 1).Restore(cp));
         Assert.Throws<InvalidOperationException>(() => Engine(spec with { PartitionEvery = 4 }, 1).Restore(cp));

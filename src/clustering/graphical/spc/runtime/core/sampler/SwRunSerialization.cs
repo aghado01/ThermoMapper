@@ -3,353 +3,167 @@ using System.IO;
 using System.Text;
 using Archivory;
 
-namespace Clustering.Graphical.SPC.Runtime.Core.Sampler
+namespace Clustering.Graphical.SPC.Runtime.Core.Sampler;
+
+/// <summary>Writes SPCX v13 checkpoints and reads saved v12 and v13 accumulators.</summary>
+public sealed class AccumulatorSerializer : BinarySerializerBase<Accumulator>
 {
-    /// <summary>
-    /// Binary serializer for <see cref="Accumulator"/>, owning the SPCX checkpoint format. Access via
-    /// the static <see cref="Instance"/> singleton:
-    /// <code>
-    /// AccumulatorSerializer.Instance.WriteToFile(accumulator, path);
-    /// </code>
-    /// </summary>
-    /// <remarks>
-    /// Little-endian, 4-byte magic + version. Writes the scalar moments + resume state and the per-draw
-    /// record, then — when the run tracked them — the optional sections (per-edge and per-node arrays,
-    /// the burn-in trace, the exact histogram, the kept partitions and spins) inline, each behind a presence flag. The old paired <c>.spce</c>
-    /// sidecar and its key-matching are retired: the per-edge section is now positionally nested in the
-    /// same file (one accumulator, one artifact). Composes on Archivory's
-    /// <see cref="BinarySerializerBase{T}"/> for atomic file I/O — this class supplies only the
-    /// SPC-specific stream schema.
-    /// </remarks>
-    public sealed class AccumulatorSerializer : BinarySerializerBase<Accumulator>
+    public static AccumulatorSerializer Instance { get; } = new();
+    public override string DefaultFileExtension => ".spcx";
+    private const uint Magic = 0x58435053;
+    private const int Version = 13;
+    private readonly CheckpointEncoding _encoding;
+
+    public AccumulatorSerializer() : this(new CheckpointEncoding()) { }
+
+    public AccumulatorSerializer(CheckpointEncoding encoding)
     {
-        public static AccumulatorSerializer Instance { get; } = new();
-        public override string DefaultFileExtension => ".spcx";
+        ArgumentNullException.ThrowIfNull(encoding);
+        if (!Enum.IsDefined(encoding.Codec) || !Enum.IsDefined(encoding.Level))
+            throw new ArgumentOutOfRangeException(nameof(encoding));
+        _encoding = encoding;
+    }
 
-        private const uint Magic = 0x58435053; // "SPCX"
-        private const int Version = 12;        // v12: the kept partitions and spins (v11: the exact cluster-size histogram; v10: the burn-in trace; v9: the per-draw record)
+    public override void WriteTo(Accumulator value, Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var arrays = new SpcxArrays(_encoding);
+        using var w = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
+        w.Write(Magic);
+        w.Write(Version);
+        w.Write(value.Temperature);
+        w.Write(value.Q);
+        w.Write(value.ReplicaIndex);
+        w.Write(value.DrawCount);
+        arrays.WriteVector(w, "spins", value.Spins);
+        arrays.WriteVector(w, "cluster_size_histogram", value.ClusterSizeHistogram);
+        w.Write(value.RngState0);
+        w.Write(value.RngState1);
+        w.Write(value.RngState2);
+        w.Write(value.RngState3);
+        w.Write(value.RunningSumSqClusterSizes);
+        w.Write(value.RunningSumSqClusterSizesExcl);
+        w.Write(value.RunningSumEnergy);
+        w.Write(value.RunningSumEnergySq);
+        w.Write(value.RunningSumMag);
+        w.Write(value.RunningSumMagSq);
+        WriteRecord("", value.EnergyPerDraw, value.MagPerDraw, value.SumSqClusterSizesPerDraw, value.MaxClusterSizePerDraw);
+        Optional("bond_formed_count", value.BondFormedCount);
+        Optional("spin_agreement_count", value.SpinAgreementCount);
+        Optional("cluster_size_per_node", value.SumClusterSizePerNode);
+        Optional("giant_per_node", value.SumInGiantClusterPerNode);
+        Optional("co_membership_count", value.CoMembershipCount);
 
-        public override void WriteTo(Accumulator value, Stream stream)
+        bool hasBurn = value.BurnInEnergyPerDraw != null || value.BurnInMagPerDraw != null ||
+            value.BurnInSumSqClusterSizesPerDraw != null || value.BurnInMaxClusterSizePerDraw != null;
+        w.Write(hasBurn);
+        if (hasBurn) WriteRecord("burn_in_", value.BurnInEnergyPerDraw, value.BurnInMagPerDraw,
+            value.BurnInSumSqClusterSizesPerDraw, value.BurnInMaxClusterSizePerDraw);
+        Optional("exact_cluster_size_histogram", value.ExactClusterSizeHistogram);
+        Kept("kept_partitions", value.PartitionEvery, value.KeptPartitions);
+        Kept("kept_spins", value.SpinsEvery, value.KeptSpins);
+        w.Write(value.TimestampUtc.Ticks);
+
+        void Optional<T>(string name, T[]? values) where T : unmanaged
         {
-            if (value is null)
-                throw new ArgumentNullException(nameof(value));
-
-            using var w = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
-            w.Write(Magic);
-            w.Write(Version);
-            w.Write(value.Temperature);
-            w.Write(value.Q);
-            w.Write(value.ReplicaIndex);
-            w.Write(value.DrawCount);
-
-            w.Write(value.Spins.Length);
-            foreach (int s in value.Spins) w.Write(s);
-
-            w.Write(value.ClusterSizeHistogram.Length);
-            foreach (long h in value.ClusterSizeHistogram) w.Write(h);
-
-            w.Write(value.RngState0);
-            w.Write(value.RngState1);
-            w.Write(value.RngState2);
-            w.Write(value.RngState3);
-
-            w.Write(value.RunningSumSqClusterSizes);
-            w.Write(value.RunningSumSqClusterSizesExcl);
-            w.Write(value.RunningSumEnergy);
-            w.Write(value.RunningSumEnergySq);
-            w.Write(value.RunningSumMag);
-            w.Write(value.RunningSumMagSq);
-
-            // Per-draw record (v9): always present.
-            WriteRecord(w, "Per-draw record",
-                value.EnergyPerDraw, value.MagPerDraw, value.SumSqClusterSizesPerDraw, value.MaxClusterSizePerDraw);
-
-            // Per-edge section (v7: independently-gated flags — v6 used one shared flag which broke
-            // when Affinities=true + Alignments=false).
-            bool hasBond = value.BondFormedCount is not null;
-            w.Write(hasBond);
-            if (hasBond)
-            {
-                w.Write(value.BondFormedCount!.Length);
-                foreach (int x in value.BondFormedCount) w.Write(x);
-            }
-
-            bool hasSpin = value.SpinAgreementCount is not null;
-            w.Write(hasSpin);
-            if (hasSpin)
-            {
-                w.Write(value.SpinAgreementCount!.Length);
-                foreach (int x in value.SpinAgreementCount) w.Write(x);
-            }
-
-            // Per-node section (v6): the two landscape sums are independently gated,
-            // so each carries its own presence flag + length (mirrors the per-edge nesting).
-            bool hasNodeSize = value.SumClusterSizePerNode is not null;
-            w.Write(hasNodeSize);
-            if (hasNodeSize)
-            {
-                w.Write(value.SumClusterSizePerNode!.Length);
-                foreach (double x in value.SumClusterSizePerNode) w.Write(x);
-            }
-
-            bool hasNodeGiant = value.SumInGiantClusterPerNode is not null;
-            w.Write(hasNodeGiant);
-            if (hasNodeGiant)
-            {
-                w.Write(value.SumInGiantClusterPerNode!.Length);
-                foreach (double x in value.SumInGiantClusterPerNode) w.Write(x);
-            }
-
-            // Co-membership section (v7): presence flag + edge-length array when tracked.
-            bool hasCoMembership = value.CoMembershipCount is not null;
-            w.Write(hasCoMembership);
-            if (hasCoMembership)
-            {
-                w.Write(value.CoMembershipCount!.Length);
-                foreach (int x in value.CoMembershipCount) w.Write(x);
-            }
-
-            // Burn-in trace (v10): presence flag, then the per-draw record's layout.
-            bool hasBurnIn = value.BurnInEnergyPerDraw is not null || value.BurnInMagPerDraw is not null
-                || value.BurnInSumSqClusterSizesPerDraw is not null || value.BurnInMaxClusterSizePerDraw is not null;
-            w.Write(hasBurnIn);
-            if (hasBurnIn)
-                WriteRecord(w, "Burn-in trace",
-                    value.BurnInEnergyPerDraw, value.BurnInMagPerDraw,
-                    value.BurnInSumSqClusterSizesPerDraw, value.BurnInMaxClusterSizePerDraw);
-
-            // Exact cluster-size histogram (v11): presence flag + its N + 1 counts.
-            bool hasExact = value.ExactClusterSizeHistogram is not null;
-            w.Write(hasExact);
-            if (hasExact)
-            {
-                w.Write(value.ExactClusterSizeHistogram!.Length);
-                foreach (long x in value.ExactClusterSizeHistogram) w.Write(x);
-            }
-
-            // Kept partitions (v12): presence flag, the thinning interval, then the flattened labels.
-            bool hasPartitions = value.KeptPartitions is not null;
-            w.Write(hasPartitions);
-            if (hasPartitions)
-            {
-                w.Write(value.PartitionEvery);
-                w.Write(value.KeptPartitions!.Length);
-                foreach (int x in value.KeptPartitions) w.Write(x);
-            }
-
-            // Kept spins (v12): presence flag, the thinning interval, then the flattened bytes.
-            bool hasKeptSpins = value.KeptSpins is not null;
-            w.Write(hasKeptSpins);
-            if (hasKeptSpins)
-            {
-                w.Write(value.SpinsEvery);
-                w.Write(value.KeptSpins!.Length);
-                w.Write(value.KeptSpins);
-            }
-
-            w.Write(value.TimestampUtc.Ticks);
+            w.Write(values != null);
+            if (values != null) arrays.WriteVector(w, name, values);
         }
 
-        /// <summary>
-        /// One per-draw record: its length, then E, m, Σ|c|² and c_max, one series after another. The four series
-        /// must be present with one length.
-        /// </summary>
-        private static void WriteRecord(
-            BinaryWriter w, string what, double[]? energy, double[]? mag, long[]? sumSq, int[]? maxSize)
+        void Kept<T>(string name, int interval, T[]? values) where T : unmanaged
         {
-            if (energy is null || mag is null || sumSq is null || maxSize is null
-                || mag.Length != energy.Length || sumSq.Length != energy.Length || maxSize.Length != energy.Length)
-                throw new ArgumentException(
-                    $"{what} series are not all present with one length (E {energy?.Length.ToString() ?? "null"}, " +
-                    $"m {mag?.Length.ToString() ?? "null"}, Σ|c|² {sumSq?.Length.ToString() ?? "null"}, " +
-                    $"c_max {maxSize?.Length.ToString() ?? "null"}).");
+            w.Write(values != null);
+            if (values == null)
+            {
+                if (interval != 0) throw new ArgumentException($"Missing SPCX {name} with a nonzero thinning interval.");
+                return;
+            }
+            if (KeptLength(interval, value.DrawCount, value.Spins.Length) != values.Length)
+                throw new ArgumentException($"SPCX {name} length differs from its retained-draw and site counts.");
+            w.Write(interval);
+            arrays.WriteVector(w, name, values);
+        }
 
+        void WriteRecord(string prefix, double[]? energy, double[]? mag, long[]? sumSq, int[]? maxSize)
+        {
+            if (energy == null || mag == null || sumSq == null || maxSize == null || mag.Length != energy.Length ||
+                sumSq.Length != energy.Length || maxSize.Length != energy.Length)
+                throw new ArgumentException($"SPCX {prefix}per-draw series must all be present with the same length.");
             w.Write(energy.Length);
-            foreach (double x in energy) w.Write(x);
-            foreach (double x in mag) w.Write(x);
-            foreach (long x in sumSq) w.Write(x);
-            foreach (int x in maxSize) w.Write(x);
+            arrays.WriteData(w, prefix + "energy", energy);
+            arrays.WriteData(w, prefix + "magnetization", mag);
+            arrays.WriteData(w, prefix + "sum_sq_cluster_sizes", sumSq);
+            arrays.WriteData(w, prefix + "max_cluster_size", maxSize);
         }
+    }
 
-        private static (double[] Energy, double[] Mag, long[] SumSq, int[] MaxSize) ReadRecord(BinaryReader r)
+    public override Accumulator ReadFrom(Stream stream)
+    {
+        using var r = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+        if (r.ReadUInt32() != Magic) throw new InvalidDataException("Not an SPCX checkpoint.");
+        int version = r.ReadInt32();
+        if (version is not (12 or Version)) throw new InvalidDataException($"Unsupported SPCX version {version}.");
+        var arrays = new SpcxArrays(_encoding, legacy: version == 12);
+        double temperature = r.ReadDouble();
+        int q = r.ReadInt32(), replica = r.ReadInt32(), draws = r.ReadInt32();
+        var spins = arrays.ReadVector<int>(r, "spins");
+        var histogram = arrays.ReadVector<long>(r, "cluster_size_histogram");
+        ulong s0 = r.ReadUInt64(), s1 = r.ReadUInt64(), s2 = r.ReadUInt64(), s3 = r.ReadUInt64();
+        double sumSqSizes = r.ReadDouble(), sumSqSizesExcl = r.ReadDouble();
+        double sumEnergy = r.ReadDouble(), sumEnergySq = r.ReadDouble();
+        double sumMag = r.ReadDouble(), sumMagSq = r.ReadDouble();
+        var record = ReadRecord("");
+        var bonds = Optional<int>("bond_formed_count");
+        var agreement = Optional<int>("spin_agreement_count");
+        var sizes = Optional<double>("cluster_size_per_node");
+        var giant = Optional<double>("giant_per_node");
+        var co = Optional<int>("co_membership_count");
+        var burn = r.ReadBoolean() ? ReadRecord("burn_in_") : default;
+        var exact = Optional<long>("exact_cluster_size_histogram");
+        var partitions = Kept<int>("kept_partitions", out int partitionEvery);
+        var keptSpins = Kept<byte>("kept_spins", out int spinsEvery);
+        return new Accumulator
         {
-            int records = r.ReadInt32();
-            var energy = new double[records];
-            for (int i = 0; i < records; i++) energy[i] = r.ReadDouble();
-            var mag = new double[records];
-            for (int i = 0; i < records; i++) mag[i] = r.ReadDouble();
-            var sumSq = new long[records];
-            for (int i = 0; i < records; i++) sumSq[i] = r.ReadInt64();
-            var maxSize = new int[records];
-            for (int i = 0; i < records; i++) maxSize[i] = r.ReadInt32();
-            return (energy, mag, sumSq, maxSize);
-        }
+            Temperature = temperature, Q = q, ReplicaIndex = replica, DrawCount = draws,
+            Spins = spins, ClusterSizeHistogram = histogram,
+            RngState0 = s0, RngState1 = s1, RngState2 = s2, RngState3 = s3,
+            RunningSumSqClusterSizes = sumSqSizes, RunningSumSqClusterSizesExcl = sumSqSizesExcl,
+            RunningSumEnergy = sumEnergy, RunningSumEnergySq = sumEnergySq,
+            RunningSumMag = sumMag, RunningSumMagSq = sumMagSq,
+            EnergyPerDraw = record.Energy, MagPerDraw = record.Mag,
+            SumSqClusterSizesPerDraw = record.SumSq, MaxClusterSizePerDraw = record.MaxSize,
+            BurnInEnergyPerDraw = burn.Energy, BurnInMagPerDraw = burn.Mag,
+            BurnInSumSqClusterSizesPerDraw = burn.SumSq, BurnInMaxClusterSizePerDraw = burn.MaxSize,
+            BondFormedCount = bonds, SpinAgreementCount = agreement, CoMembershipCount = co,
+            SumClusterSizePerNode = sizes, SumInGiantClusterPerNode = giant, ExactClusterSizeHistogram = exact,
+            KeptPartitions = partitions, PartitionEvery = partitionEvery, KeptSpins = keptSpins, SpinsEvery = spinsEvery,
+            TimestampUtc = new DateTime(r.ReadInt64(), DateTimeKind.Utc)
+        };
 
-        public override Accumulator ReadFrom(Stream stream)
+        T[]? Optional<T>(string name) where T : unmanaged => r.ReadBoolean() ? arrays.ReadVector<T>(r, name) : null;
+
+        T[]? Kept<T>(string name, out int interval) where T : unmanaged
         {
-            using var r = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
-
-            uint magic = r.ReadUInt32();
-            if (magic != Magic)
-                throw new InvalidDataException(
-                    $"Not an SPCX checkpoint (magic 0x{magic:X8}, expected 0x{Magic:X8}).");
-            int version = r.ReadInt32();
-            if (version != Version)
-                throw new InvalidDataException(
-                    $"Unsupported SPCX version {version} (this reader handles version {Version}).");
-
-            double temperature  = r.ReadDouble();
-            int    q            = r.ReadInt32();
-            int    replicaIndex = r.ReadInt32();
-            int    drawCount    = r.ReadInt32();
-
-            int spinCount = r.ReadInt32();
-            var spins = new int[spinCount];
-            for (int i = 0; i < spinCount; i++) spins[i] = r.ReadInt32();
-
-            int histBins = r.ReadInt32();
-            var hist = new long[histBins];
-            for (int i = 0; i < histBins; i++) hist[i] = r.ReadInt64();
-
-            ulong s0 = r.ReadUInt64();
-            ulong s1 = r.ReadUInt64();
-            ulong s2 = r.ReadUInt64();
-            ulong s3 = r.ReadUInt64();
-
-            double sumSqCluster     = r.ReadDouble();
-            double sumSqClusterExcl = r.ReadDouble();
-            double sumEnergy        = r.ReadDouble();
-            double sumEnergySq      = r.ReadDouble();
-            double sumMag           = r.ReadDouble();
-            double sumMagSq         = r.ReadDouble();
-
-            // Per-draw record (v9).
-            var record = ReadRecord(r);
-
-            int[]? bond = null;
-            bool hasBond = r.ReadBoolean();
-            if (hasBond)
-            {
-                int edgeCount = r.ReadInt32();
-                bond = new int[edgeCount];
-                for (int i = 0; i < edgeCount; i++) bond[i] = r.ReadInt32();
-            }
-
-            int[]? spin = null;
-            bool hasSpin = r.ReadBoolean();
-            if (hasSpin)
-            {
-                int edgeCount = r.ReadInt32();
-                spin = new int[edgeCount];
-                for (int i = 0; i < edgeCount; i++) spin[i] = r.ReadInt32();
-            }
-
-            // Per-node section (v6): two independently-gated landscape sums.
-            double[]? nodeSize = null;
-            bool hasNodeSize = r.ReadBoolean();
-            if (hasNodeSize)
-            {
-                int len = r.ReadInt32();
-                nodeSize = new double[len];
-                for (int i = 0; i < len; i++) nodeSize[i] = r.ReadDouble();
-            }
-
-            double[]? nodeGiant = null;
-            bool hasNodeGiant = r.ReadBoolean();
-            if (hasNodeGiant)
-            {
-                int len = r.ReadInt32();
-                nodeGiant = new double[len];
-                for (int i = 0; i < len; i++) nodeGiant[i] = r.ReadDouble();
-            }
-
-            // Co-membership section (v7).
-            int[]? coMembership = null;
-            bool hasCoMembership = r.ReadBoolean();
-            if (hasCoMembership)
-            {
-                int len = r.ReadInt32();
-                coMembership = new int[len];
-                for (int i = 0; i < len; i++) coMembership[i] = r.ReadInt32();
-            }
-
-            // Burn-in trace (v10).
-            (double[] Energy, double[] Mag, long[] SumSq, int[] MaxSize)? burnIn = null;
-            if (r.ReadBoolean())
-                burnIn = ReadRecord(r);
-
-            // Exact cluster-size histogram (v11).
-            long[]? exact = null;
-            bool hasExact = r.ReadBoolean();
-            if (hasExact)
-            {
-                int len = r.ReadInt32();
-                exact = new long[len];
-                for (int i = 0; i < len; i++) exact[i] = r.ReadInt64();
-            }
-
-            // Kept partitions and spins (v12).
-            int[]? keptPartitions = null;
-            int partitionEvery = 0;
-            if (r.ReadBoolean())
-            {
-                partitionEvery = r.ReadInt32();
-                int len = r.ReadInt32();
-                keptPartitions = new int[len];
-                for (int i = 0; i < len; i++) keptPartitions[i] = r.ReadInt32();
-            }
-
-            byte[]? keptSpins = null;
-            int spinsEvery = 0;
-            if (r.ReadBoolean())
-            {
-                spinsEvery = r.ReadInt32();
-                int len = r.ReadInt32();
-                keptSpins = r.ReadBytes(len);
-                if (keptSpins.Length != len)
-                    throw new EndOfStreamException($"SPCX kept spins: expected {len} bytes, read {keptSpins.Length}.");
-            }
-
-            long ticks = r.ReadInt64();
-
-            return new Accumulator
-            {
-                Temperature              = temperature,
-                Q                        = q,
-                ReplicaIndex             = replicaIndex,
-                DrawCount                = drawCount,
-                Spins                    = spins,
-                ClusterSizeHistogram     = hist,
-                ExactClusterSizeHistogram = exact,
-                RngState0                = s0,
-                RngState1                = s1,
-                RngState2                = s2,
-                RngState3                = s3,
-                RunningSumSqClusterSizes     = sumSqCluster,
-                RunningSumSqClusterSizesExcl = sumSqClusterExcl,
-                RunningSumEnergy             = sumEnergy,
-                RunningSumEnergySq           = sumEnergySq,
-                RunningSumMag                = sumMag,
-                RunningSumMagSq              = sumMagSq,
-                EnergyPerDraw            = record.Energy,
-                MagPerDraw               = record.Mag,
-                SumSqClusterSizesPerDraw = record.SumSq,
-                MaxClusterSizePerDraw    = record.MaxSize,
-                BurnInEnergyPerDraw            = burnIn?.Energy,
-                BurnInMagPerDraw               = burnIn?.Mag,
-                BurnInSumSqClusterSizesPerDraw = burnIn?.SumSq,
-                BurnInMaxClusterSizePerDraw    = burnIn?.MaxSize,
-                BondFormedCount    = bond,
-                SpinAgreementCount = spin,
-                CoMembershipCount  = coMembership,
-                SumClusterSizePerNode    = nodeSize,
-                SumInGiantClusterPerNode = nodeGiant,
-                KeptPartitions = keptPartitions,
-                PartitionEvery = partitionEvery,
-                KeptSpins      = keptSpins,
-                SpinsEvery     = spinsEvery,
-                TimestampUtc       = new DateTime(ticks, DateTimeKind.Utc),
-            };
+            bool present = r.ReadBoolean();
+            interval = present ? r.ReadInt32() : 0;
+            return present ? arrays.ReadVector<T>(r, name, KeptLength(interval, draws, spins.Length)) : null;
         }
+
+        (double[] Energy, double[] Mag, long[] SumSq, int[] MaxSize) ReadRecord(string prefix)
+        {
+            int n = r.ReadInt32();
+            return (arrays.ReadData<double>(r, prefix + "energy", n),
+                arrays.ReadData<double>(r, prefix + "magnetization", n),
+                arrays.ReadData<long>(r, prefix + "sum_sq_cluster_sizes", n),
+                arrays.ReadData<int>(r, prefix + "max_cluster_size", n));
+        }
+    }
+
+    private static int KeptLength(int interval, int draws, int sites)
+    {
+        if (interval <= 0 || draws < 0) throw new InvalidDataException("Invalid SPCX thinning interval or draw count.");
+        long length = ((draws + (long)interval - 1) / interval) * sites;
+        if (length > Array.MaxLength) throw new InvalidDataException("SPCX retained matrix exceeds the supported array length.");
+        return (int)length;
     }
 }

@@ -24,6 +24,7 @@ internal static class SpcCommandHelp
         Console.WriteLine("  --analyzer-series <name>      Use this named analysis.series entry to select the equilibrium temperature.");
         Console.WriteLine("  --no-guid                     Don't append a GUID to the run folder");
         Console.WriteLine("  --checkpoint-dir <path>       Persist per-task .spcx here for resume.");
+        Console.WriteLine("  --checkpoint-codec <codec>    Dense SPCX blocks: brotli (default), gzip, or raw.");
         Console.WriteLine("                                Analysis runs use <runDir>/sweep-archive. Pointing at an");
         Console.WriteLine("                                existing dir resumes any completed work.");
         Console.WriteLine();

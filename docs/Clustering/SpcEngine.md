@@ -77,7 +77,7 @@ flowchart LR
 | Potts model | `FkKernel.BondProbability`; `PottsModelConfig` (Q = 20); `BwdPottsCriticalEstimate.TpsUpperBound`; `Susceptibility`, `MeanEnergy`, `SpecificHeat`, `Magnetization`, `MagnetizationSusceptibility`, `BinderCumulant` (`.Reduce`; `BinderCumulant.Moments`), `EnergyCumulant` (`.Reduce`; `EnergyCumulant.Moments`, ⟨E⟩ to ⟨E⁴⟩) |
 | Single run | `SwRunner.Run(SwRunSpec)` → `SwRunResult`; `SwRunSpec`, `RunBudget`, `AccumulationSpec` (`None`, `Currencies`, …), `Accumulator` |
 | Reductions | `SwCurrencies.ToAffinities` / `ToAlignments` / `ToCoMembership`; `SwLandscapes.MeanClusterSize` / `GiantParticipation` |
-| Checkpoints | `AccumulatorSerializer.Instance` (SPCX v12, `.spcx`) |
+| Checkpoints | `AccumulatorSerializer.Instance` (writes SPCX v13, reads v12 and v13, `.spcx`) |
 | Execution | `ISpcExecutor` / `SpcExecutor` (`BuildTaskList`, `Run`, `RunBatch`, `ExecuteAll`, `ExecuteBatch`, `ExecuteTask`); `SpcTaskSpec`, `SpcBatchResult`, `SpcExecutionOptions`, `SpcRunResult`; sinks `InMemoryFrameSink`, `NullFrameSink`, `SpcxDiskFrameSink`; `WorkerBudgetPolicy`, `WorkerBudgetResolver`; `SpcGraphBuilder.BuildResult` |
 | Scheduling | `FixedGridSweepStrategy.AcquireSurvey(graph)` → per-task frames. `ISweepStrategy.Run(graph, analyzer?)` → `SweepResult`. `SurveyGridPlanner` handles subdivision. `SpcScheduleHelpers.AutoBracket` and `SpanBracket` estimate windows. |
 
@@ -182,17 +182,21 @@ With D retained draws:
   - Explicit: clamped to $[1,L]$.
   - Either way, capped at the number of tasks.
 - **Determinism.** Each task owns its RNG, so given seeds the results do not depend on worker count or scheduling.
-- **SPCX v12** (little-endian):
-  1. Magic `SPCX` and version 12.
+- **SPCX v13** uses the following little-endian layout.
+  1. Magic `SPCX` and version 13.
   2. T, Q, replica index and draw count.
   3. The spins and the histogram, whose counts are 64-bit.
   4. Four RNG state words.
   5. Six scalar sums.
-  6. The per-draw record, always present: its length, then E and m (doubles), Σ|c|² (64-bit) and c_max (32-bit), one series after another.
-  7. For each optional section — affinities, alignments, the two landscapes, co-membership, the burn-in trace, the exact cluster-size histogram, then the kept partitions and the kept spins — a presence byte, then its payload: an array's length and values, the trace in the per-draw record's layout, or a kept state's interval k before its flattened length and values.
+  6. The per-draw record starts with a shared length, then E and m (doubles), Σ|c|² (64-bit) and c_max (32-bit), one series after another.
+  7. A presence byte introduces each optional section in order. These are affinities, alignments, the two landscapes, co-membership, burn-in trace, exact cluster-size histogram, kept partitions and kept spins. An array carries its element count. The burn-in trace uses the per-draw layout. Each retained matrix carries the thinning interval k and flattened element count, with sites contiguous within each retained draw. Partition labels are 32-bit integers and Potts colors are bytes.
   8. A UTC timestamp.
 
-  The reader requires the exact magic and version. Checkpoint files are named `T_{T:R}_rep_{r}_s{k}.spcx` by the fixed-grid sweep (k = 0 for sweep tasks, 1 for the equilibrium pass), and `T_{T:R}_rep_{r}.spcx` by `SpcExecutor.BuildTaskList`. T is in its round-trip form, so the name carries it exactly.
+  Each array is divided into independent blocks of up to 256 KiB of decoded little-endian data. Empty arrays have no blocks. Each block stores a codec byte (0 raw, 1 gzip, 2 Brotli), a 32-bit encoded byte count, the 32-byte SHA-256 of the decoded bytes and the payload. Decoding uses the element type and count for that field. The archive separately verifies the SHA-256 of the entire checkpoint file.
+
+  Flat checkpoints and revision archives default to Brotli at the fastest level. A preset can select `"checkpoint_encoding": { "codec": "gzip", "level": "optimal" }`. The CLI flag `--checkpoint-codec raw|gzip|brotli` overrides the codec. Blocks that would grow or stay the same size under compression are stored raw. The v12 reader accepts the original contiguous arrays. An existing archive can retain its published v12 checkpoints and acquire new v13 checkpoints on refinement.
+
+  The fixed-grid sweep names checkpoints `T_{T:R}_rep_{r}_s{k}.spcx` (k = 0 for sweep tasks, 1 for the equilibrium pass). `SpcExecutor.BuildTaskList` uses `T_{T:R}_rep_{r}.spcx`. T is in its round-trip form, so the name carries it exactly.
 - **`Restore` validation.**
   - It checks presence of Affinities, Alignments, the landscapes, the burn-in trace and the exact histogram in both directions, but CoMembership only when the engine tracks it.
   - It checks T, Q and array lengths, but not the replica index.

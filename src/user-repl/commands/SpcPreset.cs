@@ -49,6 +49,7 @@ public sealed record SpcPreset
     public string? AnalyzerSeries { get; init; }
     public SweepRetentionSpec? Retention { get; init; }
     public string?                              CheckpointDir     { get; init; }
+    public CheckpointEncoding?                  CheckpointEncoding { get; init; }
 
     // ── Graph topology ───────────────────────────────────────────────────
     public string?                              Topology         { get; init; }
@@ -127,6 +128,7 @@ public sealed record SpcPreset
         if (RunName is not null)          options.RunName              = RunName;
         if (NoGuid.HasValue)              options.NoGuid               = NoGuid.Value;
         if (CheckpointDir is not null)    options.CheckpointDir        = CheckpointDir;
+        if (CheckpointEncoding is not null) options.CheckpointEncoding = CheckpointEncoding;
 
         // Graph topology
         if (Topology is not null)         options.TopologyKind         = GraphRun.ParseTopologyKind(Topology);

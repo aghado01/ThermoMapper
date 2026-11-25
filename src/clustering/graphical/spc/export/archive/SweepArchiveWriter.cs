@@ -20,6 +20,8 @@ public sealed class SweepArchiveWriter : IDisposable
     private readonly FileStream _lease;
     private readonly object _gate = new();
     private readonly SweepArchiveManifest _manifest;
+    private readonly AccumulatorSerializer _serializer;
+    private static readonly AccumulatorSerializer RawSerializer = new(new CheckpointEncoding(ChunkCompression.Raw));
     private SweepRoundPlan? _plan;
     private SweepArchive? _parent;
     private Dictionary<string, ArchiveMeasurement> _prior = new(StringComparer.Ordinal);
@@ -41,6 +43,7 @@ public sealed class SweepArchiveWriter : IDisposable
             if (spec is null)
             {
                 _manifest = new SweepArchive(_files, 0).Manifest;
+                _serializer = new(_manifest.Run.CheckpointEncoding ?? new());
                 return;
             }
             if (File.Exists(_files.Resolve("archive.json"))) throw new IOException("A sweep archive already exists here.");
@@ -52,6 +55,8 @@ public sealed class SweepArchiveWriter : IDisposable
             if (spec.Q < 2 || graph.NodeCount <= 0 || spec.InlineLabelLimit < 0 ||
                 spec.Retention.PartitionEvery < 0 || spec.Retention.SpinsEvery < 0)
                 throw new ArgumentException("Invalid archive dimensions or retention settings.", nameof(spec));
+            spec = spec with { CheckpointEncoding = spec.CheckpointEncoding ?? new() };
+            _serializer = new(spec.CheckpointEncoding);
             Directory.CreateDirectory(_files.Resolve("revisions"));
             string graphPath = _files.Resolve("graph.bin");
             if (!File.Exists(graphPath))
@@ -214,18 +219,29 @@ public sealed class SweepArchiveWriter : IDisposable
                 throw new InvalidDataException($"Unplanned or conflicting task {task.Id}.");
             VerifySampler(result.Graph, result.Accumulator.Q);
             SweepArchive.CheckFrame(_manifest, task, result.Accumulator);
-            var serializer = AccumulatorSerializer.Instance;
-            string digest = SweepArchiveFiles.Digest(s => serializer.WriteTo(result.Accumulator, s));
             var existing = _prior.GetValueOrDefault(task.Id)?.Checkpoint ?? _staged.GetValueOrDefault(task.Id);
             if (existing is not null)
             {
-                if (digest != existing.Sha256) throw new InvalidDataException($"Conflicting payload for task {task.Id}.");
                 using var verified = _files.OpenVerified(existing);
+                var previous = _serializer.ReadFrom(verified);
+                // A published v12 frame and a v13 frame can contain the identical state.
+                string StateDigest(Accumulator frame) => SweepArchiveFiles.Digest(s => RawSerializer.WriteTo(frame, s));
+                if (StateDigest(previous) != StateDigest(result.Accumulator))
+                    throw new InvalidDataException($"Conflicting payload for task {task.Id}.");
                 return;
             }
-            string relative = $"{SweepArchiveFiles.Round(plan.Revision)}/checkpoints/{task.Id}.{digest}.spcx";
-            serializer.WriteToFile(result.Accumulator, _files.Resolve(relative));
-            _staged.Add(task.Id, new(relative, digest));
+            string prefix = $"{SweepArchiveFiles.Round(plan.Revision)}/checkpoints/{task.Id}";
+            string temp = _files.Resolve(prefix + ".tmp");
+            try
+            {
+                string digest;
+                using (var output = File.Create(temp))
+                    digest = SweepArchiveFiles.Digest(s => _serializer.WriteTo(result.Accumulator, s), output);
+                string relative = $"{prefix}.{digest}.spcx";
+                File.Move(temp, _files.Resolve(relative));
+                _staged.Add(task.Id, new(relative, digest));
+            }
+            finally { File.Delete(temp); }
         }
     }
 

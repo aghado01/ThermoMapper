@@ -169,7 +169,8 @@ public sealed record HdbscanSpec(
 public sealed record OutputSpec(
     string                              RunDirectory,
     string?                             CheckpointDirectory,
-    string?                             SweepArchive = null);
+    string?                             SweepArchive = null,
+    CheckpointEncoding? CheckpointEncoding = null);
 
 /// <summary>How the run's family folder name was chosen — requested-vs-resolved
 /// provenance mirroring the <c>Archivory.RunIdentity</c> resolution.</summary>

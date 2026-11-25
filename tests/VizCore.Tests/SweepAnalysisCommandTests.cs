@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
+using Archivory;
 using Clustering.Graphical.SPC.Export;
 using Clustering.Graphical.SPC.Runtime.Execution;
 using UserRepl.Commands;
@@ -47,6 +49,13 @@ public sealed class SweepAnalysisCommandTests : IDisposable
         Assert.True(manifest.Sweep.Retention!.Value.CoMembership);
         string archiveDir = Path.Combine(run, manifest.Output.SweepArchive!);
         var archive = SweepArchive.Open(archiveDir);
+        Assert.Equal(ChunkCompression.Brotli, archive.Manifest.Run.CheckpointEncoding!.Codec);
+        Assert.Equal(manifest.Output.CheckpointEncoding, archive.Manifest.Run.CheckpointEncoding);
+        using (var header = new BinaryReader(File.OpenRead(Path.Combine(archiveDir, archive.Measurements[0].Checkpoint.Path))))
+        {
+            Assert.Equal(0x58435053u, header.ReadUInt32());
+            Assert.Equal(13, header.ReadInt32());
+        }
         Assert.Equal(2, archive.Revision);
         var eq = Assert.Single(archive.Measurements.Where(m => m.Task.Role == MeasurementRole.Equilibrium));
         Assert.Equal(0.3, eq.Task.Temperature);
@@ -82,8 +91,18 @@ public sealed class SweepAnalysisCommandTests : IDisposable
     [Fact]
     public void OrdinaryCheckpointsKeepTheChosenInputAndSupportPartialScalarReplay()
     {
-        string run = Run("--susceptibility", "fk-reduced");
+        string preset = Request("""{ "checkpoint_encoding": { "codec": "gzip", "level": "optimal" } }""");
+        string run = Run("--susceptibility", "fk-reduced", "--config", preset, "--checkpoint-codec", "raw");
         var manifest = RunManifest.ReadFrom(run);
+        Assert.Equal(ChunkCompression.Raw, manifest.Output.CheckpointEncoding!.Codec);
+        Assert.Equal(CompressionLevel.Optimal, manifest.Output.CheckpointEncoding.Level);
+        using (var header = new BinaryReader(File.OpenRead(Directory.GetFiles(Path.Combine(run, "checkpoints"), "*.spcx").First())))
+        {
+            Assert.Equal(0x58435053u, header.ReadUInt32());
+            Assert.Equal(13, header.ReadInt32());
+            header.BaseStream.Position = 32; // First block of the final spin vector
+            Assert.Equal((byte)ChunkCompression.Raw, header.ReadByte());
+        }
         Assert.Null(manifest.Output.SweepArchive);
         Assert.Equal("chi_fk_reduced", manifest.Sweep!.AnalyzerInput!.Expression);
         string profile = Path.Combine(run, "csv", "spc_sweep.csv");

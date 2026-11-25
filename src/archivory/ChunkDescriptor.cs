@@ -9,7 +9,7 @@ namespace Archivory;
 public enum ChunkDataType { U8, I8, U16, I16, U32, I32, U64, I64, F32, F64 }
 
 [JsonConverter(typeof(ChunkTagConverter<ChunkCompression>))]
-public enum ChunkCompression { Raw, Gzip, Brotli }
+public enum ChunkCompression { Raw = 0, Gzip = 1, Brotli = 2 }
 
 public sealed class ChunkTagConverter<T>() : JsonStringEnumConverter<T>(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
     where T : struct, Enum;

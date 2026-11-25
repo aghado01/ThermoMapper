@@ -10,7 +10,7 @@ namespace Clustering.Graphical.SPC.Export;
 public sealed record SweepArchiveSpec(string RunId, string DatasetId, string NodeOrderId, int Q,
     AccumulationSpec Retention, int? InlineLabelLimit = null, SurveyGridDefinition? Grid = null,
     SurveySamplingSpec? Sampling = null, Graphs.Primitives.VertexDomain? Observations = null,
-    Graphs.EdgeWeightKind? WeightKind = null);
+    Graphs.EdgeWeightKind? WeightKind = null, CheckpointEncoding? CheckpointEncoding = null);
 
 public sealed record SurveySamplingSpec(RunBudget Budget, int? BaseSeed);
 public sealed record SurveyRoundSource(string BaseRevisionSha256,

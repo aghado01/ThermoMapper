@@ -105,6 +105,7 @@ public sealed class FixedGridSweepConfig
     /// persistence, no resume).
     /// </summary>
     public string? CheckpointDirectory { get; init; }
+    public CheckpointEncoding CheckpointEncoding { get; init; } = new();
 }
 
 /// <summary>
@@ -152,7 +153,7 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
 
     private SpcExecutionOptions ExecutionOptions() => new()
     {
-        FrameSink = ResolveSink(_config.CheckpointDirectory),
+        FrameSink = _config.CheckpointDirectory is null ? NullFrameSink.Instance : new SpcxDiskFrameSink(_config.CheckpointEncoding),
         Parallelism = _config.Parallelism,
     };
 
@@ -328,11 +329,6 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
         }
         return list;
     }
-
-    private static IFrameSink ResolveSink(string? checkpointDirectory)
-        => checkpointDirectory is null
-            ? NullFrameSink.Instance
-            : SpcxDiskFrameSink.Instance;
 
     // Flat, strategy-agnostic checkpoint bag: one file per work item, identity
     // (T, replica, schedule) carried by the name.

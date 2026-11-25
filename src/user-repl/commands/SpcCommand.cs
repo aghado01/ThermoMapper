@@ -134,7 +134,8 @@ public static class SpcCommand
                     "input-row-order", options.Q, options.Accumulation, Grid: grid.Definition,
                     Sampling: new(options.SweepBudget, options.Seed),
                     Observations: new(GraphConstructionPersistence.ComputeDatasetFingerprint(dataset, null),
-                        "input-row-order", prebuiltGraph.NodeCount), WeightKind: graphConfig.Projection.Kind), prebuiltGraph);
+                        "input-row-order", prebuiltGraph.NodeCount), WeightKind: graphConfig.Projection.Kind,
+                    CheckpointEncoding: options.CheckpointEncoding), prebuiltGraph);
             var acquisition = writer is null ? null : new SweepArchiveAcquisition(writer, request!.Partitions);
             var sweepStrategy = BuildSweepStrategy(options, checkpointDirectory, grid.Temperatures, analyzerInput, acquisition);
             Console.WriteLine($"Sweep strategy     : {sweepStrategy.GetType().Name} ({grid.Temperatures.Length} temperatures)");
@@ -290,7 +291,7 @@ public static class SpcCommand
             Hdbscan:       null,
             CumulativeField: null,
             Output:        new OutputSpec(RunDirectory: runDirectory, CheckpointDirectory: checkpointDirectory,
-                SweepArchive: options.AnalysisRequest is null ? null : "sweep-archive"),
+                SweepArchive: options.AnalysisRequest is null ? null : "sweep-archive", CheckpointEncoding: options.CheckpointEncoding),
             Identity:      new RunIdentitySpec(identity.Family, identity.Source, identity.Requested));
     }
 
@@ -370,6 +371,7 @@ public static class SpcCommand
             Accumulation        = options.Accumulation,
             BaseSeed            = options.Seed,
             CheckpointDirectory = checkpointDirectory,
+            CheckpointEncoding = options.CheckpointEncoding,
         };
         return new FixedGridSweepStrategy(cfg, archive);
     }
@@ -408,6 +410,16 @@ public static class SpcCommand
                 case "--analysis": options.AnalysisRequest = SweepAnalysisConfig.Parse(File.ReadAllText(RequireValue(next, arg))); i++; break;
                 case "--analyzer-series": options.AnalyzerSeriesName = RequireValue(next, arg); i++; break;
                 case "--checkpoint-dir": options.CheckpointDir = RequireValue(next, arg); i++; break;
+                case "--checkpoint-codec":
+                    var codec = RequireValue(next, arg).ToLowerInvariant() switch
+                    {
+                        "raw" => ChunkCompression.Raw,
+                        "gzip" => ChunkCompression.Gzip,
+                        "brotli" => ChunkCompression.Brotli,
+                        _ => throw new ArgumentException("--checkpoint-codec requires raw, gzip, or brotli.")
+                    };
+                    options.CheckpointEncoding = options.CheckpointEncoding with { Codec = codec };
+                    i++; break;
 
                 // Schedule
                 case "--schedule": options.Schedule = ParseScheduleMode(RequireValue(next, arg)); i++; break;
@@ -708,6 +720,7 @@ public static class SpcCommand
             : AnalysisRequest?.Analysis.Series.TryGetValue(name, out var expression) == true
                 ? new(name, expression) : throw new ArgumentException($"Unknown analyzer series '{name}' in analysis.series.");
         public string? CheckpointDir { get; set; }
+        public CheckpointEncoding CheckpointEncoding { get; set; } = new();
 
         // Schedule
         public ScheduleMode Schedule { get; set; } = ScheduleMode.FixedGrid;

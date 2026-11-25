@@ -23,6 +23,10 @@ namespace Clustering.Graphical.SPC.Runtime.Execution.Sinks;
 public sealed class SpcxDiskFrameSink : IFrameSink
 {
     public static SpcxDiskFrameSink Instance { get; } = new();
+    private readonly AccumulatorSerializer _serializer;
+
+    public SpcxDiskFrameSink() => _serializer = AccumulatorSerializer.Instance;
+    public SpcxDiskFrameSink(CheckpointEncoding encoding) => _serializer = new(encoding);
 
     public bool TaskAlreadyCompleted(SpcTaskSpec task)
     {
@@ -49,7 +53,7 @@ public sealed class SpcxDiskFrameSink : IFrameSink
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
 
-        AccumulatorSerializer.Instance.WriteToFile(result.Accumulator, task.CheckpointPath);
+        _serializer.WriteToFile(result.Accumulator, task.CheckpointPath);
     }
 
     /// <inheritdoc />
@@ -61,7 +65,7 @@ public sealed class SpcxDiskFrameSink : IFrameSink
         if (task.CheckpointPath is null || !File.Exists(task.CheckpointPath))
             return null;
 
-        var accumulator = AccumulatorSerializer.Instance.ReadFromFile(task.CheckpointPath);
+        var accumulator = _serializer.ReadFromFile(task.CheckpointPath);
 
         return new SpcRunResult
         {

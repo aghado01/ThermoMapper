@@ -66,10 +66,10 @@ internal sealed class SweepArchiveFiles
         graph.WriteTo(writer);
     }
 
-    public static string Digest(Action<Stream> write)
+    public static string Digest(Action<Stream> write, Stream? destination = null)
     {
         using var hash = SHA256.Create();
-        using var stream = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
+        using var stream = new CryptoStream(destination ?? Stream.Null, hash, CryptoStreamMode.Write, leaveOpen: true);
         write(stream);
         stream.FlushFinalBlock();
         return Convert.ToHexString(hash.Hash!);
