@@ -23,6 +23,7 @@ What it adds to the family:
 - **Chen and Chen (2008),** *Extended Bayesian information criteria for model selection with large model spaces*, Biometrika. Not held. Its consistency condition is quoted below from memory and wants checking against the paper before it enters `docs/`.
 - **Checked earlier:** the report half of [abmrs-verification-questions.md](../discussion/abmrs-verification-questions.md), which holds against the supplement.
 - **Unreliable, and not to be cited:** [HYK-2024-2026-differences.md](../discussion/HYK-2024-2026-differences.md) and [HYK-2024-2026-clarifications.md](../discussion/HYK-2024-2026-clarifications.md). They are external summaries, and their detail is unverified. The earlier pass found three of their claims without a counterpart in the supplement's code: a knot-multiplicity kernel, a gradient and Hessian peak finder, and a changed death formula. [argon-abmrs-verification-debrief.md](../discussion/argon-abmrs-verification-debrief.md) retracts part of it.
+
   - *Withdrawn 2026-11-15.* This brief first listed their fMRI and cardiac applications as invented. The published abstract names an analysis of functional MRI data from the Human Connectome Project, so that application is real. The cardiac one is unverified: the reference list cites a cardiopulmonary-bypass study (De Somer and co-authors 2011), and nothing held says how the article uses it. What the summaries say of either application's detail still waits for the main text.
 
 ## The source's theory, re-derived

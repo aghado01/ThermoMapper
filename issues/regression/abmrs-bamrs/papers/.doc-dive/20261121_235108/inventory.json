@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "stamp": "20261121_235108",
+  "workDir": "D:\\aghado01\\ThermoMapper\\issues\\regression\\abmrs-bamrs\\papers\\.doc-dive\\20261121_235108",
+  "docs": [
+    {
+      "id": "D002",
+      "path": "D:\\aghado01\\ThermoMapper\\issues\\regression\\abmrs-bamrs\\papers\\10.1093.jrsssb-qkaf057.md",
+      "name": "10.1093.jrsssb-qkaf057.md",
+      "bytes": 86917,
+      "grain": "1/14/26~84.9K",
+      "spineRatio": 0.001,
+      "levels": "1/13/12/2",
+      "notes": "html 12.3K imgref x6 breaks x2 (not h1-1)",
+      "noiseRatio": 0.187,
+      "breaksUnaligned": true
+    }
+  ]
+}

@@ -57,15 +57,16 @@ Two of these stand out:
 - **Tachella, Chen and Davies** give conditions for when a signal model can be learned from incomplete measurements alone. That is the step none of the Voroninski papers takes.
 
 
-Lee, Barber & Willett — Distribution-free inference with hierarchical data (2306.06342): Not present (you have Yonghoon Lee's 2409.13990v5 Batch Predictive Inference and Barber's 2605.29200v5 / 2202.13415v5 / 1904.06019v3 / 1905.02928v3, but not 2306.06342)
-Gibbs & Candès — Adaptive Conformal Inference Under Distribution Shift (2106.00170) and Conformal Inference for Online Prediction with Arbitrary Distribution Shifts (2208.08401): Not present (you have Candès's 1904.06019v3, 1905.02928v3, 1905.03222v1, 2202.13415v5, and 2409.19712v2, but neither of the Gibbs & Candès papers)
+Lee, Barber & Willett — Distribution-free inference with hierarchical data (2306.06342): Not present 
+
+(you have Yonghoon Lee's 2409.13990v5 Batch Predictive Inference and Barber's 2605.29200v5 / 2202.13415v5 / 1904.06019v3 / 1905.02928v3, but not 2306.06342)
+
+Gibbs & Candès — Adaptive Conformal Inference Under Distribution Shift (2106.00170) and Conformal Inference for Online Prediction with Arbitrary Distribution Shifts (2208.08401): Not present 
+
+(you have Candès's 1904.06019v3, 1905.02928v3, 1905.03222v1, 2202.13415v5, and 2409.19712v2, but neither of the Gibbs & Candès papers)
 
 
 
-Ran list PDFs directory structure
-Ran cross-check reading list against all inventories
-Ran cross-check reading list against all PDFs and gauntlet inventories
-Ran verify ambiguous SplineWavelets and other titles
 
 Almost the entire [reading-list.md](file:///d:/aghado01/ThermoMapper/issues/regression/deep-signals/reading-list.md) is already in your `PDFs` or `gauntlet` inventories (including Lee, Barber & Willett and Gibbs & Candès, which are now in `gauntlet/conformal-bayes`).
 

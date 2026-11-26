@@ -1,0 +1,372 @@
+{
+  "schema": 2,
+  "id": "D002",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\regression\\abmrs-bamrs\\papers\\10.1093.jrsssb-qkaf057.md",
+  "bytes": 86917,
+  "sha256": "8a8cee3c4b15c4535b2ac5f3331fb9745d84464a5bc7e43360807ccc965b4b07",
+  "mtimeMs": 1794524116561.5024,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Scalable Bayesian inference for heat kernel Gaussian processes on manifolds",
+      "digest": "36a0",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 78,
+      "subtreeEnd": 86917
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Abstract",
+      "digest": "d21b",
+      "line": 15,
+      "headingStart": 327,
+      "bodyStart": 339,
+      "subtreeEnd": 1154
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "1 Introduction",
+      "digest": "c923",
+      "line": 19,
+      "headingStart": 1154,
+      "bodyStart": 1172,
+      "subtreeEnd": 14190
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "2 Preliminary",
+      "digest": "f64d",
+      "line": 49,
+      "headingStart": 14190,
+      "bodyStart": 14207,
+      "subtreeEnd": 17176
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2.1 Canonical exponential family",
+      "digest": "1535",
+      "line": 51,
+      "headingStart": 14208,
+      "bodyStart": 14245,
+      "subtreeEnd": 15468
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "2.2 Heat kernels on manifolds",
+      "digest": "9d1f",
+      "line": 63,
+      "headingStart": 15468,
+      "bodyStart": 15502,
+      "subtreeEnd": 17176
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "3 Methodology",
+      "digest": "cc06",
+      "line": 79,
+      "headingStart": 17176,
+      "bodyStart": 17193,
+      "subtreeEnd": 34216
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "3.1 Fast graph Laplacian heat kernel estimation",
+      "digest": "0c52",
+      "line": 93,
+      "headingStart": 18784,
+      "bodyStart": 18836,
+      "subtreeEnd": 26286
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "3.2 Sparsity and likelihood-free kernels",
+      "digest": "2cab",
+      "line": 147,
+      "headingStart": 26286,
+      "bodyStart": 26331,
+      "subtreeEnd": 28393
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "3.3 Algorithms and the complexity analysis",
+      "digest": "aa3e",
+      "line": 157,
+      "headingStart": 28393,
+      "bodyStart": 28440,
+      "subtreeEnd": 34216
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "4 Theory",
+      "digest": "3cc7",
+      "line": 203,
+      "headingStart": 34216,
+      "bodyStart": 34228,
+      "subtreeEnd": 54848
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "4.1 One-step random walk graph Laplacian",
+      "digest": "c969",
+      "line": 227,
+      "headingStart": 36734,
+      "bodyStart": 36779,
+      "subtreeEnd": 40426
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "4.2 Two-step random walk graph Laplacian",
+      "digest": "474b",
+      "line": 261,
+      "headingStart": 40426,
+      "bodyStart": 40471,
+      "subtreeEnd": 46440
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "4.3 Predictive errors in Gaussian processes",
+      "digest": "5a9c",
+      "line": 331,
+      "headingStart": 46440,
+      "bodyStart": 46488,
+      "subtreeEnd": 48082
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "4.4 Posterior contraction rates in the canonical exponential family",
+      "digest": "2fdc",
+      "line": 365,
+      "headingStart": 48082,
+      "bodyStart": 48154,
+      "subtreeEnd": 54848
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "5 Experiments",
+      "digest": "b04d",
+      "line": 408,
+      "headingStart": 54848,
+      "bodyStart": 54865,
+      "subtreeEnd": 82550
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "5.1 Simulation on synthetic concentric circles",
+      "digest": "567a",
+      "line": 422,
+      "headingStart": 60200,
+      "bodyStart": 60251,
+      "subtreeEnd": 68179
+    },
+    {
+      "hid": "H18",
+      "level": 3,
+      "title": "5.2 Application to handwritten digit data MNIST",
+      "digest": "1227",
+      "line": 496,
+      "headingStart": 68179,
+      "bodyStart": 68231,
+      "subtreeEnd": 71655
+    },
+    {
+      "hid": "H19",
+      "level": 3,
+      "title": "5.3 Application to fMRI data from HCP",
+      "digest": "42d3",
+      "line": 528,
+      "headingStart": 71655,
+      "bodyStart": 71697,
+      "subtreeEnd": 82550
+    },
+    {
+      "hid": "H20",
+      "level": 4,
+      "title": "5.3.1 Voxel-by-voxel image reconstruction",
+      "digest": "4f66",
+      "line": 532,
+      "headingStart": 72561,
+      "bodyStart": 72608,
+      "subtreeEnd": 77808
+    },
+    {
+      "hid": "H21",
+      "level": 4,
+      "title": "5.3.2 Prior correlation heterogeneity across subjects",
+      "digest": "934c",
+      "line": 566,
+      "headingStart": 77808,
+      "bodyStart": 77867,
+      "subtreeEnd": 82550
+    },
+    {
+      "hid": "H22",
+      "level": 2,
+      "title": "6 Conclusion",
+      "digest": "35f7",
+      "line": 582,
+      "headingStart": 82550,
+      "bodyStart": 82566,
+      "subtreeEnd": 84868
+    },
+    {
+      "hid": "H23",
+      "level": 2,
+      "title": "Acknowledgments",
+      "digest": "4be0",
+      "line": 590,
+      "headingStart": 84868,
+      "bodyStart": 84887,
+      "subtreeEnd": 85015
+    },
+    {
+      "hid": "H24",
+      "level": 2,
+      "title": "Funding",
+      "digest": "e93d",
+      "line": 594,
+      "headingStart": 85015,
+      "bodyStart": 85026,
+      "subtreeEnd": 85150
+    },
+    {
+      "hid": "H25",
+      "level": 2,
+      "title": "Data availability",
+      "digest": "188a",
+      "line": 598,
+      "headingStart": 85150,
+      "bodyStart": 85171,
+      "subtreeEnd": 85811
+    },
+    {
+      "hid": "H26",
+      "level": 2,
+      "title": "Supplementary material",
+      "digest": "6693",
+      "line": 602,
+      "headingStart": 85811,
+      "bodyStart": 85837,
+      "subtreeEnd": 86485
+    },
+    {
+      "hid": "H27",
+      "level": 2,
+      "title": "References",
+      "digest": "6982",
+      "line": 606,
+      "headingStart": 86485,
+      "bodyStart": 86499,
+      "subtreeEnd": 86500
+    },
+    {
+      "hid": "H28",
+      "level": 2,
+      "title": "Author notes",
+      "digest": "fb86",
+      "line": 608,
+      "headingStart": 86500,
+      "bodyStart": 86516,
+      "subtreeEnd": 86917
+    }
+  ],
+  "counts": [
+    1,
+    13,
+    12,
+    2,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 78,
+    "ratio": 0.0008974078718777685
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 5,
+      "start": 236,
+      "end": 240,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 13,
+      "start": 322,
+      "end": 326,
+      "label": "---"
+    }
+  ],
+  "maxLine": 2209,
+  "noise": [
+    {
+      "kind": "image-ref",
+      "start": 2331,
+      "end": 2942,
+      "bytes": 611
+    },
+    {
+      "kind": "image-ref",
+      "start": 23833,
+      "end": 24444,
+      "bytes": 611
+    },
+    {
+      "kind": "html",
+      "start": 27062,
+      "end": 34742,
+      "bytes": 7680
+    },
+    {
+      "kind": "html",
+      "start": 35963,
+      "end": 40835,
+      "bytes": 4872
+    },
+    {
+      "kind": "image-ref",
+      "start": 67307,
+      "end": 67918,
+      "bytes": 611
+    },
+    {
+      "kind": "image-ref",
+      "start": 74159,
+      "end": 74770,
+      "bytes": 611
+    },
+    {
+      "kind": "image-ref",
+      "start": 79637,
+      "end": 80248,
+      "bytes": 611
+    },
+    {
+      "kind": "image-ref",
+      "start": 81746,
+      "end": 82357,
+      "bytes": 611
+    }
+  ]
+}

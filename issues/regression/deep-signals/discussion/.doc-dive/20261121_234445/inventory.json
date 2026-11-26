@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "stamp": "20261121_234445",
+  "workDir": "D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\.doc-dive\\20261121_234445",
+  "docs": [
+    {
+      "id": "D001",
+      "path": "D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\astra-literature-discussion-short.md",
+      "name": "astra-literature-discussion-short.md",
+      "bytes": 166060,
+      "grain": "51/51/62~3.2K",
+      "spineRatio": 0.088,
+      "levels": "51/0/11",
+      "notes": "html 43.0K setext? x1 crlf",
+      "noiseRatio": 0.265,
+      "breaksUnaligned": false
+    }
+  ]
+}

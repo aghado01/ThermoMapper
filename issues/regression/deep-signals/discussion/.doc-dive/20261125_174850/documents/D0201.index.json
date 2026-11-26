@@ -1,0 +1,108 @@
+{
+  "schema": 2,
+  "id": "D0201",
+  "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\dragotti_vetterli_2003_wavelet_footprints\\dragotti_vetterli_2003_wavelet_footprints.md",
+  "bytes": 84882,
+  "sha256": "d186364614841c7658dbd063f06efcdebeafd87db174b4b0fe2d0dcb02e95766",
+  "mtimeMs": 1795664430130.609,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Wavelet Footprints: Theory, Algorithms, and Applications",
+      "digest": "8f4e",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 60,
+      "subtreeEnd": 84882
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "II. D EPENDENCY OF THE W AVELET",
+      "digest": "74f5",
+      "line": 33,
+      "headingStart": 8438,
+      "bodyStart": 8474,
+      "subtreeEnd": 17129
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "III. FOOTPRINT DICTIONARIES",
+      "digest": "d706",
+      "line": 103,
+      "headingStart": 17129,
+      "bodyStart": 17161,
+      "subtreeEnd": 37602
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "IV. REPRESENTATION ALGORITHMS",
+      "digest": "9575",
+      "line": 277,
+      "headingStart": 37602,
+      "bodyStart": 37636,
+      "subtreeEnd": 48207
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "V. APPLICATIONS",
+      "digest": "b420",
+      "line": 356,
+      "headingStart": 48207,
+      "bodyStart": 48227,
+      "subtreeEnd": 63781
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "VI. N UMERICAL EXPERIMENTS",
+      "digest": "25fa",
+      "line": 485,
+      "headingStart": 63781,
+      "bodyStart": 63812,
+      "subtreeEnd": 68746
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "VII. C ONCLUSIONS",
+      "digest": "44e3",
+      "line": 517,
+      "headingStart": 68746,
+      "bodyStart": 68768,
+      "subtreeEnd": 84882
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "Consider the representation of in terms of footprints for the case :",
+      "digest": "f136",
+      "line": 562,
+      "headingStart": 74801,
+      "bodyStart": 74875,
+      "subtreeEnd": 84882
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    1,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 60,
+    "ratio": 0.0007068636460026861
+  },
+  "breaks": [],
+  "maxLine": 2364,
+  "noise": []
+}

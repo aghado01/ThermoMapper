@@ -1,0 +1,188 @@
+{
+  "schema": 2,
+  "id": "D0401",
+  "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\wang_2021_adaptive_tf_scattering\\wang_2021_adaptive_tf_scattering.md",
+  "bytes": 30232,
+  "sha256": "9f1bd608e579bd30969bbaea022b69012389e1b5e61cab156435e0310b91ca83",
+  "mtimeMs": 1795664430148.193,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Adaptive Time-Frequency Scattering for Periodic Modulation Recognition in Music Signals",
+      "digest": "ffb5",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 91,
+      "subtreeEnd": 30232
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "1. INTRODUCTION",
+      "digest": "5101",
+      "line": 21,
+      "headingStart": 1836,
+      "bodyStart": 1856,
+      "subtreeEnd": 6598
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "2. SCATTERING REPRESENTATION OF PERIODIC MODULATIONS",
+      "digest": "4736",
+      "line": 43,
+      "headingStart": 6598,
+      "bodyStart": 6655,
+      "subtreeEnd": 11394
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "2.1 Characteristic Statistics of Periodic Modulations",
+      "digest": "1d0a",
+      "line": 47,
+      "headingStart": 6948,
+      "bodyStart": 7007,
+      "subtreeEnd": 8765
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2.2 Scattering Transform",
+      "digest": "e4b6",
+      "line": 65,
+      "headingStart": 8765,
+      "bodyStart": 8795,
+      "subtreeEnd": 11394
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "3. PERIODIC MODULATION RECOGNITION",
+      "digest": "9091",
+      "line": 83,
+      "headingStart": 11394,
+      "bodyStart": 11433,
+      "subtreeEnd": 18146
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "3.1 Feature Input",
+      "digest": "a890",
+      "line": 87,
+      "headingStart": 11752,
+      "bodyStart": 11775,
+      "subtreeEnd": 15816
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "3.2 Recognition System",
+      "digest": "b056",
+      "line": 120,
+      "headingStart": 15816,
+      "bodyStart": 15844,
+      "subtreeEnd": 18146
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "4. EVALUATION",
+      "digest": "8288",
+      "line": 130,
+      "headingStart": 18146,
+      "bodyStart": 18164,
+      "subtreeEnd": 24599
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "4.1 Dataset",
+      "digest": "bf39",
+      "line": 132,
+      "headingStart": 18166,
+      "bodyStart": 18183,
+      "subtreeEnd": 20299
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "4.2 Metrics",
+      "digest": "c27b",
+      "line": 146,
+      "headingStart": 20299,
+      "bodyStart": 20316,
+      "subtreeEnd": 20882
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "4.3 Baseline",
+      "digest": "c878",
+      "line": 154,
+      "headingStart": 20882,
+      "bodyStart": 20900,
+      "subtreeEnd": 22337
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "4.4 Results",
+      "digest": "5f7a",
+      "line": 168,
+      "headingStart": 22337,
+      "bodyStart": 22354,
+      "subtreeEnd": 24599
+    },
+    {
+      "hid": "H14",
+      "level": 2,
+      "title": "5. CONCLUSIONS AND FUTURE WORK",
+      "digest": "6ae4",
+      "line": 174,
+      "headingStart": 24599,
+      "bodyStart": 24634,
+      "subtreeEnd": 26199
+    },
+    {
+      "hid": "H15",
+      "level": 2,
+      "title": "6. ACKNOWLEDGEMENTS",
+      "digest": "ae6a",
+      "line": 185,
+      "headingStart": 26199,
+      "bodyStart": 26223,
+      "subtreeEnd": 26564
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "7. REFERENCES",
+      "digest": "dc06",
+      "line": 189,
+      "headingStart": 26564,
+      "bodyStart": 26582,
+      "subtreeEnd": 30232
+    }
+  ],
+  "counts": [
+    1,
+    7,
+    8,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 91,
+    "ratio": 0.0030100555702566815
+  },
+  "breaks": [],
+  "maxLine": 1603,
+  "noise": []
+}

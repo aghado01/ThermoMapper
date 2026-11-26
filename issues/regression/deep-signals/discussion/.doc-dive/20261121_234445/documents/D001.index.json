@@ -1,0 +1,718 @@
+{
+  "schema": 2,
+  "id": "D001",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\astra-literature-discussion-short.md",
+  "bytes": 166060,
+  "sha256": "6b3e8a57de1c9c723b66cab6f4296b1370eb8bed4588495e1674ecd763d4fe1d",
+  "mtimeMs": 1795304587392.2808,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "So, where I'm coming from with this is an interest in the work of Voroninski et al (see gauntlet) and their company Helm.ai. I want to adapt the \"Deep Teaching\" unsupervised-learning approach to a speech model, which of course is a fundamentally different thing, but my research question is whether or not i can adapt the principles. Voroninski's work before Helm.ai speaks to alot of the math for compressive sensing, optimization, deep generative priors, phase retrieval etc, and Helm.ai's patents are suggestive of how these kinds of things are used together in an \"Deep Teaching\" . Have a look at Voroninski's papers and look up the available patent info to help me put things in perspective",
+      "digest": "103d",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 699,
+      "subtreeEnd": 10460
+    },
+    {
+      "hid": "H02",
+      "level": 1,
+      "title": "ok lets write this up as a research brief and then discuss theoretical questions to work out in lean",
+      "digest": "8b5d",
+      "line": 72,
+      "headingStart": 10460,
+      "bodyStart": 10564,
+      "subtreeEnd": 13777
+    },
+    {
+      "hid": "H03",
+      "level": 1,
+      "title": "regarding the 4-depth result, would it not make sense to pursue the question in terms of how much evidence is needed to recover at some depth or something like that",
+      "digest": "d792",
+      "line": 105,
+      "headingStart": 13777,
+      "bodyStart": 13945,
+      "subtreeEnd": 18169
+    },
+    {
+      "hid": "H04",
+      "level": 1,
+      "title": "ok lets write a follow up brief",
+      "digest": "8b18",
+      "line": 162,
+      "headingStart": 18169,
+      "bodyStart": 18204,
+      "subtreeEnd": 19534
+    },
+    {
+      "hid": "H05",
+      "level": 1,
+      "title": "ok lets send the evidence-for-memory-depth brief to the lean session as a follow up to the depth-four work. also i feel like the bayesian context tree is one way to look at this but surely that's not the only way to think about this problem. nobody even uses bayesian context trees on audio data, but the more general question is none the less relevant to the field. how do i pose it in the more general light?",
+      "digest": "255d",
+      "line": 173,
+      "headingStart": 19534,
+      "bodyStart": 19948,
+      "subtreeEnd": 24119
+    },
+    {
+      "hid": "H06",
+      "level": 1,
+      "title": "ok lets write up the broader predictive information question as a research brief, with the context tree result as one concrete case, and spell out what we'd want to prove about a learned audio representation",
+      "digest": "122b",
+      "line": 198,
+      "headingStart": 24119,
+      "bodyStart": 24330,
+      "subtreeEnd": 26126
+    },
+    {
+      "hid": "H07",
+      "level": 1,
+      "title": "ok send it to the lean chip. regarding the question of discriminating two different speakers, i cant help but think about my own experience as a listener and if there's a different way to think about the problem. when i listen to two people speaking, i can tell them apart immediately. voices are like fingerprints if you look at them in detail. and this connects to my interest in wavelet signal processing to extract features and decompose an audio signal, because the signature of a voice is revealed across frequencies. like, imagine an STFT of a person speaking. you would see the fundamental frequencies in the low range, and complex harmonics above that. i dont know exactly how to articulate it but what i wish i knew how to do was extract something like a barcode or some kind of unique fingerprint associated with voices that would make the difference between two different speaker voices plain as night and day. im not sure what the community has already established with wavelets and voice signatures, i just know that wavelets are generally good at extracting structure from raw signal data. there's continuous wavelet transform as well as discrete, and a wide range of wavelet families for each , and in practice one would need to identify the right mother wavelets to use for what im alluding to",
+      "digest": "26e6",
+      "line": 210,
+      "headingStart": 26126,
+      "bodyStart": 27440,
+      "subtreeEnd": 27878
+    },
+    {
+      "hid": "H08",
+      "level": 1,
+      "title": "ok, write a new wavelet research brief and new lean slices to go with it for follow up. I am reminded of our earlier discussion about voroninski's work and learned representations. Its feels like a latent representation of speaker voice signatures could be learned such that different voices would have different shapes in the latent space i am imagining",
+      "digest": "94d4",
+      "line": 217,
+      "headingStart": 27878,
+      "bodyStart": 28236,
+      "subtreeEnd": 31406
+    },
+    {
+      "hid": "H09",
+      "level": 1,
+      "title": "Section 2 is proved and committed; see the Section 2 result in issues/regression/deep-signals/briefs/deep-teaching/evidence-for-memory-depth-brief.md. Paired adjacent powers plus independent fair signs exactly recover sign-symmetric block records. The count estimator (1/2 for unseen histories) recovers the minimal tree with error ≤δ for n≥ceil[16/(π_min γ²) ln(2^(d+1)/δ)]. Proved both the simultaneous transition bound and separate low-visit bound. The proof uses direct count-ratio concentration; no conditional-on-count theorem or matching whole-tree lower bound is claimed. Full lake build passed 3809 jobs; 42 new public axiom checks, 91 total across sections 1–2, all standard. Taxonomy PASS. Continuing section 3 confidence sets and depth-four unpaired error propagation before queued predictive-information work.",
+      "digest": "8c06",
+      "line": 235,
+      "headingStart": 31406,
+      "bodyStart": 32243,
+      "subtreeEnd": 33471
+    },
+    {
+      "hid": "H10",
+      "level": 1,
+      "title": "Evidence-for-memory-depth §3 landed on main as e41977c. The owning brief has the complete report: supported-depth confidence sets and empty outcome; separate false/missed split guarantees; actual eight-summary inversion with conservative C=385/16; six-view finite sampling and history-floor propagation; candidate-tree/prediction bounds; and arbitrarily weak exact-depth-four examples. Full lake build passed (3816 jobs), 52 public standard-axiom listings in §3 / 143 total across §§1–3, no new warnings. The exact operator norm and whole-tree lower bound remain open. Depth is formally the finite-history kernel depth; full process memory needs the declared known memory bound. The queued predictive-information first slice is underway; its drafts are not yet qualified. The global taxonomy check will follow their registration. Results and units are in issues/regression/deep-signals/briefs/deep-teaching/evidence-for-memory-depth-brief.md.",
+      "digest": "b76d",
+      "line": 249,
+      "headingStart": 33471,
+      "bodyStart": 34423,
+      "subtreeEnd": 35599
+    },
+    {
+      "hid": "H11",
+      "level": 1,
+      "title": "The commissioned predictive-information first slice landed on main as 244e86b. Report: issues/regression/deep-signals/briefs/predictive-information-in-audio-brief.md. It proves the constant marginal optimum can discard exactly one bit despite an available one-bit identity code; explicitly realizes the labels with pulse-energy measurements; and proves every eligible frozen encoder and arbitrary heads with summed three-head excess η have joint-law squared error ≤8η. With encoded-law floor β, discarded bits equal the conditional-entropy gap and are ≤8η/(β ln 2). The same all-depth rectangular-power collision now carries fair information zero versus deep information strictly positive. Code uses actual weighted encoder fibers and allows structural zeros in the full future law. The deployment feature is instantiated as (R,Z); the general theorem is conditional on attained population loss, not a training guarantee. Full lake build passed (3824 jobs), 52 public standard-axiom checks in this slice / 195 across both briefs, no new warnings. Taxonomy passes for all 25 new modules. The evidence brief's final taxonomy receipt is updated too. Longer-band targets, finite-sample encoder learning, real-recording validation and optimal constants remain outside this commissioned slice.",
+      "digest": "5d60",
+      "line": 259,
+      "headingStart": 35599,
+      "bodyStart": 36899,
+      "subtreeEnd": 38367
+    },
+    {
+      "hid": "H12",
+      "level": 1,
+      "title": "/mdnav ok lets read mallat2008 now, in detail, D:\\aghado01\\bibliotecha\\codices\\Mallat2008 ,  for anything that might advance the research. Something we haven't discussed yet but naturally comes up with mallat are questions about multiresolution analysis",
+      "digest": "d8e7",
+      "line": 269,
+      "headingStart": 38367,
+      "bodyStart": 38624,
+      "subtreeEnd": 43593
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "When does splitting a band reveal a voice difference?",
+      "digest": "6856",
+      "line": 273,
+      "headingStart": 39144,
+      "bodyStart": 39203,
+      "subtreeEnd": 40851
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "How much does one more scale teach the model?",
+      "digest": "6879",
+      "line": 279,
+      "headingStart": 40851,
+      "bodyStart": 40902,
+      "subtreeEnd": 42188
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "What does a held-back wavelet coefficient actually test?",
+      "digest": "e37e",
+      "line": 285,
+      "headingStart": 42188,
+      "bodyStart": 42250,
+      "subtreeEnd": 43593
+    },
+    {
+      "hid": "H16",
+      "level": 1,
+      "title": "Ok additional lean briefs for this, and given mallat's emphasis on sparsity, is there anything else to be said about sparse representations, or is that already latent in your line of questioning?",
+      "digest": "6cdf",
+      "line": 291,
+      "headingStart": 43593,
+      "bodyStart": 43792,
+      "subtreeEnd": 46540
+    },
+    {
+      "hid": "H17",
+      "level": 1,
+      "title": "D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\optimization-geometry.md ... thinking about OG deep teaching again",
+      "digest": "c605",
+      "line": 305,
+      "headingStart": 46540,
+      "bodyStart": 46677,
+      "subtreeEnd": 51216
+    },
+    {
+      "hid": "H18",
+      "level": 3,
+      "title": "An audio example where you can see the landscape change",
+      "digest": "c3a7",
+      "line": 314,
+      "headingStart": 48326,
+      "bodyStart": 48387,
+      "subtreeEnd": 51216
+    },
+    {
+      "hid": "H19",
+      "level": 1,
+      "title": "are these new questions for lean that you are gesturing at",
+      "digest": "e8f6",
+      "line": 332,
+      "headingStart": 51216,
+      "bodyStart": 51278,
+      "subtreeEnd": 53821
+    },
+    {
+      "hid": "H20",
+      "level": 1,
+      "title": "ok write the brief",
+      "digest": "9a83",
+      "line": 346,
+      "headingStart": 53821,
+      "bodyStart": 53843,
+      "subtreeEnd": 54980
+    },
+    {
+      "hid": "H21",
+      "level": 1,
+      "title": "some more thinking about wavelets and deep teaching geometry D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\perplexity-wavelets-geometry.md , in different senses of \"geometry\" here",
+      "digest": "0f4a",
+      "line": 361,
+      "headingStart": 54980,
+      "bodyStart": 55184,
+      "subtreeEnd": 59690
+    },
+    {
+      "hid": "H22",
+      "level": 1,
+      "title": "wavelets provide one thing a teacher might be able to observe. im really grasping at straws right now because my research question are very open ended",
+      "digest": "f886",
+      "line": 387,
+      "headingStart": 59690,
+      "bodyStart": 59844,
+      "subtreeEnd": 61467
+    },
+    {
+      "hid": "H23",
+      "level": 1,
+      "title": "D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\world-model-clues.md",
+      "digest": "8cf0",
+      "line": 398,
+      "headingStart": 61467,
+      "bodyStart": 61558,
+      "subtreeEnd": 64710
+    },
+    {
+      "hid": "H24",
+      "level": 1,
+      "title": "i think the constraints they are pointing to points to some kind of constraints on how they built the model. this isn't like a \"throw the entire internet worth of text to brute force its semantics\" kind of model",
+      "digest": "4610",
+      "line": 410,
+      "headingStart": 64710,
+      "bodyStart": 64925,
+      "subtreeEnd": 67964
+    },
+    {
+      "hid": "H25",
+      "level": 1,
+      "title": "well my theory about wavelets, or more generally that kind of signal decomposition, is that it would make for a potentially useful substrate. wavelets provide visibility into the signal, and teaching or learning on top of that is a different question",
+      "digest": "2852",
+      "line": 422,
+      "headingStart": 67964,
+      "bodyStart": 68218,
+      "subtreeEnd": 69702
+    },
+    {
+      "hid": "H26",
+      "level": 1,
+      "title": "it also begs the question of where the boundary is between what is provided as a signal versus what is learned in the weights. i want to be able to induce learning of the right representations, but i'm not writing the weights by hand, and although its not magic, what a deep learning network does with its data does kind of feel like a spooky kind of magic macroscopically",
+      "digest": "4179",
+      "line": 432,
+      "headingStart": 69702,
+      "bodyStart": 70078,
+      "subtreeEnd": 72232
+    },
+    {
+      "hid": "H27",
+      "level": 1,
+      "title": "well isn't this why one needs to supply many hundreds of hours of diverse data? many different speakers, many different microphones, many different noise floors etc, but with the right training objectives and teaching signals ,one hopes that the task and desired inference",
+      "digest": "721d",
+      "line": 444,
+      "headingStart": 72232,
+      "bodyStart": 72508,
+      "subtreeEnd": 74349
+    },
+    {
+      "hid": "H28",
+      "level": 1,
+      "title": "another property of dessa that it manages to accomplish in its small form factor is handling backchannel",
+      "digest": "0ef2",
+      "line": 454,
+      "headingStart": 74349,
+      "bodyStart": 74457,
+      "subtreeEnd": 76613
+    },
+    {
+      "hid": "H29",
+      "level": 1,
+      "title": "and what about the question of likely model architecture? I suspect something more like JEPA world model than a transformer",
+      "digest": "372a",
+      "line": 464,
+      "headingStart": 76613,
+      "bodyStart": 76740,
+      "subtreeEnd": 79955
+    },
+    {
+      "hid": "H30",
+      "level": 1,
+      "title": "read the dorsey interview D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\dorsey-HBR-interview\\.md",
+      "digest": "1606",
+      "line": 475,
+      "headingStart": 79955,
+      "bodyStart": 80076,
+      "subtreeEnd": 82737
+    },
+    {
+      "hid": "H31",
+      "level": 1,
+      "title": "aside from turn taking and deciding actions, the dessa model also actually makes semantically coherent conversation. this is an important detail",
+      "digest": "cd06",
+      "line": 487,
+      "headingStart": 82737,
+      "bodyStart": 82885,
+      "subtreeEnd": 85515
+    },
+    {
+      "hid": "H32",
+      "level": 1,
+      "title": "its also important to distinguish pre-training from training and potentially fine tuning. maybe semantics are acquired in pre-training but the conversational fluency comes through in training, and this might require annotation and reinforcement learning",
+      "digest": "604c",
+      "line": 497,
+      "headingStart": 85515,
+      "bodyStart": 85772,
+      "subtreeEnd": 89205
+    },
+    {
+      "hid": "H33",
+      "level": 1,
+      "title": "I think Jeff Hawkins makes some valid points about the importance invariant representations. What is the representation for the conversational model",
+      "digest": "8fd8",
+      "line": 517,
+      "headingStart": 89205,
+      "bodyStart": 89357,
+      "subtreeEnd": 92048
+    },
+    {
+      "hid": "H34",
+      "level": 1,
+      "title": "Is it not important to understand that *maya made the offer* e.g. something akin to synthetic theory of mind. is this only a semantic nuisance?",
+      "digest": "9403",
+      "line": 527,
+      "headingStart": 92048,
+      "bodyStart": 92195,
+      "subtreeEnd": 94529
+    },
+    {
+      "hid": "H35",
+      "level": 1,
+      "title": "but model doesn't need to remember maya indefinitely, and model won't have the same kind of associative memory. But model needs to somehow be capable of semantic segmentation and predictions about the behavior of different objects, recognizing entities locally in time over some window",
+      "digest": "92af",
+      "line": 537,
+      "headingStart": 94529,
+      "bodyStart": 94818,
+      "subtreeEnd": 97485
+    },
+    {
+      "hid": "H36",
+      "level": 1,
+      "title": "the problem kind of parallels superparamagnetic clustering in the sense that model doesn't know a priori how many objects to track, but must managed to at least implicitly track some number of objects (2 most of the time). backchannels might present background entities. i know the kind of raw data one might want, i wonder if there's a smaller version of the problem that's not so reductionist as to miss the essential point",
+      "digest": "0466",
+      "line": 553,
+      "headingStart": 97485,
+      "bodyStart": 97914,
+      "subtreeEnd": 100590
+    },
+    {
+      "hid": "H37",
+      "level": 1,
+      "title": "well imagine running a well-posed SPC on the audio data, perhaps decomposed and or transformed (wavelets, other things) in ways that reveals clusters for distinct sources. maybe clustering on the data projection pursuit or some other dimensionality reduction. If the system could be modeled as a potts system with overlapping observational  data of different entities were separable. i wonder, but maybe im wrong",
+      "digest": "b804",
+      "line": 572,
+      "headingStart": 100590,
+      "bodyStart": 101006,
+      "subtreeEnd": 104578
+    },
+    {
+      "hid": "H38",
+      "level": 1,
+      "title": "i tihnk my idea comes from many years of using wavelets to denoise, decompose and extract features to do SPC clustering to sort spikes. by analogy im thinking of different voices or other sounds having characteristic properties that can be clustered somehow",
+      "digest": "5767",
+      "line": 585,
+      "headingStart": 104578,
+      "bodyStart": 104839,
+      "subtreeEnd": 107553
+    },
+    {
+      "hid": "H39",
+      "level": 1,
+      "title": "but i need to decompose the signal somehow. with neural spikes i would align the trace to event stamps, and essentially perform source separation using clustering. i actually did spikes smoothed by BARS before the DWT and then i used PCA to select the top 10  features that maximized variance. this gave good neural spike sorting but its not sufficient or really well posed, especially when time isn't respected. so its like i would want to construct a projection of the data that preserves temporal relationships and structure as well as \"spatial\" relationships and structure, and the potts system would be over spectrotemporal features. i built spc in this project to be able to construct graphs with different distance metrics and kernels and such in order to explore clustering on different things where euclidean distance may be unwieldy. but im only gesturing at something i cannot grasp",
+      "digest": "67f7",
+      "line": 595,
+      "headingStart": 107553,
+      "bodyStart": 108450,
+      "subtreeEnd": 112095
+    },
+    {
+      "hid": "H40",
+      "level": 1,
+      "title": "right, so i had been thinking about slices in the (t,f) domain, essentially T(t,f) where SPC is applied in a moving window and objects would be segemented and tracked by the teacher. and i think splines could likewise be useful somehow in the preprocessing, with something more like bayesian projection pursuit or somethng else replacing PCA in the analogy.",
+      "digest": "4c03",
+      "line": 610,
+      "headingStart": 112095,
+      "bodyStart": 112456,
+      "subtreeEnd": 115723
+    },
+    {
+      "hid": "H41",
+      "level": 1,
+      "title": "im kind of getting at tsomething like neural manifold analysis on human voice recordings instead of populations of spikes. in a perfect world, i'd get different things that evolve in time in the right dimensionality reduction",
+      "digest": "5d0b",
+      "line": 622,
+      "headingStart": 115723,
+      "bodyStart": 115952,
+      "subtreeEnd": 118859
+    },
+    {
+      "hid": "H42",
+      "level": 1,
+      "title": "and i dont think i need to identify sources, but i can try to construct a teacher that enables the student to learn how to do so implicitly for its task",
+      "digest": "0cb5",
+      "line": 632,
+      "headingStart": 118859,
+      "bodyStart": 119015,
+      "subtreeEnd": 121380
+    },
+    {
+      "hid": "H43",
+      "level": 1,
+      "title": "but in neural manifold analysis, like something from Jayazeri's lab, wouldn't use SPC. but i feel like it could be useful in the right pipeline. extracting clusters at different temperatures (like in the iris or landsat data sets as cartoon examples) + holding the cluster labels consistently (latent identity?) is hard",
+      "digest": "102c",
+      "line": 642,
+      "headingStart": 121380,
+      "bodyStart": 121703,
+      "subtreeEnd": 124478
+    },
+    {
+      "hid": "H44",
+      "level": 1,
+      "title": "there's also some of the concepts from other parts of the project. like SPRED or distributed SPRED, MoMPCA, maybe zigzag persistence somehow somewhere in the picture, persistent laplacians perhaps",
+      "digest": "c103",
+      "line": 652,
+      "headingStart": 124478,
+      "bodyStart": 124678,
+      "subtreeEnd": 128933
+    },
+    {
+      "hid": "H45",
+      "level": 1,
+      "title": "also: mapper, which i've already connected with SPC conceptually in different ways, and perhaps over patches of different time-frequency",
+      "digest": "0492",
+      "line": 670,
+      "headingStart": 128933,
+      "bodyStart": 129073,
+      "subtreeEnd": 132134
+    },
+    {
+      "hid": "H46",
+      "level": 1,
+      "title": "if history with some decay is allowed, perhaps itwould be more natural. to inform inference for the present, in an HMM kind of way, very loosely speaking",
+      "digest": "65b6",
+      "line": 685,
+      "headingStart": 132134,
+      "bodyStart": 132291,
+      "subtreeEnd": 134534
+    },
+    {
+      "hid": "H47",
+      "level": 1,
+      "title": "and what about this paper a D:\\aghado01\\ThermoMapper\\issues\\regression\\abmrs-bamrs\\papers\\10.1093.jrsssb-qkaf057.md re: persistent laplacians and manifold learning. they did something with FMRI",
+      "digest": "f668",
+      "line": 697,
+      "headingStart": 134534,
+      "bodyStart": 134731,
+      "subtreeEnd": 139108
+    },
+    {
+      "hid": "H48",
+      "level": 3,
+      "title": "What they did with fMRI",
+      "digest": "1a32",
+      "line": 701,
+      "headingStart": 135279,
+      "bodyStart": 135308,
+      "subtreeEnd": 136973
+    },
+    {
+      "hid": "H49",
+      "level": 3,
+      "title": "Where it fits your teacher",
+      "digest": "acd9",
+      "line": 707,
+      "headingStart": 136973,
+      "bodyStart": 137005,
+      "subtreeEnd": 139108
+    },
+    {
+      "hid": "H50",
+      "level": 1,
+      "title": "is there a line of lean questioning to provide some theoretical grounds to test?",
+      "digest": "5245",
+      "line": 715,
+      "headingStart": 139108,
+      "bodyStart": 139192,
+      "subtreeEnd": 143123
+    },
+    {
+      "hid": "H51",
+      "level": 1,
+      "title": "ok lets write the slice briefs",
+      "digest": "758e",
+      "line": 737,
+      "headingStart": 143123,
+      "bodyStart": 143157,
+      "subtreeEnd": 145032
+    },
+    {
+      "hid": "H52",
+      "level": 1,
+      "title": "feedback on the briefs \"\"",
+      "digest": "e4a0",
+      "line": 750,
+      "headingStart": 145032,
+      "bodyStart": 145061,
+      "subtreeEnd": 147825
+    },
+    {
+      "hid": "H53",
+      "level": 1,
+      "title": "some more, though it doesnt necessarily change the lean presently. but there's alot to think about here",
+      "digest": "3715",
+      "line": 767,
+      "headingStart": 147825,
+      "bodyStart": 147932,
+      "subtreeEnd": 152057
+    },
+    {
+      "hid": "H54",
+      "level": 3,
+      "title": "An SPC partition can define the paper’s two-step walk",
+      "digest": "44cf",
+      "line": 771,
+      "headingStart": 148230,
+      "bodyStart": 148291,
+      "subtreeEnd": 149995
+    },
+    {
+      "hid": "H55",
+      "level": 3,
+      "title": "The peak-scale claim needs a correction",
+      "digest": "3efd",
+      "line": 780,
+      "headingStart": 149995,
+      "bodyStart": 150040,
+      "subtreeEnd": 152057
+    },
+    {
+      "hid": "H56",
+      "level": 1,
+      "title": "is barbu and zhu idea relevant here",
+      "digest": "f236",
+      "line": 795,
+      "headingStart": 152057,
+      "bodyStart": 152098,
+      "subtreeEnd": 155540
+    },
+    {
+      "hid": "H57",
+      "level": 1,
+      "title": "ok lets send the current briefs to the statements thread, and draft these follow up ideas with generalized SW. i can convert the PDF of that paper. and would any of my conformal bayes work like with martingales be useful here vis a vis posterior estimations",
+      "digest": "bf10",
+      "line": 807,
+      "headingStart": 155540,
+      "bodyStart": 155801,
+      "subtreeEnd": 158041
+    },
+    {
+      "hid": "H58",
+      "level": 1,
+      "title": "conformal bayes feedback part 2",
+      "digest": "8e01",
+      "line": 817,
+      "headingStart": 158041,
+      "bodyStart": 158076,
+      "subtreeEnd": 163062
+    },
+    {
+      "hid": "H59",
+      "level": 3,
+      "title": "1. Test the decision to retain history",
+      "digest": "dcb9",
+      "line": 821,
+      "headingStart": 158447,
+      "bodyStart": 158491,
+      "subtreeEnd": 160221
+    },
+    {
+      "hid": "H60",
+      "level": 3,
+      "title": "2. Conformal prediction gives a second, sharp question for Lean",
+      "digest": "e93b",
+      "line": 831,
+      "headingStart": 160221,
+      "bodyStart": 160290,
+      "subtreeEnd": 161465
+    },
+    {
+      "hid": "H61",
+      "level": 3,
+      "title": "3. Give a martingale posterior an observable target",
+      "digest": "d208",
+      "line": 837,
+      "headingStart": 161465,
+      "bodyStart": 161522,
+      "subtreeEnd": 163062
+    },
+    {
+      "hid": "H62",
+      "level": 1,
+      "title": "ok, so conditionally correct binary forcasts, held back band continues direction suggested, calibrate prediction band , finite sample marginal coverage, concrete theorem worth proving, martingale posterior observable target, there's alot of lean in the past two turns",
+      "digest": "0a2b",
+      "line": 843,
+      "headingStart": 163062,
+      "bodyStart": 163333,
+      "subtreeEnd": 166060
+    }
+  ],
+  "counts": [
+    51,
+    0,
+    11,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 14616,
+    "ratio": 0.08801637962182343
+  },
+  "breaks": [],
+  "maxLine": 1313,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 28291,
+      "end": 28392,
+      "bytes": 101
+    },
+    {
+      "kind": "html",
+      "start": 29369,
+      "end": 29485,
+      "bytes": 116
+    },
+    {
+      "kind": "html",
+      "start": 29732,
+      "end": 29852,
+      "bytes": 120
+    },
+    {
+      "kind": "html",
+      "start": 30115,
+      "end": 30233,
+      "bytes": 118
+    },
+    {
+      "kind": "html",
+      "start": 30537,
+      "end": 30659,
+      "bytes": 122
+    },
+    {
+      "kind": "html",
+      "start": 32316,
+      "end": 32430,
+      "bytes": 114
+    },
+    {
+      "kind": "html",
+      "start": 34516,
+      "end": 34630,
+      "bytes": 114
+    },
+    {
+      "kind": "html",
+      "start": 36947,
+      "end": 37053,
+      "bytes": 106
+    },
+    {
+      "kind": "html",
+      "start": 49098,
+      "end": 49263,
+      "bytes": 165
+    },
+    {
+      "kind": "html",
+      "start": 52283,
+      "end": 95209,
+      "bytes": 42926
+    },
+    {
+      "kind": "html",
+      "start": 152796,
+      "end": 152862,
+      "bytes": 66
+    }
+  ],
+  "setextSuspects": [
+    146
+  ]
+}

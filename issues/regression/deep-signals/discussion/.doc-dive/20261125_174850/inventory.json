@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "stamp": "20261125_174850",
+  "workDir": "D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\.doc-dive\\20261125_174850",
+  "docs": [
+    {
+      "id": "D0101",
+      "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\anden_mallat_2014_deep_scattering_spectrum\\anden_mallat_2014_deep_scattering_spectrum.md",
+      "name": "anden_mallat_2014_deep_scattering_spectrum.md",
+      "bytes": 87753,
+      "grain": "1/9/9~85.7K",
+      "spineRatio": 0,
+      "levels": "1/8",
+      "notes": "crlf",
+      "noiseRatio": 0,
+      "breaksUnaligned": false,
+      "relPath": "anden_mallat_2014_deep_scattering_spectrum/anden_mallat_2014_deep_scattering_spectrum.md"
+    },
+    {
+      "id": "D0201",
+      "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\dragotti_vetterli_2003_wavelet_footprints\\dragotti_vetterli_2003_wavelet_footprints.md",
+      "name": "dragotti_vetterli_2003_wavelet_footprints.md",
+      "bytes": 84882,
+      "grain": "1/7/8~82.9K",
+      "spineRatio": 0.001,
+      "levels": "1/6/1",
+      "notes": "crlf",
+      "noiseRatio": 0,
+      "breaksUnaligned": false,
+      "relPath": "dragotti_vetterli_2003_wavelet_footprints/dragotti_vetterli_2003_wavelet_footprints.md"
+    },
+    {
+      "id": "D0301",
+      "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\lopes_machado_2017_tidal_analysis\\lopes_machado_2017_tidal_analysis.md",
+      "name": "lopes_machado_2017_tidal_analysis.md",
+      "bytes": 52710,
+      "grain": "1/1/17~51.5K",
+      "spineRatio": 0.002,
+      "levels": "1/0/16",
+      "notes": "crlf",
+      "noiseRatio": 0,
+      "breaksUnaligned": false,
+      "relPath": "lopes_machado_2017_tidal_analysis/lopes_machado_2017_tidal_analysis.md"
+    },
+    {
+      "id": "D0401",
+      "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\wang_2021_adaptive_tf_scattering\\wang_2021_adaptive_tf_scattering.md",
+      "name": "wang_2021_adaptive_tf_scattering.md",
+      "bytes": 30232,
+      "grain": "1/8/16~29.5K",
+      "spineRatio": 0.003,
+      "levels": "1/7/8",
+      "notes": "crlf",
+      "noiseRatio": 0,
+      "breaksUnaligned": false,
+      "relPath": "wang_2021_adaptive_tf_scattering/wang_2021_adaptive_tf_scattering.md"
+    }
+  ],
+  "root": "D:\\aghado01\\bibliotecha\\compendia\\wavelets",
+  "addressing": {
+    "groups": 4,
+    "groupWidth": 2,
+    "docWidth": 2,
+    "groupPaths": [
+      "anden_mallat_2014_deep_scattering_spectrum",
+      "dragotti_vetterli_2003_wavelet_footprints",
+      "lopes_machado_2017_tidal_analysis",
+      "wang_2021_adaptive_tf_scattering"
+    ]
+  }
+}

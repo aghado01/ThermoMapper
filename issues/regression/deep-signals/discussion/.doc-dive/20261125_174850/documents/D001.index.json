@@ -1,0 +1,1361 @@
+{
+  "schema": 2,
+  "id": "D001",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\regression\\deep-signals\\discussion\\perplexity-audio-models.md.md",
+  "bytes": 121985,
+  "sha256": "b368473b5724ccd3e520a692b0a3f9c72f8c94b745c1fd84bce8225565883c58",
+  "mtimeMs": 1795585011357.6804,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H000",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 117
+    },
+    {
+      "hid": "H001",
+      "level": 1,
+      "title": "I want to learn more about how native audio conversational models are built. I understand that most speech to speech models have an underlying LLM, but that's not what I'm asking about. The most interesting example of what I'm after is Block's Dessa model that hasn't even been released yet. But I want to know about the nuts and bolts of such a model, trained without text, but somehow learning conversational fluency. like, what does tokenization look like? is there anything different about the transformer architecture for these models? what does pretraining look like? I want to know all the details, and it would be helpful to contrast this with how a foundation frontier LLM might be trained since that's more familiar",
+      "digest": "c449",
+      "line": 3,
+      "headingStart": 117,
+      "bodyStart": 845,
+      "subtreeEnd": 35609
+    },
+    {
+      "hid": "H002",
+      "level": 2,
+      "title": "Executive summary",
+      "digest": "b7e8",
+      "line": 9,
+      "headingStart": 1817,
+      "bodyStart": 1838,
+      "subtreeEnd": 3088
+    },
+    {
+      "hid": "H003",
+      "level": 2,
+      "title": "1. What we actually know about Dessa",
+      "digest": "d8df",
+      "line": 20,
+      "headingStart": 3088,
+      "bodyStart": 3128,
+      "subtreeEnd": 4610
+    },
+    {
+      "hid": "H004",
+      "level": 2,
+      "title": "2. What does tokenization look like without text?",
+      "digest": "0c76",
+      "line": 42,
+      "headingStart": 4610,
+      "bodyStart": 4663,
+      "subtreeEnd": 11507
+    },
+    {
+      "hid": "H005",
+      "level": 3,
+      "title": "2.1 Semantic units: clustering learned speech features",
+      "digest": "b2b7",
+      "line": 50,
+      "headingStart": 5259,
+      "bodyStart": 5318,
+      "subtreeEnd": 8176
+    },
+    {
+      "hid": "H006",
+      "level": 4,
+      "title": "But how is the speech encoder learned without transcripts?",
+      "digest": "4e8b",
+      "line": 82,
+      "headingStart": 6297,
+      "bodyStart": 6361,
+      "subtreeEnd": 7484
+    },
+    {
+      "hid": "H007",
+      "level": 4,
+      "title": "Repetition and duration",
+      "digest": "5be3",
+      "line": 107,
+      "headingStart": 7484,
+      "bodyStart": 7513,
+      "subtreeEnd": 8176
+    },
+    {
+      "hid": "H008",
+      "level": 3,
+      "title": "2.2 Acoustic tokens: a learned audio compression format",
+      "digest": "9f8f",
+      "line": 126,
+      "headingStart": 8176,
+      "bodyStart": 8236,
+      "subtreeEnd": 9471
+    },
+    {
+      "hid": "H009",
+      "level": 3,
+      "title": "2.3 A concrete tokenizer: Mimi",
+      "digest": "fc22",
+      "line": 175,
+      "headingStart": 9471,
+      "bodyStart": 9506,
+      "subtreeEnd": 10698
+    },
+    {
+      "hid": "H010",
+      "level": 3,
+      "title": "2.4 Why combine semantic and acoustic tokens?",
+      "digest": "a603",
+      "line": 202,
+      "headingStart": 10698,
+      "bodyStart": 10748,
+      "subtreeEnd": 11507
+    },
+    {
+      "hid": "H011",
+      "level": 2,
+      "title": "3. Is the Transformer architecture fundamentally different?",
+      "digest": "0c96",
+      "line": 213,
+      "headingStart": 11507,
+      "bodyStart": 11570,
+      "subtreeEnd": 15513
+    },
+    {
+      "hid": "H012",
+      "level": 3,
+      "title": "3.1 Hierarchical prediction over time and codebooks",
+      "digest": "8a6f",
+      "line": 238,
+      "headingStart": 12184,
+      "bodyStart": 12240,
+      "subtreeEnd": 13266
+    },
+    {
+      "hid": "H013",
+      "level": 3,
+      "title": "3.2 Multiple speaker streams",
+      "digest": "4560",
+      "line": 269,
+      "headingStart": 13266,
+      "bodyStart": 13299,
+      "subtreeEnd": 14588
+    },
+    {
+      "hid": "H014",
+      "level": 3,
+      "title": "3.3 Causality is an end-to-end constraint",
+      "digest": "3b32",
+      "line": 301,
+      "headingStart": 14588,
+      "bodyStart": 14634,
+      "subtreeEnd": 15513
+    },
+    {
+      "hid": "H015",
+      "level": 2,
+      "title": "4. What does pretraining actually look like?",
+      "digest": "d269",
+      "line": 317,
+      "headingStart": 15513,
+      "bodyStart": 15561,
+      "subtreeEnd": 20463
+    },
+    {
+      "hid": "H016",
+      "level": 3,
+      "title": "Stage A: assemble audio with the right structure",
+      "digest": "2cc9",
+      "line": 321,
+      "headingStart": 15724,
+      "bodyStart": 15777,
+      "subtreeEnd": 16418
+    },
+    {
+      "hid": "H017",
+      "level": 3,
+      "title": "Stage B: learn the representation",
+      "digest": "82b8",
+      "line": 329,
+      "headingStart": 16418,
+      "bodyStart": 16456,
+      "subtreeEnd": 17175
+    },
+    {
+      "hid": "H018",
+      "level": 3,
+      "title": "Stage C: tokenize the corpus",
+      "digest": "cd2f",
+      "line": 342,
+      "headingStart": 17175,
+      "bodyStart": 17208,
+      "subtreeEnd": 17645
+    },
+    {
+      "hid": "H019",
+      "level": 3,
+      "title": "Stage D: pretrain the sequence model from random initialization",
+      "digest": "2350",
+      "line": 350,
+      "headingStart": 17645,
+      "bodyStart": 17713,
+      "subtreeEnd": 18441
+    },
+    {
+      "hid": "H020",
+      "level": 3,
+      "title": "Stage E: learn conversational behavior",
+      "digest": "2d20",
+      "line": 371,
+      "headingStart": 18441,
+      "bodyStart": 18484,
+      "subtreeEnd": 19294
+    },
+    {
+      "hid": "H021",
+      "level": 3,
+      "title": "Stage F: make it an interactive system",
+      "digest": "0d1d",
+      "line": 386,
+      "headingStart": 19294,
+      "bodyStart": 19337,
+      "subtreeEnd": 19806
+    },
+    {
+      "hid": "H022",
+      "level": 3,
+      "title": "Stage G: post-training, if desired",
+      "digest": "8e20",
+      "line": 398,
+      "headingStart": 19806,
+      "bodyStart": 19845,
+      "subtreeEnd": 20463
+    },
+    {
+      "hid": "H023",
+      "level": 2,
+      "title": "5. How can next-audio prediction produce conversational fluency?",
+      "digest": "8218",
+      "line": 406,
+      "headingStart": 20463,
+      "bodyStart": 20531,
+      "subtreeEnd": 22280
+    },
+    {
+      "hid": "H024",
+      "level": 2,
+      "title": "6. Comparison with a familiar frontier-style text LLM",
+      "digest": "74f3",
+      "line": 432,
+      "headingStart": 22280,
+      "bodyStart": 22337,
+      "subtreeEnd": 25592
+    },
+    {
+      "hid": "H025",
+      "level": 3,
+      "title": "The crucial asymmetry: text comes pre-abstracted",
+      "digest": "f43b",
+      "line": 451,
+      "headingStart": 23833,
+      "bodyStart": 23886,
+      "subtreeEnd": 24389
+    },
+    {
+      "hid": "H026",
+      "level": 3,
+      "title": "Context is measured differently",
+      "digest": "d2f6",
+      "line": 457,
+      "headingStart": 24389,
+      "bodyStart": 24425,
+      "subtreeEnd": 24924
+    },
+    {
+      "hid": "H027",
+      "level": 3,
+      "title": "The data-efficiency claim needs a matched target",
+      "digest": "c0e9",
+      "line": 463,
+      "headingStart": 24924,
+      "bodyStart": 24977,
+      "subtreeEnd": 25592
+    },
+    {
+      "hid": "H028",
+      "level": 2,
+      "title": "7. A concrete historical example: dGSLM",
+      "digest": "7223",
+      "line": 475,
+      "headingStart": 25592,
+      "bodyStart": 25635,
+      "subtreeEnd": 27353
+    },
+    {
+      "hid": "H029",
+      "level": 2,
+      "title": "8. Where multiple timescales enter the design",
+      "digest": "736b",
+      "line": 508,
+      "headingStart": 27353,
+      "bodyStart": 27402,
+      "subtreeEnd": 28604
+    },
+    {
+      "hid": "H030",
+      "level": 2,
+      "title": "9. Reading path: what each source actually teaches",
+      "digest": "f47a",
+      "line": 526,
+      "headingStart": 28604,
+      "bodyStart": 28658,
+      "subtreeEnd": 29951
+    },
+    {
+      "hid": "H031",
+      "level": 2,
+      "title": "Conclusion",
+      "digest": "89db",
+      "line": 536,
+      "headingStart": 29951,
+      "bodyStart": 29965,
+      "subtreeEnd": 35609
+    },
+    {
+      "hid": "H032",
+      "level": 1,
+      "title": "are the audio tokenizers BPE-like in terms of the statistical learning?",
+      "digest": "2e07",
+      "line": 669,
+      "headingStart": 35609,
+      "bodyStart": 35683,
+      "subtreeEnd": 42676
+    },
+    {
+      "hid": "H033",
+      "level": 2,
+      "title": "BPE versus audio quantization",
+      "digest": "3f32",
+      "line": 675,
+      "headingStart": 36183,
+      "bodyStart": 36216,
+      "subtreeEnd": 39597
+    },
+    {
+      "hid": "H034",
+      "level": 3,
+      "title": "1. BPE learns recurring sequences",
+      "digest": "0fb0",
+      "line": 687,
+      "headingStart": 37167,
+      "bodyStart": 37205,
+      "subtreeEnd": 37606
+    },
+    {
+      "hid": "H035",
+      "level": 3,
+      "title": "2. Audio clustering learns recurring types of observations",
+      "digest": "4862",
+      "line": 703,
+      "headingStart": 37606,
+      "bodyStart": 37669,
+      "subtreeEnd": 38651
+    },
+    {
+      "hid": "H036",
+      "level": 3,
+      "title": "3. Neural codecs learn symbols that support reconstruction",
+      "digest": "2911",
+      "line": 724,
+      "headingStart": 38651,
+      "bodyStart": 38714,
+      "subtreeEnd": 39597
+    },
+    {
+      "hid": "H037",
+      "level": 2,
+      "title": "But you can put BPE on top of audio tokens",
+      "digest": "909f",
+      "line": 738,
+      "headingStart": 39597,
+      "bodyStart": 39643,
+      "subtreeEnd": 40737
+    },
+    {
+      "hid": "H038",
+      "level": 2,
+      "title": "The conceptual takeaway",
+      "digest": "9a02",
+      "line": 770,
+      "headingStart": 40737,
+      "bodyStart": 40764,
+      "subtreeEnd": 42676
+    },
+    {
+      "hid": "H039",
+      "level": 1,
+      "title": "something that's been on my mind is unsupervised methods for doing things like isolating different speakers and detecting different acoustic signals via advanced signal processing (splines, wavelets) in order to develop a teacher model that would help train the native audio speech model",
+      "digest": "bd6e",
+      "line": 817,
+      "headingStart": 42676,
+      "bodyStart": 42966,
+      "subtreeEnd": 60116
+    },
+    {
+      "hid": "H040",
+      "level": 2,
+      "title": "1. Separate three problems that are easy to conflate",
+      "digest": "43e4",
+      "line": 827,
+      "headingStart": 43958,
+      "bodyStart": 44014,
+      "subtreeEnd": 45047
+    },
+    {
+      "hid": "H041",
+      "level": 2,
+      "title": "2. What wavelets and splines could each contribute",
+      "digest": "4234",
+      "line": 842,
+      "headingStart": 45047,
+      "bodyStart": 45101,
+      "subtreeEnd": 47773
+    },
+    {
+      "hid": "H042",
+      "level": 3,
+      "title": "Wavelets: expose structure across scales",
+      "digest": "b1b2",
+      "line": 846,
+      "headingStart": 45173,
+      "bodyStart": 45218,
+      "subtreeEnd": 46586
+    },
+    {
+      "hid": "H043",
+      "level": 3,
+      "title": "Splines: express hypotheses about trajectories",
+      "digest": "12a7",
+      "line": 873,
+      "headingStart": 46586,
+      "bodyStart": 46637,
+      "subtreeEnd": 47773
+    },
+    {
+      "hid": "H044",
+      "level": 2,
+      "title": "3. The teacher should infer a scene, not just emit a cleaner waveform",
+      "digest": "3c9b",
+      "line": 906,
+      "headingStart": 47773,
+      "bodyStart": 47846,
+      "subtreeEnd": 49510
+    },
+    {
+      "hid": "H045",
+      "level": 3,
+      "title": "Why uncertainty belongs in the target",
+      "digest": "71aa",
+      "line": 936,
+      "headingStart": 48820,
+      "bodyStart": 48862,
+      "subtreeEnd": 49510
+    },
+    {
+      "hid": "H046",
+      "level": 2,
+      "title": "4. A particularly close precedent: MixIT and teacher–student MixIT",
+      "digest": "4065",
+      "line": 958,
+      "headingStart": 49510,
+      "bodyStart": 49582,
+      "subtreeEnd": 51179
+    },
+    {
+      "hid": "H047",
+      "level": 2,
+      "title": "5. How this would train a native-audio model",
+      "digest": "6921",
+      "line": 1008,
+      "headingStart": 51179,
+      "bodyStart": 51227,
+      "subtreeEnd": 53671
+    },
+    {
+      "hid": "H048",
+      "level": 3,
+      "title": "A perceptual student",
+      "digest": "0a92",
+      "line": 1012,
+      "headingStart": 51312,
+      "bodyStart": 51337,
+      "subtreeEnd": 52204
+    },
+    {
+      "hid": "H049",
+      "level": 3,
+      "title": "A predictive conversational student",
+      "digest": "3a2f",
+      "line": 1042,
+      "headingStart": 52204,
+      "bodyStart": 52244,
+      "subtreeEnd": 53114
+    },
+    {
+      "hid": "H050",
+      "level": 3,
+      "title": "Keep the teacher’s information advantage explicit",
+      "digest": "89e4",
+      "line": 1074,
+      "headingStart": 53114,
+      "bodyStart": 53170,
+      "subtreeEnd": 53671
+    },
+    {
+      "hid": "H051",
+      "level": 2,
+      "title": "6. What I would test before committing to a foundation-model architecture",
+      "digest": "6b04",
+      "line": 1086,
+      "headingStart": 53671,
+      "bodyStart": 53748,
+      "subtreeEnd": 55661
+    },
+    {
+      "hid": "H052",
+      "level": 3,
+      "title": "First experiment: isolate the contribution of the teacher",
+      "digest": "307c",
+      "line": 1094,
+      "headingStart": 54021,
+      "bodyStart": 54083,
+      "subtreeEnd": 54741
+    },
+    {
+      "hid": "H053",
+      "level": 3,
+      "title": "Use evaluation sources you did not use as teacher labels",
+      "digest": "b32c",
+      "line": 1109,
+      "headingStart": 54741,
+      "bodyStart": 54802,
+      "subtreeEnd": 55661
+    },
+    {
+      "hid": "H054",
+      "level": 2,
+      "title": "7. The main failure modes to watch",
+      "digest": "db28",
+      "line": 1126,
+      "headingStart": 55661,
+      "bodyStart": 55699,
+      "subtreeEnd": 56556
+    },
+    {
+      "hid": "H055",
+      "level": 2,
+      "title": "Bottom line",
+      "digest": "d84a",
+      "line": 1140,
+      "headingStart": 56556,
+      "bodyStart": 56571,
+      "subtreeEnd": 60116
+    },
+    {
+      "hid": "H056",
+      "level": 1,
+      "title": "well, i feel like the advanced signal processing could do a few things. it could be useful for training the teacher and providing a non-causal teacher with privileged information about the signal. but also more conventional applications of signal processing audio such denoising and normalizing the signal, extracting features for clustering. also would it make sense to decompose the audio signal into time-frequency domain (think spectrograms or a wavelet version of same; a wavelet transform could offer increased temporal resolution at higher frequencies, where it matters more, and I feel like tokenization could be very rich if it was done on (t,f) ). what i'm going for is the audio parallel to \"deep teaching\" from autonomous driving. \"deep generative priors\" will be important. very likely some information geometry to be considered.",
+      "digest": "e22f",
+      "line": 1227,
+      "headingStart": 60116,
+      "bodyStart": 60961,
+      "subtreeEnd": 79252
+    },
+    {
+      "hid": "H057",
+      "level": 2,
+      "title": "1. Signal processing can occupy several different places",
+      "digest": "c10d",
+      "line": 1235,
+      "headingStart": 62056,
+      "bodyStart": 62116,
+      "subtreeEnd": 63292
+    },
+    {
+      "hid": "H058",
+      "level": 2,
+      "title": "2. Time–frequency tokenization makes sense—but “token” has several meanings",
+      "digest": "8f35",
+      "line": 1251,
+      "headingStart": 63292,
+      "bodyStart": 63379,
+      "subtreeEnd": 65102
+    },
+    {
+      "hid": "H059",
+      "level": 3,
+      "title": "A. Continuous patch tokens",
+      "digest": "5761",
+      "line": 1255,
+      "headingStart": 63442,
+      "bodyStart": 63473,
+      "subtreeEnd": 64029
+    },
+    {
+      "hid": "H060",
+      "level": 3,
+      "title": "B. Discrete patch tokens",
+      "digest": "b5a3",
+      "line": 1271,
+      "headingStart": 64029,
+      "bodyStart": 64058,
+      "subtreeEnd": 64399
+    },
+    {
+      "hid": "H061",
+      "level": 3,
+      "title": "C. Structured or object-level tokens",
+      "digest": "523b",
+      "line": 1283,
+      "headingStart": 64399,
+      "bodyStart": 64440,
+      "subtreeEnd": 65102
+    },
+    {
+      "hid": "H062",
+      "level": 2,
+      "title": "3. Your wavelet intuition is right, with one qualification",
+      "digest": "942f",
+      "line": 1302,
+      "headingStart": 65102,
+      "bodyStart": 65164,
+      "subtreeEnd": 67248
+    },
+    {
+      "hid": "H063",
+      "level": 3,
+      "title": "Richness versus redundancy",
+      "digest": "5dce",
+      "line": 1328,
+      "headingStart": 66664,
+      "bodyStart": 66695,
+      "subtreeEnd": 67248
+    },
+    {
+      "hid": "H064",
+      "level": 2,
+      "title": "4. Phase and reconstruction need an explicit decision",
+      "digest": "b637",
+      "line": 1346,
+      "headingStart": 67248,
+      "bodyStart": 67305,
+      "subtreeEnd": 68221
+    },
+    {
+      "hid": "H065",
+      "level": 2,
+      "title": "5. Generative priors supply an explanatory model, not just features",
+      "digest": "8914",
+      "line": 1362,
+      "headingStart": 68221,
+      "bodyStart": 68292,
+      "subtreeEnd": 70841
+    },
+    {
+      "hid": "H066",
+      "level": 3,
+      "title": "Why a deep prior changes the inverse problem",
+      "digest": "d758",
+      "line": 1403,
+      "headingStart": 69163,
+      "bodyStart": 69212,
+      "subtreeEnd": 69931
+    },
+    {
+      "hid": "H067",
+      "level": 3,
+      "title": "The prior itself must be learned",
+      "digest": "a5b1",
+      "line": 1411,
+      "headingStart": 69931,
+      "bodyStart": 69968,
+      "subtreeEnd": 70841
+    },
+    {
+      "hid": "H068",
+      "level": 2,
+      "title": "6. A noncausal teacher can have several kinds of privilege",
+      "digest": "a152",
+      "line": 1423,
+      "headingStart": 70841,
+      "bodyStart": 70903,
+      "subtreeEnd": 72316
+    },
+    {
+      "hid": "H069",
+      "level": 2,
+      "title": "7. Information geometry has a concrete role here",
+      "digest": "be82",
+      "line": 1456,
+      "headingStart": 72316,
+      "bodyStart": 72368,
+      "subtreeEnd": 74544
+    },
+    {
+      "hid": "H070",
+      "level": 3,
+      "title": "Statistical distinguishability",
+      "digest": "f90b",
+      "line": 1460,
+      "headingStart": 72448,
+      "bodyStart": 72483,
+      "subtreeEnd": 73689
+    },
+    {
+      "hid": "H071",
+      "level": 3,
+      "title": "Optimization geometry",
+      "digest": "f224",
+      "line": 1500,
+      "headingStart": 73689,
+      "bodyStart": 73715,
+      "subtreeEnd": 74051
+    },
+    {
+      "hid": "H072",
+      "level": 3,
+      "title": "Representation geometry",
+      "digest": "bf6e",
+      "line": 1506,
+      "headingStart": 74051,
+      "bodyStart": 74079,
+      "subtreeEnd": 74544
+    },
+    {
+      "hid": "H073",
+      "level": 2,
+      "title": "8. How I would formulate your overall hypothesis",
+      "digest": "0fe2",
+      "line": 1516,
+      "headingStart": 74544,
+      "bodyStart": 74596,
+      "subtreeEnd": 75788
+    },
+    {
+      "hid": "H074",
+      "level": 2,
+      "title": "Conclusion",
+      "digest": "89db",
+      "line": 1547,
+      "headingStart": 75788,
+      "bodyStart": 75802,
+      "subtreeEnd": 79252
+    },
+    {
+      "hid": "H075",
+      "level": 1,
+      "title": "im not sure if distillation is what i meant by teaching. i meant teaching in deep teaching sense, which i don't think involves distillation. i know that helm's original deep teaching method involved some combination of themes from voroninski's academic works such as phase retrieval / compressive sensing, optimization, deep learning / generative priors and a transformer model. if you look at the helm patents, they dont give away the secrets but they do strongly suggest continuity in this regard. and what exactly teaching means in this sense is what i'm trying to figure out for audio models",
+      "digest": "eb43",
+      "line": 1626,
+      "headingStart": 79252,
+      "bodyStart": 79850,
+      "subtreeEnd": 96194
+    },
+    {
+      "hid": "H076",
+      "level": 2,
+      "title": "What the public evidence actually establishes",
+      "digest": "7445",
+      "line": 1634,
+      "headingStart": 80683,
+      "bodyStart": 80732,
+      "subtreeEnd": 84413
+    },
+    {
+      "hid": "H077",
+      "level": 3,
+      "title": "1. Helm’s explanation: design the learning problem",
+      "digest": "a728",
+      "line": 1638,
+      "headingStart": 80790,
+      "bodyStart": 80847,
+      "subtreeEnd": 81696
+    },
+    {
+      "hid": "H078",
+      "level": 3,
+      "title": "2. The academic lineage: recovery under structured priors",
+      "digest": "e968",
+      "line": 1658,
+      "headingStart": 81696,
+      "bodyStart": 81758,
+      "subtreeEnd": 82673
+    },
+    {
+      "hid": "H079",
+      "level": 3,
+      "title": "3. The patents: concrete examples of problem formulation",
+      "digest": "e1da",
+      "line": 1683,
+      "headingStart": 82673,
+      "bodyStart": 82734,
+      "subtreeEnd": 84413
+    },
+    {
+      "hid": "H080",
+      "level": 2,
+      "title": "What “teaching” could mean for your audio problem",
+      "digest": "2d0d",
+      "line": 1701,
+      "headingStart": 84413,
+      "bodyStart": 84470,
+      "subtreeEnd": 88131
+    },
+    {
+      "hid": "H081",
+      "level": 3,
+      "title": "1. Observational consistency supplies the learning signal",
+      "digest": "c2f6",
+      "line": 1713,
+      "headingStart": 84937,
+      "bodyStart": 84999,
+      "subtreeEnd": 86148
+    },
+    {
+      "hid": "H082",
+      "level": 3,
+      "title": "2. Relations between observations supply the learning signal",
+      "digest": "1417",
+      "line": 1747,
+      "headingStart": 86148,
+      "bodyStart": 86213,
+      "subtreeEnd": 87046
+    },
+    {
+      "hid": "H083",
+      "level": 3,
+      "title": "3. Inverse inference and prior learning can be coupled",
+      "digest": "a16a",
+      "line": 1763,
+      "headingStart": 87046,
+      "bodyStart": 87105,
+      "subtreeEnd": 88131
+    },
+    {
+      "hid": "H084",
+      "level": 2,
+      "title": "Where your signal processing enters this interpretation",
+      "digest": "123f",
+      "line": 1801,
+      "headingStart": 88131,
+      "bodyStart": 88190,
+      "subtreeEnd": 89730
+    },
+    {
+      "hid": "H085",
+      "level": 2,
+      "title": "What information geometry would help you decide",
+      "digest": "8b80",
+      "line": 1826,
+      "headingStart": 89730,
+      "bodyStart": 89781,
+      "subtreeEnd": 90913
+    },
+    {
+      "hid": "H086",
+      "level": 2,
+      "title": "The central question is not yet “who teaches whom?”",
+      "digest": "9c4d",
+      "line": 1836,
+      "headingStart": 90913,
+      "bodyStart": 90972,
+      "subtreeEnd": 96194
+    },
+    {
+      "hid": "H087",
+      "level": 1,
+      "title": "right so one lead i have for audio models is digging into mechanistic models of speech production as one form of \"mathematical models for structural and relational assumptions\", likening them to capturing the \"physics\" of speech in the sense voroninski has alluded to physics in helm's models",
+      "digest": "6b1d",
+      "line": 1955,
+      "headingStart": 96194,
+      "bodyStart": 96489,
+      "subtreeEnd": 110134
+    },
+    {
+      "hid": "H088",
+      "level": 2,
+      "title": "1. What the “physics” would actually constrain",
+      "digest": "e7bd",
+      "line": 1961,
+      "headingStart": 97580,
+      "bodyStart": 97634,
+      "subtreeEnd": 99451
+    },
+    {
+      "hid": "H089",
+      "level": 2,
+      "title": "2. Where the teaching signal comes from",
+      "digest": "fbe3",
+      "line": 2000,
+      "headingStart": 99451,
+      "bodyStart": 99494,
+      "subtreeEnd": 100707
+    },
+    {
+      "hid": "H090",
+      "level": 2,
+      "title": "3. The strongest connection to deep generative priors",
+      "digest": "3078",
+      "line": 2036,
+      "headingStart": 100707,
+      "bodyStart": 100764,
+      "subtreeEnd": 102110
+    },
+    {
+      "hid": "H091",
+      "level": 2,
+      "title": "4. Your splines and wavelets now have clearer roles",
+      "digest": "296e",
+      "line": 2077,
+      "headingStart": 102110,
+      "bodyStart": 102165,
+      "subtreeEnd": 103897
+    },
+    {
+      "hid": "H092",
+      "level": 3,
+      "title": "Splines can parameterize the hidden process",
+      "digest": "e5f2",
+      "line": 2081,
+      "headingStart": 102221,
+      "bodyStart": 102269,
+      "subtreeEnd": 103197
+    },
+    {
+      "hid": "H093",
+      "level": 3,
+      "title": "Wavelets can define what evidence the model must explain",
+      "digest": "7822",
+      "line": 2100,
+      "headingStart": 103197,
+      "bodyStart": 103258,
+      "subtreeEnd": 103897
+    },
+    {
+      "hid": "H094",
+      "level": 2,
+      "title": "5. The hard issue is not only synthesis—it is identifiability",
+      "digest": "f2c0",
+      "line": 2120,
+      "headingStart": 103897,
+      "bodyStart": 103964,
+      "subtreeEnd": 105631
+    },
+    {
+      "hid": "H095",
+      "level": 2,
+      "title": "6. What this could contribute to a native-audio foundation model",
+      "digest": "2dea",
+      "line": 2138,
+      "headingStart": 105631,
+      "bodyStart": 105699,
+      "subtreeEnd": 106924
+    },
+    {
+      "hid": "H096",
+      "level": 2,
+      "title": "7. The most useful papers for this particular lead",
+      "digest": "8750",
+      "line": 2156,
+      "headingStart": 106924,
+      "bodyStart": 106978,
+      "subtreeEnd": 108053
+    },
+    {
+      "hid": "H097",
+      "level": 2,
+      "title": "Bottom line",
+      "digest": "d84a",
+      "line": 2167,
+      "headingStart": 108053,
+      "bodyStart": 108068,
+      "subtreeEnd": 110134
+    },
+    {
+      "hid": "H098",
+      "level": 1,
+      "title": "well this is where i'm not sure which levels of detail are relevant. it might suffice to have a solid source-filter model that can be learned/fitted from data plus maybe acoustic vocal-tract for some more detail. i dont think i need my acoustic teacher to be modeling biomechanics per se, i need it to generate highly realistic signals however",
+      "digest": "9937",
+      "line": 2210,
+      "headingStart": 110134,
+      "bodyStart": 110480,
+      "subtreeEnd": 121985
+    },
+    {
+      "hid": "H099",
+      "level": 2,
+      "title": "The relevant spectrum is not “simple versus realistic”",
+      "digest": "4f1c",
+      "line": 2221,
+      "headingStart": 111299,
+      "bodyStart": 111361,
+      "subtreeEnd": 112953
+    },
+    {
+      "hid": "H100",
+      "level": 2,
+      "title": "Where I would put the initial detail",
+      "digest": "771b",
+      "line": 2243,
+      "headingStart": 112953,
+      "bodyStart": 112993,
+      "subtreeEnd": 115342
+    },
+    {
+      "hid": "H101",
+      "level": 3,
+      "title": "1. A sufficiently expressive excitation model",
+      "digest": "bfc8",
+      "line": 2247,
+      "headingStart": 113143,
+      "bodyStart": 113193,
+      "subtreeEnd": 114004
+    },
+    {
+      "hid": "H102",
+      "level": 3,
+      "title": "2. Time-varying filtering with adequate flexibility",
+      "digest": "4eb2",
+      "line": 2267,
+      "headingStart": 114004,
+      "bodyStart": 114060,
+      "subtreeEnd": 114663
+    },
+    {
+      "hid": "H103",
+      "level": 3,
+      "title": "3. A mechanism for departures from the core model",
+      "digest": "00f1",
+      "line": 2273,
+      "headingStart": 114663,
+      "bodyStart": 114717,
+      "subtreeEnd": 115342
+    },
+    {
+      "hid": "H104",
+      "level": 2,
+      "title": "Realism is necessary, but the inverse problem is the deciding test",
+      "digest": "3591",
+      "line": 2291,
+      "headingStart": 115342,
+      "bodyStart": 115412,
+      "subtreeEnd": 116945
+    },
+    {
+      "hid": "H105",
+      "level": 2,
+      "title": "When would acoustic vocal-tract detail earn its place?",
+      "digest": "85a4",
+      "line": 2325,
+      "headingStart": 116945,
+      "bodyStart": 117003,
+      "subtreeEnd": 118000
+    },
+    {
+      "hid": "H106",
+      "level": 2,
+      "title": "What “highly realistic” should mean in your evaluation",
+      "digest": "cd2f",
+      "line": 2342,
+      "headingStart": 118000,
+      "bodyStart": 118062,
+      "subtreeEnd": 119095
+    },
+    {
+      "hid": "H107",
+      "level": 2,
+      "title": "My revised recommendation",
+      "digest": "4598",
+      "line": 2357,
+      "headingStart": 119095,
+      "bodyStart": 119124,
+      "subtreeEnd": 121985
+    }
+  ],
+  "counts": [
+    7,
+    50,
+    48,
+    2,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 3176,
+    "ratio": 0.026035988031315325
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 667,
+      "start": 35604,
+      "end": 35608,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 815,
+      "start": 42671,
+      "end": 42675,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 1225,
+      "start": 60111,
+      "end": 60115,
+      "label": "---"
+    },
+    {
+      "sid": "S04",
+      "line": 1624,
+      "start": 79247,
+      "end": 79251,
+      "label": "---"
+    },
+    {
+      "sid": "S05",
+      "line": 1953,
+      "start": 96189,
+      "end": 96193,
+      "label": "---"
+    },
+    {
+      "sid": "S06",
+      "line": 2208,
+      "start": 110129,
+      "end": 110133,
+      "label": "---"
+    }
+  ],
+  "maxLine": 844,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 0,
+      "end": 115,
+      "bytes": 115
+    },
+    {
+      "kind": "html",
+      "start": 11747,
+      "end": 28242,
+      "bytes": 16495
+    },
+    {
+      "kind": "html",
+      "start": 30809,
+      "end": 30836,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 31199,
+      "end": 31206,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 31208,
+      "end": 31228,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 31231,
+      "end": 31237,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 41473,
+      "end": 41500,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 41572,
+      "end": 41579,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 41581,
+      "end": 41601,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 41604,
+      "end": 41610,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 57405,
+      "end": 57432,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 57593,
+      "end": 57600,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 57602,
+      "end": 57622,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 57625,
+      "end": 57631,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 76572,
+      "end": 76599,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 76760,
+      "end": 76767,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 76769,
+      "end": 76789,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 76792,
+      "end": 76798,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 92385,
+      "end": 92412,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 92678,
+      "end": 92685,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 92687,
+      "end": 92707,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 92710,
+      "end": 92716,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 108909,
+      "end": 108936,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 109008,
+      "end": 109015,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 109017,
+      "end": 109037,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 109040,
+      "end": 109046,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 119798,
+      "end": 119825,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 119996,
+      "end": 120003,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 120005,
+      "end": 120025,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 120028,
+      "end": 120034,
+      "bytes": 6
+    }
+  ],
+  "setextSuspects": [
+    96,
+    156,
+    163,
+    221,
+    230,
+    258,
+    288,
+    358,
+    852,
+    887,
+    985,
+    1032,
+    1261,
+    1370,
+    1387,
+    1466,
+    1670,
+    1725,
+    1775,
+    1785,
+    1788,
+    1985,
+    2016,
+    2056,
+    2087,
+    2106,
+    2257
+  ]
+}

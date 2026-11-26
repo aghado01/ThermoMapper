@@ -1,0 +1,208 @@
+{
+  "schema": 2,
+  "id": "D0301",
+  "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\lopes_machado_2017_tidal_analysis\\lopes_machado_2017_tidal_analysis.md",
+  "bytes": 52710,
+  "sha256": "a493722532ccc3317227c89695cb9329f36818343d82d77476edde75d16add23",
+  "mtimeMs": 1795664430139.017,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 13
+    },
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Tidal Analysis Using Time-Frequency Signal Processing and Information Clustering",
+      "digest": "c3bf",
+      "line": 3,
+      "headingStart": 13,
+      "bodyStart": 97,
+      "subtreeEnd": 52710
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "1. Introduction",
+      "digest": "6e62",
+      "line": 23,
+      "headingStart": 1760,
+      "bodyStart": 1781,
+      "subtreeEnd": 8319
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "2. Mathematical Fundamentals",
+      "digest": "21c9",
+      "line": 44,
+      "headingStart": 8319,
+      "bodyStart": 8353,
+      "subtreeEnd": 8640
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "2.1 Multitaper Method",
+      "digest": "0a5b",
+      "line": 48,
+      "headingStart": 8640,
+      "bodyStart": 8667,
+      "subtreeEnd": 11145
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2.2 Fractional Fourier Transform",
+      "digest": "8dc9",
+      "line": 82,
+      "headingStart": 11145,
+      "bodyStart": 11183,
+      "subtreeEnd": 12752
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "2.3 Wavelet Transform",
+      "digest": "ebd2",
+      "line": 104,
+      "headingStart": 12752,
+      "bodyStart": 12779,
+      "subtreeEnd": 15008
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "2.4 Jensen-Shannon Divergence",
+      "digest": "0899",
+      "line": 128,
+      "headingStart": 15008,
+      "bodyStart": 15043,
+      "subtreeEnd": 15603
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "2.5 Hierarchichal Clustering",
+      "digest": "a08d",
+      "line": 144,
+      "headingStart": 15603,
+      "bodyStart": 15637,
+      "subtreeEnd": 17087
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "3. Dataset",
+      "digest": "8188",
+      "line": 159,
+      "headingStart": 17087,
+      "bodyStart": 17103,
+      "subtreeEnd": 23778
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "4. Analysis and Visualization of Tidal Data",
+      "digest": "f0a8",
+      "line": 259,
+      "headingStart": 23778,
+      "bodyStart": 23827,
+      "subtreeEnd": 24622
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "4.1 HC Analysis in the Frequency Domain",
+      "digest": "86e2",
+      "line": 269,
+      "headingStart": 24622,
+      "bodyStart": 24667,
+      "subtreeEnd": 26987
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "4.2 HC Analysis in the Time-Frequency Domain",
+      "digest": "2d60",
+      "line": 292,
+      "headingStart": 26987,
+      "bodyStart": 27037,
+      "subtreeEnd": 27039
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "4.2.1 The FFrT-Based Approach",
+      "digest": "ba11",
+      "line": 294,
+      "headingStart": 27039,
+      "bodyStart": 27074,
+      "subtreeEnd": 30162
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "4.2.2 The CWT-Based Approach",
+      "digest": "fb81",
+      "line": 321,
+      "headingStart": 30162,
+      "bodyStart": 30196,
+      "subtreeEnd": 34813
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "5. Long-Range Behavior of Tides",
+      "digest": "b113",
+      "line": 354,
+      "headingStart": 34813,
+      "bodyStart": 34850,
+      "subtreeEnd": 39907
+    },
+    {
+      "hid": "H16",
+      "level": 3,
+      "title": "6. Conclusions",
+      "digest": "8d4f",
+      "line": 383,
+      "headingStart": 39907,
+      "bodyStart": 39927,
+      "subtreeEnd": 41860
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "References",
+      "digest": "6982",
+      "line": 395,
+      "headingStart": 41860,
+      "bodyStart": 41876,
+      "subtreeEnd": 52710
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    16,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 84,
+    "ratio": 0.0015936254980079682
+  },
+  "breaks": [],
+  "maxLine": 1617,
+  "noise": []
+}

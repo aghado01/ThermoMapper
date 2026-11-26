@@ -1,0 +1,118 @@
+{
+  "schema": 2,
+  "id": "D0101",
+  "path": "D:\\aghado01\\bibliotecha\\compendia\\wavelets\\anden_mallat_2014_deep_scattering_spectrum\\anden_mallat_2014_deep_scattering_spectrum.md",
+  "bytes": 87753,
+  "sha256": "82568eb8aef10e3b58c0fcde97a7ae99f0b2ced92c3e3fb2a2fa053d1051b249",
+  "mtimeMs": 1795664430127.4424,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Deep Scattering Spectrum",
+      "digest": "4bc8",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 28,
+      "subtreeEnd": 87753
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "II. MEL-FREQUENCY SPECTRUM",
+      "digest": "6a4f",
+      "line": 53,
+      "headingStart": 7944,
+      "bodyStart": 7975,
+      "subtreeEnd": 15362
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "III. WAVELET SCATTERING TRANSFORM",
+      "digest": "f66c",
+      "line": 119,
+      "headingStart": 15362,
+      "bodyStart": 15400,
+      "subtreeEnd": 28114
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "IV. SCATTERING PROPERTIES",
+      "digest": "71a7",
+      "line": 237,
+      "headingStart": 28114,
+      "bodyStart": 28144,
+      "subtreeEnd": 35172
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "V. INVERSE SCATTERING",
+      "digest": "f14e",
+      "line": 310,
+      "headingStart": 35172,
+      "bodyStart": 35198,
+      "subtreeEnd": 40209
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "VI. NORMALIZED SCATTERING SPECTRUM",
+      "digest": "7d6a",
+      "line": 344,
+      "headingStart": 40209,
+      "bodyStart": 40248,
+      "subtreeEnd": 51850
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "VII. FREQUENCY TRANSPOSITION INVARIANCE",
+      "digest": "388d",
+      "line": 460,
+      "headingStart": 51850,
+      "bodyStart": 51894,
+      "subtreeEnd": 56627
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "VIII. CLASSIFICATION",
+      "digest": "f68c",
+      "line": 492,
+      "headingStart": 56627,
+      "bodyStart": 56652,
+      "subtreeEnd": 68790
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "IX. CONCLUSION",
+      "digest": "caaf",
+      "line": 570,
+      "headingStart": 68790,
+      "bodyStart": 68809,
+      "subtreeEnd": 87753
+    }
+  ],
+  "counts": [
+    1,
+    8,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 28,
+    "ratio": 0.0003190774104589017
+  },
+  "breaks": [],
+  "maxLine": 2610,
+  "noise": []
+}

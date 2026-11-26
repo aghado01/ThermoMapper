@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "stamp": "20261126_063242",
+  "workDir": "D:\\aghado01\\ThermoMapper\\issues\\spc\\.doc-dive\\20261126_063242",
+  "docs": [
+    {
+      "id": "D002",
+      "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\astra-spectral-graph-ideas.md",
+      "name": "astra-spectral-graph-ideas.md",
+      "bytes": 32229,
+      "grain": "3/6/14~10.5K",
+      "spineRatio": 0.03,
+      "levels": "3/3/8",
+      "notes": "crlf",
+      "noiseRatio": 0,
+      "breaksUnaligned": false
+    },
+    {
+      "id": "D003",
+      "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\carbon-spectral-graph-notes.md",
+      "name": "carbon-spectral-graph-notes.md",
+      "bytes": 22711,
+      "grain": "3/3/11~7.4K",
+      "spineRatio": 0.017,
+      "levels": "3/0/8/5",
+      "notes": "breaks x8 (not h1-1) crlf",
+      "noiseRatio": 0,
+      "breaksUnaligned": true
+    }
+  ]
+}
