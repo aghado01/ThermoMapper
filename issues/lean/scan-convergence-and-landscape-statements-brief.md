@@ -90,9 +90,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 2. S98, S99a and S99b are proved and reported below; S99c is open, with what it lacks in the stage 2 report. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
+Updated 2026-11-26, after stage 3. S100 is proved and reported below. S98, S99a and S99b are proved and reported below; S99c is open, with what it lacks in the stage 2 report. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
 
-- **Building:** stage 3, S100.
+- **Building:** stage 4, S101. Its module is committed at `3c4fd385` (18 declarations, standard axioms, lint-clean); its clean-archive verify, its report entry and the theory brief's statuses are still to do.
 
 ### 2026-11-25 — Stage 1: S98 proved
 
@@ -172,3 +172,26 @@ None of the three is formalized here. Each is routine but long. Step 1 is a posi
 **Addition 1.** The stay is `1 − Σ_{u≠s} P(s, u)`, and each off-diagonal entry is at most the selection times the proposal. From `∅` no death is proposed, since no set lies strictly below `∅`. The birth carries selection `½` times proposals of total at most one.
 
 **Addition 2.** The sorted enumeration of `ξ` without its `i`-th element is the sorted enumeration of `ξ` with the indices from `i` on shifted by one. That shifted map is strictly increasing into `ξ ∖ {z}`, so it is that set's enumeration by uniqueness (`orderEmbOfFin_unique`). Hence removing the location is `removeAt` at index `m + i` of the clamped sequence, and S95d's `gate_removeAt` keeps the gate. For `η ⊆ ξ`, the locations of `ξ ∖ η` are removed one at a time, by induction on `|ξ ∖ η|`.
+
+### 2026-11-26 — Stage 3: S100 proved
+
+**Landed:** `67c379f6` (S100), and the commit that adds this entry.
+
+**Per statement.** `PersistenceLandscape.lean` holds 33 declarations, all printing `propext`, `Classical.choice` and `Quot.sound` (`artifacts/scan-convergence/axioms-stage3.lean`). No `sorry`, no axiom. `Stability.lean` is unchanged.
+
+| | Status | What it states |
+|---|---|---|
+| S100a | proved | `tent c x t = max(0, min(b − t, t − d))`, the floor `c` standing for the death of a bar that never dies. `kth M k`, counted from `0`: the largest element with at least `k + 1` elements at or above it, else `0`; `le_kth_iff` characterizes it (`v > 0`: `v ≤ kth M k` iff at least `k + 1` elements are `≥ v`), `kth_eq_zero_of_card_le` gives `0` past the size. `landscape B c k t`, and `landscapeFinite` without the bars that never die. `landscape_eq_zero`. |
+| S100b | proved | `landscape_nonneg`, `landscape_anti` (`λ_{k+1} ≤ λ_k`), `landscape_le` (every landscape at most `L` when every bar is at most `2L`). |
+| S100c | proved | `landscape_close`, `landscapeFinite_close`, on `kth_close` and `tent_close`. |
+| S100d | proved | `peakFloor`, with `peakFloor_min`: it is the minimum on the window, attained. `curveLandscape_close`, `curveLandscapeFinite_close`. |
+| S100e | proved | `confidence_landscape` on S80's band event; `ensemble_landscape_close` for S92's `Ensemble`. |
+| Witnesses | proved | `landscape_second`: bars `(2, 0)` and `(3, 1)` at `t = 3/2` give `λ₀ = λ₁ = ½`. `landscape_tight`: one bar of length `2ε` against none meets the hypotheses of (c) and differs by exactly `ε`. |
+
+**Changes from the posed form.** Landscapes are counted from `0`: the brief's `λ_k` is `landscape B c (k − 1)`. (c) adds `0 ≤ ε`, which the curve forms derive from the band.
+
+**Gates:** `lake build` by name with the linter set: no warnings. `#print axioms` on all 33. Clean-archive verify on `67c379f6`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+#### Methods
+
+**Order statistic.** `kth` folds `max` from `0` over the distinct elements `u` with `#{m ≥ u} ≥ k + 1`. For `v > 0`, `v ≤ kth` gives such a `u ≥ v`, whose count bounds that of `v`; conversely the least element `≥ v` has the same count as `v` and lies at or above `v`. Monotonicity in `k` and the bound by an upper bound of the elements follow from the fold. **Stability.** For `M = M₁ + M₂`, `N = N₁ + N₂` with `M₁, N₁` matched within `ε` and unmatched elements at most `ε`: if `v = kth N k − ε > 0`, the `k + 1` elements of `N` at or above `kth N k` all lie in `N₁`, and their partners are `≥ v`, so `kth M k ≥ v`; by symmetry `|kth M k − kth N k| ≤ ε`. A tent is 1-Lipschitz in birth and death jointly (`|max − max| ≤ |·|`, `|min − min| ≤ max`), and a bar of length at most `2ε` has a tent at most `ε`. **Curves.** `peakBarcode_stable` gives the split; the floors are within `ε` since both minima are read on a common refinement (`IsRefinement.inf'_eq`). The minimum is attained at a list point and bounds every window value through the monotone piece containing it. **Averaging.** `Σwᵢλ⁽ⁱ⁾ − λ = Σwᵢ(λ⁽ⁱ⁾ − λ)` with `Σwᵢ = 1`, `wᵢ ≥ 0`.
