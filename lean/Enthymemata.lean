@@ -42,6 +42,7 @@ import Enthymemata.HiddenState
 import Enthymemata.PartialSupportRecovery
 import Enthymemata.PathPersistence
 import Enthymemata.PeakBarcodeStability
+import Enthymemata.PeakCountClosedEnds
 import Enthymemata.PeakCountGate
 import Enthymemata.PenalizedAdmission
 import Enthymemata.PersistenceLandscape
@@ -78,6 +79,7 @@ import Enthymemata.Spline.FeatureCounts
 import Enthymemata.Spline.Features
 import Enthymemata.Spline.GateFamily
 import Enthymemata.Spline.KnotInsertion
+import Enthymemata.Spline.KnotInsertionRepeated
 import Enthymemata.Spline.PiecewisePoly
 import Enthymemata.Spline.Rolle
 import Enthymemata.Spline.SuperlevelRuns
