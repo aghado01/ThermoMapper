@@ -142,6 +142,8 @@ Pointed out by the user on 2026-11-25. `D:\aghado01\bibliotecha` now carries inv
 - *One convention differs.* Roberts and Rosenthal set the acceptance to 1 where π(x)q(x, y) = 0, Tierney to 0 off R. They differ only on a μ-null set. S62 follows Tierney's, through Lean's division by zero.
 - *Corrected readings, already in the conversions.* Tierney's "rejection probability" for α is the acceptance probability, and the last term of his check of (ii) is α(y, x).
 
+**Schumaker, Lemma 4.51: a corrected reading.** Found on 2026-11-26 while posing S125. The proof's curve s_δ is printed as c₀·(x − ξ + δ)₊^{m−1}/((m − 1)!·δ^{m−1}) plus corrections (cᵢ − δ^{−i}·c₀/(m − i − 1)!). Its constant term to the right of ξ is then c₀/(m − 1)!, not the jump c₀, so (4.123) fails at order 3 and above. The form that satisfies it is c₀·(x − ξ + δ)₊^{m−1}/δ^{m−1} with corrections (cᵢ − δ^{−i}·c₀·(m − 1)!/(m − i − 1)!). Checked by hand at order 3 and by a seeded sweep at orders 2 to 6. Not in `Schumaker2007/errata.md`. The sandwich (4.124) also has an explicit threshold, δ ≤ min(1, |c₀|/Σ_{i≥1} |cᵢ|/i!), which replaces the source's limit.
+
 **Aldous and Fill, for finite chains.** `codices/Aldous2002` holds all fourteen chapters of *Reversible Markov Chains and Random Walks on Graphs*, with `errata.md`. Asked about by the user on 2026-11-25, after S95 to S97 were posed. Read that day: § 2.1 (Theorems 2.1 and 2.2), § 3.1 with Lemma 3.4, § 11.2.1 and § 11.4.1.
 
 - *S62's flow is their (11.5).* For a proposal matrix K the Metropolis–Hastings chain has π_x·p_xy = min(π_x·k_xy, π_y·k_yx) for y ≠ x, which is `moveFlow_eq_min` with the selection weights inside K.
