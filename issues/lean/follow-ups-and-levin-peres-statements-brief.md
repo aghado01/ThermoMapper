@@ -190,9 +190,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 2. The ledger and S107 and S108 are below.
+Updated 2026-11-26, after stage 3. The ledger and S107 to S110 are below.
 
-- **Building:** stage 3, S109 and S110.
+- **Building:** stage 4, S111 and S113.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -341,3 +341,51 @@ Every `**Follow-ups:**` block in the reports of the seven briefs was read, with 
 With (d) inside the sum and S106's `moment2_shift`, the expected square is `Σ_y Pʳ(x, y)·mseMatrix(y, t)`, which is S106g's expression.
 
 **S108.** `liftRung i k x y` is `k(xᵢ, yᵢ)` when `y` agrees with `x` off rung `i`, and `0` otherwise. So composing it with `partProd k s`, with `i ∉ s`, sums the intermediate configuration over its value at rung `i` only (`sum_agree'`). On rung `i` the factor of `partProd` is `idK`, which picks `zᵢ`; every other rung keeps its factor. The result is `partProd k (insert i s)`. `compList` of the empty list is `idK`, which is the product of the rungs' `idK`s. Induction along a list of distinct rungs gives `partProd` on its set, and on all rungs that is `prodKernel`, in any order.
+
+### 2026-11-26 — Stage 3: S109 and S110 proved
+
+**Landed:** `51523194`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/GateChain.lean` holds 21 theorems and `RedrawRung.lean` 6. All 27 print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage3.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | | The candidates are the subtype of a finite set `cand` of knot locations. `locs S` is a configuration's knot set in `ℝ`. `gateCands cand lo hi m s x wt c` is the set of configurations whose knot set is in `gateFamily`. |
+| S109a | proved | `gateCands_downClosed`, from `gateFamily_downClosed`. `empty_mem_gateCands`: `∅` is in the family when the knot-free configuration passes the gate. |
+| S109b | proved | `gate_reachHyp`: a target positive exactly on the family meets `ReachHyp` with these moves. `gateSelect` selects each move with probability `1/3`. In `gatePropose`, the death proposes each configuration with one knot removed and the birth each with one candidate added, each with weight `2^{−|cand|}`. `gate_stay`: the chain stays at `∅` with probability at least `1/3`. The bundle at the gate: `gate_aperiodic` (S97c), `gate_converges` (S99b), `gate_mse_le` (S102f), `gate_exists_poincare` (S105c, given `|cand| ≥ 1`) and `gate_share` (S106h, with `q₀` from S105c). |
+| S109c | proved | `gate_scan_converges`: S99c with every rung over the gate's family. Each rung has its own target positive exactly on it, and the rate is `r = |cand| + 1`. |
+| S109's witness | proved | `gate_witness`. The candidates are `{1/4, 1/2}`, the sites `1/8` and `3/8` with unit weights, order `1` on `[0, 1]`, and the gate at `1`. The family holds `∅` and `{1/4}` and not `{1/2}`, so it is neither every configuration nor `∅` alone. `gate_quarter` and `not_gate_half` compute the two gates. |
+| S110a | proved | `redraw π s t = π(t)/Σπ`. `redraw_stochastic`, `redraw_reversible` for `ν = π/Σπ`, `redraw_stationary` for `π`, `redraw_nonneg`. |
+| S110b | proved | `mixed_converges`, with `mixKernel red …`: the rungs in `red` redraw, and the others move by their `rungKernel`. Each rung outside `red` is under `ReachHyp`, with an involutive reverse, a positive stay at `∅` and `∅` admitted. Each rung in `red` has `π(∅) > 0`. The scan then converges to the normalized product target from every configuration of positive weight, with `r = |C| + 1`, `scan_converges`'s rate. |
+| S110's witness | proved | `redraw_witness`: rung `0` is S97's two-point chain, and rung `1` redraws from its target. |
+
+**Changes from the posed form.**
+- *The birth proposes every addition*, not only those that pass the gate. `ReachHyp` asks positivity only for the additions inside the family. A proposal outside it is rejected, since the target is zero there.
+- *S105c's bundle asks `|cand| ≥ 1`*, as `ReachHyp.exists_poincare` does.
+- *S110b's hypotheses are per rung.* A finite set `red` names the redraws.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 27, as above.
+- Clean-archive verify on `51523194`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**S109a.** A configuration's knot set is its image under the subtype's embedding. Images keep inclusion, so `gateFamily_downClosed` carries over.
+
+**S109b.**
+- *Proposals.* There are `2^{|cand|}` configurations, so proposals of weight `2^{−|cand|}` sum to at most one from any configuration. `S.erase z` and `insert z S` have the sizes the two moves ask for.
+- *The stay.* `moveKernel_self_ge` bounds it below by `1 − Σ_j w_j·Σ_t q_j(∅, t) ≥ 1 − 2/3`.
+- *The bundle.* Each statement is the general one at this `ReachHyp`, with the stay and `∅ ∈ F`.
+
+**The witness.** At order `1` the clamped basis is the indicator of each span `[u_j, u_{j+1})`, since the sites lie below `hi = 1`.
+- The knot sequence of `{a}` is `0, a, 1`, because the only element of a singleton is its least.
+- `{1/4}`: the spans `[0, 1/4)` and `[1/4, 1)` hold one site each.
+- `∅`: the span `[0, 1)` holds both.
+- `{1/2}`: `[1/2, 1)` holds none, so the gate at `1` fails there.
+
+**S110a.** The rows of `redraw` are `ν`, which sums to one. `ν(s)·ν(t)` is symmetric. `Σ_s π(s)·π(t)/Σπ = π(t)`.
+
+**S110b.** S99c's route with a different step. From a configuration of positive weight, every rung's state is admitted. The product step sends rung `i` to `dropOne` of its state if `i ∉ red`, which `ReachHyp.dropOne_pos` makes positive. It sends rung `i` to `∅` if `i ∈ red`, which has probability `ν(∅) > 0`. Some outcome of the exchanges has positive mass and permutes the rungs (`prodScan_step`), so every rung of the result has at most one knot fewer than some rung before. `reach_empty` then gives `P^(|C|+1)(x, (∅, …, ∅)) > 0`, and `converges_of_reach` finishes with the point mass there. The product target is stationary because every rung's kernel is stationary for its own target.
