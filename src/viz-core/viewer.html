@@ -295,6 +295,13 @@
         color: #dfdfeb; padding: 5px 8px; cursor: pointer;
       }
       #eye-play { margin-left: auto; }
+      #eye-assignment-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      #eye-assignment-controls select { color: #e1e7ee; background: #232735; padding: 5px; border: 1px solid #41485b; border-radius: 4px; }
+      #eye-key { position: absolute; right: 12px; bottom: 12px; max-height: 32%; overflow: auto;
+        background: #141820ee; color: #d4d8de; padding: 9px 12px; border-radius: 6px; font: 12px/1.6 system-ui; }
+      #eye-key i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
+      body.eye-comparison #legend { display: none !important; }
+      @media (max-width: 760px) { #header { flex-wrap: wrap; } }
       #eye-play[aria-pressed=true], #eye-collect[aria-pressed=true] { border-color: #58a9af; color: #a5edf0; }
       @media (max-width: 640px) {
         #eye-tools { width: 245px; }
@@ -310,6 +317,10 @@
     <div id="header">
       <span class="title" id="header-title"></span>
       <span class="meta" id="meta-n"></span>
+      <div id="eye-assignment-controls" hidden>
+        <select id="eye-assignment" aria-label="Point assignments"><option value="truth">Ground truth</option><option value="spc">SPC clusters</option></select>
+        <select id="eye-palette" aria-label="Cluster palette" hidden><option value="reference">Match ground truth</option><option value="stable">Stable cluster names</option></select>
+      </div>
       <button id="eye-play" hidden>Pause motion</button>
       <button id="eye-collect" aria-pressed="false" hidden>Collect</button>
       <button id="photo-toggle" hidden>Photo view</button>
@@ -319,6 +330,7 @@
       <div id="eye-tools" hidden></div>
       <div id="graph-marquee"></div>
       <div id="legend"></div>
+      <div id="eye-key" role="status" aria-live="polite" hidden></div>
       <div id="debug-console">
         <div class="dbg-title">Viewer Debug</div>
         <div id="dbg-state" class="dbg-state"></div>
@@ -2993,6 +3005,7 @@
       eyeEditor = createEyeViewer({
         THREE, scene, camera, renderer, controls, root: document.getElementById("eye-tools"),
         appearance: componentAppearance, frame: frameEye, photo: photoMode,
+        stableColor: i => i < PALETTE.length ? PALETTE[i] : new THREE.Color().setHSL((i * 0.61803398875) % 1, 0.7, 0.57).getHex(),
         initialPointSize: photoMode ? pointsMat.size : 0.07,
         reset: () => { componentAppearance.clear(); issueRegenRequest({ generator: "EyeTorusToy" }, null); },
         recolor: () => { applyNodeSignalLayer(activeNodeSignalLayer); buildLegend(); },

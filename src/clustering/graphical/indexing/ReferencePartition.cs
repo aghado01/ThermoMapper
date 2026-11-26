@@ -11,6 +11,7 @@ namespace Clustering.Graphical.Indexing;
 public sealed class ReferencePartition : IEquatable<ReferencePartition>
 {
     private readonly int[] _labels;
+    internal ReadOnlySpan<int> Labels => _labels;
     public ImmutableArray<NamedMembership> References { get; }
     [JsonIgnore] public VertexDomain Domain => References[0].Membership.Domain;
     [JsonIgnore] public string Id { get; }

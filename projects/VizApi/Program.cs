@@ -38,11 +38,21 @@ app.MapGet("/", () =>
     return Results.Content(html, "text/html; charset=utf-8");
 });
 
-app.MapGet("/eye", () =>
+var defaultComparison = new Lazy<string>(() => RenderEye(compare: true));
+app.MapGet("/eye", (bool? compare) =>
+    Results.Content(compare == true ? defaultComparison.Value : RenderEye(compare: false), "text/html; charset=utf-8"));
+
+static string RenderEye(bool compare)
 {
     using var ms = new MemoryStream();
-    new ThreeJsHtmlRenderTarget().Render(EyeTorusScene.Build(new EyeTorusRequest()), ms);
-    return Results.Content(Encoding.UTF8.GetString(ms.ToArray()), "text/html; charset=utf-8");
+    new ThreeJsHtmlRenderTarget().Render(EyeTorusScene.Build(new EyeTorusRequest(), compare), ms);
+    return Encoding.UTF8.GetString(ms.ToArray());
+}
+
+app.MapPost("/api/eye/assignments", (EyeTorusRequest request) =>
+{
+    try { return Results.Json(EyeTorusScene.Cluster(request)); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
 });
 
 // ── POST /api/regen → ScenePackage JSON ───────────────────────────────────────

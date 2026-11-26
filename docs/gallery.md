@@ -1,8 +1,6 @@
 # Synthetic fixtures
 
-Browser screenshots from `viz-core`, captured on 15–17 September 2026. All scenes
-use seed 42. Colors show the generator's labels; no clustering is run for this
-gallery.
+The gallery screenshots from `viz-core` show generator labels for seed 42 and were captured on 15–17 September 2026. The live EyeTorusToy editor also supports a clustering comparison.
 
 ## EyeTorusToy
 
@@ -12,7 +10,11 @@ gallery.
 dotnet run --project projects/VizApi/VizApi.csproj -c Release -- --urls http://127.0.0.1:8766
 ```
 
-~~Open [localhost:8766/eye](http://127.0.0.1:8766/eye).~~
+Open the [eye editor](http://127.0.0.1:8766/eye). Switch **Ground truth** to **SPC clusters** in the header to compare the same points in the same pose. The first switch computes a conventional SPC cut from the generated 3D coordinates. Subsequent switches reuse the result. Editing the geometry starts a fresh comparison. The [comparison view](http://127.0.0.1:8766/eye?compare=true&assignments=spc) opens with both assignments embedded and SPC selected.
+
+**Match ground truth** assigns each predicted cluster a single color by maximum total point overlap with the named fixture components, allowing one cluster per reference color. Extra clusters have their own entries. **Stable cluster names** uses the order of the exact membership IDs on the same ordered samples. Permuting the clustering method's local labels leaves those colors unchanged. Both palettes keep the original SPC assignments.
+
+The example uses mutual 10-nearest neighbors (up to the number available), Euclidean distance, Gaussian couplings with mean-edge-distance bandwidth, inverse-mean-degree scaling and no MST repair. It takes one conventional cut at a fixed illustrative temperature of 0.045, with 20 Potts colors, 200 warm-up cycles, 1,000 measured draws and the fixture seed. The cut thresholds the FK estimate of spin agreement at 0.5 and applies strongest-neighbor capture. The fixture's labels enter only when assigning display colors. A single-point scene has one trivial cluster.
 
 ![EyeTorusToy editor with independent motion and lighting controls](images/eye-editor.png)
 

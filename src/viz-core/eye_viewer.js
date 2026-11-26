@@ -13,7 +13,7 @@ function eyeCoastStep(speed, damping, dt) {
   return { speed: speed * decay, angle: damping > 0 ? speed * -Math.expm1(-damping * dt) / damping : speed * dt };
 }
 
-function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appearance, frame, reset, recolor, photo, initialPointSize = 0.07 }) {
+function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appearance, frame, reset, recolor, stableColor, photo, initialPointSize = 0.07 }) {
   const definitions = [
     { key: "central", name: "Iris", axis: "X", speed: 12 },
     { key: "upper", name: "Upper lid", axis: "Y", speed: -16 },
@@ -336,7 +336,7 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
     syncRange("eye-damping", damping);
   });
   el("eye-visible").addEventListener("change", event => { current().visible = event.target.checked; });
-  el("eye-color").addEventListener("input", event => { current().color = event.target.value; recolor(); });
+  el("eye-color").addEventListener("input", event => { current().color = event.target.value; paintAssignments(); recolor(); });
   el("eye-spin").addEventListener("change", event => {
     current().spin = event.target.checked;
     if (!event.target.checked) { clearMotion(manualMotions.get(selected)); clearMotion(assemblyMotion); }
@@ -370,6 +370,8 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
   setPlaying(playing);
 
   const vertexShader = `
+    attribute vec3 displayColor;
+    varying vec3 tint;
     uniform float pointSize;
     uniform float viewportScale;
     uniform float halo;
@@ -378,11 +380,12 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
     void main() {
       vec4 mvPosition = modelViewMatrix * vec4(position - pivot, 1.0);
       surfaceNormal = normalize(normalMatrix * normal);
+      tint = displayColor;
       gl_Position = projectionMatrix * mvPosition;
       gl_PointSize = clamp(pointSize * viewportScale * projectionMatrix[1][1] / max(0.01, -mvPosition.z), 1.0, 96.0) * (1.0 + 2.0 * halo);
     }`;
   const fragmentShader = `
-    uniform vec3 tint;
+    varying vec3 tint;
     uniform vec3 lightDirection;
     uniform float brightness;
     uniform float glow;
@@ -415,7 +418,7 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
   function material(halo) {
     return new THREE.ShaderMaterial({
       uniforms: {
-        tint: { value: new THREE.Color() }, pointSize: { value: 0.07 }, viewportScale: { value: 360 },
+        pointSize: { value: 0.07 }, viewportScale: { value: 360 },
         brightness: { value: 1 }, glow: { value: 0.3 }, shine: { value: 0.65 }, fillLight: { value: 0.45 },
         lightDirection: { value: new THREE.Vector3() }, pivot: { value: new THREE.Vector3() }, halo: { value: halo ? 1 : 0 },
       }, vertexShader, fragmentShader,
@@ -430,8 +433,82 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
     }
     objects.clear();
   }
+  const assignment = el("eye-assignment"), palette = el("eye-palette"), key = el("eye-key");
+  let source = null, comparison = null, request = null;
+  function paintAssignments() {
+    if (!active || !source) return;
+    const predicted = assignment.value === "spc" && comparison;
+    palette.hidden = !predicted;
+    const styles = new Map();
+    if (predicted) {
+      for (const g of comparison.groups) {
+        const name = palette.value === "reference" ? g.referenceName : null;
+        const stableName = `Cluster ${g.stableIndex + 1}`;
+        const color = name ? stateFor(definitions.find(d => d.name === name)).color :
+          stableColor(g.stableIndex + (palette.value === "reference" ? definitions.length : 0));
+        styles.set(g.label, { name: name ? `${name} · ${stableName}` : stableName, count: g.size, color: new THREE.Color(color) });
+      }
+    }
+    for (const def of definitions) {
+      const object = objects.get(def.key);
+      if (!object) continue;
+      const color = new THREE.Color(stateFor(def).color);
+      if (!predicted) styles.set(def.key, { name: def.name, count: object.indices.length, color });
+      const attr = object.geometry.attributes.displayColor;
+      for (let j = 0; j < object.indices.length; j++) {
+        const tint = predicted ? styles.get(comparison.labels[object.indices[j]]).color : color;
+        attr.setXYZ(j, tint.r, tint.g, tint.b);
+      }
+      attr.needsUpdate = true;
+    }
+    key.replaceChildren();
+    if (key.hidden) return;
+    el("meta-n").textContent = `N=${source.points.n}  D=${source.points.d}  K=${styles.size}`;
+    const heading = document.createElement("strong");
+    heading.textContent = predicted ? `SPC · T = ${comparison.temperature} · q = ${comparison.q}` : "Ground truth";
+    key.append(heading);
+    for (const entry of [...styles.values()].sort((a,b) => b.count - a.count)) {
+      const line = document.createElement("div"), dot = document.createElement("i");
+      dot.style.background = "#" + entry.color.getHexString();
+      line.append(dot, `${entry.name} · ${entry.count.toLocaleString()}`);
+      key.append(line);
+    }
+  }
+  async function showAssignments() {
+    if (assignment.value !== "spc" || comparison) { paintAssignments(); return; }
+    palette.hidden = true;
+    key.textContent = "Computing SPC assignments…";
+    if (request) return;
+    const currentScene = source, controller = new AbortController();
+    request = controller;
+    try {
+      const res = await fetch(source.generator_params.assignmentEndpoint, { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(source.generator_params), signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const result = await res.json();
+      if (source !== currentScene) return;
+      if (result.labels.length !== source.points.n) throw new Error("Assignment length differs from the point cloud");
+      comparison = result;
+      paintAssignments();
+    } catch (error) {
+      if (controller.signal.aborted || source !== currentScene || assignment.value !== "spc") return;
+      assignment.value = "truth"; paintAssignments();
+      key.append(document.createTextNode(`SPC unavailable · ${error.message}`));
+    } finally { if (request === controller) request = null; }
+  }
+  assignment.onchange = () => { setPlaying(false); showAssignments(); };
+  palette.onchange = paintAssignments;
+
   function setScene(data) {
     endDrag();
+    const first = source === null;
+    request?.abort(); request = null;
+    source = data;
+    comparison = data.generator_params?.clusterComparison ?? null;
+    const available = Boolean(data.generator_params?.assignmentEndpoint || comparison);
+    assignment.value = first && available && new URLSearchParams(location.search).get("assignments") === "spc" ? "spc" : "truth";
+    el("eye-assignment-controls").hidden = key.hidden = !available;
+    document.body.classList.toggle("eye-comparison", available);
     active = data.generator_params?.generator === "EyeTorusToy";
     clearObjects();
     group.visible = active;
@@ -478,15 +555,18 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
       geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+      geometry.setAttribute("displayColor", new THREE.BufferAttribute(new Float32Array(indices.length * 3), 3));
       const core = new THREE.Points(geometry, material(false));
       const halo = new THREE.Points(geometry, material(true));
       // GPU pivot transforms change bounds; keep these five modest point batches unculled.
       core.frustumCulled = halo.frustumCulled = false;
       group.add(core, halo);
-      objects.set(def.key, { core, halo, geometry, offset });
+      objects.set(def.key, { core, halo, geometry, offset, indices });
     });
     el("eye-object").value = selected;
     selectObject();
+    paintAssignments();
+    if (assignment.value === "spc") { setPlaying(false); showAssignments(); }
   }
   function showMotion(state) {
     const status = !playing ? "Auto paused · resume" : !state.spin ? "Spin off · resume" : "Auto";
@@ -544,7 +624,6 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
         const depthShift = collected && def.key !== "background" ? planeZ - obj.offset.z : state.depthShift;
         if (state.pivot === "object") points.position.z += depthShift;
         else u.pivot.value.z -= depthShift;
-        u.tint.value.set(state.color ?? fallbackColors[definitions.indexOf(def)]);
         u.pointSize.value = state.size;
         u.viewportScale.value = renderer.domElement.height * 0.5;
         u.brightness.value = state.brightness; u.glow.value = state.glow; u.shine.value = state.shine;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using Synthetic;
 using Synthetic.Euclidean;
 using Viz;
 using Viz.Adapters.Synthetic;
@@ -23,10 +24,10 @@ internal sealed record EyeTorusRequest(
 
 internal static class EyeTorusScene
 {
-    public static ScenePackage Build(EyeTorusRequest request)
+    private static SyntheticDataset Generate(EyeTorusRequest request, out EyeTorusToy.EyeTorusToyConfig config)
     {
         Validate(request);
-        var config = new EyeTorusToy.EyeTorusToyConfig
+        config = new EyeTorusToy.EyeTorusToyConfig
         {
             CentralPoints = request.CentralPoints,
             CentralMajorR = request.CentralMajorR,
@@ -57,7 +58,23 @@ internal static class EyeTorusScene
             BackgroundContrast = request.BackgroundContrast,
             Seed = request.Seed,
         };
-        var dataset = EyeTorusToy.Generate(config);
+        return EyeTorusToy.Generate(config);
+    }
+
+    internal static EyeClusterResult Cluster(EyeTorusRequest request) =>
+        EyeClusterResult.Compute(Generate(request, out _), request.Seed);
+
+    internal static Dictionary<int, string> ComponentNames(SyntheticDataset dataset)
+    {
+        var names = new Dictionary<int, string> { [0] = "Iris", [1] = "Upper lid", [2] = "Lower lid" };
+        if ((int)dataset.Parameters["pupilPoints"] > 0) names[3] = "Pupil";
+        names[(int)dataset.Parameters["backgroundLabel"]] = "Background";
+        return names;
+    }
+
+    public static ScenePackage Build(EyeTorusRequest request, bool compare = false)
+    {
+        var dataset = Generate(request, out var config);
         var adapted = new SyntheticDatasetAdapter().Adapt(dataset);
         var parameters = new Dictionary<string, object>(dataset.Parameters);
         var json = JsonSerializer.SerializeToElement(request, new JsonSerializerOptions(JsonSerializerDefaults.Web));
@@ -67,13 +84,15 @@ internal static class EyeTorusScene
         parameters["lowerOffset"] = config.LowerOffset;
         parameters["pupilOffset"] = config.PupilOffset;
         int backgroundLabel = (int)dataset.Parameters["backgroundLabel"];
-        var names = new Dictionary<int, string> { [0] = "Iris", [1] = "Upper lid", [2] = "Lower lid" };
+        var names = ComponentNames(dataset);
         var colors = new Dictionary<int, string> { [0] = "#00d2df", [1] = "#ffab00", [2] = "#8195ad" };
-        if (request.PupilPoints > 0) { names[3] = "Pupil"; colors[3] = "#a78bfa"; }
-        names[backgroundLabel] = "Background";
+        if (request.PupilPoints > 0) colors[3] = "#a78bfa";
         colors[backgroundLabel] = "#48505f";
         parameters["componentNames"] = names;
         parameters["componentColors"] = colors;
+        parameters["assignmentEndpoint"] = "/api/eye/assignments";
+        if (compare) parameters["clusterComparison"] = JsonSerializer.SerializeToElement(
+            EyeClusterResult.Compute(dataset, request.Seed), new JsonSerializerOptions(JsonSerializerDefaults.Web));
         var view = new VizDataset(adapted.Points, adapted.LabelLayers, adapted.NodeSignalLayers,
             adapted.EdgeLayers, adapted.GaussianLayers, adapted.TemporalSequences, adapted.SpineLayers,
             generatorParams: parameters, generatorParamSchema: SchemaCatalog.ForGenerator("EyeTorusToy"));
