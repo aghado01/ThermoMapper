@@ -151,6 +151,14 @@ Pointed out by the user on 2026-11-25. `D:\aghado01\bibliotecha` now carries inv
 - *A corrected reading.* After Lemma 11.1 the text speaks of a "max(1, ·)" acceptance probability; the rule above it is min(1, ·). Not in `errata.md`.
 - Not read: Chapter 13's section on continuous state spaces.
 
+**Meyn and Tweedie, for the minorization.** `codices/MeynTweedie2005` holds all nineteen chapters and the appendices of *Markov Chains and Stochastic Stability*, with `errata.md`. Asked about by the user on 2026-11-26. Read that day: the statements of Theorems 13.0.1, 16.0.2, 16.2.4, 17.0.1 and 17.1.7.
+
+- *S99a is Theorem 16.2.4 on a finite space, in a narrower form.* The theorem: if Pᵐ(x, ·) ≥ ν_m for every x, for some measure ν_m, then ‖Pⁿ(x, ·) − π‖ ≤ 2ρ^⌊n/m⌋ with ρ = 1 − ν_m(X). S99a has the same bound and asks the minorizing measure to be δ times the stationary vector itself. The theorem lets it be any measure.
+- *What that changes for S99c.* Take the measure to be a point mass at the knot-free configuration. The hypothesis is then that every admitted configuration reaches the knot-free one within a common number of steps with probability at least δ, which is the "down" half of S97 with the stay at ∅. Reaching every configuration from ∅ is not needed for convergence. For the scan this removes the step through the reversed scan. Sent to the chip as the route for S99c on 2026-11-26.
+- *The knot-free configuration is an atom in the engine too.* With knots in ℝ, k = 0 is a single configuration and a death lands on one of finitely many configurations with positive probability, not a density. So the probability of reaching ∅ along deaths is a finite product, and the minorization for the real chain reduces to a lower bound on the death acceptance over the support. Whether the engine's acceptance is bounded below there has not been examined; with it, uniform ergodicity would follow from Theorem 16.2.4 as a cited premise.
+- *The law of large numbers* (Theorems 17.0.1 and 17.1.7): for a positive Harris chain the averages of every π-integrable g converge almost surely from every start, and under V-uniform ergodicity the asymptotic variance γ² = E_π[ḡ(Φ₀)²] + 2·Σ_k E_π[ḡ(Φ₀)ḡ(Φ_k)] is finite. This is the premise behind estimating posterior probabilities by draw frequencies. A finite form with a rate follows from S99a and has no Lean statement here: for |g| ≤ G and an admitted start, the mean-square error of the average of n draws is at most 8·G²·r/(δ·n).
+- *Corrected readings.* `errata.md` items 73, 77 and 78: the conclusions "n^(−1/2)·S_n(g) → 0" in chapter 17 need g centred.
+
 **Still waiting.** The Daley and Vere-Jones codex holds chapters 6 to 8, without the chapter that defines the intensity measure, so S92's citation is unread. `codices/MeynTweedie2005` is there for Theorem 17.0.1 and was not opened.
 
 ### To convert
