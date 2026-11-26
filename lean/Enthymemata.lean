@@ -53,6 +53,7 @@ import Enthymemata.ReversibleJump.CountSchedule
 import Enthymemata.ReversibleJump.FlowOrder
 import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MovePairs
+import Enthymemata.ReversibleJump.ProductScan
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
 import Enthymemata.ReversibleJump.TemperingScan
