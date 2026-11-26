@@ -10,8 +10,9 @@ subtype of a finite set of knot locations, and a configuration is admitted when 
 the gate.
 
 * `locs`, `gateCands`, `gateCands_downClosed`, `empty_mem_gateCands` (S109a).
-* `gateSelect`, `gatePropose`, `gate_reachHyp`, `gate_stay` (S109b): a death that proposes each
-  knot and a birth that proposes each candidate give `ReachHyp`. The bundle at the gate:
+* `gateSelect`, `gatePropose`, `gate_reachHyp`, `gate_reachHyp_of`, `gate_stay` (S109b): a death
+  that proposes each knot and a birth that proposes each candidate give `ReachHyp`, and so do any
+  moves meeting its move fields. The bundle at the gate:
   `gate_aperiodic` (S97), `gate_converges` (S99b), `gate_mse_le` (S102f), `gate_exists_poincare`
   (S105c), `gate_share` (S106h).
 * `gate_scan_converges` (S109c): S99c with every rung over the gate's family.
@@ -105,6 +106,24 @@ theorem gate_reachHyp (hm : 1 ≤ m) (hlh : lo < hi) (hcands : ∀ z ∈ cand, z
     simp only [gatePropose]
     rw [if_pos ⟨subset_insert z S, by rw [card_insert_of_notMem hz]⟩]
     positivity⟩
+
+/-- **S109b, for any moves.** Selection weights `w` and proposals `q` that meet `ReachHyp`'s move
+fields on the gate's family, with a target positive exactly on it, meet `ReachHyp`: the family is
+down-closed (`gateCands_downClosed`). So the engine's own moves reach S97 to S106 through
+`ReachHyp`'s theorems, given a stay at `∅`; `gate_reachHyp` is the instance at `gateSelect` and
+`gatePropose`. -/
+theorem gate_reachHyp_of {J : Type*} [Fintype J] {w : J → Finset cand → ℝ}
+    {q : J → Finset cand → Finset cand → ℝ} {rev : J → J} {b d : J} (hm : 1 ≤ m) (hlh : lo < hi)
+    (hcands : ∀ z ∈ cand, z ∈ Set.Ioo lo hi) (hwt : ∀ i ∈ s, 0 ≤ wt i) (hπ0 : ∀ S, 0 ≤ π S)
+    (hπF : ∀ S, 0 < π S ↔ S ∈ gateCands cand lo hi m s x wt c)
+    (hw0 : ∀ j S, 0 ≤ w j S) (hq0 : ∀ j S T, 0 ≤ q j S T) (hw1 : ∀ S, ∑ j, w j S ≤ 1)
+    (hq1 : ∀ j S, ∑ T, q j S T ≤ 1) (hrd : rev d = b) (hrb : rev b = d)
+    (hdeath : ∀ S ∈ gateCands cand lo hi m s x wt c, S.Nonempty →
+      0 < w d S ∧ ∀ z ∈ S, 0 < q d S (S.erase z))
+    (hbirth : ∀ S ∈ gateCands cand lo hi m s x wt c, ∀ z ∉ S,
+      insert z S ∈ gateCands cand lo hi m s x wt c → 0 < w b S ∧ 0 < q b S (insert z S)) :
+    ReachHyp (gateCands cand lo hi m s x wt c) π w q rev b d :=
+  ⟨gateCands_downClosed hm hlh hcands hwt, hπ0, hπF, hw0, hq0, hw1, hq1, hrd, hrb, hdeath, hbirth⟩
 
 /-- **S109b.** The chain stays at `∅` with probability at least `1/3`. -/
 theorem gate_stay (hπ0 : ∀ S, 0 ≤ π S) :

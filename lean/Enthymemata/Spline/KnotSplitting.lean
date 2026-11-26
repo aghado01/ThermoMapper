@@ -18,6 +18,8 @@ first term lacks the factor `(m − 1)!`, which breaks (4.123) in the constant t
 * `split_witness`: order 3, one triple knot at `0`, `p_L = 0` and `p_R = 1 + x + x²`: the corrected
   piece is `((x + δ)/δ)²`, which takes `p_R`'s value `1` at `0`, while the source's form gives `½`.
   `jumpCurve`, `split_inSpace_witness`: that curve in the space, and its split in the split space.
+* `jumpTwo`, `jumpTwo_zeroCount_le`, `lemma452_witness`: `Lemma452`'s conclusion at order 2, at a
+  jump through zero with a double knot, by the split at `δ = 1`.
 
 Lemma 4.52's count (S125d) is left; the stage report says what it lacks.
 -/
@@ -354,5 +356,124 @@ theorem split_inSpace_witness {δ : ℝ} (hδ : 0 < δ) :
   exact ⟨hg, splitCurve_inSpace (by norm_num) hg (Finset.mem_singleton_self 0)
     (fun b hb hb0 => by rw [Finset.mem_singleton.1 hb] at hb0; exact absurd hb0 (lt_irrefl 0))
     hδ⟩
+
+/-! ### The witness of `Lemma452`'s conclusion at order 2 -/
+
+/-- Order 2, a jump through zero: `−1` left of `0`, `1` from `0` on, a double knot at `0`. -/
+noncomputable def jumpTwo : PiecewisePoly where
+  breaks := {0}
+  piece x := if x < 0 then C (-1) else C 1
+  piece_eq x y hxy h := by
+    rcases h 0 (Finset.mem_singleton_self 0) with h0 | h0
+    · rw [if_neg (not_lt.2 (h0.trans hxy)), if_neg (not_lt.2 h0)]
+    · rw [if_pos h0, if_pos (lt_of_le_of_lt hxy h0)]
+
+/-- Multiplicity `2` at the knot `0` and `1` elsewhere. -/
+noncomputable def muTwo (x : ℝ) : ℕ := if x = 0 then 2 else 1
+
+theorem jumpTwo_piece (x : ℝ) : jumpTwo.piece x = C (-1) ∨ jumpTwo.piece x = C 1 := by
+  change (if x < 0 then C (-1) else C 1 : ℝ[X]) = C (-1) ∨
+    (if x < 0 then C (-1) else C 1 : ℝ[X]) = C 1
+  split_ifs
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+theorem jumpTwo_inSpace : jumpTwo.InSpace 2 muTwo := by
+  refine ⟨fun x => ?_, fun b hb => ?_, fun x b hxb hgap j hj => ?_⟩
+  · rcases jumpTwo_piece x with h | h <;> rw [h, natDegree_C] <;> norm_num
+  · rw [Finset.mem_singleton.1 hb]; simp [muTwo]
+  · by_cases hb : b = 0
+    · rw [hb] at hj; simp [muTwo] at hj
+    · have hnb : b ∉ jumpTwo.breaks := by
+        change b ∉ ({0} : Finset ℝ); simpa using hb
+      rw [jumpTwo.piece_eq_of_notMem hnb hxb.le hgap]
+
+/-- The jump curve counts at most one zero: its pieces are nonzero constants, so its only possible
+zero is at the knot. -/
+theorem jumpTwo_zeroCount_le : jumpTwo.zeroCount 2 muTwo ≤ 1 := by
+  have hne : ∀ x, jumpTwo.piece x ≠ 0 := fun x => by
+    rcases jumpTwo_piece x with h | h <;> rw [h] <;> simp
+  have hroot : ∀ x t, (jumpTwo.piece x).rootMultiplicity t = 0 := fun x t => by
+    rcases jumpTwo_piece x with h | h <;> rw [h, rootMultiplicity_C]
+  have hsupp : jumpTwo.zeroSupport ⊆ {0} := fun t ht => by
+    rcases Finset.mem_union.1 ht with h | h
+    · exact h
+    · obtain ⟨P, hP, htP⟩ := Finset.mem_biUnion.1 h
+      obtain ⟨hPv, hP0⟩ := Finset.mem_filter.1 hP
+      obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hPv
+      rcases jumpTwo_piece x with h' | h' <;> rw [h'] at htP <;> simp at htP
+  have hpart : jumpTwo.isolatedPart ≤ 1 := by
+    unfold isolatedPart
+    refine (Finset.sum_le_sum_of_subset hsupp).trans ?_
+    rw [Finset.sum_singleton]
+    split_ifs
+    · unfold isolatedMult
+      rw [leftPiece, hroot, hroot]
+      split_ifs <;> simp
+    · omega
+  have hint : (jumpTwo.breaks.filter fun p => jumpTwo.leftPiece p ≠ 0 ∧ jumpTwo.piece p = 0) = ∅ :=
+    Finset.filter_eq_empty_iff.2 fun p _ h => hne p h.2
+  have hleft : jumpTwo.leftEndMult 2 muTwo = 0 := by
+    unfold leftEndMult; rw [if_neg (hne _)]
+  unfold zeroCount
+  rw [hint, Finset.sum_empty, hleft]
+  omega
+
+/-- **S125's witness of `Lemma452`'s conclusion, order 2.** At the jump through zero with a double
+knot, the split at `δ = 1` is continuous with simple knots at `−1` and `0`, keeps the total
+multiplicity `2`, and counts at least as many zeros: its split piece `2x + 1` vanishes at `−½`. -/
+theorem lemma452_witness :
+    jumpTwo.InSpace 2 muTwo ∧ (∀ x, 1 ≤ muTwo x ∧ muTwo x ≤ 2) ∧ (∃ x, jumpTwo.eval x ≠ 0) ∧
+      ∃ (g' : PiecewisePoly) (μ' : ℝ → ℕ),
+        (∀ x, 1 ≤ μ' x ∧ μ' x ≤ 2 - 1) ∧ g'.InSpace 2 μ' ∧ (∃ x, g'.eval x ≠ 0) ∧
+          ∑ b ∈ g'.breaks, μ' b = ∑ b ∈ jumpTwo.breaks, muTwo b ∧
+            jumpTwo.zeroCount 2 muTwo ≤ g'.zeroCount 2 μ' := by
+  have hg := jumpTwo_inSpace
+  have hξ : (0 : ℝ) ∈ jumpTwo.breaks := Finset.mem_singleton_self 0
+  have hgap : ∀ b ∈ jumpTwo.breaks, b < 0 → b < 0 - 1 := fun b hb hb0 => by
+    rw [Finset.mem_singleton.1 hb] at hb0; exact absurd hb0 (lt_irrefl 0)
+  have heval0 : jumpTwo.eval 0 = 1 := by
+    change (if (0 : ℝ) < 0 then C (-1) else C 1 : ℝ[X]).eval 0 = 1
+    simp
+  have hmu : ∀ x, 1 ≤ muTwo x ∧ muTwo x ≤ 2 := fun x => by unfold muTwo; split_ifs <;> omega
+  refine ⟨hg, hmu, ⟨0, by rw [heval0]; norm_num⟩, jumpTwo.splitCurve 2 0 1,
+    splitMult muTwo 2 0 1, fun x => ?_, splitCurve_inSpace le_rfl hg hξ hgap one_pos,
+    ⟨0, ?_⟩, splitCurve_sum_mult le_rfl hξ (by simp [muTwo]) (by simp [jumpTwo]) one_pos, ?_⟩
+  · unfold splitMult muTwo; split_ifs <;> omega
+  · rw [splitCurve_eval_eq le_rfl hgap one_pos (by simp), heval0]; norm_num
+  · -- the split piece `2x + 1` has an isolated zero at `−½`
+    set g' := jumpTwo.splitCurve 2 0 1
+    have hL0 : jumpTwo.leftPiece 0 = C (-1) := by
+      change (if jumpTwo.leftStart 0 < 0 then C (-1) else C 1 : ℝ[X]) = C (-1)
+      rw [if_pos (jumpTwo.leftStart_lt 0)]
+    have hJ : jumpTwo.valueJump 0 = 2 := by
+      unfold valueJump
+      rw [hL0]
+      change (if (0 : ℝ) < 0 then C (-1) else C 1 : ℝ[X]).eval 0 - (C (-1)).eval 0 = 2
+      simp; norm_num
+    have hpiece : g'.piece (-1 / 2) = jumpTwo.splitPiece 2 0 1 :=
+      if_pos ⟨by norm_num, by norm_num⟩
+    have hsp : ∀ x, (jumpTwo.splitPiece 2 0 1).eval x = 2 * x + 1 := fun x => by
+      simp only [splitPiece, hL0, hJ, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+        Polynomial.eval_C, Polynomial.eval_sub, Polynomial.eval_X]
+      norm_num
+      ring
+    have hR : g'.piece (-1 / 2) ≠ 0 := by
+      rw [hpiece]; intro h; have := hsp 0; rw [h, Polynomial.eval_zero] at this; norm_num at this
+    have hz : g'.eval (-1 / 2) = 0 := by
+      rw [eval, hpiece, hsp]; norm_num
+    have hnb : (-1 / 2 : ℝ) ∉ g'.breaks := by
+      change (-1 / 2 : ℝ) ∉ insert (0 - 1) (insert 0 ({0} : Finset ℝ)); norm_num
+    have hL : g'.leftPiece (-1 / 2) ≠ 0 := by rw [g'.leftPiece_eq_of_notMem hnb]; exact hR
+    have hmem : (-1 / 2 : ℝ) ∈ g'.isolatedZeros := by
+      have hroot : 1 ≤ (g'.piece (-1 / 2)).rootMultiplicity (-1 / 2) :=
+        (rootMultiplicity_pos hR).2 (by rw [IsRoot.def]; exact hz)
+      refine Finset.mem_filter.2 ⟨g'.mem_zeroSupport hR hz, hL, hR, ?_⟩
+      unfold isolatedMult
+      split_ifs <;> omega
+    have h1 : 0 < g'.zeroCount 2 (splitMult muTwo 2 0 1) :=
+      (Finset.card_pos.2 ⟨_, hmem⟩).trans_le
+        (g'.card_isolatedZeros_le.trans (g'.isolatedPart_le_zeroCount _ _))
+    exact jumpTwo_zeroCount_le.trans (Nat.succ_le_of_lt h1)
 
 end Spline.PiecewisePoly
