@@ -1,0 +1,104 @@
+# The Dirichlet form, the bottleneck, canonical paths and draw averages with a Poincaré constant: statements S103 to S106
+
+Posed 2026-11-26 at the user's direction ("Pose all four"), after chapters 12 and 13 of Levin and Peres in `D:\aghado01\bibliotecha\codices\Levin2019` were read against the sampler's statements ([the literature notes](free-knot-spline-literature.md), "Levin and Peres, beyond Theorem 4.9"). It follows the [scan brief](scan-convergence-and-landscape-statements-brief.md), whose S101 and S102 it builds on.
+
+## Why
+
+- **S101 orders flows and stops there.** The flow π(x)·K(x, y) is the weight of the kernel's Dirichlet form, so an order of flows is an order of forms, and a Poincaré constant passes from the smaller to the larger. That is the comparison of variances S101 left out, in a form that needs no fundamental matrix.
+- **A claim in the code is half proved.** `DmgkSchedule`'s docstring says the prior-aware schedule "does not speed dimension mixing". S101c orders the birth and death flows. The schedule hands the unused mass to relocation, so the two kernels' forms are not ordered; they are ordered on the functions of the knot count.
+- **S99's rate is exponentially small in the number of candidates.** Its δ is a product of step probabilities along a path of 2·|C| + 1 steps. The paths of S96 give a constant that is linear in |C|.
+- **S102's bound is in the wrong terms.** 8·G²·r/((1 − ρ)·n) carries the sup norm, r = 2·|C| + 1 and 1 − ρ = δ. With a Poincaré constant c the bound is 2·Var/(c·n), and the asymptotic variance is at most (2/c − 1)·Var.
+- **The ladder's reason has no statement.** Two regions joined by little flow make every Poincaré constant small whatever the moves, and put a floor under the variance of a share.
+
+## Sources
+
+Held as markdown under `D:\aghado01\bibliotecha\codices\Levin2019`, with no errata file.
+
+| Source | Where | For |
+|---|---|---|
+| Levin and Peres, § 13.2.1: Lemma 13.6, Lemma 13.7, Remarks 13.8 and 13.9 | `levin_ch13_…`, lines 63 to 115 | S103, and why the statements are on a Poincaré constant |
+| § 13.2.2: Theorem 13.10 and the proof of its upper bound | lines 117 to 163 | S104 |
+| § 13.3: Lemma 13.18 and Remark 13.19 | lines 299 to 323 | S103c |
+| § 13.4: Theorem 13.20, Corollary 13.21 and their proofs | lines 325 to 379 | S105 |
+| § 12.7: Theorem 12.21, Lemma 12.22 with (12.31), and the proofs | `levin_ch12_…`, lines 470 to 575 | S106 |
+
+## The setting
+
+- **In Lean.** `ReversibleJump/TemperingScan.lean`: `Stationary`, `Reversible`, `Stochastic`. `MovePairs.lean`: `offKernel`, `moveKernel` and its detailed balance. `FlowOrder.lean` (S101): `Balances`, `offKernelWith`, `flow_le_offKernel`, `mixture_flow_le_mixed`, `dmgk_flow_le_const`. `Irreducible.lean` (S96, S97): `kernelMatrix`, `ReachHyp`, `RemoveStep`, `AddStep`, `steps_joined`, `ReachHyp.death_pos`, `ReachHyp.birth_pos`. `MeanSquare.lean` (S102): `MixingBound`, `mean`, `centered`, `moment2`, `mseMatrix`, `autocov`, `one_time`, `ReachHyp.mixingBound`.
+- **Vocabulary.** X is a finite type. A *flow* is a nonnegative Q on pairs of states; a kernel K with weights μ has the flow Q(x, y) = μ(x)·K(x, y), symmetric when K is reversible for μ. The *Dirichlet form* of a flow is ℰ_Q(f) = ½·Σ_{x,y} (f(x) − f(y))²·Q(x, y). For a probability vector μ, ⟨u, v⟩ = Σ_x μ(x)·u(x)·v(x), ‖u‖² = ⟨u, u⟩ and Var_μ(f) = ‖f‖² − μ(f)². A **Poincaré constant** of (Q, μ) is a c ≥ 0 with c·Var_μ(f) ≤ ℰ_Q(f) for every f.
+- **Why a Poincaré constant and not the gap.** By Lemma 13.7 and Remark 13.8 the spectral gap 1 − λ₂ is the largest Poincaré constant. Proving that needs the spectral decomposition of a kernel that is self-adjoint in the weighted inner product. Each of the four statements is used through the inequality alone, so each is posed on it, and each proof below runs without eigenvalues.
+
+## The statements
+
+**S103. The flows are a Dirichlet form** (Lemma 13.6, Remarks 13.8 and 13.9, § 13.3).
+- **(a) The form of a kernel.** For K stochastic and reversible for nonnegative weights μ, with Q its flow: ℰ_Q(f) = Σ_x μ(x)·f(x)² − Σ_{x,y} μ(x)·K(x, y)·f(x)·f(y), which is ⟨(I − K)f, f⟩. The two-function form too: ½·Σ_{x,y} (u(x) − u(y))·(v(x) − v(y))·Q(x, y) = ⟨(I − K)u, v⟩, symmetric in u and v.
+- **(b) The variance is a form.** For a probability vector μ, Var_μ(f) = ½·Σ_{x,y} (f(x) − f(y))²·μ(x)·μ(y): the form of the kernel that draws afresh from μ. And ℰ_Q(f + a) = ℰ_Q(f) for a constant a, and 0 ≤ ℰ_Q(f).
+- **(c) Order.** If Q(x, y) ≤ Q′(x, y) for every x ≠ y, then ℰ_Q(f) ≤ ℰ_{Q′}(f) for every f, and every Poincaré constant of (Q, μ) is one of (Q′, μ).
+- **(d) At S101.** Under S101a's hypotheses, a Poincaré constant for the flow of the kernel with any balancing acceptance at most one is a Poincaré constant for `offKernel`'s flow. Under S101b's, one for the mixture of kernels is one for the kernel on the mixed proposal.
+- **(e) The schedule.** Let ℓ assign every state a level. If Q(x, y) ≤ Q′(x, y) whenever ℓ(x) ≠ ℓ(y), then ℰ_Q(φ∘ℓ) ≤ ℰ_{Q′}(φ∘ℓ) for every φ. So a constant that serves (Q, μ) on the functions of the level serves (Q′, μ) on them. *Witness:* two flows of stochastic kernels reversible for one target, ordered across the levels, and a function with ℰ_Q(f) > ℰ_{Q′}(f).
+- *Why it matters.* (d) is the variance side of S101a and S101b. (e) with `dmgk_flow_le_const` is the docstring's claim in full: with the level the knot count, Q the prior-aware schedule's flow and Q′ the constant schedule's, the order holds on the functions of the count, and the witness shows it stops there.
+
+**S104. A bottleneck bounds every Poincaré constant** (Theorem 13.10, the upper half). For a set S of states write Q(S, Sᶜ) = Σ_{x∈S, y∉S} Q(x, y) and μ(S) = Σ_{x∈S} μ(x).
+- **(a) The indicator.** Var_μ(1_S) = μ(S)·μ(Sᶜ), and ℰ_Q(1_S) = ½·(Q(S, Sᶜ) + Q(Sᶜ, S)), which is Q(S, Sᶜ) for a symmetric flow.
+- **(b) The bound.** If c is a Poincaré constant of (Q, μ) with Q symmetric, then c·μ(S)·μ(Sᶜ) ≤ Q(S, Sᶜ) for every S. In the source's form: when μ(S) ≤ ½, c·μ(S) ≤ 2·Q(S, Sᶜ).
+- **Witness.** The two-state kernel with K(0, 1) = a and K(1, 0) = b, 0 < a, b ≤ 1: a + b is a Poincaré constant, and (b) holds with equality at S = {0}.
+- *Why it matters.* The bound is on the target and the flow between two regions, whatever moves carry it. A tempered rung flattens the target and so raises the ratio; that is what the ladder is for.
+
+**S105. A Poincaré constant from paths** (Theorem 13.20 with the comparison kernel that draws afresh from μ; Corollary 13.21). A *path* from x to y is a list of states z₀ = x, z₁, …, z_m = y; its edges are the ordered pairs (zᵢ, zᵢ₊₁) and m is its length. The representation is the chip's choice: the proof uses the telescoping sum along the path.
+- **(a) One path.** (f(y) − f(x))² ≤ m·Σ_{i<m} (f(zᵢ₊₁) − f(zᵢ))².
+- **(b) The theorem.** Let Q be a flow, μ a probability vector, and Γ_xy a path from x to y for every pair x ≠ y of states of positive mass. Let B ≥ 0 satisfy, for every ordered pair e of states, Σ_{x,y} μ(x)·μ(y)·|Γ_xy|·N_e(Γ_xy) ≤ B·Q(e), where N_e counts the occurrences of e among the path's edges. Then Var_μ(f) ≤ B·ℰ_Q(f) for every f. So for B > 0, 1/B is a Poincaré constant. Neither symmetry of Q nor stationarity of μ is used.
+- **(c) Through the knot-free configuration.** Under `ReachHyp` with an involutive reverse and ∅ ∈ F, on a finite candidate set C, take K = `kernelMatrix π w q rev`, μ = π/Σπ and Q(s, t) = μ(s)·K(s, t). If q₀ > 0 is at most Q(s, s.erase x) for every s in F and x in s, then q₀·Var_μ(f) ≤ 2·|C|·ℰ_Q(f) for every f. Such a q₀ exists, so the chain has a positive Poincaré constant. *The route:* `steps_joined` joins s to t by |s| + |t| ≤ 2·|C| removals and additions inside F, so every load is at most 2·|C|; by reversibility an addition carries the flow of its removal.
+- **(d) The same paths, counted** (not in the source; it is (b) with the loads counted). If it closes: with ↑u the members of F that contain u, if θ > 0 satisfies θ·μ(↑u) ≤ Q(u, u.erase x) for every nonempty u in F and x in u, then θ·Var_μ(f) ≤ 2·|C|·ℰ_Q(f). A removal out of u is used only by the paths that start above u, and an addition into u only by those that end above u. (c) is the case θ = q₀.
+- **Witness.** For (b), the two-state kernel of S104 with its two one-edge paths: B = 1/(a + b), so (b) returns S104's constant and is attained.
+- *Why it matters.* (c) is a rate for the chain that S99b only shows to converge. (d) reads as S104 does, a flow against a mass, and brackets the constant between two ratios of that kind.
+
+**S106. Draw averages with a Poincaré constant** (Lemma 12.22 with (12.31), Theorem 12.21, and the Poisson equation).
+- **The setting.** P a stochastic matrix with nonnegative entries, reversible for a probability vector μ. A function h with |h| ≤ G, f = h − μ(h) as S102's `centered`, and γ_k = ⟨f, Pᵏf⟩, S102's `autocov`. A *solution of the Poisson equation* is a g with g(x) − Σ_y P(x, y)·g(y) = f(x) at every state x of positive mass. Write σ² = 2·⟨f, g⟩ − ‖f‖².
+- **Provenance.** The source proves (12.31) by eigenfunctions. The route here is the Poisson equation, which needs none. Parts (b), (c), (e) and (g) are not in the source: they were derived for this brief and checked by the sweep below.
+- **(a) Symmetry and contraction.** ⟨u, Pv⟩ = ⟨Pu, v⟩, ‖Pu‖² ≤ ‖u‖², and ℰ(u) ≤ 2·Var_μ(u). So a Poincaré constant is at most 2 unless every function has variance zero.
+- **(b) The identity.** For every t, Σ_{s,u<t} γ_{|s−u|} = t·σ² − 2·⟨g, Pg⟩ + 2·⟨g, P^{t+1}g⟩. And γ₀ + 2·Σ_{k=1}^{n} γ_k = σ² − 2·⟨f, P^{n+1}g⟩ for every n.
+- **(c) With no constant.** ‖f‖² ≤ 2·⟨f, g⟩, so σ² ≥ 0; and for t ≥ 1, Σ_{s,u<t} γ_{|s−u|} ≤ (t − 1)·σ² + ‖f‖², with equality at t = 1. *The route:* the differences ⟨g, Pʲg⟩ − ⟨g, P^{j+1}g⟩ pair off from j = 2 into terms that are nonnegative by (a) and S103b, and the one at j = 1 is ⟨f, g⟩ − ‖f‖².
+- **(d) With a Poincaré constant c > 0** of P's flow and μ. ⟨f, g⟩ ≤ ‖f‖²/c, so σ² ≤ (2/c − 1)·‖f‖²; and Σ_{s,u<t} γ_{|s−u|} ≤ 2·t·‖f‖²/c, which is (12.31). So the mean-square error of the average of t draws of the stationary chain is at most 2·Var_μ(h)/(c·t).
+- **(e) A floor.** σ² ≥ ‖f‖²·(2·‖f‖²/ℰ(f) − 1) when ℰ(f) > 0, by the Cauchy–Schwarz inequality for the two-function form. At h = 1_S: σ² ≥ μ(S)·μ(Sᶜ)·(2·μ(S)·μ(Sᶜ)/Q(S, Sᶜ) − 1).
+- **(f) A solution exists, and σ² is S102e's variance.** Under S102's `MixingBound` on a set A with μ zero off A, g(x) = Σ_{k≥0} Σ_y Pᵏ(x, y)·f(y) converges for x in A and solves the Poisson equation, and with it σ² = γ₀ + 2·Σ_{k≥1} γ_k. So under both hypotheses the asymptotic variance is at most (2/c − 1)·Var_μ(h), where S102e gave 8·G²·r/(1 − ρ). If it closes, a solution from c > 0 alone when μ is positive everywhere: I − P is injective on the functions of mean zero.
+- **(g) From a start, after a burn-in.** Under (d)'s hypotheses, for any state x, r ≥ 0 and t ≥ 1, the mean-square error of the average of the states at times r, …, r + t − 1 from x, in S102's matrix form (1/t²)·Σ_{s,u<t} `moment2` at the times r + min(s, u) and r + max(s, u), is at most 2·Var_μ(h)/(c·t) + 4·G²·Σ_y |Pʳ(x, y) − μ(y)|. Under `MixingBound` with x in A the last term is at most 8·G²·ρ^⌊r/r₀⌋, r₀ the bound's step. This is Theorem 12.21 in mean square.
+- **(h) Instance.** S99b's chain, with (f) from `ReachHyp.mixingBound` and c = q₀/(2·|C|) from S105c. For an event E, the share of t stationary draws in E is within mean square 4·|C|·μ(E)·(1 − μ(E))/(q₀·t), at most |C|/(q₀·t), of μ(E), and from an admitted start after a burn-in r within that plus 8·(1 − δ)^⌊r/(2·|C| + 1)⌋.
+- **Witness.** The two-state kernel of S104: g = f/(a + b), γ_k = ‖f‖²·(1 − a − b)ᵏ and σ² = (2/(a + b) − 1)·‖f‖², so (d)'s bound on σ² and (e)'s floor are both attained.
+- *Why it matters.* S102 says the share converges; this says at what cost, in the variance of the event and one constant of the chain. (e) is the other side: where S104's ratio is small the share's variance is large, whatever the estimator's length. It holds for the reversible single chain. The deterministic even-odd scan is not reversible (S98c), and S102 stays its statement.
+
+*Checked outside Lean.* Two seeded sweeps over birth and death chains on the subsets of three candidates, each with a random family closed under subsets and a random target. Over 293 chains: (b) of S105 with the paths through ∅, attained; the bound of S105c; S104 over every set; (12.31) for t up to 12. Over 291 chains, on the forms as posed here: S103e; S104 at the largest constant; S105d, with the largest constant never below 6 = 2·|C| times the bound, so the factor 2·|C| was not needed on these chains; both identities of S106b to 3·10⁻¹³; S106c, attained at t = 1; S106d; S106e, attained to rounding, also at indicators; the series of S106f solving the equation to 2·10⁻¹³; S106g at burn-ins 0, 1, 4 and 9. The two-state equalities hold to 7·10⁻¹⁶ over 200 kernels.
+
+## Assumed, and not posed
+
+- **The gap as an eigenvalue.** That the largest Poincaré constant is 1 − λ₂ (Lemma 13.7) is not posed. It needs the spectral decomposition in the weighted inner product.
+- **The lower half of Theorem 13.10,** Φ²/2 ≤ γ. S105 is the lower bound this chain needs.
+- **Mixing time against relaxation time** (Theorems 12.4 and 12.5), which need the absolute gap.
+- **Theorem 12.21 as a probability.** Its Chebyshev step needs a law on paths, which is S102d, open. (g) is its mean-square form.
+- **The scan.** S106 is for a reversible kernel. No form for the scan through a symmetrized kernel is posed.
+- **The schedule's two kernels as Lean objects.** S103e is for any two flows with a level. The prior-aware and constant schedules on `Finset C` with their relocation moves are not built.
+
+## Scope and order
+
+- **Stages,** each ending in its commits, a report entry here, and one terse message to the supervising session naming both.
+  1. S103 and S104.
+  2. S105.
+  3. S106, which needs S103a and, for (h), S105c.
+- **If S105c's explicit paths outgrow the stage,** land (a) and (b), state what (c) lacks, and go on; S106h then takes its constant as a hypothesis. The same for S106f's existence and for the parts marked "if it closes".
+- **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability: a positive Poincaré constant is discharged by S105c and by the two-state witness, and a solution of the Poisson equation by S106f and by the witness.
+- **Placement.** New modules under `Enthymemata/ReversibleJump/`, named by what they state. Reuse `Stationary`, `Reversible`, `Stochastic`, `mean`, `centered`, `autocov`, `moment2` and `MixingBound` as they are.
+- **Left alone:** `src/`, `tests/`, `docs/`, the Lemma modules, and the statements of `MovePairs.lean`, `Irreducible.lean`, `FlowOrder.lean`, `Convergence.lean`, `TemperingScan.lean` and `MeanSquare.lean`.
+
+## Done
+
+- S103 to S106 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+- A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
+
+## Working rules
+
+Those of the [free-knot spline statements brief](free-knot-spline-statements-brief.md#working-rules).
+
+## Report
+
+### In progress
+
+Posed 2026-11-26. Nothing started.
