@@ -18,6 +18,8 @@ the reversed scan is its adjoint.
 * `revScanKernel`, `scan_contract`, `revScan_contract`, `scan_adjoint` (S120b).
 * `scan_tv_sq_le` (S120c): `(Σ_y |Kⁿ(x, y) − Π(y)|)² ≤ ρ²ⁿ·(1/Π(x) − 1)`.
 * `scan_autocov_le`, `geom_double_sum_le`, `scan_mse_le_rate` (S120d).
+* `acceptProb_smul`, `moveKernel_smul`, `prodScan_div`, `rung_rate`, `ReachHyp.scan_tv_sq_le`,
+  `ReachHyp.scan_mse_le_rate`: (c) and (d) at S99c's scan, each rung at S118d's rate.
 * `two_rate`, `scan_witness`: the two-state rung contracts by `|1 − a − b|`, with equality, and
   two such rungs meet (b)'s hypotheses.
 -/
@@ -741,5 +743,120 @@ theorem scan_witness {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha1 : a ≤ 1) (hb1 
   scan_contract (k := fun _ => twoKernel a b) (fun _ => two_revChain ha hb ha1 hb1)
     (ρ := fun _ => |1 - a - b|) (fun _ f hf => (two_rate ha hb f hf).le) (fun _ => abs_nonneg _)
     (fun _ => le_rfl) (abs_le.2 ⟨by linarith, by linarith⟩) pairs hu
+
+/-! ### S120 at the scan that runs -/
+
+section Engine
+
+/-- The acceptance probability sees the target only through ratios. -/
+theorem acceptProb_smul {S J : Type*} {π : S → ℝ} {c : ℝ} (hc : c ≠ 0) (w : J → S → ℝ)
+    (q : J → S → S → ℝ) (rev : J → J) :
+    acceptProb (fun s => c * π s) w q rev = acceptProb π w q rev := by
+  funext j s t
+  simp only [acceptProb, mul_assoc, mul_div_mul_left _ _ hc]
+
+/-- So does the move kernel: a positive scaling of the target leaves it unchanged. -/
+theorem moveKernel_smul {S J : Type*} [Fintype S] [DecidableEq S] [Fintype J] {π : S → ℝ} {c : ℝ}
+    (hc : c ≠ 0) (w : J → S → ℝ) (q : J → S → S → ℝ) (rev : J → J) :
+    moveKernel (fun s => c * π s) w q rev = moveKernel π w q rev := by
+  funext s t
+  simp only [moveKernel, offKernel, acceptProb_smul hc]
+
+variable {L : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
+
+omit [Fintype S] [DecidableEq S] in
+theorem prodTarget_div (π : Fin L → S → ℝ) (Z : Fin L → ℝ) (x : Fin L → S) :
+    prodTarget (fun i s => π i s / Z i) x = (∏ i, (Z i)⁻¹) * prodTarget π x := by
+  unfold prodTarget
+  rw [← prod_mul_distrib]
+  exact prod_congr rfl fun i _ => by ring
+
+/-- Scaling each rung's target leaves the exchanges unchanged, and so the scan. -/
+theorem prodScan_div (π : Fin L → S → ℝ) {Z : Fin L → ℝ} (hZ : ∀ i, Z i ≠ 0)
+    (k : Fin L → S → S → ℝ) (pairs : List (Fin L × Fin L)) :
+    prodScanKernel (fun i s => π i s / Z i) k pairs = prodScanKernel π k pairs := by
+  have hc : (∏ i, (Z i)⁻¹) ≠ 0 := prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hZ i)
+  have hex : ∀ i j : Fin L, exchangeKernel (fun i s => π i s / Z i) i j = exchangeKernel π i j :=
+    fun i j => by
+      unfold exchangeKernel
+      rw [show prodTarget (fun i s => π i s / Z i) = fun x => (∏ i, (Z i)⁻¹) * prodTarget π x
+        from funext (prodTarget_div π Z), moveKernel_smul hc]
+  unfold prodScanKernel
+  simp only [hex]
+
+variable {C : Type*} [Fintype C] [DecidableEq C] {J : Type*} [Fintype J]
+  {F : Fin L → Set (Finset C)} {π : Fin L → Finset C → ℝ} {w : Fin L → J → Finset C → ℝ}
+  {q : Fin L → J → Finset C → Finset C → ℝ} {rev : Fin L → J → J} {b d : Fin L → J}
+
+/-- Each rung of S99c's scan contracts its functions of mean zero by S118d's rate. -/
+theorem rung_rate (h : ∀ i, ReachHyp (F i) (π i) (w i) (q i) (rev i) (b i) (d i))
+    (hrev : ∀ i, Function.Involutive (rev i)) (h0 : ∀ i, ∅ ∈ F i)
+    (hσ : ∀ i, 0 < kernelMatrix (π i) (w i) (q i) (rev i) ∅ ∅) {q₀ : Fin L → ℝ}
+    (hq₀ : ∀ i, 0 < q₀ i)
+    (hq : ∀ i, ∀ s ∈ F i, ∀ x ∈ s, q₀ i ≤
+      flow (fun s => π i s / ∑ v, π i v) (kernelMatrix (π i) (w i) (q i) (rev i)) s (s.erase x))
+    {ρ' : ℝ} (hρ' : ∀ i, 1 - q₀ i * min (q₀ i) (kernelMatrix (π i) (w i) (q i) (rev i) ∅ ∅) /
+      (Fintype.card C + 1) ≤ ρ' ^ 2)
+    (i : Fin L) (f : Finset C → ℝ) (hf : mean (fun s => π i s / ∑ v, π i v) f = 0) :
+    wInner (fun s => π i s / ∑ v, π i v) ((kernelMatrix (π i) (w i) (q i) (rev i)).mulVec f)
+        ((kernelMatrix (π i) (w i) (q i) (rev i)).mulVec f) ≤
+      ρ' ^ 2 * wInner (fun s => π i s / ∑ v, π i v) f f := by
+  have hP := (h i).revChain (hrev i) (h0 i)
+  have hc := (h i).two_step_poincare (hrev i) (h0 i) (hq₀ i) (hq i) (hσ i)
+  exact (hP.contract_one hc hf).trans
+    (mul_le_mul_of_nonneg_right (hρ' i) (wInner_self_nonneg hP.mu_nonneg f))
+
+/-- **S120c at the scan that runs.** For S99c's scan `prodScanKernel π (rungKernel π w q rev)`,
+with every rung under `ReachHyp`, an involutive reverse, `∅` admitted, a stay `σᵢ` at `∅`, `q₀ᵢ` as
+in S105c and `ρ ≤ 1` with `ρ² ≥ 1 − q₀ᵢ·min(q₀ᵢ, σᵢ)/(|C| + 1)` at every rung: from every admitted
+start, `(Σ_y |Kⁿ(x, y) − Π(y)|)² ≤ ρ²ⁿ·(1/Π(x) − 1)`, `Π` the normalized product target. -/
+theorem ReachHyp.scan_tv_sq_le (h : ∀ i, ReachHyp (F i) (π i) (w i) (q i) (rev i) (b i) (d i))
+    (hrev : ∀ i, Function.Involutive (rev i)) (h0 : ∀ i, ∅ ∈ F i)
+    (hσ : ∀ i, 0 < kernelMatrix (π i) (w i) (q i) (rev i) ∅ ∅) {q₀ : Fin L → ℝ}
+    (hq₀ : ∀ i, 0 < q₀ i)
+    (hq : ∀ i, ∀ s ∈ F i, ∀ x ∈ s, q₀ i ≤
+      flow (fun s => π i s / ∑ v, π i v) (kernelMatrix (π i) (w i) (q i) (rev i)) s (s.erase x))
+    {ρ' : ℝ} (hρ'0 : 0 ≤ ρ') (hρ'1 : ρ' ≤ 1)
+    (hρ' : ∀ i, 1 - q₀ i * min (q₀ i) (kernelMatrix (π i) (w i) (q i) (rev i) ∅ ∅) /
+      (Fintype.card C + 1) ≤ ρ' ^ 2)
+    (pairs : List (Fin L × Fin L)) {x : Fin L → Finset C} (hx : ∀ i, x i ∈ F i) (n : ℕ) :
+    (∑ y, |(Matrix.of (prodScanKernel π (rungKernel π w q rev) pairs) ^ n) x y -
+        prodTarget (fun i s => π i s / ∑ v, π i v) y|) ^ 2 ≤
+      ρ' ^ (2 * n) * (1 / prodTarget (fun i s => π i s / ∑ v, π i v) x - 1) := by
+  have hZ : ∀ i, 0 < ∑ v, π i v := fun i => lt_of_lt_of_le (((h i).target_pos ∅).2 (h0 i))
+    (single_le_sum (fun u _ => (h i).target_nonneg u) (mem_univ ∅))
+  have hx' : 0 < prodTarget (fun i s => π i s / ∑ v, π i v) x :=
+    prod_pos fun i _ => div_pos (((h i).target_pos _).2 (hx i)) (hZ i)
+  rw [← prodScan_div π (Z := fun i => ∑ v, π i v) fun i => (hZ i).ne']
+  exact _root_.ReversibleJump.scan_tv_sq_le
+    (k := fun i => kernelMatrix (π i) (w i) (q i) (rev i))
+    (fun i => (h i).revChain (hrev i) (h0 i)) (ρ := fun _ => ρ')
+    (rung_rate h hrev h0 hσ hq₀ hq hρ') (fun _ => hρ'0) (fun _ => le_rfl) hρ'1 pairs hx' n
+
+/-- **S120d at the scan that runs.** Under the same hypotheses with `ρ < 1`, the stationary
+mean-square error of `t ≥ 1` draws of S99c's scan is at most `(1 + ρ)/(1 − ρ)·Var_Π(h)/t`. -/
+theorem ReachHyp.scan_mse_le_rate (h : ∀ i, ReachHyp (F i) (π i) (w i) (q i) (rev i) (b i) (d i))
+    (hrev : ∀ i, Function.Involutive (rev i)) (h0 : ∀ i, ∅ ∈ F i)
+    (hσ : ∀ i, 0 < kernelMatrix (π i) (w i) (q i) (rev i) ∅ ∅) {q₀ : Fin L → ℝ}
+    (hq₀ : ∀ i, 0 < q₀ i)
+    (hq : ∀ i, ∀ s ∈ F i, ∀ x ∈ s, q₀ i ≤
+      flow (fun s => π i s / ∑ v, π i v) (kernelMatrix (π i) (w i) (q i) (rev i)) s (s.erase x))
+    {ρ' : ℝ} (hρ'0 : 0 ≤ ρ') (hρ'1 : ρ' < 1)
+    (hρ' : ∀ i, 1 - q₀ i * min (q₀ i) (kernelMatrix (π i) (w i) (q i) (rev i) ∅ ∅) /
+      (Fintype.card C + 1) ≤ ρ' ^ 2)
+    (pairs : List (Fin L × Fin L)) (g : (Fin L → Finset C) → ℝ) {t : ℕ} (ht : 1 ≤ t) :
+    ∑ x, prodTarget (fun i s => π i s / ∑ v, π i v) x *
+        mseMatrix (Matrix.of (prodScanKernel π (rungKernel π w q rev) pairs))
+          (prodTarget (fun i s => π i s / ∑ v, π i v)) g x t ≤
+      (1 + ρ') / (1 - ρ') * variance (prodTarget (fun i s => π i s / ∑ v, π i v)) g / t := by
+  have hZ : ∀ i, 0 < ∑ v, π i v := fun i => lt_of_lt_of_le (((h i).target_pos ∅).2 (h0 i))
+    (single_le_sum (fun u _ => (h i).target_nonneg u) (mem_univ ∅))
+  rw [← prodScan_div π (Z := fun i => ∑ v, π i v) fun i => (hZ i).ne']
+  exact _root_.ReversibleJump.scan_mse_le_rate
+    (k := fun i => kernelMatrix (π i) (w i) (q i) (rev i))
+    (fun i => (h i).revChain (hrev i) (h0 i)) (ρ := fun _ => ρ')
+    (rung_rate h hrev h0 hσ hq₀ hq hρ') (fun _ => hρ'0) (fun _ => le_rfl) hρ'0 hρ'1 pairs g ht
+
+end Engine
 
 end ReversibleJump
