@@ -31,7 +31,7 @@ The coordinating session checked every number the slices state before queuing, w
 
 **One gate failed on its first reading.** The slice 4 test of the periodic endpoint iterated 400 segments and compared at 10⁻⁸ where the transient had not yet died (one frame per segment with a above 0.95). The formula was not at fault. The test was replaced by the statement itself, one segment from −x* ends at +x*, and rerun on the same seed.
 
-**Slice 6, posed 2026-11-25, not queued.** It was posed at the user's request ("Yes, pose it") after slices 1 to 5 and their returns were accepted, to settle the open point of slice 3. The same done criteria and working rules apply. Checked before posing by exhaustive enumeration of the random-cluster law, with gates fixed before the first run (seed 20261127, 6 gates, all passing on the first run):
+**Slice 6, posed 2026-11-25, queued for the Lean chip the same day at the user's request ("queue slice 6").** It was posed at the user's request ("Yes, pose it") after slices 1 to 5 and their returns were accepted, to settle the open point of slice 3. The same done criteria and working rules apply. Checked before posing by exhaustive enumeration of the random-cluster law, with gates fixed before the first run (seed 20261127, 6 gates, all passing on the first run):
 
 | Part | Checked |
 | --- | --- |
