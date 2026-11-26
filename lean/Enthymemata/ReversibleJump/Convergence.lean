@@ -12,7 +12,8 @@ Statement S99 of `issues/lean/scan-convergence-and-landscape-statements-brief.md
 * `convergence_doeblin` (S99a for any minorizing measure, Doeblin's condition): the same bound
   for `P^r(x, y) ≥ δ·ν(y)` with any `ν` summing to one, given `μ` zero off `A`. `doeblin_witness`,
   `doeblin_converges`: a two-state chain that no `δ > 0` minorizes by its stationary vector at
-  `r = 1`, and the bound with `ν = (1, 0)`.
+  `r = 1`, and the bound with `ν = (1, 0)`. `convergence_minorize`: Meyn and Tweedie's form,
+  `P^r(x, y) ≥ ν(y)` with `ν` of total mass `δ > 0`.
 * `ReachHyp.converges` (S99b): one chain under S97's `ReachHyp` with a positive stay at `∅`
   converges to its normalized target from every admitted start, with `r = 2·|C| + 1`.
 * `moveKernel_self_ge`, `twoPoint_stay`, `twoPoint_aperiodic`, `twoPoint_converges`: S97c's and
@@ -181,6 +182,20 @@ theorem convergence_doeblin (hP0 : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P 
         rw [← sum_mul]
         exact mul_le_mul_of_nonneg_right (ih (n - r) (by omega) x hx) (by linarith)
     _ = 2 * (1 - δ) ^ (n / r) := by rw [← hk, pow_succ]; ring
+
+/-- **S99a in Meyn and Tweedie's form** (Theorem 16.2.4): the minorizing measure is any `ν` of total
+mass `δ > 0`, `P^r(x, y) ≥ ν(y)` for `x ∈ A`. `convergence` is the case `ν = δ·μ`. -/
+theorem convergence_minorize (hP0 : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P x y = 1) {μ : X → ℝ}
+    (hμ0 : ∀ y, 0 ≤ μ y) (hμ1 : ∑ y, μ y = 1) (hμP : ∀ y, ∑ x, μ x * P x y = μ y) {A : Set X}
+    (hA : ∀ x ∈ A, ∀ y, P x y ≠ 0 → y ∈ A) (hμA : ∀ y, y ∉ A → μ y = 0) {ν : X → ℝ} {δ : ℝ}
+    (hδ : 0 < δ) (hνδ : ∑ y, ν y = δ) {r : ℕ} (hr : 1 ≤ r)
+    (hmin : ∀ x ∈ A, ∀ y, ν y ≤ (P ^ r) x y) :
+    ∀ (n : ℕ) (x : X), x ∈ A → ∑ y, |(P ^ n) x y - μ y| ≤ 2 * (1 - δ) ^ (n / r) :=
+  convergence_doeblin hP0 hP1 hμ0 hμ1 hμP hA hμA (ν := fun y => ν y / δ)
+    (by rw [← sum_div, hνδ, div_self hδ.ne']) hr fun x hx y => by
+      have e : δ * (ν y / δ) = ν y := by field_simp
+      rw [e]
+      exact hmin x hx y
 
 end Convergence
 
