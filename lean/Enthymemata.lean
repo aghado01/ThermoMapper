@@ -46,6 +46,7 @@ import Enthymemata.PeakCountGate
 import Enthymemata.PenalizedAdmission
 import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly
+import Enthymemata.ReversibleJump.Convergence
 import Enthymemata.ReversibleJump.CornerMass
 import Enthymemata.ReversibleJump.CountSchedule
 import Enthymemata.ReversibleJump.Irreducible
@@ -63,6 +64,7 @@ import Enthymemata.Spline.DrawCurve
 import Enthymemata.Spline.Enumeration
 import Enthymemata.Spline.FeatureCounts
 import Enthymemata.Spline.Features
+import Enthymemata.Spline.GateFamily
 import Enthymemata.Spline.KnotInsertion
 import Enthymemata.Spline.PiecewisePoly
 import Enthymemata.Spline.Rolle
