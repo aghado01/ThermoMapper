@@ -12,7 +12,10 @@ internal sealed record EyeGraphSettings(
     string Kernel = "Gaussian", double GaussianWeight = 1, double CauchyWeight = 1, double LaplacianWeight = 1,
     string Bandwidth = "MeanEdgeDistance", double FixedBandwidth = .1, string ScaleEdges = "BeforeRepair",
     string Gauge = "InverseMeanDegree", string Lmp = "Off", double CouplingFloor = 1e-10,
-    int? ScaleRank = null, string LmpRank = "Strict")
+    int? ScaleRank = null, string LmpRank = "Strict",
+    double OuterRadius = .30, double InnerRadius = .16, double StepRadius = .10, double AngleDegrees = 30,
+    int LandmarkCount = 256, int NearestLandmarks = 4, int ProposalDraws = 64,
+    double LandmarkBandwidth = .20, int LandmarkSeed = 42)
 {
     internal GraphMetric Bind(double[][] points)
     {
@@ -29,8 +32,12 @@ internal sealed record EyeGraphSettings(
 
     internal GraphCompilerConfig Compiler(int k)
     {
-        bool radius = Neighborhood == "EpsilonBall";
-        if (radius && !(double.IsFinite(Radius) && Radius > 0))
+        bool annular = Neighborhood is "AnnularPaths" or "LandmarkAnnularPaths";
+        bool radius = annular || Neighborhood == "EpsilonBall";
+        double outer = annular ? OuterRadius : Radius;
+        if (annular && Metric != "euclidean")
+            throw new ArgumentException("Choose Euclidean distance for angle-constrained paths.");
+        if (radius && !(double.IsFinite(outer) && outer > 0))
             throw new ArgumentException("The neighborhood radius must be finite and positive.");
         bool fixedScale = Bandwidth == "Fixed";
         if (fixedScale && !(double.IsFinite(FixedBandwidth) && FixedBandwidth > 0))
@@ -49,8 +56,13 @@ internal sealed record EyeGraphSettings(
         };
         return new()
         {
-            Topology = radius ? new() { Kind = TopologyKind.EpsilonBall, Epsilon = Radius } : new() { Kind = TopologyKind.Knn, K = k },
-            Filter = new() { Kind = radius ? FilterKind.OrRule : Choice<FilterKind>(Neighborhood) },
+            Topology = radius ? new() { Kind = TopologyKind.EpsilonBall, Epsilon = outer } : new() { Kind = TopologyKind.Knn, K = k },
+            Filter = new()
+            {
+                Kind = radius ? FilterKind.OrRule : Choice<FilterKind>(Neighborhood),
+                AngleConstrainedPaths = annular ? new(InnerRadius, StepRadius, AngleDegrees,
+                    Neighborhood == "LandmarkAnnularPaths" ? new(LandmarkCount, NearestLandmarks, ProposalDraws, LandmarkBandwidth, LandmarkSeed) : null) : null
+            },
             Repair = new() { Kind = Choice<RepairKind>(Repair) },
             Projection = new CouplingProjection
             {

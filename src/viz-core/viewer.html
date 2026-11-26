@@ -404,9 +404,18 @@
           <fieldset><legend>Neighborhood</legend>
             <label>Distance <select name="metric"><option value="euclidean">Euclidean</option><option value="manhattan">Manhattan</option><option value="minkowski">Minkowski</option></select></label>
             <label>Minkowski p <input name="minkowskiP" type="number" min="1" max="2" step="any" required></label>
-            <label>Neighbors <select name="neighborhood"><option value="MutualKnn">Mutual KNN (AND)</option><option value="OrRule">Union KNN (OR)</option><option value="Auto">KNN · auto filter</option><option value="EpsilonBall">Radius (ε-ball)</option></select></label>
+            <label>Neighbors <select name="neighborhood"><option value="MutualKnn">Mutual KNN (AND)</option><option value="OrRule">Union KNN (OR)</option><option value="Auto">KNN · auto filter</option><option value="EpsilonBall">Radius (ε-ball)</option><option value="AnnularPaths">Annular paths · exhaustive</option><option value="LandmarkAnnularPaths">Annular paths · landmark proposals</option></select></label>
             <label>Neighbor count K <input name="k" type="number" min="1" max="64" required></label>
             <label>Radius ε <input name="radius" type="number" min="0" step="any" required></label>
+            <label>Outer radius ε+ <input name="outerRadius" type="number" min="0" step="any" required></label>
+            <label>Inner radius ε− <input name="innerRadius" type="number" min="0" step="any" required></label>
+            <label>Maximum step length <input name="stepRadius" type="number" min="0" step="any" required></label>
+            <label>Maximum angle (°) <input name="angleDegrees" type="number" min="0" max="90" step="any" required></label>
+            <label>Landmarks <input name="landmarkCount" type="number" min="1" required></label>
+            <label>Nearby landmarks per point <input name="nearestLandmarks" type="number" min="1" required></label>
+            <label>Proposals per point <input name="proposalDraws" type="number" min="1" required></label>
+            <label>Landmark bandwidth <input name="landmarkBandwidth" type="number" min="0" step="any" required></label>
+            <label>Proposal seed <input name="landmarkSeed" type="number" required></label>
             <label>Connectivity repair <select name="repair"><option value="NoRepair">None</option><option value="MstMin">Minimal MST bridges</option><option value="Auto">Auto</option></select></label>
           </fieldset>
           <fieldset><legend>Coupling</legend>

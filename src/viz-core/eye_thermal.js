@@ -85,7 +85,8 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
       const topology = built.k == null ? "ε = " + format(built.radius) : built.filter + " K = " + built.k;
       graphSummary.textContent = built.edges.toLocaleString() + " edges · " + built.coupledComponents +
         " coupled components · " + built.repairEdges + " repair edges. " + built.metric + " · " + topology + " · " +
-        built.kernel + " · " + scale + " · gauge ×" + format(built.gaugeFactor) + " · LMP " + (built.lmp ? "on" : "off");
+        built.kernel + " · " + scale + " · gauge ×" + format(built.gaugeFactor) + " · LMP " + (built.lmp ? "on" : "off") +
+        (built.annularPaths ? " · paths admitted " + built.annularPaths.accepted.toLocaleString() + " of " + built.annularPaths.tested.toLocaleString() : "");
     } else graphSummary.textContent = "";
     partial.disabled = !!job || data.length < 4;
     sweep.disabled = !!job;
@@ -208,9 +209,16 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
       inputs[name].disabled = !visible;
       inputs[name].closest("label").hidden = !visible;
     }
+    const mode = inputs.neighborhood.value;
+    const landmarks = mode === "LandmarkAnnularPaths";
+    const annular = landmarks || mode === "AnnularPaths";
+    for (const option of inputs.metric.options) option.disabled = annular && option.value !== "euclidean";
+    if (annular) inputs.metric.value = "euclidean";
     show("minkowskiP", inputs.metric.value === "minkowski");
-    const knn = inputs.neighborhood.value !== "EpsilonBall";
-    show("k", knn); show("radius", !knn);
+    const knn = !annular && mode !== "EpsilonBall";
+    show("k", knn); show("radius", mode === "EpsilonBall");
+    for (const name of ["outerRadius", "innerRadius", "stepRadius", "angleDegrees"]) show(name, annular);
+    for (const name of ["landmarkCount", "nearestLandmarks", "proposalDraws", "landmarkBandwidth", "landmarkSeed"]) show(name, landmarks);
     for (const weight of ["gaussianWeight", "cauchyWeight", "laplacianWeight"])
       show(weight, inputs.kernel.value === "Mixture");
     show("fixedBandwidth", inputs.bandwidth.value === "Fixed");

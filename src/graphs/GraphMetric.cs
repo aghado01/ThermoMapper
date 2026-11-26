@@ -1,6 +1,7 @@
 using System;
 using Graphs.Distance;
 using Graphs.Distance.Geodesic;
+using Graphs.Distance.Euclidean;
 using Maths.Geometry;
 
 namespace Graphs;
@@ -24,6 +25,8 @@ public sealed record GraphMetric(
     double[][]? Features = null,
     IRiemannianManifold? Manifold = null)
 {
+    internal bool EuclideanFeatureDistance { get; private init; }
+
     /// <summary>
     /// Bind an <see cref="IDistanceMetric"/> to a concrete dataset, producing the
     /// index-level closure plus the carried properties. Null metric keeps the
@@ -48,7 +51,10 @@ public sealed record GraphMetric(
             _ => null,
         };
 
-        return new GraphMetric(distance, metric?.Properties, dimension, features, manifold);
+        return new GraphMetric(distance, metric?.Properties, dimension, features, manifold)
+        {
+            EuclideanFeatureDistance = metric is null or EuclideanMetric or MinkowskiMetric { P: 2 }
+        };
     }
 
     private static double Euclidean(ReadOnlySpan<double> xi, ReadOnlySpan<double> xj, int dim)

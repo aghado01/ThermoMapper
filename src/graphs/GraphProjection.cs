@@ -24,6 +24,7 @@ namespace Graphs;
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(DistanceProjection), "distance")]
+[JsonDerivedType(typeof(UnweightedProjection), "unweighted")]
 [JsonDerivedType(typeof(CouplingProjection), "coupling")]
 [JsonDerivedType(typeof(AffinityProjection), "affinity")]
 public interface IEdgeProjection
@@ -40,6 +41,12 @@ public interface IEdgeProjection
 public sealed record DistanceProjection : IEdgeProjection
 {
     [JsonIgnore] public EdgeWeightKind Kind => EdgeWeightKind.Distance;
+}
+
+/// <summary>Binary adjacency with weight one for every admitted edge.</summary>
+public sealed record UnweightedProjection : IEdgeProjection
+{
+    [JsonIgnore] public EdgeWeightKind Kind => EdgeWeightKind.Unweighted;
 }
 
 /// <summary>

@@ -17,7 +17,14 @@ public sealed record ResolvedConstruction(
     RefinementKind Refinement,
     int Components,
     double? LargestCoverage,
-    CouplingResolution? Coupling);
+    CouplingResolution? Coupling)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AnnularEdgeCounts? AnnularPaths { get; init; }
+}
+
+/// <summary>Unique undirected pairs before and after geometric admission, both before repair.</summary>
+public sealed record AnnularEdgeCounts(long Tested, long Accepted);
 
 /// <summary>The coupling stage's resolution. Null on a distance build.</summary>
 /// <param name="Kernel">The kernel descriptor's name (Gaussian, Cauchy, Mixture, ...).</param>

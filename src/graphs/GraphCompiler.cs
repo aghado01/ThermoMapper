@@ -75,8 +75,9 @@ public static class GraphCompiler
         Func<int, int, double> distance = metric.Distance;
 
         // Stage 1 — Topology (required, no auto)
-        ITopologyGenerator generator = ResolveTopology(config.Topology, log);
-        NeighborSelection directed = generator.Generate(n, distance);
+        var annular = config.Filter.AngleConstrainedPaths is { } paths
+            ? new AnnularPathFilter(config.Topology, paths, metric, n) : null;
+        NeighborSelection directed = annular?.Candidates() ?? ResolveTopology(config.Topology, log).Generate(n, distance);
         log.Info("Topology", $"Directed neighbor pass complete (n={n}).");
 
         // Diagnostic gate 1: hubness skewness
@@ -101,6 +102,12 @@ public static class GraphCompiler
         // Stage 2 — Filter (Auto resolved here)
         (ITopologyFilter filter, FilterKind resolvedFilter) = ResolveFilter(config.Filter, hubness, log, config.Auto);
         NeighborSelection filtered = filter.Filter(directed, n, distance);
+        AnnularEdgeCounts? pathCounts = null;
+        if (annular is not null)
+        {
+            (filtered, pathCounts) = annular.Admit(filtered);
+            log.Info("Filter", $"Angle-constrained paths admitted {pathCounts.Accepted} of {pathCounts.Tested} candidate pairs.");
+        }
 
         // Diagnostic gate 2: connectivity coverage
         var connectivityPre = Connectivity.Validate(BuildIndicatorGraph(filtered, n));
@@ -157,14 +164,23 @@ public static class GraphCompiler
         }
 
         // Stage 4 — Refinement
-        IMetricRefiner refiner = ResolveRefinement(config.Refinement, log);
-        NeighborSelection refined = refiner.Refine(repaired, n);
+        var refinement = config.Refinement.Kind == RefinementKind.Auto
+            ? (annular is null || config.Refinement.MaxDistance.HasValue ? RefinementKind.PathNeighbor : RefinementKind.None)
+            : config.Refinement.Kind;
+        log.Info("Refinement", $"{config.Refinement.Kind} → {refinement}.");
+        NeighborSelection refined = refinement switch
+        {
+            RefinementKind.None when config.Refinement.MaxDistance is null => repaired,
+            RefinementKind.PathNeighbor => new PathNeighborRefiner(config.Refinement.MaxDistance).Refine(repaired, n),
+            _ => throw new ArgumentException("Invalid refinement kind or distance limit.")
+        };
 
         // Stage 5 — Projection (L3): emit exactly the weight kind requested.
-        if (config.Projection is DistanceProjection)
+        if (config.Projection is DistanceProjection or UnweightedProjection)
         {
-            log.Info("Projection", "Distance pass-through — conditioned distance graph (L2).");
-            CsrGraph distanceGraph = BuildDistanceGraph(refined, n);
+            log.Info("Projection", $"Conditioned topology with {config.Projection.Kind} weights.");
+            CsrGraph distanceGraph = config.Projection is UnweightedProjection
+                ? BuildIndicatorGraph(refined, n) : BuildDistanceGraph(refined, n);
             ReturnedGraphReport distanceReport = LogReturnedGraph(
                 log, distanceGraph, n, repairEdges, connectivityPost, cutEdges: 0, restoredEdges: 0, couplingFloor: 0.0, weightsAreCouplings: false);
             return new GraphBuildResult(
@@ -176,17 +192,17 @@ public static class GraphCompiler
                 PreRepairGraph:         repairApplied ? WithoutEdges(distanceGraph, repairEdges, n) : null,
                 Metric:                 metric.Properties,
                 Diagnostics:            log,
-                WeightKind:             EdgeWeightKind.Distance,
+                WeightKind:             config.Projection.Kind,
                 Resolved:               new ResolvedConstruction(
                     resolvedFilter, Finite(hubness.InDegreeSkewness), resolvedRepair, Finite(coveragePre), repairEdges.Count,
-                    RefinementKind.PathNeighbor, distanceReport.Structural.ComponentCount,
-                    Finite(distanceReport.Structural.LargestCoverage), Coupling: null));
+                    refinement, distanceReport.Structural.ComponentCount,
+                    Finite(distanceReport.Structural.LargestCoverage), Coupling: null) { AnnularPaths = pathCounts });
         }
 
         if (config.Projection is not CouplingProjection coupling)
             throw new NotSupportedException(
                 $"Projection '{config.Projection.GetType().Name}' is not yet wired in " +
-                "GraphCompiler.Build. Supported: DistanceProjection, CouplingProjection.");
+                "GraphCompiler.Build. Supported: UnweightedProjection, DistanceProjection, CouplingProjection.");
 
         // Coupling projection — kernel → coupling weights (the former Stage 5).
         bool? lmpSetting = coupling.LmpRescale;
@@ -314,9 +330,9 @@ public static class GraphCompiler
             WeightKind:             EdgeWeightKind.Coupling,
             Resolved:               new ResolvedConstruction(
                 resolvedFilter, Finite(hubness.InDegreeSkewness), resolvedRepair, Finite(coveragePre), repairEdges.Count,
-                RefinementKind.PathNeighbor, returnedReport.Structural.ComponentCount,
+                refinement, returnedReport.Structural.ComponentCount,
                 Finite(returnedReport.Structural.LargestCoverage),
-                ResolveCoupling(coupling, scaled, returnedReport, plan)));
+                ResolveCoupling(coupling, scaled, returnedReport, plan)) { AnnularPaths = pathCounts });
     }
 
     // ── Stage resolution ─────────────────────────────────────────────────
@@ -419,15 +435,6 @@ public static class GraphCompiler
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unresolvable RepairKind."),
         };
         return (repair, kind);
-    }
-
-    private static IMetricRefiner ResolveRefinement(RefinementConfig cfg, DiagnosticsLog log)
-    {
-        log.Info("Refinement", cfg.Kind == RefinementKind.Auto
-            ? "Auto → PathNeighbor."
-            : $"Explicit: {cfg.Kind}.");
-
-        return new PathNeighborRefiner(cfg.MaxDistance);
     }
 
     private static ScalerPlan BuildScaler(

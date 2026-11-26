@@ -88,12 +88,24 @@ public sealed record FilterConfig
 {
     public FilterKind Kind { get; init; } = FilterKind.Auto;
 
+    /// <summary>Restrict Euclidean radius candidates to pairs joined by an angle-constrained path.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AngleConstrainedPaths? AngleConstrainedPaths { get; init; }
+
     /// <summary>Honored when <see cref="Kind"/> resolves to
     /// <see cref="FilterKind.MutualKnn"/> (either explicit or
     /// auto-picked). Null falls back to
     /// <see cref="MutualBandwidthSource.DirectedKth"/>.</summary>
     public MutualBandwidthSource? MutualBandwidthSource { get; init; }
 }
+
+/// <summary>Annular proximity graph (García Trillos, He and Li, definitions 12–13).
+/// The outer radius is Topology.Epsilon. Omitting landmarks tests the entire annulus.</summary>
+public sealed record AngleConstrainedPaths(double InnerRadius, double MaxStepDistance, double MaxAngleDegrees,
+    LandmarkProposals? Landmarks = null);
+
+/// <summary>Sample endpoints by a sparse Gaussian point-to-landmark walk and its column-normalized return.</summary>
+public sealed record LandmarkProposals(int Count, int Nearest, int DrawsPerPoint, double Bandwidth, int Seed);
 
 public enum FilterKind
 {
@@ -143,12 +155,13 @@ public sealed record RefinementConfig
 
 public enum RefinementKind
 {
-    /// <summary>Resolves to <see cref="PathNeighbor"/> — bounded SSSP with
-    /// edge-local early exit via <c>PathNeighborRefiner</c>; sweep configs
-    /// should treat this as the engine default.</summary>
+    /// <summary>Use PathNeighbor, or preserve Euclidean chord lengths for annular paths
+    /// unless a path-distance limit was explicitly supplied.</summary>
     Auto,
     /// <summary>Geodesic path-neighbor refinement over the Stage 3 topology.</summary>
     PathNeighbor,
+    /// <summary>Preserve the original edge lengths.</summary>
+    None,
 }
 
 // ── Stage 5: Projection (L3) ─────────────────────────────────────────────

@@ -18,7 +18,8 @@ internal sealed record EyeClusterResult(int[] Labels, ImmutableArray<ClusterCorr
 
 internal sealed record EyeCompiledGraph(string Metric, int? K, double? Radius, int Edges, int CoupledComponents,
     string Filter, string Repair, int RepairEdges,
-    string Kernel, double? Bandwidth, MixtureBandwidth? MixtureBandwidth, bool Lmp, double GaugeFactor);
+    string Kernel, double? Bandwidth, MixtureBandwidth? MixtureBandwidth, bool Lmp, double GaugeFactor,
+    AnnularEdgeCounts? AnnularPaths);
 
 internal sealed record EyeSusceptibility(double Magnetic, double ScaledMagnetic, double Fk);
 internal sealed record EyeSpcSettings(int Q = 20, int K = 10, int BurnIn = 200, int Draws = 1000)
@@ -59,7 +60,7 @@ internal sealed class EyeClusterModel
             compiled = new(metric.Properties?.Name ?? "Euclidean", config.Topology.K, config.Topology.Epsilon,
                 graph.Targets.Length / 2, coupling.CoupledComponents, resolved.Filter.ToString(),
                 resolved.Repair.ToString(), resolved.RepairEdges, coupling.Kernel, coupling.Bandwidth,
-                build.MixtureBandwidth, coupling.Lmp, coupling.GaugeFactor);
+                build.MixtureBandwidth, coupling.Lmp, coupling.GaugeFactor, resolved.AnnularPaths);
         }
         var rows = new VertexDomain("EyeTorusToy", "generator-order", points.Length);
         string coordinates = rows.Fingerprint("xyz", writer =>
