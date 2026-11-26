@@ -17,6 +17,7 @@ import Enthymemata.BARS.ConvexHull
 import Enthymemata.BARS.CountInstability
 import Enthymemata.BARS.CubicFold
 import Enthymemata.BARS.DerivativeReading
+import Enthymemata.BARS.GatedEnsemble
 import Enthymemata.BARS.PooledFields
 import Enthymemata.BARS.Prominence
 import Enthymemata.BARS.TieRule
@@ -74,7 +75,9 @@ import Enthymemata.ReversibleJump.SpectralGap
 import Enthymemata.ReversibleJump.TargetForm
 import Enthymemata.ReversibleJump.TemperingScan
 import Enthymemata.ReversibleJump.TwoStepMixing
+import Enthymemata.ReversibleJump.UnitInfoMarginal
 import Enthymemata.Spline.AffineInvariance
+import Enthymemata.Spline.AffineSecondDerivative
 import Enthymemata.Spline.BSplineBasis
 import Enthymemata.Spline.BSplineSmooth
 import Enthymemata.Spline.BasisPremise
