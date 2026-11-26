@@ -69,6 +69,7 @@ import Enthymemata.ReversibleJump.PoincareVariance
 import Enthymemata.ReversibleJump.ProductScan
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.RedrawRung
+import Enthymemata.ReversibleJump.ScanRate
 import Enthymemata.ReversibleJump.SpectralGap
 import Enthymemata.ReversibleJump.TargetForm
 import Enthymemata.ReversibleJump.TemperingScan
