@@ -110,9 +110,43 @@ Read on 2026-11-25: Green § 4.2 and § 4.3; DiMatteo, Genovese and Kass § 2, �
 - *Green's knot prior is a different E1.* § 4.2: given k, the positions are the even-numbered order statistics of 2k + 1 uniforms, chosen because a short interval that holds no data is barely penalised by the likelihood. The density is (2k + 1)!/L^(2k+1) times the product of the k + 1 spacings, which gives the birth's prior ratio as Green prints it: 2(k + 1)(2k + 3)/L² · (s* − s_j)(s_(j+1) − s*)/(s_(j+1) − s_j). It is the soft form of what the support gate (E7) does by admission. Not posed as a statement.
 - *A citation to correct in the engine.* `DmgkSchedule.cs` cites Green § 4.1 for the schedule and for the constant. In the held copy § 4.1 is the coal-mining data and both are in § 4.3.
 
+### The bibliotecha compendia
+
+Pointed out by the user on 2026-11-25. `D:\aghado01\bibliotecha` now carries inventories: `inventory.jsonl` at the root lists every codex, compendium paper and corpus item with its kind, and each compendium folder has its own. Two compendia bear on this work.
+
+| Folder | Paper | Bears on |
+|---|---|---|
+| `compendia/persistence/cohen_steiner_2005` | Cohen-Steiner, Edelsbrunner and Harer, *Stability of Persistence Diagrams*, the 2005 proceedings version | D1, S77, S78 |
+| `compendia/persistence/chazal_michel_2021`, `wasserman_2016` | The two reviews | D2, D3, S79, S80 |
+| `compendia/mh-mc-mcmc/Tierney_1998_metropolis_hastings` | Tierney, *A Note on Metropolis–Hastings Kernels for General State Spaces* | E4, E6, E8, S62, S64 |
+| `compendia/mh-mc-mcmc/Roberts2004` | Roberts and Rosenthal, *General state space Markov chains and MCMC algorithms* | Convergence, cited with no Lean target |
+
+`compendia/persistence/errata.md` and `Roberts2004/errata.md` list source errata, also marked inline. Read on 2026-11-25, with the mathematics: Cohen-Steiner, Edelsbrunner and Harer § 2 and § 3.1; Tierney in full; Wasserman § 4.2 and § 4.4; Chazal and Michel § 5.7 and § 6.2; Roberts and Rosenthal § 2 to § 2.2 and Theorem 4 with its discussion.
+
+**Stability.**
+
+- *The Main Theorem, as printed.* For a triangulable space X and continuous tame f, g : X → ℝ, d_B(D(f), D(g)) ≤ ‖f − g‖∞. This confirms the reading of 2026-11-24, which was made from a text layer without the inequality sign. Tame is finitely many homological critical values and finite-dimensional homology of every sublevel set. The diagram lies in the extended plane, holds the diagonal with infinite multiplicity, and the distance between points is the larger coordinate difference.
+- *S77 and S78 are that bound, unfolded.* A bijection of diagrams within ε pairs off-diagonal points whose births and deaths each differ by at most ε, pairs classes that never die with each other, and sends the rest to the diagonal. A point (b, d) is within ε of the diagonal exactly when its length |d − b| is at most 2ε. That is `BarClose ε` on the matched bars and the bound 2ε on the unmatched ones in `peakBarcode_stable`.
+- *Lists are covered by the paper, with closed ends.* § 2 names piecewise linear functions on finite simplicial complexes as tame, with critical values among the vertex values, and identifies the diagram of a filtration that adds one simplex at a time with the pairing of the persistence algorithm (the k-Triangle Lemma). A candidate list on a path is such a function, and S75's union-find pairing is that algorithm. The cut end is outside the paper, as found before; S77 proves it on lists for any cut set.
+- *The gate at 2ε is the established significance rule.* Wasserman § 4.2 and § 4.4, and Chazal and Michel § 6.2, both report the rule of Fasy et al. (2014): take a level-α bound η on the bottleneck distance, obtained from a sup-norm band on the function through the stability theorem, and call a point significant when it lies farther than η from the diagonal. In lengths that is a prominence above 2η. S79 and S80 are this rule for counts: `peakCount_sandwich` needs the gate above 2ε, and S79d shows the upper bound fails at every gate at or below it. Fasy et al. itself is still not held.
+- *Corrected readings.* Chazal and Michel § 6.2 print a band at vertical distance η/2 from the diagonal, a ball "of radius α" and boxes "of side length 2α". By the distance above, the band is at vertical distance 2η, and the radius and half-side are η. This is not in `errata.md`. Wasserman's threshold is a quantile of the distance scaled by √n, so in the diagram's units it is t/√n; `errata.md` item 15 flags it.
+
+**The sampler.**
+
+- *E4 is Tierney's theorem.* With μ(dx, dy) = π(dx)Q(x, dy), R the symmetric set on which μ and its transpose are mutually absolutely continuous, and r their density ratio there: the kernel is reversible for π if and only if α = 0 μ-almost everywhere off R and α(x, y)·r(x, y) = α(y, x) μ-almost everywhere on R. The usual acceptance is min{1, r(y, x)} on R and 0 off it. His third special case is Green's kernel: the same condition for each ordered pair of model indices, with the chance of choosing the move inside Q. BARS has one move for each such pair (birth, death, relocation), so this is S62a's pairwise balance and S62b's rule that the selection weights enter the ratio.
+- *E6 is condition (i).* A target set to zero off an admissible set puts every proposal into the forbidden set outside R, where reversibility forces the acceptance to zero. `moveKernel_eq_zero_of_target_zero` is the pointwise form. S62's flow min(x, y), zero when either side is, matches.
+- *E8, and what Tierney adds.* § 4 treats constant weights only, in two constructions: the mixture Σ βᵢPᵢ of the kernels, and one kernel on the mixed proposal Σ βᵢQᵢ. Both are reversible. The second dominates the first off the diagonal, so by his extension of Peskun's theorem its asymptotic variance is no larger, by min{Σ βᵢaᵢ, Σ βᵢbᵢ} ≥ Σ βᵢ·min{aᵢ, bᵢ}. The usual acceptance is the largest of all that keep the kernel reversible. Neither the ordering nor the maximality has a Lean statement here.
+- *The birth uses the dominant construction.* The knot-centred birth is a mixture over the knot that is perturbed, and the acceptance ratio takes the whole mixture density q(ξ* ∣ ξ) (DiMatteo, Genovese and Kass § 3.1; `KnotBirthDensity`). That is the mixed proposal of § 4, not a mixture of per-knot kernels.
+- *S64 is not in Tierney.* His remark that the diagonal part of the kernel does not enter detailed balance is the reason the accept-only chain is reversible for a reweighted target.
+- *Convergence.* Roberts and Rosenthal: reversibility gives stationarity (Proposition 1). On a state space with a countably generated σ-algebra, a chain that is φ-irreducible and aperiodic with stationary π converges to π in total variation from π-almost every start, and its averages obey the strong law (Theorem 4, Fact 5); from every start if it is Harris recurrent. This is the cited premise behind "ergodicity and mixing" in the theory brief. That the engine's moves are irreducible on the admissible set has no statement here.
+- *One convention differs.* Roberts and Rosenthal set the acceptance to 1 where π(x)q(x, y) = 0, Tierney to 0 off R. They differ only on a μ-null set. S62 follows Tierney's, through Lean's division by zero.
+- *Corrected readings, already in the conversions.* Tierney's "rejection probability" for α is the acceptance probability, and the last term of his check of (ii) is α(y, x).
+
+**Still waiting.** The Daley and Vere-Jones codex holds chapters 6 to 8, without the chapter that defines the intensity measure, so S92's citation is unread. `codices/MeynTweedie2005` is there for Theorem 17.0.1 and was not opened.
+
 ### To convert
 
-Asked of the user on 2026-11-24, who converts PDFs to markdown. In order of need:
+Asked of the user on 2026-11-24, who converts PDFs to markdown. Items 4 and 5 are held as markdown since 2026-11-25 (above). In order of need:
 
 1. Edelsbrunner and Harer: VII.1 and VII.3 (pages 190–197 and 204–210 of the PDF file), then VIII.1 and VIII.2 (pages 222–234).
 2. Dey and Wang: § 4.5 (pages 129–134 of the PDF file), and § 7.1 (pages 185–186).
@@ -137,6 +171,7 @@ From memory, and not found in either root by title.
 
 - `gauntlet/mapper` and `gauntlet/ph-zigzag` are fully populated: 9 and 11 papers, each with its PDF, TeX and manifest. Their inventory records carry a null title, no authors and a null abstract, so a search of the inventories skips all 20. The first scan here missed them for that reason, and the user pointed the zigzag shelf out. Their titles above come from the TeX sources and the PDFs' first pages.
 - `PDFs/inventory.jsonl` repeats `PDFs/Bayesian.jsonl`.
+- `D:\aghado01\bibliotecha\inventory.jsonl` (2026-11-25) is a third root: 22 codices, 20 compendium papers in six topics, and four corpus items, each with title, authors and DOI. Of the conversions asked for, it holds the stability paper and Tierney; Edelsbrunner and Harer, Dey and Wang, and Ghosal and van der Vaart's Appendix E are not in it.
 
 ## What it changes
 
