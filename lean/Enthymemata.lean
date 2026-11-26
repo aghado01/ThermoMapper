@@ -85,6 +85,7 @@ import Enthymemata.Spline.Rolle
 import Enthymemata.Spline.SuperlevelRuns
 import Enthymemata.Spline.ZeroCount
 import Enthymemata.Spline.ZeroCountBound
+import Enthymemata.Spline.ZeroCountMultiple
 import Enthymemata.Stability
 import Enthymemata.StabilityOnDomain
 import Enthymemata.TimeFrequency
