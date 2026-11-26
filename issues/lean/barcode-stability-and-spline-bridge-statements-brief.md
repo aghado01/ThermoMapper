@@ -240,6 +240,7 @@ S62 proves the chain reversible for its target. Convergence also needs the chain
 - S94 proved without `sorry`, with its instance (d) and witness (e), and reported as stage 10.
   - **Met 2026-11-25** (stage 10 report).
 - S95 to S97 proved without `sorry`, each with its witness, and reported as stage 11; or S95a carried as a named premise and said so. The report restates what Part 7 assumes of the engine.
+  - **Met 2026-11-25** (stage 11 report), S95a proved with no premise.
 - A report appended here in the first brief's form, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's statuses are updated for the IDs that close.
 
 ## Working rules
@@ -250,7 +251,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stage 10. Stages 1 to 10 are reported below. S75 to S94 are proved; S79's upper half at `g ≤ 2ε` is false as posed (S79d). What still rests on a premise is listed in the stage 9 report.
+Updated 2026-11-25, after stage 11. Stages 1 to 11 are reported below. S75 to S97 are proved, S95a with no premise; S79's upper half at `g ≤ 2ε` is false as posed (S79d). What still rests on a premise is listed in the stage 9 report; what Part 7 assumes of the engine is restated in the stage 11 report.
 
 - **Building:** nothing.
 
@@ -666,3 +667,66 @@ Updated 2026-11-25, after stage 10. Stages 1 to 10 are reported below. S75 to S9
 **S94d.** The bicubic draw agrees to order 2 along both axes (stage 9) and so to order 1. Its cell terms are the exponent pairs `(a, b)` with `a, b ≤ 3`, whose factors `x^a`, `y^b` have degree at most 3.
 
 **S94e.** The Bernstein coefficients of degree 1 of `x − r` on `[c, d]` are its end values `c − r` and `d − r`, and those of degree 0 of `1` are `1`. For `2(x − 3/4)` they are `−3/2, −1/2` on `[0, ½]`, both negative, and `−1/2, 1/2` on `[½, 1]`. For `2(y − 1/4)` they are `−1/2, 1/2` on `[0, ½]` and `1/2, 3/2` on `[½, 1]`, both positive. So the first test discards the left cells and the second the top ones.
+
+### 2026-11-25 — Stage 11: S95 to S97 proved; S95a with no premise
+
+**Landed:** `f95fa78b` (S96, S97), `66359bde` (S95), and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/Irreducible.lean` and `Spline/KnotInsertion.lean` hold 44 declarations, all printing `propext`, `Classical.choice` and `Quot.sound`, or a subset of them (the list is `artifacts/barcode-stability/axioms-stage11.lean`). No `sorry`, no axiom. `MovePairs.lean` is unchanged.
+
+| | Module | Status | What it states |
+|---|---|---|---|
+| S95a | `Spline/KnotInsertion.lean` | proved | `knot_insertion`: with `z` inserted strictly between `t_ℓ` and `t_{ℓ+1}` (`insertKnot`), at every order `m ≥ 1`, `N_j = α_j·N̂_j + (1 − α_{j+1})·N̂_{j+1}` on S85's `bspline`, with `α` as posed (`boehm`). By induction on the order from the recurrence; `knot_insertion_one` is the base, `boehm_A` and `boehm_C` the step. |
+| S95b | same | proved | `boehm_mem_Icc`: `α_j ∈ [0, 1]`. `boehm_anti`: `α_{j+1} ≤ α_j`. `boehm_sum_ge`: `α_j + (1 − α_{j+1}) ≥ 1`. |
+| S95c | same | proved | `colMass_ge_min`: if `N_j = a·N̂_j + b·N̂_{j+1}` at every data point with `a, b ≥ 0`, `a + b ≥ 1`, `N̂ ≥ 0` and weights `wᵢ ≥ 0`, then `M_j ≥ min(M̂_j, M̂_{j+1})`. |
+| S95d | same | proved | `clamped_insertion`: the identity for the clamped basis at every point, `hi` included. `gate_insert`: the gate (`Gate`, every member's column mass at least `c`) passes without `z` if it passes with it. `gate_removeAt`: removing any interior knot of a clamped configuration with distinct interior knots keeps it clamped and keeps the gate. `gate_knotFree`: if any configuration passes, the knot-free one does. `gate_witness`: the two witnesses. |
+| S96 | `ReversibleJump/Irreducible.lean` | proved | `steps_to_empty`: every member of a family closed under subsets reaches `∅` by `|ξ|` removals inside it. `steps_from_empty`: every member is reached from `∅` by `|η|` additions. `steps_joined`: any two members are joined by `|ξ|` removals then `|η|` additions. |
+| S97a | same | proved | `offKernel_pos_iff`: with `π`, `w`, `q` nonnegative, `P(s, t) > 0` off the diagonal exactly when some move has positive forward mass `π(s)·w_j(s)·q_j(s, t)` and positive reverse mass. |
+| S97b | same | proved | `ReachHyp.irreducible`: under `ReachHyp`, for all members `s, t`, `Pⁿ(s, t) > 0` at `n = |s| + |t|`. |
+| S97c | same | proved | `ReachHyp.aperiodic`: with also `P(∅, ∅) > 0`, `Pⁿ(s, t) > 0` for every `n ≥ |s| + |t|`. |
+
+**Changes from the posed form.**
+- *S95a* is proved, not carried as a premise. The insertion is strict, `t_ℓ < z < t_{ℓ+1}`, which removal of a distinct interior knot always gives. With it, the weights have explicit values by region of `j`, and the denominators that occur are positive.
+- *S95d* holds at every point, so the data points need not lie in the window. At `hi` the clamped value is the last span's polynomial, and the identity there follows from the identity on the last span, an interval. Distinct interior knots enter as `DistinctInterior`. "Every configuration obtained by removing interior knots" is `gate_removeAt` iterated; the knot-free configuration is `knotFree`, the only clamped sequence with no interior knot (`eq_knotFree`).
+- *S96* is stated on a `Set (Finset C)` closed under subsets, with paths of exact length (`Steps`).
+- *S97*'s states are the subsets of a finite type `C`. The birth and death moves are two named moves `b`, `d` with `rev d = b` and `rev b = d`; other moves may exist. The hypotheses are gathered in `ReachHyp`. They add `Σ_j w_j(s) ≤ 1` and `Σ_t q_j(s, t) ≤ 1`, which make the kernel nonnegative (`moveKernel_nonneg`), and positivity of the powers rests on that. `Pⁿ` is the `n`-th power of the kernel as a matrix (`kernelMatrix`). S97a is stated for any state and move types.
+
+**Witnesses.** S95: `gate_witness`. On the order-2 knots `0, 0, 1, 2, 2` (`linearWithKnot`, the knot-free `0, 0, 2, 2` with `1` inserted), at the one data point `½` with weight 1, the last member has mass `0`, while on the knot-free knots both masses are at least `1/4`. So removing the knot strictly raises the smallest mass, and at the level `1/8` the gate refuses the configuration and admits its sub-configuration. S97: `twoPoint_irreducible`. Two candidates with the full subset refused, deaths and births selected with probability `½` and proposing each neighbour with probability `½`: `twoHyp` meets `ReachHyp`, and the three admitted states communicate.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings in the two modules. The root `Enthymemata` builds; its two `sorry` warnings are `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
+- `#print axioms` on all 44 declarations, as above.
+- Clean-archive verify on `66359bde` over both modules: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+**What Part 7 assumes of the engine,** restated and not proved here:
+- *The count prior's support is an initial segment* `{0, …, K}`, so that deaths are selected all the way down (`DmgkSchedule`: `d_k > 0` needs `p(k − 1) > 0`). This is `ReachHyp.death` at the engine.
+- *The birth density is positive at every location.* It is when the exploratory share `ε` is positive, since both bases are positive on the window. At `ε = 0` it depends on the support of the knot kernel, and a kernel of bounded support is not covered. This is `ReachHyp.birth` at the engine.
+- *Only the support gate.* The numerical admission of the factor (`DesignAdmission`) and a model's own refusals also set the target to zero. Whether those sets are closed under deletion is not posed; `ReachHyp.down` asks it of the whole zero set of the target.
+- *The continuous form is not posed.* On knots in ℝ, φ-irreducibility is S95d with the positive densities integrated, and Roberts and Rosenthal's Theorem 4 then applies as a cited premise.
+
+**Sources for S97.**
+- Aldous and Fill, § 11.2.1 (held in `codices/Aldous2002`, chapter 11): for Metropolis–Hastings, `π_x·p_xy = min(π_x·k_xy, π_y·k_yx)`, and the chain is irreducible when the graph with edges `min(k_xy, k_yx) > 0` is connected. S97a and S97b are that criterion on the support, for a family closed under subsets.
+- Aldous and Fill, § 2.1 (chapter 2): the ergodic theorem (Theorem 2.1) needs irreducibility only, while the convergence theorem (Theorem 2.2) also needs aperiodicity. So S97b serves the readout's averages and S97c the law of one draw.
+- Levin and Peres, Theorem 4.9 through Proposition 1.7 (held in `codices/Levin2019`, chapter 4): one positive power of the kernel on the whole support, S97c's conclusion, is the hypothesis of the convergence theorem for finite chains.
+
+**Follow-ups:**
+- *S95a at a repeated knot:* the identity with `z` equal to an existing knot needs the weights' degenerate cases; the gate's use, removal of a distinct interior knot, does not.
+
+#### Methods
+
+**S95a.** Write `ω_k = bweight t k m`, `ω̂_k` the same on `t̂`, `α` the weights at order `m` and `β` those at order `m + 1`. Substituting the identity at order `m` into the recurrence for `N^{m+1}_j` gives a combination of `N̂_j`, `N̂_{j+1}` and `N̂_{j+2}`. So does expanding the right side, `β_j N̂^{m+1}_j + (1 − β_{j+1}) N̂^{m+1}_{j+1}`, by the recurrence on `t̂`. The coefficients of `N̂_j` agree by `ω_k α_k = β_k ω̂_k` (A), and those of `N̂_{j+2}` by `(1 − ω_k)(1 − α_{k+1}) = (1 − β_k)(1 − ω̂_{k+1})` (C) at `k = j + 1`. The coefficient of `N̂_{j+1}` is `1 − (1 − ω_j)(1 − α_{j+1}) − ω_{j+1}α_{j+1}` on one side and the same with hats and `β` on the other, so it follows from (C) at `j` and (A) at `j + 1`. A and C hold for every `x`, by region of `k`:
+- Where every knot involved lies at or below `t_ℓ`, the weights are 1 and `t̂ = t` on those indices.
+- Where `k > ℓ`, the weights are 0 and `t̂` is `t` shifted by one.
+- Where `k ≤ ℓ < k + m`, the weights are the quotients `(z − t_k)/(t_{k+m−1} − t_k)` and `(z − t_k)/(t_{k+m} − t_k)`, or 1 at `k + m = ℓ + 1`, and `ω̂` has denominator `t_{k+m−1} − t_k` or `z − t_k`. Both sides are then one rational function: `(x − t_k)(z − t_k)` over the product of the two denominators for A, and the like for C.
+
+Strict insertion keeps every denominator that occurs positive. At order 1 the indicator of `[t_ℓ, t_{ℓ+1})` splits at `z` into the two indicators of `t̂`, and the others shift.
+
+**S95b.** `α_j` is 1 when `z ≥ t_{j+m−1}`, 0 when `z ≤ t_j`, and otherwise the quotient, which lies in `(0, 1)`. Comparing `j` and `j + 1` in the region where both are quotients, `(z − a′)/(b′ − a′) ≤ (z − a)/(b − a)` for `a ≤ a′ < z < b ≤ b′`. After cross-multiplying, the difference is `(b′ − b)(z − a) + (a′ − a)(b − z) ≥ 0`.
+
+**S95c.** `M_j = a·M̂_j + b·M̂_{j+1} ≥ (a + b)·min ≥ min`, the masses being nonnegative.
+
+**S95d.** Away from `hi` the clamped basis is the B-splines and S95a applies. At `hi` the clamped value is the last span's polynomial, read at `hi`. On the last span of `t̂`, an interval inside the last span of `t`, the polynomials agree with the B-splines. So the identity of S95a makes the polynomials one, and their values at `hi` agree. A member's mass is then at least the smaller of the two masses it draws on, both at least `c`. Removing the interior knot at index `p` is inserting it back after index `p − 1`. Distinct interior knots and the clamped ends make that insertion strict. Removing the last interior knot repeatedly reaches the knot-free sequence.
+
+**S96.** Induction on the size: a nonempty member loses one element and stays in the family, being a subset, and the additions are the removals reversed. Paths of a relation compose, adding their lengths.
+
+**S97.** A term `w_j q_j · min(1, R/F)` is positive exactly when `w_j q_j > 0` and `R/F > 0`; with `R, F ≥ 0` that is when `F > 0` and `R > 0`. The off-diagonal kernel is a sum of such terms, so it is positive exactly when one is. A death from `s` to `s ∖ {x}` has positive forward mass, and its reverse, the birth of `x` from `s ∖ {x}` back to `s`, has positive mass because `s ∖ {x}` lies in the family. The same holds for a birth. The kernel's entries are nonnegative, so `(P^{a+b})(s, u) ≥ (P^a)(s, t)(P^b)(t, u)`. The deaths down to `∅` and the births up from it then give `P^{|s|+|t|}(s, t) > 0`, and inserting `k` stays at `∅` gives every larger power.
