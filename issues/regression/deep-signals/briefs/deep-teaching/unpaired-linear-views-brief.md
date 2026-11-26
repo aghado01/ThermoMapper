@@ -84,7 +84,7 @@ Everything posed is proved without `sorry`, including all three attempt-and-repo
 - Two new modules:
   - `Enthymemata/TimeFrequency/UnpairedLinearViews.lean`, parts 1 to 3, 34 results.
   - `Enthymemata/TimeFrequency/SharedKernelViews.lean`, parts 4 to 6, 44 results.
-- Every result prints `[propext, Classical.choice, Quot.sound]`.
+- Every result's axioms are within the standard three. 63 print `[propext, Classical.choice, Quot.sound]` and 15 print `[propext, Quot.sound]`: 2 in `UnpairedLinearViews` and 13 in `SharedKernelViews`.
 - Both modules are in the TimeFrequency barrel. Its build has 0 warnings, including the lake-only linters on `Fintype` and `DecidableEq` binders.
 - Meta-CI passes and marks both modules `PROOF-CLOSED`.
 
