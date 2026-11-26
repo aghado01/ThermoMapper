@@ -94,8 +94,10 @@ Finite state types throughout. A kernel K is *stationary* for nonnegative weight
 ## Done
 
 - S98 to S101 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+  - **Met 2026-11-26** (stage 1 to 4 and closers reports): all proved. S99c holds for rungs each over its own family, for any list of exchanges and for the deterministic and stochastic even-odd schedules. Nothing is left open.
 - S102 proved without `sorry`, with its witness and its instance at S99b's chain; (d) proved or named as open.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's statuses are updated for D5 and for the cited items that close.
+  - **Met for stages 1 to 5, 2026-11-26.** The theory brief was updated with stage 4 and with the closers.
 
 ## Working rules
 
@@ -105,11 +107,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 4. S98, S99a, S99b, S100 and S101 are proved and reported below; S99c is open, with what it lacks in the stage 2 report. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
+Updated 2026-11-26, after the closers stage. S98 to S101 are proved and reported below, S99c in the closers entry. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
 
-- **Building:** a closers stage, at the supervisor's request.
-  1. The scan on the product kernel `∏ᵢ kᵢ(xᵢ, yᵢ)`, the rungs stepping at once as the engine runs them: stationary for `Π` by a product of sums, then followed by the exchanges by `Stationary.comp`.
-  2. S99c for two rungs on that kernel, by the three steps of the stage 2 report; `L` rungs and the even-odd pair if they close. If it wants one, an instance at the gate through the subtype of the candidate set.
+- **Building:** stage 6, S102.
 
 ### 2026-11-25 — Stage 1: S98 proved
 
@@ -243,3 +243,49 @@ None of the three is formalized here. Each is routine but long. Step 1 is a posi
 **S101b** (Tierney § 4). Each term `βᵢ·min(aᵢ, bᵢ)` is at most `βᵢaᵢ` and at most `βᵢbᵢ`. For the mixture, a constant weight factors out of both masses, so `moveFlow_eq_min` gives `βᵢ·min(π(s)Qᵢ(s, t), π(t)Qᵢ(t, s))` for each move. For the mixed proposal, one move of weight one gives the lesser of the two summed masses. The inequality is the termwise bound applied to those masses.
 
 **S101c** (`DmgkSchedule`'s docstring). S61's schedule gives `p_k·b_k = c·min(p_k, p_{k+1}) = p_{k+1}·d_{k+1}`, the identity of S61b with both sides unfolded. So both masses carry the factor `c·min(p_k, p_{k+1})`, and the flow is that factor times `min(A_f, A_r)`. Under `b = d = c` the flow is `c·min(p_k·A_f, p_{k+1}·A_r)`. For nonnegative factors `min(p_k, p_{k+1})·min(A_f, A_r)` is at most `p_k·A_f` and at most `p_{k+1}·A_r`, so the first flow is at most the second. At `A_f = A_r = A` both are `c·min(p_k, p_{k+1})·A`.
+
+### 2026-11-26 — Stage 5, the closers: the scan on the product kernel, S99a for any minorizing measure, S99c proved
+
+**Landed:**
+- `2921933d`: the product kernel, and a first S99c, reworked below.
+- `d39cf4cc`: S99a for any minorizing measure.
+- `f968e90d`: Meyn and Tweedie's form, and S99c reworked for rungs with their own families.
+- The commit that adds this entry.
+
+**Per statement.** `ReversibleJump/ProductScan.lean` holds 39 theorems and `Convergence.lean` gains four, 13 in all. All 52 print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/scan-convergence/axioms-closers.lean`). No `sorry`, no axiom. `MovePairs.lean` and `Irreducible.lean` keep their statements; S98d's `scanKernel` and S99a's `convergence` are unchanged.
+
+| | Status | What it states |
+|---|---|---|
+| Closer 1 | proved | `prodKernel k x y = ∏ᵢ kᵢ(xᵢ, yᵢ)`, the rungs stepping at once. `prodKernel_stationary`: stationary for `Π` when each `kᵢ` is for `πᵢ`. `prodKernel_stochastic`. `prodKernel_pos_iff`: an entry is positive exactly when every rung's entry is. `prodScanKernel π k pairs`, the product step followed by the exchanges of the list: `prodScan_stationary` by `Stationary.comp` for every list, `prodScan_stochastic`, `prodScan_single`. |
+| Closer 2 | proved | `convergence_minorize`, Meyn and Tweedie's Theorem 16.2.4 as stated: `P^r(x, y) ≥ ν(y)` on `A` with `ν` of total mass `δ > 0` gives `2·(1 − δ)^⌊n/r⌋`, given `μ` zero off `A`. It rests on `convergence_doeblin`, the same with `δ·ν` and `ν` summing to one. `doeblin_witness`, `doeblin_converges`. |
+| S99c | proved | `scan_converges` for any list of exchanges, `evenOdd_converges`, `stochasticEvenOdd_converges`, and `twoScan_converges`. The hypotheses: `ReachHyp` on every rung, each over its own admitted family; involutive reverses; positive stays at `∅`; `∅` admitted on every rung. The conclusion: S99a's bound, for the normalized product target, from every configuration with every rung admitted, with `r = |C| + 1`. |
+| Instances | proved | `twoRung_converges`. `mixedFamily_converges`: rung `0` is the two-point chain and rung `1` admits `∅` only, so the exchange out of `(s, ∅)` with `s ≠ ∅` is rejected with certainty. `threeRung_evenOdd_converges`. |
+| Supporting | proved | `exchange_support`, `exchanges_support`, `exchange_swap_pos`, `prodScan_step`, `scan_step`, `dropOne`, `reach_empty`, `converges_of_reach`, `converges_of_step`, `Stationary.eq_zero_of_target_zero`, `Stationary.pos_of_pos`. |
+
+**Changes from the posed form and from the stage 2 route.**
+- *S99c is posed on the product kernel*, as the supervisor directed, and not on S98d's `scanKernel`, which composes the rungs' lifts in index order. The two are the same kernel, since lifts on different rungs compose to the product. That identity is not formalized here.
+- *S99c takes the down half and a point mass*, the supervisor's route from Meyn and Tweedie's Theorem 16.2.4. There is no up half and no time reversal. One scan drops a knot on every rung, and the exchanges only permute the rungs, so `(∅, …, ∅)` is reached in `|C| + 1` scans, and the point mass there minorizes. `r = |C| + 1`, against S99b's `2·|C| + 1`.
+- *Each rung has its own family*, with exchanges that may be rejected with certainty. The step goes through whichever outcome of the exchanges has positive mass. The landing configuration is admitted by stationarity, not because the swap is admitted. The first form, at `2921933d`, asked one family for all rungs and forced every swap; it is replaced.
+- *S99a for any minorizing measure asks `μ` zero off `A`.* With `ν = δ·μ`, `δ > 0` and `A` nonempty the minorization implies it. Without it the bound fails, since a second closed class can carry `μ`. No sign on `ν` is used.
+- *The gate instance* through the subtype of the candidate set is not built. S99c did not need it.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings in the two modules. The root `Enthymemata` builds; its two `sorry` warnings are `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
+- `#print axioms` on all 52, as above.
+- Clean-archive verify of both modules on `f968e90d`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`. The intermediate `d39cf4cc` verified the same way.
+
+**Follow-ups:**
+- *The gate instance of S99c*, through the subtype of the candidate set, if wanted.
+- *The identity* of the product kernel with S98d's composed lifts, if wanted.
+
+#### Methods
+
+**The product kernel.** `Σ_x ∏ᵢ πᵢ(xᵢ)·∏ᵢ kᵢ(xᵢ, yᵢ) = Σ_x ∏ᵢ πᵢ(xᵢ)kᵢ(xᵢ, yᵢ) = ∏ᵢ Σ_s πᵢ(s)kᵢ(s, yᵢ) = ∏ᵢ πᵢ(yᵢ)`: a sum over configurations of products is the product over rungs of sums (`Fintype.prod_sum`). Row sums go the same way. A product of nonnegative factors is positive exactly when every factor is.
+
+**Exchanges stay or swap.** An exchange's off-diagonal entry is its proposal times its acceptance, and the proposal is the swapped configuration alone. So a positive entry is a stay or a swap, and along a list the positive entries compose permutations of the rungs. The list's row sums to one, so from any configuration some outcome has positive mass.
+
+**One scan down.** `dropOne s` removes one knot and leaves `∅` as it is. Under `ReachHyp`, `s → dropOne s` is a death or the stay at `∅` on each rung. So the product step reaches the dropped configuration with positive probability (`prodKernel_pos_iff`), and some outcome of the exchanges follows. The landing configuration is admitted, because a stationary kernel never steps from positive to zero target. Each of its rungs has at most one knot fewer than some rung before. So `|C| + 1` scans reach `(∅, …, ∅)` from every admitted configuration: `P^(|C|+1)(x, ∅) > 0`. For the even-odd pair the odd scan's step follows the even scan's; for the fair coin, half the even scan's entry bounds the mixture's.
+
+**The assembly** (Meyn and Tweedie, Theorem 16.2.4, with a point mass). `δ` is the least of `P^N(x, ∅)` over admitted `x`, so `P^N(x, y) ≥ δ·[y = ∅]`, and `convergence_doeblin` applies with `ν` the point mass. The normalized target is stationary. The admitted configurations are those of positive target, which the kernel never leaves (`Π(x) > 0`, `Π(y) = 0` and `Σ_x Π(x)P(x, y) = Π(y)` force `P(x, y) = 0`), and `μ` vanishes off them.
+
+**S99a for any minorizing measure.** `v = P^{n−r}(x, ·) − μ` sums to zero and vanishes off `A`. So `Pⁿ(x, y) − μ(y) = Σ_z v(z)·(P^r(z, y) − δν(y))`; the `δν` term drops because `Σ v = 0`. For `z ∈ A` the factor `P^r(z, y) − δν(y)` is nonnegative with row sum `1 − δ`, and off `A`, `v(z) = 0`. So `Σ_y |Pⁿ(x, y) − μ(y)| ≤ (1 − δ)·Σ_z |v(z)|`, and strong induction on `n` gives the bound, with `2` below `r`. Meyn and Tweedie's form divides `ν` by its mass `δ`. The witness's rows `(½, ½)` and `(1, 0)` have stationary vector `(⅔, ⅓)`. The first column gives `ν = (1, 0)` and `δ = ½` at `r = 1`, while `P(1, 1) = 0 < δ·⅓` for every `δ > 0`.
