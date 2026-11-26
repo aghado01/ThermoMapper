@@ -2,6 +2,7 @@ import Enthymemata.ActiveSubspace
 import Enthymemata.Ascent
 import Enthymemata.BAMRS.BassCell
 import Enthymemata.BAMRS.BernsteinCoefficients
+import Enthymemata.BAMRS.BothPartials
 import Enthymemata.BAMRS.CubicRidge
 import Enthymemata.BAMRS.EdgeStep
 import Enthymemata.BAMRS.MultiAffine
