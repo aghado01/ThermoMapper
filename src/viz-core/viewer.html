@@ -411,6 +411,7 @@
             <label>Inner radius ε− <input name="innerRadius" type="number" min="0" step="any" required></label>
             <label>Maximum step length <input name="stepRadius" type="number" min="0" step="any" required></label>
             <label>Maximum angle (°) <input name="angleDegrees" type="number" min="0" max="90" step="any" required></label>
+            <label>Measure edge birth angles <input name="captureBirthAngles" type="checkbox"></label>
             <label>Landmarks <input name="landmarkCount" type="number" min="1" required></label>
             <label>Nearby landmarks per point <input name="nearestLandmarks" type="number" min="1" required></label>
             <label>Proposals per point <input name="proposalDraws" type="number" min="1" required></label>
@@ -431,9 +432,13 @@
             <label>Local mutual proximity <select name="lmp"><option>Off</option><option>On</option><option>Auto</option></select></label>
             <label>LMP rank rule <select name="lmpRank"><option>Strict</option><option>Inclusive</option></select></label>
             <label>Coupling floor <input name="couplingFloor" type="number" min="0" step="any" required></label>
+            <label>Diffusion affinity <select name="diffusion"><option value="Off">Off</option><option value="Ordinary">Ordinary heat (zero field)</option><option value="XY">Magnetic heat · XY plane</option><option value="XZ">Magnetic heat · XZ plane</option><option value="YZ">Magnetic heat · YZ plane</option></select></label>
+            <label>Diffusion time <input name="diffusionTime" type="number" min="0" step="any" required></label>
+            <label>Flux density (rad/area) <input name="fluxDensity" type="number" step="any" required></label>
           </fieldset>
           <div class="eye-actions"><button type="submit">Apply graph</button></div>
           <p id="eye-graph-status" role="status"></p><p id="eye-graph-summary"></p>
+          <details id="eye-birth-summary" hidden><summary>Edge births by angle</summary><div id="eye-birth-counts"></div></details>
         </form>
       </aside>
       <section id="eye-chart-window" aria-label="Susceptibility plot" hidden>

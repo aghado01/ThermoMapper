@@ -19,7 +19,7 @@ internal sealed record EyeClusterResult(int[] Labels, ImmutableArray<ClusterCorr
 internal sealed record EyeCompiledGraph(string Metric, int? K, double? Radius, int Edges, int CoupledComponents,
     string Filter, string Repair, int RepairEdges,
     string Kernel, double? Bandwidth, MixtureBandwidth? MixtureBandwidth, bool Lmp, double GaugeFactor,
-    AnnularEdgeCounts? AnnularPaths);
+    AnnularEdgeCounts? AnnularPaths, long[]? BirthCountsBelow15DegreeSteps, MagneticDiffusionConfig? MagneticDiffusion);
 
 internal sealed record EyeSusceptibility(double Magnetic, double ScaledMagnetic, double Fk);
 internal sealed record EyeSpcSettings(int Q = 20, int K = 10, int BurnIn = 200, int Draws = 1000)
@@ -60,7 +60,8 @@ internal sealed class EyeClusterModel
             compiled = new(metric.Properties?.Name ?? "Euclidean", config.Topology.K, config.Topology.Epsilon,
                 graph.Targets.Length / 2, coupling.CoupledComponents, resolved.Filter.ToString(),
                 resolved.Repair.ToString(), resolved.RepairEdges, coupling.Kernel, coupling.Bandwidth,
-                build.MixtureBandwidth, coupling.Lmp, coupling.GaugeFactor, resolved.AnnularPaths);
+                build.MixtureBandwidth, coupling.Lmp, coupling.GaugeFactor, resolved.AnnularPaths,
+                build.AnnularBirths is { } births ? BirthCounts(births) : null, coupling.MagneticDiffusion);
         }
         var rows = new VertexDomain("EyeTorusToy", "generator-order", points.Length);
         string coordinates = rows.Fingerprint("xyz", writer =>
@@ -72,6 +73,14 @@ internal sealed class EyeClusterModel
         reference = new ReferencePartition([.. data.Labels.Select((label, i) => (label, i))
             .GroupBy(x => x.label).OrderBy(g => g.Key).Select(g => new NamedMembership(
                 names[g.Key], new(domain, [.. g.Select(x => x.i)])))]);
+    }
+
+    private static long[] BirthCounts(AnnularBirthEdge[] births)
+    {
+        var bins = new long[6];
+        foreach (var edge in births) bins[Math.Min(5, (int)(edge.Degrees / 15))]++;
+        for (int i = 1; i < bins.Length; i++) bins[i] += bins[i - 1];
+        return bins;
     }
 
     public EyeClusterResult At(double temperature)

@@ -15,7 +15,8 @@ internal sealed record EyeGraphSettings(
     int? ScaleRank = null, string LmpRank = "Strict",
     double OuterRadius = .30, double InnerRadius = .16, double StepRadius = .10, double AngleDegrees = 30,
     int LandmarkCount = 256, int NearestLandmarks = 4, int ProposalDraws = 64,
-    double LandmarkBandwidth = .20, int LandmarkSeed = 42)
+    double LandmarkBandwidth = .20, int LandmarkSeed = 42, bool CaptureBirthAngles = false,
+    string Diffusion = "Off", double DiffusionTime = 1, double FluxDensity = 80)
 {
     internal GraphMetric Bind(double[][] points)
     {
@@ -61,7 +62,8 @@ internal sealed record EyeGraphSettings(
             {
                 Kind = radius ? FilterKind.OrRule : Choice<FilterKind>(Neighborhood),
                 AngleConstrainedPaths = annular ? new(InnerRadius, StepRadius, AngleDegrees,
-                    Neighborhood == "LandmarkAnnularPaths" ? new(LandmarkCount, NearestLandmarks, ProposalDraws, LandmarkBandwidth, LandmarkSeed) : null) : null
+                    Neighborhood == "LandmarkAnnularPaths" ? new(LandmarkCount, NearestLandmarks, ProposalDraws, LandmarkBandwidth, LandmarkSeed) : null,
+                    CaptureBirthAngles) : null
             },
             Repair = new() { Kind = Choice<RepairKind>(Repair) },
             Projection = new CouplingProjection
@@ -69,6 +71,12 @@ internal sealed record EyeGraphSettings(
                 Kernel = kernel, BandwidthOverride = fixedScale || Bandwidth == "Metric" ? null : Choice<BandwidthStrategy>(Bandwidth),
                 ScaleEdges = Choice<ScaleEdgeSet>(ScaleEdges), ScaleRank = radius || fixedScale ? null : ScaleRank,
                 Gauge = Choice<GaugeKind>(Gauge), CouplingFloor = CouplingFloor, LmpRank = Choice<LmpRankRule>(LmpRank),
+                MagneticDiffusion = Diffusion switch
+                {
+                    "Off" => null, "Ordinary" => new(DiffusionTime),
+                    "XY" => new(DiffusionTime, FluxDensity, 0, 1), "XZ" => new(DiffusionTime, FluxDensity, 0, 2),
+                    "YZ" => new(DiffusionTime, FluxDensity, 1, 2), _ => throw new ArgumentException("Unknown magnetic field plane.")
+                },
                 LmpRescale = Lmp switch { "Off" => false, "On" => true, "Auto" => null, _ => throw new ArgumentException("Unknown LMP mode.") }
             }
         };

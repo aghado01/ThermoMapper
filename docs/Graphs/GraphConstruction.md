@@ -10,6 +10,7 @@
 - [`Graphs.Distance`](./DistanceMetrics.md): metric properties;
 - `Graphs.Coupling`: kernels;
 - `Graphs.Observables`: connectivity and weight summaries;
+- `Graphs.Spectral` supplies normalized magnetic heat for the optional diffusion projection.
 - [`Maths.Geometry`](./RiemannianGeometry.md): manifolds and heat-kernel calibration.
 
 Its consumers need either couplings or distances:
@@ -33,7 +34,7 @@ flowchart TD
   G3 --> S4["Stage 4 — PathNeighborRefiner"]
   S4 --> P{"projection"}
   P -->|DistanceProjection| RD["distance CSR (WeightKind = Distance)"]
-  P -->|CouplingProjection| S5["Stage 5 — scale → kernel → thinning (repair edges exempt) → LMP → gauge last"]
+  P -->|CouplingProjection| S5["Stage 5 — scale → kernel → thinning → LMP → optional magnetic heat → gauge"]
   P -->|AffinityProjection| X["NotSupportedException"]
   S5 --> RG["Log the returned graph: components over all edges and over coupled edges; repair edges dropped or zeroed"]
   RG --> G4{"Gate 4 (only if weight interrupts set): throw outside limits; warn in 20% band"}
@@ -44,6 +45,38 @@ flowchart TD
 When repair was applied, both output paths also return a `PreRepairGraph`: the returned graph without the repair edges, in the same units, so `MstBridge.Compare` sees the topology change alone.
 
 ## Key concepts
+
+### Annular edge births and magnetic diffusion
+
+The annular filter uses Euclidean feature coordinates. Choose an epsilon-ball topology
+with outer radius ε+, then set `Filter.AngleConstrainedPaths` with the inner radius,
+short-step radius and angular cutoff in degrees. For each candidate in the open annulus,
+the birth angle is the smallest achievable worst step angle relative to its endpoint chord.
+The edge enters a strict cut when its birth is below the selected angle. Setting
+`CaptureBirthAngles = true` returns `GraphBuildResult.AnnularBirths` across the full
+acute range. Each record carries both endpoints, the chord length and the birth angle.
+`Resolved.AnnularPaths.Tested` minus the number of records counts candidates without an
+acute witness. With landmark proposals, this filtration covers the sampled candidates.
+Births describe the geometry before repair. The capture has no effect on the applied cut.
+
+`CouplingProjection.MagneticDiffusion` takes the graph after kernel thinning and LMP.
+For conductances $w$, weighted degrees $d$ and antisymmetric phases $A$, it forms
+$S_{ij}=w_{ij}e^{iA_{ij}}/\sqrt{d_i d_j}$ and $H=\exp[-t(I-S)]$. Each conductive edge
+receives $|H_{ij}|/\sqrt{H_{ii}H_{jj}}$ before the configured coupling gauge is applied.
+SW then uses these real couplings. Diffusion time controls the graph walk length and
+has its own units independently of Potts temperature.
+
+For example, `new MagneticDiffusionConfig(Time: 1, FluxDensity: 80, FirstAxis: 0, SecondAxis: 1)`
+applies a uniform field through the first two coordinate axes. Its phase around a loop is
+80 radians times the loop's signed projected area in coordinate units squared. Setting
+the density to zero gives ordinary heat on the same conductances. A measured directional
+field can be supplied through `MagneticPhaseField` at build time with its identifier in
+`ObservedFieldId`. The phase callback gives transport in radians from the lower to the
+higher vertex index. Vertex rephasing preserves the resulting affinities.
+
+Both birth capture and diffusion are opt-in. In EyeTorusToy, **Graph compiler** exposes
+birth counts below successive cutoffs in either annular mode. **Diffusion affinity** offers
+ordinary heat and a uniform field in each of the three coordinate planes.
 
 - **Directed selection.** Stage 1's k-nearest-neighbor (kNN) nominations, before symmetrization. They are carried in a `NeighborSelection`, which holds per-node neighbor rows, a nearest-neighbor vector and a **k-th-neighbor distance vector**.
 - **OR vs AND.** The OR rule keeps edge (i, j) if either endpoint nominated the other. It connects the graph well but produces hubs in high dimensions. The AND rule ("mutual kNN") keeps an edge only if both endpoints nominated each other. It suppresses hubs but can shatter the graph into pieces.

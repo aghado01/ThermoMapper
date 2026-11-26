@@ -24,7 +24,8 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
   function fill(form, settings) {
     for (const [name, value] of Object.entries(settings)) {
       const field = form.elements.namedItem(name);
-      if (field) field.value = value;
+      if (field?.type === "checkbox") field.checked = value;
+      else if (field) field.value = value;
     }
   }
   function rows() {
@@ -86,8 +87,18 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
       graphSummary.textContent = built.edges.toLocaleString() + " edges · " + built.coupledComponents +
         " coupled components · " + built.repairEdges + " repair edges. " + built.metric + " · " + topology + " · " +
         built.kernel + " · " + scale + " · gauge ×" + format(built.gaugeFactor) + " · LMP " + (built.lmp ? "on" : "off") +
-        (built.annularPaths ? " · paths admitted " + built.annularPaths.accepted.toLocaleString() + " of " + built.annularPaths.tested.toLocaleString() : "");
+        (built.annularPaths ? " · paths admitted " + built.annularPaths.accepted.toLocaleString() + " of " + built.annularPaths.tested.toLocaleString() : "") +
+        (built.magneticDiffusion ? " · heat time " + format(built.magneticDiffusion.time) + ", flux density " + format(built.magneticDiffusion.fluxDensity) : "");
     } else graphSummary.textContent = "";
+    const counts = built?.birthCountsBelow15DegreeSteps;
+    el("eye-birth-summary").hidden = !counts;
+    if (counts) {
+      const lines = counts.map((count, i) => "Below " + (15 * (i + 1)) + "° · " + count.toLocaleString());
+      lines.push("No acute witness · " + (built.annularPaths.tested - counts.at(-1)).toLocaleString());
+      el("eye-birth-counts").replaceChildren(...lines.map(line => {
+        const entry = document.createElement("div"); entry.textContent = line; return entry;
+      }));
+    }
     partial.disabled = !!job || data.length < 4;
     sweep.disabled = !!job;
     sweep.textContent = ts.length < 4 ? "Measure sweep" : data.length === ts.length ? "Refit full sweep" : "Measure sweep & fit";
@@ -217,7 +228,9 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
     show("minkowskiP", inputs.metric.value === "minkowski");
     const knn = !annular && mode !== "EpsilonBall";
     show("k", knn); show("radius", mode === "EpsilonBall");
-    for (const name of ["outerRadius", "innerRadius", "stepRadius", "angleDegrees"]) show(name, annular);
+    for (const name of ["outerRadius", "innerRadius", "stepRadius", "angleDegrees", "captureBirthAngles"]) show(name, annular);
+    show("diffusionTime", inputs.diffusion.value !== "Off");
+    show("fluxDensity", ["XY", "XZ", "YZ"].includes(inputs.diffusion.value));
     for (const name of ["landmarkCount", "nearestLandmarks", "proposalDraws", "landmarkBandwidth", "landmarkSeed"]) show(name, landmarks);
     for (const weight of ["gaussianWeight", "cauchyWeight", "laplacianWeight"])
       show(weight, inputs.kernel.value === "Mixture");
@@ -233,7 +246,8 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
     const next = { ...appliedGraph };
     for (const field of graph.elements) {
       if (!field.name || field.name === "k" || field.disabled) continue;
-      next[field.name] = field.type !== "number" ? field.value : field.value === "" ? null : field.valueAsNumber;
+      next[field.name] = field.type === "checkbox" ? field.checked :
+        field.type !== "number" ? field.value : field.value === "" ? null : field.valueAsNumber;
     }
     const k = graph.elements.k.disabled ? appliedSpc.k : graph.elements.k.valueAsNumber;
     if (k === appliedSpc.k && Object.keys(next).every(key => next[key] === appliedGraph[key])) {
