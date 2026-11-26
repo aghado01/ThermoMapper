@@ -68,27 +68,41 @@ public static class RipsFiltration
 
         Dictionary<(int Lo, int Hi), double> edgeWeights = ResolveEdgeWeights(g, weights);
         int n = g.NodeCount;
-        int triCount = maxDimension >= 2 ? FlagComplex.Triangles(g).Length / 3 : 0;
-        var simplices = new List<Simplex>(n + edgeWeights.Count + triCount);
+        var simplices = new List<Simplex>(n + (maxDimension >= 1 ? edgeWeights.Count : 0));
 
         for (int i = 0; i < n; i++)
             simplices.Add(new Simplex(0.0, i));
 
-        foreach (var ((u, v), w) in edgeWeights)
-            simplices.Add(new Simplex(w, u, v));
-
-        if (maxDimension >= 2)
+        if (maxDimension >= 1)
         {
-            int[] tris = FlagComplex.Triangles(g);
-            for (int t = 0; t < tris.Length; t += 3)
+            foreach (var ((u, v), w) in edgeWeights)
+                simplices.Add(new Simplex(w, u, v));
+        }
+
+        for (int dim = 2; dim <= maxDimension; dim++)
+        {
+            int[] cliques = dim == 2 ? FlagComplex.Triangles(g) : FlagComplex.Cliques(g, dim);
+            if (cliques.Length == 0)
+                break;
+
+            int stride = dim + 1;
+            for (int offset = 0; offset < cliques.Length; offset += stride)
             {
-                int u = tris[t];
-                int v = tris[t + 1];
-                int w = tris[t + 2];
-                double val = Math.Max(
-                    edgeWeights[(u, v)],
-                    Math.Max(edgeWeights[(u, w)], edgeWeights[(v, w)]));
-                simplices.Add(new Simplex(val, u, v, w));
+                var verts = new int[stride];
+                Array.Copy(cliques, offset, verts, 0, stride);
+
+                double birth = 0.0;
+                for (int a = 0; a < stride; a++)
+                {
+                    int va = verts[a];
+                    for (int b = a + 1; b < stride; b++)
+                    {
+                        double w = edgeWeights[(va, verts[b])];
+                        if (w > birth) birth = w;
+                    }
+                }
+
+                simplices.Add(new Simplex(birth, verts));
             }
         }
 
