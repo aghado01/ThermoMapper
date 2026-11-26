@@ -1,6 +1,6 @@
 # Sparse sources shifted against each other: product models, and the hull of a budget
 
-Posed 2026-11-25, not queued.
+Posed 2026-11-25. Queued for the Lean chip the same day at the user's request (asked "Queue the sparse-sources brief for the Lean chip?", the user answered "Yes, queue it").
 
 **Question.** [Unpaired linear views](unpaired-linear-views-brief.md), part 6, took two sources mixed into one channel, with shifts of one source against the other as the views, and showed that a pair of subspace models is identified or has recoverable signals, never both. That brief named unions of subspaces as the smallest class that escapes, on the ground that part 6 puts Y × Y in the hull only because a subspace is closed under sums. Does that class escape? Take each source to occupy few cells of a time-frequency grid, with shifts in time. What is the hull, is the model identified, and is any view injective on it?
 
