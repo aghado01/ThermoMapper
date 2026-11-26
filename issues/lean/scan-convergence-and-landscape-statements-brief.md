@@ -90,9 +90,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after stage 1. S98 is proved and reported below.
+Updated 2026-11-26, after stage 2. S98, S99a and S99b are proved and reported below; S99c is open, with what it lacks in the stage 2 report. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
 
-- **Building:** stage 2, S99.
+- **Building:** stage 3, S100.
 
 ### 2026-11-25 — Stage 1: S98 proved
 
@@ -129,3 +129,46 @@ Updated 2026-11-25, after stage 1. S98 is proved and reported below.
 **S98c.** `Σₓ Π(x) Σ_y K₁(x, y) K₂(y, z) = Σ_y (Σₓ Π(x) K₁(x, y)) K₂(y, z) = Σ_y Π(y) K₂(y, z) = Π(z)`, and a list composes by induction. For a mixture, `Σₓ Π(x) Σ βₘ Kₘ(x, y) = Σ βₘ Π(y) = Π(y)`. The witness: permutation kernels are symmetric exactly when the permutation is an involution, and the product of two transpositions sharing a point is a 3-cycle.
 
 **S98d.** The scan is a list composition of lifted steps followed by a list composition of exchanges, each stationary for `Π` by (a) and (b), so it is stationary by (c). The even-odd pair is a composition of two scans, and the stochastic schedule a mixture of them with weights `½`.
+
+### 2026-11-26 — Stage 2: S99a and S99b proved; S99c open; S97c's instance and the gate family's closure added
+
+**Landed:** `3f1be216` (S99a, S99b, the two additions), and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/Convergence.lean` and `Spline/GateFamily.lean` hold 18 declarations, all printing `propext`, `Classical.choice` and `Quot.sound` (the list is `artifacts/scan-convergence/axioms-stage2.lean`). No `sorry`, no axiom. `MovePairs.lean` and `Irreducible.lean` keep their statements.
+
+| | Status | What it states |
+|---|---|---|
+| S99a | proved | `convergence`: `P` a nonnegative matrix with rows summing to one, `μ` a stationary probability vector, `A` a set `P` does not leave (`P(x, y) ≠ 0 → y ∈ A` for `x ∈ A`), `P^r(x, y) ≥ δ·μ(y)` on `A` with `r ≥ 1`, `δ > 0`. Then `Σ_y |Pⁿ(x, y) − μ(y)| ≤ 2·(1 − δ)^⌊n/r⌋` for `x ∈ A` and every `n`. Supporting: `matPow_row_sum`, `matPow_stationary`, `matPow_closed`. |
+| S99b | proved | `ReachHyp.converges`: under `ReachHyp`, an involutive reverse, a positive stay at `∅` and `∅` admitted, there is `δ > 0` with the bound of (a) for `kernelMatrix`, the normalized target `π/Σπ`, the admitted family and `r = 2·|C| + 1`. |
+| S99c | **open** | See below. |
+| Addition 1 | proved | `moveKernel_self_ge`: a state stays with probability at least `1 − Σ_j w_j(s)·Σ_u q_j(s, u)`. `twoPoint_stay`: the two-point chain of S97's witness stays at `∅` with probability at least `½`. `twoPoint_aperiodic` (S97c there) and `twoPoint_converges` (S99b there). |
+| Addition 2 | proved | `knotSeq lo hi m ξ`: the clamped sequence of order `m` on `[lo, hi]` with interior knots `ξ` in increasing order; `knotSeq_clamped`, `knotSeq_distinct`. `removeAt_knotSeq`: removing the `i`-th smallest location is removing the knot at index `m + i`. `gate_erase`, and `gateFamily_downClosed`: for candidate locations inside `(lo, hi)`, the family of subsets that pass the gate at level `c` is closed under subsets, so it meets `ReachHyp.down`. |
+
+**Changes from the posed form.**
+- *S99a* drops `δ ≤ 1`: the proof does not use it, and the minorization forces it when `A` is nonempty.
+- *S99b* adds an involutive reverse, which S62's stationarity asks for (`ReachHyp` names only `rev d = b`, `rev b = d`), and asks `∅` admitted, so that the target has positive mass to normalize. A family closed under subsets is nonempty exactly when `∅` is in it.
+
+**S99c, what it lacks.** For two rungs under `ReachHyp`, the route is:
+1. *Down.* From every configuration of admitted states, the scan reaches `(∅, ∅)` with positive probability in at most `|C|` scans, and then stays there. Each scan removes a knot from every nonempty rung, or stays at `∅` at an empty one, and the exchange then either stays or swaps, one of the two with positive mass. Swapping keeps the multiset of counts, so the total count falls each scan. This needs the scan's positivity through `liftRung` of S97's kernel, and the exchange's row mass split between staying and swapping.
+2. *Up, by time reversal.* With every factor reversible for `Π`, `Π(x)·K(x, y) = Π(y)·K*(y, x)`, where `K*` composes the factors in reverse order, and likewise for powers. `K*` is the reversed scan, to which step 1 applies, so `(∅, ∅)` reaches every admitted configuration under `K`.
+3. *(a).* With both, a power of the scan is positive on the product of the families, the product family is not left, and (a) applies with the normalized product target.
+
+None of the three is formalized here. Each is routine but long. Step 1 is a positivity argument through three kernels. Step 2 is the adjoint identity for a composition, by induction on the list of factors and then on the power.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings in the two modules. The root `Enthymemata` builds; its two `sorry` warnings are `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
+- `#print axioms` on all 18 declarations, as above.
+- Clean-archive verify on `3f1be216`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:**
+- *S99c,* by the route above, then for `L` rungs and the even-odd pair of scans.
+
+#### Methods
+
+**S99a** (Levin and Peres's proof, written without the auxiliary chain). For `x ∈ A` and `n ≥ r`, write `P^r(x, ·) = δμ + R` with `R ≥ 0` and `Σ R = 1 − δ`. Then `Pⁿ(x, y) − μ(y) = Σ_z R(z)·(P^{n−r}(z, y) − μ(y))`: the `δμ` part reproduces `δμ(y)` by stationarity of `μ` under `P^{n−r}`, and `Σ_z R(z)·μ(y) = (1 − δ)μ(y)`. `R(z) = 0` off `A`, since `P^r(x, z) = 0` there and `R ≥ 0`. So `Σ_y |Pⁿ(x, y) − μ(y)| ≤ Σ_z R(z) Σ_y |P^{n−r}(z, y) − μ(y)| ≤ (1 − δ)·2(1 − δ)^⌊(n−r)/r⌋`, by strong induction on `n`. Below `r` the bound is `Σ Pⁿ + Σ μ = 2`.
+
+**S99b.** The kernel's rows sum to one and its entries are nonnegative (`ReachHyp`). The normalized target is stationary by S62. The admitted family is not left, since the kernel never enters a state of zero target off the diagonal. By S97c, `P^r(s, t) > 0` for admitted `s, t` once `r ≥ |s| + |t|`, which `r = 2·|C| + 1` ensures. `δ` is the least of `P^r(s, t)·Σπ/π(t)` over the finitely many admitted pairs, positive. For `t` not admitted, `μ(t) = 0` and the minorization is trivial.
+
+**Addition 1.** The stay is `1 − Σ_{u≠s} P(s, u)`, and each off-diagonal entry is at most the selection times the proposal. From `∅` no death is proposed, since no set lies strictly below `∅`. The birth carries selection `½` times proposals of total at most one.
+
+**Addition 2.** The sorted enumeration of `ξ` without its `i`-th element is the sorted enumeration of `ξ` with the indices from `i` on shifted by one. That shifted map is strictly increasing into `ξ ∖ {z}`, so it is that set's enumeration by uniqueness (`orderEmbOfFin_unique`). Hence removing the location is `removeAt` at index `m + i` of the clamped sequence, and S95d's `gate_removeAt` keeps the gate. For `η ⊆ ξ`, the locations of `ξ ∖ η` are removed one at a time, by induction on `|ξ ∖ η|`.
