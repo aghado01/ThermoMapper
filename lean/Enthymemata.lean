@@ -50,6 +50,7 @@ import Enthymemata.ReversibleJump.AcceptOnly
 import Enthymemata.ReversibleJump.Convergence
 import Enthymemata.ReversibleJump.CornerMass
 import Enthymemata.ReversibleJump.CountSchedule
+import Enthymemata.ReversibleJump.FlowOrder
 import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MovePairs
 import Enthymemata.ReversibleJump.ReadoutRule
