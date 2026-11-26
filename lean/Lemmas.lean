@@ -8,6 +8,7 @@ import Lemmas.IntervalDecomposition
 import Lemmas.PKWangAudit
 import Lemmas.RandomCluster
 import Lemmas.RandomClusterCut
+import Lemmas.RandomClusterExit
 import Lemmas.RandomClusterOpening
 import Lemmas.RandomClusterSymmetry
 import Lemmas.RandomClusterTemperature
