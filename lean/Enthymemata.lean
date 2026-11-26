@@ -47,9 +47,11 @@ import Enthymemata.PenalizedAdmission
 import Enthymemata.PersistenceLandscape
 import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly
+import Enthymemata.ReversibleJump.Bottleneck
 import Enthymemata.ReversibleJump.Convergence
 import Enthymemata.ReversibleJump.CornerMass
 import Enthymemata.ReversibleJump.CountSchedule
+import Enthymemata.ReversibleJump.DirichletForm
 import Enthymemata.ReversibleJump.FlowOrder
 import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MeanSquare
