@@ -190,9 +190,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 3. The ledger and S107 to S110 are below.
+Updated 2026-11-26, after stage 4. The ledger, S107 to S111 and S113 are below.
 
-- **Building:** stage 4, S111 and S113.
+- **Building:** stage 5, S112.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -389,3 +389,45 @@ With (d) inside the sum and S106's `moment2_shift`, the expected square is `Σ_y
 **S110a.** The rows of `redraw` are `ν`, which sums to one. `ν(s)·ν(t)` is symmetric. `Σ_s π(s)·π(t)/Σπ = π(t)`.
 
 **S110b.** S99c's route with a different step. From a configuration of positive weight, every rung's state is admitted. The product step sends rung `i` to `dropOne` of its state if `i ∉ red`, which `ReachHyp.dropOne_pos` makes positive. It sends rung `i` to `∅` if `i ∈ red`, which has probability `ν(∅) > 0`. Some outcome of the exchanges has positive mass and permutes the rungs (`prodScan_step`), so every rung of the result has at most one knot fewer than some rung before. `reach_empty` then gives `P^(|C|+1)(x, (∅, …, ∅)) > 0`, and `converges_of_reach` finishes with the point mass there. The product target is stationary because every rung's kernel is stationary for its own target.
+
+### 2026-11-26 — Stage 4: S111 and S113 proved
+
+**Landed:** `640053d0`, and the commit that adds this entry.
+
+**Per statement.** `Enthymemata/PeakCountClosedEnds.lean` holds 16 theorems and `Spline/KnotInsertionRepeated.lean` 14. 29 print `propext`, `Classical.choice` and `Quot.sound`, and `noCut_sub` prints `propext` and `Quot.sound` (`artifacts/follow-ups/axioms-stage4.lean`). No `sorry`, no axiom. Existing statements are unchanged. S113's forms stand beside S95's.
+
+| | Status | What it states |
+|---|---|---|
+| S111 | proved | `peakCount_upper_fails_closed`. For `0 < a ≤ ε`, the flat curve and the zigzag through `−a, a, −a, a, −a` lie within `ε` on `[0, 4]`. With both ends closed, `N(H; 2a) = 2` and `N(0; 2a − 2ε) = 1`, so `N(H; 2a) ≤ N(0; 2a − 2ε)` fails. Supporting: `zigzag_bars_closed` and `zigzag_peakCount_closed`; `flat_bars_closed` and `flat_peakCount_closed` (at every gate `t ≤ 0`); the death levels `twin_open_death₀` to `twin_open_death₄` and `flat_open_death₀`, `flat_open_death₁`; `zigzag_range`. |
+| S113, the identity | proved | `knot_insertion_le`: with `t_ℓ ≤ z < t_{ℓ+1}`, so `z` may be the existing knot `t_ℓ`, at every order `m ≥ 1`, `N_j = α_j·N̂_j + (1 − α_{j+1})·N̂_{j+1}`. Supporting: `insertKnot_mono`, `boehm_eq_one_le`, `boehm_eq_mid_le`, `boehm_A_le`, `boehm_C_le`, `knot_insertion_one_le`, `boehm_anti_le`, `boehm_sum_ge_le`. On the clamped basis: `clamped_insertion_le`, `gate_insert_le`. |
+| S113, lowering a multiplicity | proved | `gate_removeAt_le`: removing the interior knot at index `p` of a clamped configuration keeps it clamped and keeps the gate whenever `u_p < u_{p+1}`. That covers the last copy of a repeated knot, and any knot of multiplicity one. There is no `DistinctInterior`. `gate_knotFree_le`: so the knot-free configuration passes the gate whenever any clamped configuration does, at every multiplicity. |
+| S113's witness | proved | `repeated_witness`. `1` is the knot at index `2` of `linearWithKnot`, so inserting it there meets `t_ℓ ≤ z < t_{ℓ+1}` with equality. The doubled sequence `0, 0, 1, 1, 2, 2` is clamped of order `2` on `[0, 2]`, with its last copy of `1` below `hi`. |
+
+**Changes from the posed form.**
+- *S113 has no multiplicity bound.* The identity holds for `t_ℓ ≤ z < t_{ℓ+1}` whatever the multiplicity, so it covers "up to multiplicity `m`" and beyond. Above `m` the B-splines with too many equal knots vanish, and the identity holds trivially there.
+- *Removal is of the last copy* of a repeated knot. Removing any copy gives the same sequence, since `removeAt u p = removeAt u (p + 1)` when `u_p = u_{p+1}`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 30, as above.
+- Clean-archive verify on `640053d0`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**S111.** The bars are read through regular refinements, as at S79d.
+- *The zigzag.* With no cut, the refinement `(1, 5, 2, 4, 0)` gives these deaths.
+  - The global maximum at index `1` never dies.
+  - The peak at `3` binds only to the left, and its floor there is the value at `2`.
+  - The ends and the valley die where they are born.
+
+  So the positive bars are `(a, none)` and `(a, −a)`, both of length `2a`; the bar that never dies has the range `2a`.
+- *The flat curve.* Its two-point list `(0, 0)` is a tie, resolved by `(0, 1)`. Index `1` never dies, and index `0` dies at birth. Its one positive bar has length the range, `0`, and passes every gate `t ≤ 0`, in particular `2a − 2ε`.
+
+**S113.** S95a's induction, with the weights allowed to meet `t_ℓ`.
+- *Weights.* The weight formula holds as before, also when `t_j = z`, where both sides are zero.
+- *The second identity* holds as before, since its denominators are `t_{k+m} − t_k` and `t_{k+m} − z`, both positive.
+- *The first identity* `ω_k·α_k = β_k·ω̂_k` fails as functions only when `t_k = z` and `k + m = ℓ + 1`. There `N̂_{k,m}` is supported on `[t̂_k, t̂_{k+m}) = [z, z)`, which is empty. The inserted sequence is monotone (`insertKnot_mono`), so `N̂_{k,m}` is zero there.
+- *The induction* uses the first identity only multiplied by `N̂_{k,m}`, so `linear_combination` closes as before.
+- *The gate.* The clamped form, the mass bound and the removal follow S95d's proofs with the weak inequality. Removal at `p` re-inserts `u_p` after index `p − 1`, which needs `u_{p−1} ≤ u_p < u_{p+1}`; the first holds by monotonicity. In the knot-free reduction the last interior knot always lies below `hi`.
