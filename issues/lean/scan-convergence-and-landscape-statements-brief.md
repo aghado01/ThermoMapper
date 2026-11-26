@@ -90,4 +90,42 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Posed 2026-11-25. Not started: it follows stage 11 of the barcode stability and spline bridge brief.
+Updated 2026-11-25, after stage 1. S98 is proved and reported below.
+
+- **Building:** stage 2, S99.
+
+### 2026-11-25 — Stage 1: S98 proved
+
+**Landed:** `a5c219c9` (S98), and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/TemperingScan.lean` holds 27 declarations, all printing `propext`, `Classical.choice` and `Quot.sound` (the list is `artifacts/scan-convergence/axioms-stage1.lean`). No `sorry`, no axiom. `MovePairs.lean` is unchanged.
+
+| | Status | What it states |
+|---|---|---|
+| S98a | proved | `exchangeKernel π i j`: S62's `moveKernel` for the product target `prodTarget π`, `Π(x) = ∏ᵢ πᵢ(xᵢ)`, with one move (`Unit`, its own reverse) of weight 1 that proposes `swapConfig i j x` with probability one. `exchange_reversible`, `exchange_stochastic`, `exchange_stationary`. `exchange_accept`: for `i ≠ j` and `Π(x) > 0`, the acceptance is `min(1, πᵢ(xⱼ)·πⱼ(xᵢ)/(πᵢ(xᵢ)·πⱼ(xⱼ)))`. |
+| S98b | proved | `liftRung i k`: the step `k` on rung `i`, the other rungs fixed. `liftRung_stationary`: stationary for `Π` when `k` is for `πᵢ`; `liftRung_reversible` likewise; `liftRung_stochastic`. |
+| S98c | proved | `Stationary.comp` (composition), `stationary_compList` (a list in order), `stationary_mix` (a mixture with weights summing to one); `Stochastic.comp`, `stochastic_compList`. Witness `comp_not_reversible`: for the uniform weights on three states, the transpositions `(0 1)` and `(1 2)` give reversible kernels whose composition, a 3-cycle, is not reversible. |
+| S98d | proved | `scanKernel π k pairs`: every rung steps in index order, then the exchanges of the list in order. `scan_stationary`: stationary for `Π` when each step is for its target. `evenOdd_stationary` (the even scan then the odd), `stochasticEvenOdd_stationary` (a fair coin between them), `sequential_stationary` (all adjacent pairs in order), over `adjPairs` and `seqPairs`. Instance `scan_instance`: two rungs on a two-point space with targets `(1, 2)` and `(2, 1)`, where the scan is stationary and the exchange from `(0, 1)` is accepted with probability `min(1, 4) = 1`. |
+
+**Changes from the posed form.**
+- Kernels are functions `X → X → ℝ` on a finite type, `Stationary`, `Reversible` and `Stochastic` stated for any weights. Rung steps need only stationarity, so a reference rung that redraws is covered.
+- *The product-kernel identity* (all rungs stepping at once as the composition of the rungs' steps) is not stated; S98d does not need it.
+- An exchange with `i = j` proposes the configuration itself and is allowed; `exchange_accept` is stated for `i ≠ j`.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings. The root `Enthymemata` builds; its two `sorry` warnings are `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
+- `#print axioms` on all 27 declarations, as above.
+- Clean-archive verify on `a5c219c9`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:**
+- *The product kernel:* `compList` of the lifted steps equals `∏ᵢ kᵢ(xᵢ, yᵢ)`, in any order, if a statement asks for it.
+
+#### Methods
+
+**S98a.** The exchange is S62's kernel for `Π` with one move, its own reverse, so detailed balance is `moveKernel_detailed_balance` and stationarity follows from the row sums. Its proposal from `x` is the swapped configuration `x′`, and from `x′` it is `x` again, the swap being an involution. So the acceptance is `min(1, Π(x′)/Π(x))`. Splitting each product at rungs `i` and `j` leaves the same remaining factor on both sides, nonzero where `Π(x) > 0`, and it cancels.
+
+**S98b.** The configurations `x` with `K(x, y) ≠ 0` agree with `y` off rung `i`, so they are `y` updated at `i`, one for each state `s`. The sum over `x` becomes a sum over `s`. `Π(y updated at i to s) = πᵢ(s)·∏_{l≠i} πₗ(yₗ)`, so the sum is `∏_{l≠i} πₗ(yₗ)·Σₛ πᵢ(s)·k(s, yᵢ) = ∏_{l≠i} πₗ(yₗ)·πᵢ(yᵢ) = Π(y)`. Detailed balance on rung `i`, multiplied by the common factor `∏_{l≠i} πₗ(xₗ)`, gives the lifted one.
+
+**S98c.** `Σₓ Π(x) Σ_y K₁(x, y) K₂(y, z) = Σ_y (Σₓ Π(x) K₁(x, y)) K₂(y, z) = Σ_y Π(y) K₂(y, z) = Π(z)`, and a list composes by induction. For a mixture, `Σₓ Π(x) Σ βₘ Kₘ(x, y) = Σ βₘ Π(y) = Π(y)`. The witness: permutation kernels are symmetric exactly when the permutation is an involution, and the product of two transpositions sharing a point is a 3-cycle.
+
+**S98d.** The scan is a list composition of lifted steps followed by a list composition of exchanges, each stationary for `Π` by (a) and (b), so it is stationary by (c). The even-odd pair is a composition of two scans, and the stochastic schedule a mixture of them with weights `½`.
