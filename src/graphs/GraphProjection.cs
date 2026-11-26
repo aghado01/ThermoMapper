@@ -59,6 +59,10 @@ public sealed record UnweightedProjection : IEdgeProjection
 /// </summary>
 public sealed record CouplingProjection : IEdgeProjection
 {
+    /// <summary>Optional normalized heat on the surviving conductive graph, before the final coupling gauge.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MagneticDiffusionConfig? MagneticDiffusion { get; init; }
+
     /// <summary><b>Required.</b> Kernel descriptor driving coupling
     /// computation (Gaussian, Cauchy, Laplacian, Linear, Mixture).</summary>
     public required IKernelDescriptor Kernel { get; init; }
@@ -110,6 +114,18 @@ public sealed record CouplingProjection : IEdgeProjection
 
     [JsonIgnore] public EdgeWeightKind Kind => EdgeWeightKind.Coupling;
 }
+
+/// <summary>Uniform magnetic field in a chosen coordinate plane. Flux density is radians per unit
+/// projected area; zero gives ordinary heat. Time is in units of the normalized graph Laplacian.</summary>
+public sealed record MagneticDiffusionConfig(double Time = 1, double FluxDensity = 0, int FirstAxis = 0, int SecondAxis = 1)
+{
+    /// <summary>Use measured transport angles from the named field supplied to Build. The field includes its full phase in radians.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ObservedFieldId { get; init; }
+}
+
+/// <summary>Observed phase from the lower to the higher vertex index, in radians. Id identifies the field in the manifest.</summary>
+public sealed record MagneticPhaseField(string Id, System.Func<int, int, double> Radians);
 
 /// <summary>
 /// Affinity (similarity in [0,1], distance-decreasing) for spectral / diffusion

@@ -103,6 +103,45 @@ public class AnnularPathGraphTests
         Assert.True(subset.IsSubsetOf(Edges(GraphCompiler.Build(moreDraws, points.Length, metric))));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OneBirthFiltrationReplaysFreshStrictCuts(bool landmarks)
+    {
+        double[][] points = Enumerable.Range(0, 40).Select(i =>
+            new[] { Math.Sin(i * .27), Math.Cos(i * .31), .4 * Math.Sin(i * 1.29) }).ToArray();
+        var metric = GraphMetric.FromFeatures(points);
+        var config = Config(.56, .97, .51, 30, landmarks ? new(8, 3, 30, .4, 321) : null);
+        var paths = config.Filter.AngleConstrainedPaths!;
+        GraphBuildResult Build(double angle, bool capture) => GraphCompiler.Build(config with
+        {
+            Filter = config.Filter with { AngleConstrainedPaths = paths with { MaxAngleDegrees = angle, CaptureBirthAngles = capture } }
+        }, points.Length, metric);
+        var captured = Build(30, true);
+        var births = captured.AnnularBirths!;
+        Assert.Contains(births, edge => edge.Degrees > 30);
+        Assert.Equal(Edges(captured).Order(), Edges(Build(30, false)).Order());
+        foreach (double angle in new[] { 10d, 30, 60, 89.99, births.First(e => e.Degrees > 0).Degrees })
+        {
+            var active = Edges(Build(angle, false)).Where(pair => pair.Item1 < pair.Item2);
+            Assert.Equal(active.Order(), births.Where(e => e.Degrees < angle).Select(e => (e.Source, e.Target)).Order());
+        }
+    }
+
+    [Fact]
+    public void BirthChoosesBestOfTwoWitnessPaths()
+    {
+        double[][] points = [[0, 0], [1, .6], [1, .2], [2, 0], [2, 3]];
+        var config = Config(1.5, 2.1, 1.2, 10);
+        config = config with { Filter = config.Filter with {
+            AngleConstrainedPaths = config.Filter.AngleConstrainedPaths! with { CaptureBirthAngles = true } } };
+        var result = GraphCompiler.Build(config, points.Length, GraphMetric.FromFeatures(points));
+        var edge = Assert.Single(result.AnnularBirths!);
+        Assert.Equal((0, 3), (edge.Source, edge.Target));
+        Assert.Equal(Math.Atan(.2) * 180 / Math.PI, edge.Degrees, 10);
+        Assert.Empty(Edges(result));
+    }
+
     [Fact]
     public void InvalidGeometryAndLandmarkSettingsFailBeforeSearch()
     {

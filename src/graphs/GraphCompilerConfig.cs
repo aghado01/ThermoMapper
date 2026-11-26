@@ -102,7 +102,7 @@ public sealed record FilterConfig
 /// <summary>Annular proximity graph (García Trillos, He and Li, definitions 12–13).
 /// The outer radius is Topology.Epsilon. Omitting landmarks tests the entire annulus.</summary>
 public sealed record AngleConstrainedPaths(double InnerRadius, double MaxStepDistance, double MaxAngleDegrees,
-    LandmarkProposals? Landmarks = null);
+    LandmarkProposals? Landmarks = null, bool CaptureBirthAngles = false);
 
 /// <summary>Sample endpoints by a sparse Gaussian point-to-landmark walk and its column-normalized return.</summary>
 public sealed record LandmarkProposals(int Count, int Nearest, int DrawsPerPoint, double Bandwidth, int Seed);

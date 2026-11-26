@@ -60,12 +60,17 @@ public static class GraphCompiler
         GraphCompilerConfig config,
         int n,
         GraphMetric metric,
-        ProtectedEdgeSource? protectedEdges = null)
+        ProtectedEdgeSource? protectedEdges = null,
+        MagneticPhaseField? magneticField = null)
     {
         if (config is null) throw new ArgumentNullException(nameof(config));
         if (metric is null) throw new ArgumentNullException(nameof(metric));
         if (metric.Distance is null) throw new ArgumentNullException(nameof(metric));
         if (n < 0) throw new ArgumentOutOfRangeException(nameof(n));
+        string? fieldId = (config.Projection as CouplingProjection)?.MagneticDiffusion?.ObservedFieldId;
+        if ((fieldId is not null && (string.IsNullOrWhiteSpace(fieldId) || magneticField?.Radians is null)) ||
+            (magneticField is not null && (fieldId is null || magneticField.Id != fieldId)))
+            throw new ArgumentException("The supplied magnetic phase field must match the diffusion configuration's ObservedFieldId.");
 
         const double HubnessWarningThreshold = 2.0;
         const double CoverageWarningThreshold = 0.98;
@@ -103,9 +108,10 @@ public static class GraphCompiler
         (ITopologyFilter filter, FilterKind resolvedFilter) = ResolveFilter(config.Filter, hubness, log, config.Auto);
         NeighborSelection filtered = filter.Filter(directed, n, distance);
         AnnularEdgeCounts? pathCounts = null;
+        AnnularBirthEdge[]? births = null;
         if (annular is not null)
         {
-            (filtered, pathCounts) = annular.Admit(filtered);
+            (filtered, pathCounts, births) = annular.Admit(filtered);
             log.Info("Filter", $"Angle-constrained paths admitted {pathCounts.Accepted} of {pathCounts.Tested} candidate pairs.");
         }
 
@@ -196,7 +202,8 @@ public static class GraphCompiler
                 Resolved:               new ResolvedConstruction(
                     resolvedFilter, Finite(hubness.InDegreeSkewness), resolvedRepair, Finite(coveragePre), repairEdges.Count,
                     refinement, distanceReport.Structural.ComponentCount,
-                    Finite(distanceReport.Structural.LargestCoverage), Coupling: null) { AnnularPaths = pathCounts });
+                    Finite(distanceReport.Structural.LargestCoverage), Coupling: null) { AnnularPaths = pathCounts })
+                { AnnularBirths = births };
         }
 
         if (config.Projection is not CouplingProjection coupling)
@@ -228,6 +235,7 @@ public static class GraphCompiler
             filtered,
             directed,
             protectedEdges,
+            magneticField,
             lmpSetting,
             metric.Properties,
             metric.AmbientDimension,
@@ -332,7 +340,8 @@ public static class GraphCompiler
                 resolvedFilter, Finite(hubness.InDegreeSkewness), resolvedRepair, Finite(coveragePre), repairEdges.Count,
                 refinement, returnedReport.Structural.ComponentCount,
                 Finite(returnedReport.Structural.LargestCoverage),
-                ResolveCoupling(coupling, scaled, returnedReport, plan)) { AnnularPaths = pathCounts });
+                ResolveCoupling(coupling, scaled, returnedReport, plan)) { AnnularPaths = pathCounts })
+            { AnnularBirths = births };
     }
 
     // ── Stage resolution ─────────────────────────────────────────────────
@@ -443,6 +452,7 @@ public static class GraphCompiler
         NeighborSelection filtered,
         NeighborSelection directed,
         ProtectedEdgeSource? protectedEdges,
+        MagneticPhaseField? magneticField,
         bool? lmpSetting,
         MetricProperties? metricProps,
         int? ambientDimension,
@@ -554,7 +564,13 @@ public static class GraphCompiler
             null => new AutoLmpScaler(inner, log, auto.LmpNearZeroRatio, protectedProvider, repairEdges, coupling.LmpRank, auto.NearZeroCoupling),
         };
 
-        // The gauge goes last, after the floor and LMP: a pure rescaling of temperature.
+        if (coupling.MagneticDiffusion is { } diffusion)
+        {
+            measured = new MagneticDiffusionScaler(measured, diffusion, features, magneticField);
+            string field = diffusion.ObservedFieldId ?? $"uniform flux density={diffusion.FluxDensity:G}, axes=({diffusion.FirstAxis},{diffusion.SecondAxis})";
+            log.Info("Scaling", $"Normalized magnetic heat: time={diffusion.Time:G}, field={field}.");
+        }
+        // The gauge goes last: a pure rescaling of temperature.
         IEdgeScaler scaler = coupling.Gauge == GaugeKind.None ? measured : new GaugeScaler(measured, coupling.Gauge);
         return new ScalerPlan(scaler, strategy, geometry, fidelity, sphericalMode);
     }
@@ -741,7 +757,7 @@ public static class GraphCompiler
             && coupling.Gauge == GaugeKind.InverseMeanDegree
             && plan.Geometry == SpaceGeometry.Euclidean
             && plan.Fidelity == CouplingFidelity.GeodesicLinear
-            && !lmp;
+            && !lmp && coupling.MagneticDiffusion is null;
         double? bandwidth = scaled.SingleBandwidth ?? scaled.MixtureBandwidth?.Gaussian;
 
         return new CouplingResolution(
@@ -764,7 +780,7 @@ public static class GraphCompiler
             ZeroCouplingEdges: report.ZeroEdges,
             RepairEdgesDropped: report.RepairDropped,
             RepairEdgesZeroed: report.RepairZeroed,
-            HasBwdUnits: bwdUnits);
+            HasBwdUnits: bwdUnits) { MagneticDiffusion = coupling.MagneticDiffusion };
     }
 
     /// <summary>A copy of <paramref name="graph"/> without the edges in <paramref name="removed"/>; weights unchanged.</summary>
@@ -863,6 +879,6 @@ public sealed class GraphSession
     }
 
     /// <summary>Build a graph for the given config against this session's data.</summary>
-    public GraphBuildResult Build(GraphCompilerConfig config, ProtectedEdgeSource? protectedEdges = null) =>
-        GraphCompiler.Build(config, _n, _metric, protectedEdges);
+    public GraphBuildResult Build(GraphCompilerConfig config, ProtectedEdgeSource? protectedEdges = null, MagneticPhaseField? magneticField = null) =>
+        GraphCompiler.Build(config, _n, _metric, protectedEdges, magneticField);
 }

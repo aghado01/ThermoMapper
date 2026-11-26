@@ -52,6 +52,11 @@ namespace Graphs
         EdgeWeightKind        WeightKind     = EdgeWeightKind.Coupling,
         ResolvedConstruction? Resolved       = null)
     {
+        /// <summary>Before repair and refinement. Contains each candidate with a finite birth below 90°,
+        /// including those outside the requested cut. Absent unless capture was requested.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public AnnularBirthEdge[]? AnnularBirths { get; init; }
+
         /// <summary>
         /// Convenience accessor: returns <see cref="SingleBandwidth"/> for
         /// single-kernel builds, or the Gaussian component of the mixture
@@ -62,4 +67,8 @@ namespace Graphs
         public double RepresentativeBandwidth =>
             SingleBandwidth ?? MixtureBandwidth?.Gaussian ?? 0.0;
     }
+
+    /// <summary>The least possible worst step angle on a short-step path between the endpoints.
+    /// The strict angular cut at a degrees contains this edge when Degrees &lt; a.</summary>
+    public readonly record struct AnnularBirthEdge(int Source, int Target, double Distance, double Degrees);
 }

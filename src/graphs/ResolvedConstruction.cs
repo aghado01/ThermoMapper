@@ -59,4 +59,8 @@ public sealed record CouplingResolution(
     int ZeroCouplingEdges,
     int RepairEdgesDropped,
     int RepairEdgesZeroed,
-    bool HasBwdUnits);
+    bool HasBwdUnits)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public MagneticDiffusionConfig? MagneticDiffusion { get; init; }
+}

@@ -12,7 +12,7 @@ internal sealed class AnnularPathFilter
 {
     private readonly double[][] points;
     private readonly AngleConstrainedPaths config;
-    private readonly double outer, cosine;
+    private readonly double outer, cutoffCosine;
     private readonly EuclideanNeighborhoodIndex index;
 
     internal AnnularPathFilter(TopologyConfig topology, AngleConstrainedPaths config, GraphMetric metric, int n)
@@ -30,7 +30,7 @@ internal sealed class AnnularPathFilter
         this.config = config;
         points = features;
         outer = radius;
-        cosine = Math.Cos(config.MaxAngleDegrees * Math.PI / 180);
+        cutoffCosine = Math.Cos(config.MaxAngleDegrees * Math.PI / 180);
         index = new(points, Enumerable.Range(0, n).ToArray());
     }
 
@@ -43,16 +43,39 @@ internal sealed class AnnularPathFilter
         return Selection(rows);
     }
 
-    internal (NeighborSelection, AnnularEdgeCounts) Admit(NeighborSelection candidates)
+    internal (NeighborSelection, AnnularEdgeCounts, AnnularBirthEdge[]?) Admit(NeighborSelection candidates)
     {
         var steps = new Neighbor[points.Length][];
         Parallel.For(0, steps.Length, i => steps[i] = index.Within(i, config.MaxStepDistance));
+        var births = config.CaptureBirthAngles ? new List<AnnularBirthEdge>[points.Length] : null;
+        // An undirected short-step disconnection rules out every acute-angle path.
+        int[]? components = null;
+        if (births is not null)
+        {
+            var sets = new UnionFind(points.Length);
+            for (int u = 0; u < steps.Length; u++)
+                foreach (var step in steps[u]) if (step.Index > u) sets.Union(u, step.Index);
+            components = Enumerable.Range(0, points.Length).Select(sets.Find).ToArray();
+        }
         var kept = new List<Neighbor>[points.Length];
-        Parallel.For(0, points.Length, () => new SearchScratch(points.Length), (i, _, scratch) =>
+        Parallel.For(0, points.Length, () => new SearchScratch(points.Length, births is not null), (i, _, scratch) =>
         {
             var accepted = new List<Neighbor>();
+            if (births is not null) births[i] = new();
             foreach (var edge in candidates.AllNeighbors[i])
-                if (edge.Index > i && Reachable(i, edge, steps, scratch)) accepted.Add(edge);
+            {
+                if (edge.Index <= i) continue;
+                if (births is null)
+                {
+                    if (Reachable(i, edge, steps, scratch)) accepted.Add(edge);
+                    continue;
+                }
+                if (components![i] != components[edge.Index]) continue;
+                double birth = BirthAngle(i, edge, steps, scratch);
+                if (birth >= 90) continue;
+                births[i].Add(new(i, edge.Index, edge.Distance, birth));
+                if (birth < config.MaxAngleDegrees) accepted.Add(edge);
+            }
             kept[i] = accepted;
             return scratch;
         }, _ => { });
@@ -68,31 +91,69 @@ internal sealed class AnnularPathFilter
             kept[i].Sort(EuclideanNeighborhoodIndex.Compare);
             rows[i] = kept[i].ToArray();
         }
-        return (Selection(rows, candidates.KthNeighborDistances), new(tested, count));
+        return (Selection(rows, candidates.KthNeighborDistances), new(tested, count), births?.SelectMany(row => row).ToArray());
+    }
+
+    // Widest path on step-to-chord cosines. When the target is popped, no alternative
+    // witness can improve its bottleneck. Acute paths strictly advance in chord projection.
+    private double BirthAngle(int source, Neighbor target, Neighbor[][] steps, SearchScratch scratch)
+    {
+        int stamp = scratch.Begin(source);
+        var best = scratch.Best!;
+        var queue = scratch.Queue!;
+        queue.Clear();
+        best[source] = 1;
+        queue.Enqueue(source, -1);
+        while (queue.TryDequeue(out int u, out double priority))
+        {
+            if (-priority < best[u]) continue;
+            if (u == target.Index) return Degrees(best[u]);
+            foreach (var step in steps[u])
+            {
+                int v = step.Index;
+                double alignment = Alignment(source, target, u, step);
+                double candidate = Math.Min(-priority, alignment);
+                if (candidate <= 0 || (scratch.Seen[v] == stamp && candidate <= best[v])) continue;
+                best[v] = candidate;
+                scratch.Seen[v] = stamp;
+                queue.Enqueue(v, -candidate);
+            }
+        }
+        return 90;
+    }
+
+    private static double Degrees(double cosine) => Math.Acos(Math.Clamp(cosine, -1, 1)) * (180 / Math.PI);
+
+    private double Alignment(int source, Neighbor target, int u, Neighbor step)
+    {
+        int v = step.Index;
+        double dot = 0, remaining = 0;
+        for (int d = 0; d < points[source].Length; d++)
+        {
+            double chord = points[target.Index][d] - points[source][d];
+            dot += chord * (points[v][d] - points[u][d]);
+            remaining += chord * (points[target.Index][d] - points[v][d]);
+        }
+        return v != target.Index && remaining <= 0 ? -1 : dot / (target.Distance * step.Distance);
     }
 
     private bool Reachable(int source, Neighbor target, Neighbor[][] steps, SearchScratch scratch)
     {
         int end = target.Index;
-        double[] origin = points[source], dest = points[end];
         int stamp = scratch.Begin(source);
+        scratch.Pending.Clear();
+        scratch.Pending.Push(source);
         while (scratch.Pending.TryPop(out int u))
         {
             foreach (var step in steps[u])
             {
                 int v = step.Index;
                 if (scratch.Seen[v] == stamp) continue;
-                double dot = 0, remaining = 0;
-                for (int d = 0; d < origin.Length; d++)
-                {
-                    double chord = dest[d] - origin[d];
-                    dot += chord * (points[v][d] - points[u][d]);
-                    remaining += chord * (dest[d] - points[v][d]);
-                }
-                // Every admissible step advances strictly along the endpoint chord.
-                if (dot <= cosine * target.Distance * step.Distance) continue;
+                double alignment = Alignment(source, target, u, step);
+                // Match a replay at the exact recorded birth even at a rounding boundary.
+                if (Math.Abs(alignment - cutoffCosine) < 1e-14
+                    ? Degrees(alignment) >= config.MaxAngleDegrees : alignment <= cutoffCosine) continue;
                 if (v == end) return true;
-                if (remaining <= 0) continue;
                 scratch.Seen[v] = stamp;
                 scratch.Pending.Push(v);
             }
@@ -107,18 +168,18 @@ internal sealed class AnnularPathFilter
         return new(sortedRows, nearest, radii);
     }
 
-    private sealed class SearchScratch(int count)
+    private sealed class SearchScratch(int count, bool capture)
     {
         internal readonly int[] Seen = new int[count];
         internal readonly Stack<int> Pending = new();
+        internal readonly double[]? Best = capture ? new double[count] : null;
+        internal readonly PriorityQueue<int, double>? Queue = capture ? new() : null;
         private int stamp;
 
         internal int Begin(int source)
         {
             if (stamp == int.MaxValue) { Array.Clear(Seen); stamp = 0; }
             Seen[source] = ++stamp;
-            Pending.Clear();
-            Pending.Push(source);
             return stamp;
         }
     }

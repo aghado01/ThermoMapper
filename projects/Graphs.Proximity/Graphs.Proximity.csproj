@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Graphs.Primitives\Graphs.Primitives.csproj" />
+    <ProjectReference Include="..\Graphs.Spectral\Graphs.Spectral.csproj" />
     <ProjectReference Include="..\Graphs.Distance\Graphs.Distance.csproj" />
     <ProjectReference Include="..\Graphs.Coupling\Graphs.Coupling.csproj" />
     <ProjectReference Include="..\Maths.Geometry\Maths.Geometry.csproj" />
