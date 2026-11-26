@@ -1,6 +1,6 @@
 # Unpaired linear views: the count, and symmetries that add nothing
 
-Posed 2026-11-25, not queued.
+Posed 2026-11-25. Queued for the Lean chip the same day at the user's request (asked "Queue this brief for the Lean chip?", the user answered "Yes, queue it").
 
 **Question.** A model X is seen only through views A_j, and the record of which observations share a signal is lost. [Phaseless slice 6](../phaseless-audio/06-unpaired-model-identification-brief.md) settled this for a finite dictionary: the `hull` is the largest support with the same image sets. Take the views linear and the model a subspace, or any set, of a vector space. How many measurements per view does identification need, exactly? And when one operator A is seen through the symmetries T_g of the model, as the views A ∘ T_g, which symmetries add a view that carries anything?
 
