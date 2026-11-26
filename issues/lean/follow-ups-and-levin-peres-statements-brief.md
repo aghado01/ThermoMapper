@@ -202,9 +202,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 10. The ledger and S107 to S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, marked "if cheap", is left.
+Updated 2026-11-26, after stage 11. The ledger and S107 to S120 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, marked "if cheap", is left.
 
-- **Building:** stage 11, S120.
+- **Building:** stage 12, S121, S122 and S123.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -740,3 +740,54 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 - *At `n = K`.* `k(x) − K = 0` and the set is `{o}`. On a measurable `B`, `εᴷ·δ_o(B)` is `εᴷ` if `o ∈ B` and `0` otherwise, and `κᴷ(x, B) ≥ κᴷ(x, {o})`.
 
 **(e)** Below `hi`, the clamped basis is the B-spline basis, which sums to one there (S85c). At `hi`, it is the last span's polynomials, which sum to the polynomial 1. Summing the gate over the `n` basis functions: `n·c ≤ Σ_j Σ_i wᵢ·N_j(xᵢ) = Σ_i wᵢ·Σ_j N_j(xᵢ) = Σ_i wᵢ`. The gate family's configurations have clamped knots (`knotSeq_clamped`) and `m + |ξ|` basis functions.
+
+### 2026-11-26 — Stage 11: S120 proved
+
+**Landed:** `e49d695d`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/ScanRate.lean` holds 40 theorems. All print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage11.lean`). No `sorry`, no axiom. Rates are carried in the square: a rung's hypothesis is `‖kᵢf‖² ≤ ρᵢ²·‖f‖²` for `μᵢ(f) = 0`, S118a's form at `t = 1`.
+
+| | Status | What it states |
+|---|---|---|
+| Kernel algebra | proved | `mulVec_comp`, `comp_assoc'`, `idK_comp`, `compList_append`. `contract_of_stationary`: a nonnegative stochastic kernel that keeps `μ` contracts `L²(μ)`. `adjoint_comp`, `adjoint_compList`, `adjoint_pow`: `T`-adjoints of compositions, lists of reversible kernels and powers. |
+| S120a | proved | `prodKernel_contract`: rungs `RevChain (k i) (μ i)` with rates `ρᵢ ≤ ρ ≤ 1` give `‖(⊗kᵢ)u‖² ≤ ρ²·‖u‖²` for `Π(u) = 0`. Supporting: `lift_step`, for one rung `‖Kᵢv‖² ≤ (1 − ρᵢ²)·‖Eᵢv‖² + ρᵢ²·‖v‖²` for every `v`, `Eᵢ` the redraw of rung `i` from `μᵢ`; `partProd_contract`, the same with `Eₛ` for the rungs in any set `s`; `partProd_comm_lift`, `redraw_idem`, `redraw_pyth`, `revChain_liftRung`. |
+| S120b | proved | `scan_contract`: `‖Ku‖² ≤ ρ²·‖u‖²` for `Π(u) = 0`, `K` = `prodScanKernel` with any list of exchanges. `revScanKernel` is the exchanges in reverse order, then the product step; `revScan_contract` is the same bound for it. `scan_adjoint`: `Π(x)·K(x, y) = Π(y)·K*(y, x)`, `K*` the reversed scan. |
+| S120c | proved | `scan_tv_sq_le`: for `Π(x) > 0`, `(Σ_y |Kⁿ(x, y) − Π(y)|)² ≤ ρ²ⁿ·(1/Π(x) − 1)`. |
+| S120d | proved | `scan_autocov_le`: `|γ_j| ≤ ρʲ·Var_Π(h)`. `scan_mse_le_rate`: for `ρ < 1` and `t ≥ 1`, the stationary mean-square error of `t` draws is at most `(1 + ρ)/(1 − ρ)·Var_Π(h)/t`. Supporting: `geom_double_sum_le`, `Σ_{s,u<t} ρ^|s−u| ≤ t·(1 + ρ)/(1 − ρ)`. |
+| S120's witnesses | proved | `two_rate`: the two-state kernel contracts its functions of mean zero by `|1 − a − b|`, with equality. `scan_witness`: two such rungs meet (b)'s hypotheses with `ρ = |1 − a − b|`, for every list of exchanges. |
+
+**Changes from the posed form.**
+- *The rates are bounded by 1.* `ρ ≤ 1` is assumed. A larger `ρ` says nothing, since `K` contracts `L²(Π)` anyway.
+- *(d) names the theorem `scan_mse_le_rate`*, since `scan_mse_le` is S102's.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 40, as above.
+- Clean-archive verify on `e49d695d`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**(a)** Write `Kₛ` for the rungs in `s` stepping, `Eₛ` for their redraw from `μ`, and `R = ρ²`. The claim is `‖Kₛu‖² ≤ (1 − R)·‖Eₛu‖² + R·‖u‖²` for every `u`. At `s` = every rung, `Eₛu` is the constant `Π(u) = 0`, which gives (a).
+- *One rung, `lift_step`.* Split `v = m + w` with `m = Eᵢv`.
+  - `Kᵢm = m`, since `m` does not see rung `i`, and `Eᵢw = 0`, since `Eᵢ` is idempotent.
+  - Self-adjointness gives `⟨m, Kᵢw⟩ = ⟨Kᵢm, w⟩ = ⟨m, w⟩ = ⟨v, Eᵢw⟩ = 0`, so `‖Kᵢv‖² = ‖m‖² + ‖Kᵢw‖²` and `‖v‖² = ‖m‖² + ‖w‖²`.
+  - *No fibers are parametrized.* `Eᵢ` keeps `Π`, so `‖Kᵢw‖² = Σ_x Π(x)·Eᵢ[(Kᵢw)²](x)`. Here `Eᵢ[(Kᵢw)²](x) = ‖kᵢf_x‖²_{μᵢ}` with `f_x(b) = w(x with b at i)`, and `μᵢ(f_x) = Eᵢw(x) = 0`. So the rung's rate applies at each `x`, and `Eᵢ` folds the sum back to `ρᵢ²·‖w‖²`.
+- *The induction over `s`.* `K_{s∪i} = Kᵢ ∘ Kₛ` (S108), and `Eᵢ` commutes with `Kₛ` and with `Eₛ` for `i ∉ s`. Both orders are `partProd` of the family with `Eᵢ`'s kernel at `i`, through `compList` of lifts.
+  - Write `a = ‖EᵢEₛu‖²`, `b = ‖Eᵢu‖²`, `c = ‖Eₛu‖²`, `d = ‖u‖²` and `r = ρᵢ²`. One rung and the claim at `Eᵢu` and at `u` bound the left side by `(1 − r)·((1 − R)·a + R·b) + r·((1 − R)·c + R·d)`.
+  - *Pythagoras for `Eᵢ`.* `c − a = ‖Eₛ(u − Eᵢu)‖² ≤ ‖u − Eᵢu‖² = d − b`, since `Eₛ` keeps `Π` and so contracts.
+  - What is left is `r·(1 − R)·(c − a) ≤ (1 − r)·R·(d − b)`, which holds since `r ≤ R`.
+
+**(b)** `K = (⊗kᵢ)·X`, `X` the exchanges in order. `X` keeps `Π`, so it keeps the mean zero, and it contracts `L²(Π)`. So `‖Ku‖² ≤ R·‖Xu‖² ≤ R·‖u‖²`. The reversed scan is `X*·(⊗kᵢ)`, with `X*` the exchanges reversed: `‖X*(⊗kᵢ)u‖² ≤ ‖(⊗kᵢ)u‖² ≤ R·‖u‖²`. Each exchange and the product step are reversible for `Π` (S98a, and `Π(x)·Πᵢkᵢ(xᵢ, yᵢ) = Πᵢ μᵢ(xᵢ)·kᵢ(xᵢ, yᵢ)`). So the adjoint of the scan is the reversed scan, and the relation passes to powers.
+
+**(c)** S118b's route, through the reversed scan.
+- `g = 1_x/Π(x) − 1` has mean zero and `‖g‖² = 1/Π(x) − 1`.
+- The adjoint relation at `n` and the rows of `K*ⁿ` summing to one give `Kⁿ(x, y) − Π(y) = Π(y)·(K*ⁿg)(y)`.
+- The weighted Cauchy–Schwarz inequality bounds the square of the sum by `‖K*ⁿg‖²`, and (b) for the reversed scan, `n` times, bounds that by `Rⁿ·‖g‖²`.
+
+**(d)** For `f = h − Π(h)`, `γ_j = ⟨f, Kʲf⟩` and `‖Kʲf‖² ≤ Rʲ·‖f‖²`. Cauchy–Schwarz gives `γ_j² ≤ (ρʲ·‖f‖²)²`. The stationary mean-square error is `Σ_{s,u<t} γ_|s−u|/t²` (S106d's `stationary_mse`, which holds for any stationary kernel).
+- `Σ_{s<t} ρ^(t−s) ≤ ρ/(1 − ρ)`, by induction on `t`.
+- Adding the last row and column, the double sum grows by `2·ρ/(1 − ρ) + 1 = (1 + ρ)/(1 − ρ)` at each step.
+
+**The witnesses.** On functions of mean zero the two-state kernel multiplies by `1 − a − b` (S106), so its rate is `|1 − a − b| ≤ 1`, with equality.
