@@ -1,6 +1,6 @@
 # Where a source is alone: what single talk and non-overlap identify
 
-Posed 2026-11-25. Not queued.
+Posed 2026-11-25. Queued for the Lean chip the same day at the user's request (asked "Queue the single-talk brief behind the law-level brief?", the user answered "Yes, queue it"), to follow the law brief.
 
 **Question.** The last three briefs studied two sources that are always both present. At the level of sets the mixture model holds every split of the mixture ([sparse sources shifted against each other](sparse-sources-relative-shifts-brief.md)). At the level of laws the source law is fixed by the mixture's law over real amplitudes and not on finite groups ([the law of one source from the law of a sum of two](source-law-from-mixture-law-brief.md)). Recordings of people talking are not like that. Most of the time one person talks, and when both do they differ in pitch and sit at different places. The [speaker-signature study](../wavelet-speaker-signatures-brief.md) worked with single-speaker segments and noted that following a source through simultaneous speech needs a mixture model. What does the mixture determine once the sources are sometimes alone: in time, in frequency, or in a channel direction? The decision it bears on: whether one mixed channel of ordinary conversation can teach the law of a talker on any amplitude alphabet, and what two microphones add.
 
