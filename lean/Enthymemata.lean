@@ -49,6 +49,7 @@ import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly
 import Enthymemata.ReversibleJump.Bottleneck
 import Enthymemata.ReversibleJump.CanonicalPaths
+import Enthymemata.ReversibleJump.ComposedLifts
 import Enthymemata.ReversibleJump.Convergence
 import Enthymemata.ReversibleJump.CornerMass
 import Enthymemata.ReversibleJump.CountSchedule
@@ -57,6 +58,7 @@ import Enthymemata.ReversibleJump.FlowOrder
 import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MeanSquare
 import Enthymemata.ReversibleJump.MovePairs
+import Enthymemata.ReversibleJump.PathLaw
 import Enthymemata.ReversibleJump.PoincareVariance
 import Enthymemata.ReversibleJump.ProductScan
 import Enthymemata.ReversibleJump.ReadoutRule
