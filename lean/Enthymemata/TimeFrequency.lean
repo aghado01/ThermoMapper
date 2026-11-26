@@ -49,5 +49,7 @@ import Enthymemata.TimeFrequency.ShiftedSourceModels
 import Enthymemata.TimeFrequency.MixtureLawRoots
 import Enthymemata.TimeFrequency.MixtureLawCyclicIdempotents
 import Enthymemata.TimeFrequency.MixtureLawMeasures
+import Enthymemata.TimeFrequency.CompoundMixtureLaws
+import Enthymemata.TimeFrequency.SourcesAlone
 
 /-! Phaseless audio recovery statements. -/

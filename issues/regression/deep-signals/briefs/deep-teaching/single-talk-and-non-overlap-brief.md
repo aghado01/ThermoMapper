@@ -86,3 +86,197 @@ Limits of the check. G1 lists solutions through characters. The equality case λ
 **Working rules.** Those of the [speech and hearing sequence](../speech-hearing/README.md): the report is appended to this brief, lists each change from the posed form, gives each result's axiom set as printed, and ends in a **Methods** section; no file under `docs/` is touched; each step ends with a fresh-eyes review; a result whose hypotheses cannot hold is reported as such, not as proved.
 
 **For a later brief.** None of these is worked. Whether single-talk stretches can be told from overlap in one channel, by the dimension of the set the signal lies on or otherwise. Two different talker laws on amplitudes without torsion, where a product of two factors in several variables is generically prime. Who talks depending on what is said. The joint law of two channels, where the classical results are those of independent component analysis.
+
+## Report (Lean chip, 2026-11-25)
+
+Every firm item is proved without `sorry`, and so are four of the attempts, all with the standard axioms: the equality case λ = 2·μ, unknown weights, and both attempts of part 2. The two attempts of part 3 were not done: the sum of periodic spaces when 2 = 0, and sets of periods. No statement failed as posed. Two results hold more widely than posed: the equality case holds on every commutative group, and the unknown-weights result needs no positivity of q. The unknown-weights result also uses a hypothesis stronger than the brief's: two unique sums rather than unique sums.
+
+**Checks.**
+- Two new modules in the TimeFrequency barrel, 106 declarations in all:
+  - `Enthymemata/TimeFrequency/CompoundMixtureLaws.lean`: part 1, on MixtureLawRoots and MixtureLawMeasures.
+  - `Enthymemata/TimeFrequency/SourcesAlone.lean`: parts 2 to 4, on SharedKernelViews (`shift`, `iter_periodic`) and UnpairedModels (`hull`).
+- The barrel builds with 0 warnings (3805 jobs), the lake-only linters included. Each module ends with a `#print axioms` line for every theorem and instance, so the build prints the axioms too.
+- Meta-CI passes and marks both modules `PROOF-CLOSED`.
+
+**Axioms, as printed.** All 106 declarations were printed with `#print axioms`. None uses `sorryAx` or any axiom outside the standard three.
+- **3 print that they depend on no axioms:**
+  - SourcesAlone: `pair_eq_of_cover`, `sumView`, `V3`.
+- **3 print `[propext]`:**
+  - SourcesAlone: `exclusive`, `injOn_sumView_iff`, `bleed_single_talk`.
+- **15 print `[propext, Quot.sound]`:**
+  - SourcesAlone: `sumView_image_exclusive`, `hull_exclusive`, `exclusive_ne_hull`, `per`, `mem_per`, `zsmul_periodic`, `per_le_of_dvd`, `mem_per_one`, `ind`, `dvd_val_natCast`, `ind_mem_per`, `bleed_unique`, `bleed_identities`, `bleed_determined`, `bleed_kernel`.
+- **85 print `[propext, Classical.choice, Quot.sound]`:**
+  - CompoundMixtureLaws: `compound`, `coeff_compound`, `coeff_smul_add_smul_mul`, `exists_max_abs`, `max_point`, `eq_zero_of_smul_add_smul_mul`, `smul_add_smul_mul_of_compound_eq`, `eq_of_compound_eq_of_le`, `eq_of_compound_eq`, `determined_three_one`, `eq_of_compound_eq_of_eq`, `compound_eq_square`, `isLaw_compound`, `overlap_not_determined`, `eq_of_compound_eq_uniqueSums`, `two_laws_factor`, `eq_single_of_mul_eq`, `weights_of_compound_eq`, `weights_of_compound_eq_int`, `law2`, `zmod2_cases`, `sum_zmod2`, `coeff_law2_zero`, `coeff_law2_one`, `isLaw_law2`, `coeff_mul_zmod2`, `ext_zmod2`, `zmod2_twin_iff`, `zmod2_pair_example`, `zmod2_pair_twins`, `compound₂`, `zmod2_two_laws_example`, `charFun_add_smul`, `eq_of_compound_measure_eq`.
+  - SourcesAlone: `le_or_le_of_subset_union`, `le_or_le_of_subset_union'`, `pair_eq_of_union_eq`, `pair_eq_of_union_eq'`, `eq_bot_of_le_of_inter`, `pair_eq_of_bot`, `pair_eq_of_union_eq_of_inter`, `exclusive_determined`, `neg_V3`, `ofFinset`, `mem_ofFinset`, `H₁`, `H₂`, `H₃`, `K₁`, `K₂`, `K₃`, `three_sources`, `zmod6_instance`, `exists_le_of_subset_iUnion`, `exists_le_of_subset_iUnion_cyclic`, `antichain_eq`, `subspaces_eq_of_union_eq`, `subgroups_eq_of_union_eq_cyclic`, `per_inf`, `finrank_per`, `add_eq_add_iff`, `finrank_per_sup`, `add_eq_add_iff_coprime`, `delta_eq_zero`, `per_le_sup_iff`, `periods_determined`, `periods_instance`, `coherence`, `inner_toLp`, `sq_norm_toLp`, `coherence_eq`, `coherence_le_one`, `coherence_eq_one_iff`, `Dependent`, `dependent_iff`, `dependent_mix`, `coherence_eq_one_iff_sources`, `ratio_single_talk`, `ratio_proportional`, `coherence_one_both_active`, `cell_mem_union`, `not_span_le`, `lines_determined`, `bleed_recover`, `bleed_instance`.
+
+**Instances for the hypothesis sets.**
+- **Part 1, first bullet.**
+  - `determined_three_one`: λ = 3, μ = 1 applies to every pair of laws.
+  - `zmod2_pair_example` and `zmod2_pair_twins`: at λ = μ, (2/5, 3/5) and (1/10, 9/10) are two different laws with one compound law. So the hypothesis 2·μ < λ is used.
+- **Part 1, unknown weights.** `weights_of_compound_eq_int`: the instance `TwoUniqueSums ℤ` is found.
+- **Part 2, second bullet.** `zmod6_instance`: in ZMod 6 the subgroups generated by 3 and by 2, of orders 2 and 3, are incomparable.
+- **Part 2, three sources.** `three_sources`, in (ZMod 2)³:
+  - The triple H₁, H₂, H₃ of order-4 subgroups containing (1, 0, 0), and the triple K₁, K₂, K₃ containing (0, 1, 0), have one union. Each triple is pairwise incomparable.
+  - H₂ is not among the K's, so the triples differ, although H₁ = K₁ as sets.
+- **Part 3.** `periods_instance`: n = 6, d = 2, e = 3. P_2 ∩ P_3 = P_1, the constants, and P_2 + P_3 has dimension 4.
+- **Part 4.**
+  - `bleed_instance`: g₁₂ = g₂₁ = 1/2 over ℚ makes 1 − g₁₂·g₂₁ = 3/4 a unit.
+  - `coherence_one_both_active`: unmixed channels, with two equal active sources, have coherence 1.
+- **Trivial cases.**
+  - At μ = 0 the compound law is λ·p.
+  - At λ = 0 on ZMod 2, `zmod2_twin_iff` gives the twins δ_0 and δ_1 of the law brief.
+  - `exclusive_ne_hull` needs only 0 ∈ X₁ and some nonzero vector in the module.
+
+**Results by part.** Unprefixed names are in `TimeFrequency.CompoundMixtureLaws` for part 1 and in `TimeFrequency.SourcesAlone` for parts 2 to 4.
+
+- **Part 1, on any commutative group.**
+  - `compound`: the compound law λ·p + μ·p ∗ p.
+  - `eq_zero_of_smul_add_smul_mul`, the key step: if λd + μ(s ∗ d) = 0, with 0 ≤ 2μ ≤ λ, λ > 0, s ≥ 0 of mass 2 and the support of d inside that of s, then d = 0. `max_point` and `exists_max_abs` supply the maximum.
+  - `eq_of_compound_eq`: the firm bullet, 0 ≤ μ and 2μ < λ.
+  - `eq_of_compound_eq_of_eq`: the attempt λ = 2μ > 0.
+  - `eq_of_compound_eq_of_le`: both together.
+  - `zmod2_twin_iff`: on ZMod 2, for μ > 0 and λ ≥ 0, twins exist exactly when λ < 2μ. The witnesses are (0, 1) and (1 − c, c) with c = λ/(2μ).
+  - `compound_eq_square`: completing the square.
+  - `eq_of_compound_eq_uniqueSums`: over unique sums there is no threshold, for any weights with λ + 2μ ≠ 0 and elements of mass 1.
+  - `isLaw_compound` and `overlap_not_determined`: with λ + μ = 1 the compound law is a law, and it equals its own compound law with λ = 1, μ = 0.
+  - `two_laws_factor`: the factorization identity for two talkers.
+  - `zmod2_two_laws_example`: (u, u) and ((3/4, 1/4), (3/10, 7/10)) at λ₁ = λ₂ = 2/5, μ = 1/5.
+  - Measures on E:
+    - `charFun_add_smul`: the characteristic function is additive in the measure, with nonnegative weights.
+    - `eq_of_compound_measure_eq`: the posed bullet, with a, b ≥ 0 as `ℝ≥0` weights.
+  - Unknown weights, the attempt:
+    - `eq_single_of_mul_eq`: over two unique sums, a product equal to K·δ_0 with K ≠ 0 has a one-point first factor.
+    - `weights_of_compound_eq`: the posed attempt.
+- **Part 2.**
+  - `le_or_le_of_subset_union`, and `le_or_le_of_subset_union'` for submodules: a subgroup inside a union of two is inside one of them.
+  - `pair_eq_of_union_eq`, `pair_eq_of_union_eq'`: incomparable pairs are fixed by their union.
+  - `pair_eq_of_cover`: the abstract step, for any transitive antisymmetric relation.
+  - `pair_eq_of_union_eq_of_inter`: pairs of subgroups that meet in 0 are fixed by their union, the trivial subgroup included.
+  - `exclusive`, `sumView`: the exclusive model and the one view.
+  - `sumView_image_exclusive`: the image is X₁ ∪ X₂.
+  - `injOn_sumView_iff`: the view is injective on the model exactly when X₁ ∩ X₂ ⊆ {0}.
+  - `exclusive_determined`: determination within the class of subgroups that meet in 0.
+  - `hull_exclusive`: the hull is {c | c₁ + c₂ ∈ X₁ ∪ X₂}.
+  - `exclusive_ne_hull`: that hull is strictly larger than the model.
+  - `three_sources`: the (ZMod 2)³ witness.
+  - Attempts:
+    - `exists_le_of_subset_iUnion`: over an infinite field, a subspace inside a finite union of subspaces is inside one member.
+    - `subspaces_eq_of_union_eq`: finite antichains of subspaces are fixed by their union.
+    - `exists_le_of_subset_iUnion_cyclic` and `subgroups_eq_of_union_eq_cyclic`: the same for subgroups of a cyclic group, where the family may be infinite.
+    - `antichain_eq`: the abstract step.
+- **Part 3.**
+  - `per`: P_d, defined as the kernel of S_d − 1.
+  - `per_inf`: P_d ∩ P_e = P_gcd, for all d and e.
+  - `finrank_per`: dim P_d = d for d dividing n.
+  - `add_eq_add_iff`: the mixture fixes each source up to a part in P_gcd.
+  - `finrank_per_sup`: dim (P_d + P_e) = d + e − gcd.
+  - `add_eq_add_iff_coprime`: for coprime periods the ambiguity is c·(1, −1).
+  - `per_le_sup_iff`: when 2 ≠ 0, P_f ≤ P_d + P_e exactly when f divides d or e, for f dividing n.
+  - `periods_determined`: an incomparable pair of periods is fixed by the sum.
+- **Part 4.**
+  - `coherence_le_one`, `coherence_eq_one_iff`: coherence is at most 1, with equality exactly for proportional channels.
+  - `dependent_iff`: dependent means one silent or the two proportional.
+  - `dependent_mix`: an invertible mixing keeps dependence.
+  - `coherence_eq_one_iff_sources`: for nonzero channels, coherence 1 exactly when a source is silent or the two are proportional.
+  - `ratio_single_talk`, `ratio_proportional`: the two ratios.
+  - `cell_mem_union`: cells with one source active lie on the union of the two lines.
+  - `lines_determined`: that union fixes the two lines, through part 2.
+  - Bleed: `bleed_single_talk`, `bleed_unique`, `bleed_identities`, `bleed_determined`, `bleed_recover`, `bleed_kernel`.
+
+**Not done: the attempts of part 3.**
+- **When 2 = 0.** The functional used for 2 ≠ 0 is v(d + e) − v(d) − v(e) + v(0). On the indicator of the multiples of f it reads 1 + [f ∣ d + e], which is 0 in characteristic 2 when f divides d + e. It cannot be repaired by shifting the indicator:
+  - The kernel of (S_d − 1)(S_e − 1) can be strictly larger than P_d + P_e when 2 = 0. For n = 12, d = 2, e = 6 over the field of 2 elements, the kernel has dimension 8 against 6.
+  - So any proof there needs the finer description of the image of S_d − 1 on P_e that the brief offers.
+- **Sets of periods.** The product of the S_d − 1 over D, applied to the indicator of the multiples of f and read at 0, is the alternating sum Σ_{T ⊆ D} (−1)^(|D|−|T|)·[f ∣ ΣT]. It can vanish even for an antichain:
+  - For n = 60, D = {4, 6, 10} and f = 20 it is −1 + 0 − 0 + 1 = 0. No member of D and no sum of two members is a multiple of 20, while 4 + 6 + 10 = 20 is.
+  - So the functional of the two-period case does not extend, and a proof needs another witness.
+  - The route through the factorization of x^n − 1 into cyclotomic factors needs n invertible in K, while the brief's claim covers every field.
+
+**Changes from the posed form.**
+1. Part 1, first bullet, proved as posed (0 ≤ μ, 2μ < λ). The attempt λ = 2μ > 0 is also proved, on every commutative group, with no positivity of q beyond being a law.
+2. Part 1's key step argues at a point where |p − q| is largest, in place of the posed submultiplicativity of the sum of absolute values or the strict convexity of the sum of squares. At λ = 2μ a largest point x gives (p − q)(x − a) = −(p − q)(x) for every a in the support of p + q. Taking a = x puts the largest value at 0 with the opposite sign, and taking a = 0 then forces it to vanish.
+3. Part 1 over unique sums: proved for any weights with λ + 2μ ≠ 0 and elements of mass 1. This covers λ, μ ≥ 0 not both 0.
+4. Part 1 unknown weights: proved under `TwoUniqueSums G` in place of `UniqueSums G`. ℤ and every ℚ-vector space have it, and Mathlib has no implication from the second to the first. q is required only to be a law.
+5. Part 1 measures: the weights a, b are `ℝ≥0` and the hypothesis 0 ≤ 2b is carried by the type.
+6. Part 1 "overlap is not determined" is proved as: the compound law with λ + μ = 1 is a law, and it equals its own compound law at λ = 1, μ = 0.
+7. Part 2 "the same for submodules" goes through `toAddSubgroup`. Determination among exclusive models of subgroups meeting in 0 includes the case of a trivial subgroup, where incomparability fails.
+8. Part 2 "the hull is larger" is proved as: the model differs from its hull whenever 0 ∈ X₁ and the module has a nonzero vector.
+9. Part 3 `per_inf` holds for all d and e, not only divisors of n, and `per_le_sup_iff` needs only f ∣ n.
+10. Part 3 coprime: the ambiguity is stated as a − a′ = c and b − b′ = −c for a constant c. Through `hull_cyclic` this is the line through (1, −1).
+11. Part 4: a₁, a₂ linearly independent is written as a₁(1)·a₂(2) − a₁(2)·a₂(1) ≠ 0. Dependence is ∃ (α, β) ≠ 0 with αu + βv = 0.
+12. Part 4 bleed: signals are elements of the ring, and "not a zero divisor" is membership in `nonZeroDivisors R`.
+
+**What this settles.**
+- Single talk restores at the level of laws what overlap alone loses. When single talk carries at least twice the weight of overlap, the talker's law is fixed on every commutative group, finite ones included; the equality case is included. On ZMod 2 below that ratio there are always twins. Over two unique sums the weights are fixed too, apart from the point mass at 0.
+- What one channel cannot tell:
+  - whether overlap occurs at all, since a compound law is its own compound law with no overlap;
+  - on ZMod 2, which of two different laws belongs to which talker.
+- A union of two models shows both, and a sum does not.
+  - The exclusive model is found from its image and separated by the one view when its parts meet in 0. Its hull under that view is larger.
+  - Over an infinite field, and in a cyclic group, every finite antichain of models is fixed by its union.
+  - Three sources over the field of 2 elements break this.
+- Periodic sources:
+  - The mixture fixes each source up to the part with both periods. That part is a constant for coprime periods.
+  - When 2 ≠ 0, the two periods are read from the sum unless one divides the other.
+- Two channels:
+  - Coherence 1 means dependent sources, not always one source.
+  - The ratio in single talk is the relative transfer.
+  - Bleed between separate microphones is found in single talk and removed wherever 1 − g₁₂g₂₁ is not a zero divisor. It cannot be removed when g₁₂g₂₁ = 1.
+
+**What it leaves.**
+- Part 3 in characteristic 2, and sets of periods.
+- Finding the single-talk stretches or the weights from one channel.
+- Two different talker laws over amplitudes without torsion.
+- A choice of who talks that depends on what is said.
+- Noise and stability.
+
+**Methods.**
+
+*The key step of part 1.*
+- From λp + μp² = λq + μq² comes λd + μ s ∗ d = 0, with d = p − q and s = p + q: a nonnegative element of mass 2 whose support holds that of d.
+- The convolution formula gives, at every x, λd(x) + μ Σ_{a ∈ supp s} s(a) d(x − a) = 0.
+- Pick x where |d| is largest (`Finset.exists_max_image` on the support) and write v = d(x).
+- Each term s(a)(v·d(x − a) + v²) is ≥ 0, because |v·d(x − a)| ≤ v². Their sum is v·Σ s(a) d(x − a) + 2v², and μ times it equals (2μ − λ)v².
+- So (λ − 2μ)v² ≤ 0, which ends the case 2μ < λ.
+- At λ = 2μ > 0 the sum vanishes, so every term does: d(x − a) = −v for a in the support of s.
+- Since x lies in the support of d, which sits inside that of s, the choice a = x gives d(0) = −v. Then 0 is also a largest point, and the choice a = 0 gives d(0) = −d(0). So v = 0.
+
+*ZMod 2 and the identities.*
+- On ZMod 2: (f ∗ g)(0) = f₀g₀ + f₁g₁ and (f ∗ g)(1) = f₀g₁ + f₁g₀, from the finite convolution formula.
+- The witnesses (0, 1) and (1 − c, c) satisfy the two coefficient identities by `ring` once λ = 2μc.
+- Completing the square and the two-law identity are `linear_combination` certificates. They use the algebra-map facts μ·(λ/(2μ))·2 = λ and μ·(λ_i/μ) = λ_i.
+
+*Unique sums.*
+- (p − q)(λ + μ(p + q)) = 0. The second factor has mass λ + 2μ ≠ 0, and there are no zero divisors.
+
+*Unknown weights.*
+- Complete both squares: P = p + c, Q = q + c′ with c = λ/(2μ).
+- With α = √μ and β = √μ′: (αP − βQ)(αP + βQ) = K·δ_0, where K = μc² − μ′c′².
+- If K = 0, then αP = ±βQ. The masses rule out the minus sign and give α(1 + c) = β(1 + c′). Since α(1 + c) = (1 + α²)/(2α), this reads (α − β)(αβ − 1) = 0 with α, β < 1, so μ = μ′.
+- If K ≠ 0, two unique sums make αP − βQ a single point mass a·δ_x, by `coeff_mul_add_of_uniqueAdd` at two distinct unique pairs.
+  - Then αP + βQ = (K/a)·δ_(−x), and 2αP = a·δ_x + (K/a)·δ_(−x).
+  - Since P(0) ≥ c > 0, x = 0. So p is a multiple of δ_0, hence δ_0.
+
+*Measures.*
+- `integral_add_measure` and `integral_smul_nnreal_measure` give the additivity of the characteristic function.
+- With φ, ψ the two characteristic functions at t: (φ − ψ)(a + b(φ + ψ)) = 0.
+- If the second factor vanishes, the real parts force a ≤ 2b, hence a = 2b. Then Re φ + Re ψ = −2 with |φ|, |ψ| ≤ 1, so φ = ψ = −1.
+
+*Part 2.*
+- A subgroup C with x ∈ C \ A and y ∈ C \ B: then x + y can lie in neither A nor B.
+- Pairs are fixed by four covering facts and antisymmetry.
+- With trivial members, the union collapses to the other member, which settles that case directly.
+- The (ZMod 2)³ witness is decided on explicit carriers.
+- Over an infinite field, C is covered by the comaps of the members, and `Subspace.exists_eq_top_of_iUnion_eq_univ` makes one of them everything.
+- In a cyclic group, a generator of C lies in one member.
+
+*Part 3.*
+- Periodicity extends to integer multiples (`zsmul_periodic`). Bézout's gcd(d, e) = d·gcdA + e·gcdB then gives P_d ∩ P_e ⊆ P_gcd.
+- dim P_d = d: P_d is the range of the injective pullback along ZMod n → ZMod d. The surjection comes from i = (i mod d) + ⌊i/d⌋·d.
+- Containment uses the functional Δ(v) = v(d + e) − v(d) − v(e) + v(0), which vanishes on P_d + P_e. On the indicator of the multiples of f it is 1 + [f ∣ d + e], because f ∣ (y mod n) ⟺ f ∣ y for f ∣ n.
+
+*Part 4.*
+- Channels embed in `EuclideanSpace ℂ I` through `toLp`. Σ x₁·conj x₂ is the inner product ⟨x₂, x₁⟩, and Σ|x|² is the squared norm.
+- `norm_inner_le_norm` gives the bound, and `norm_inner_eq_norm_iff` the equality case.
+- Dependence passes through the mixing by the explicit inverse (α, β) ↦ (αa₁₁ + βa₁₂, αa₂₁ + βa₂₂), whose determinant is the posed one.
+- The bleed identities are `ring` certificates. Cancellation uses `mem_nonZeroDivisors_iff`.
