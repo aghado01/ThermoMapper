@@ -290,7 +290,8 @@
       #eye-shape label, #eye-sampling label { flex-wrap: wrap; }
       #eye-shape input[type=range], #eye-sampling input[type=range] { flex: 1; width: auto; }
       .eye-help { color: #8491a6; line-height: 1.6; font-size: 11px; }
-      #eye-tools button, #photo-toggle, #eye-play, #eye-collect {
+      #eye-tools button, #eye-sidebar, #eye-chart-toggle, #eye-play, #eye-collect,
+      #eye-clustering button, #eye-clustering input, #eye-clustering select, #eye-chart-window button {
         background: #20232d; border: 1px solid #41485b; border-radius: 4px;
         color: #dfdfeb; padding: 5px 8px; cursor: pointer;
       }
@@ -315,6 +316,31 @@
       }
       #regen-status { color: #aeb8cc; font-size: 11px; margin-top: 8px; }
       #regen-status[data-error=true] { color: #ff9797; }
+      body.eye-clustering #eye-tools, body.photo #eye-clustering, body:not(.eye-clustering) #eye-clustering { display: none; }
+      #eye-clustering { position: absolute; top: 14px; left: -302px; width: 288px; max-height: calc(100% - 28px);
+        overflow: auto; background: #11151c; border: 1px solid #303747; border-radius: 10px; padding: 15px;
+        color: #d5dfeb; font: 12px/1.45 system-ui; scrollbar-width: thin; }
+      #eye-clustering h2, #eye-chart-window h2 { font-size: 16px; font-weight: 600; color: #edf2f7; }
+      #eye-clustering fieldset { border: 0; border-top: 1px solid #303747; margin: 15px 0 0; padding-top: 5px; }
+      #eye-clustering legend { color: #83dce0; padding-right: 7px; font-weight: 600; }
+      #eye-clustering label { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 6px 0; }
+      #eye-clustering input { width: 80px; }
+      #eye-clustering p, #eye-chart-window p { color: #abbacb; font-size: 12px; margin: 7px 0; }
+      #eye-clustering button:disabled { opacity: .5; cursor: default; }
+      #eye-clustering .eye-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+      #eye-chart-window { position: absolute; top: 12px; right: 12px; z-index: 3; width: min(445px, 94%);
+        max-height: 85%; overflow: auto; background: #131820f7; border: 1px solid #3b4959; border-radius: 9px;
+        padding: 13px 15px; font: 12px/1.4 system-ui; box-shadow: 0 8px 24px #0006; }
+      #eye-chart-window header { display: flex; gap: 6px; align-items: center; }
+      #eye-chart-window h2 { margin-right: auto; }
+      #eye-chart-window svg { width: 100%; display: block; cursor: crosshair; }
+      #eye-chart-window .chart-key { display: flex; flex-wrap: wrap; gap: 12px; color: #bdcbd8; }
+      .chart-key b { color: #f2bc7b; } .chart-key .curve { color: #71d7d4; }
+      body.eye-chart-popout #eye-chart-window { position: static; width: 100%; max-height: 100%; border: 0; box-shadow: none; }
+      @media (max-width: 640px) {
+        #eye-clustering { width: 245px; left: -259px; }
+        #eye-chart-window { position: fixed; top: auto; bottom: 12px; right: 12px; max-height: 47dvh; width: min(445px, 94vw); }
+      }
     </style>
   </head>
   <body>
@@ -329,11 +355,54 @@
       </div>
       <button id="eye-play" hidden>Pause motion</button>
       <button id="eye-collect" aria-pressed="false" hidden>Collect</button>
-      <button id="photo-toggle" hidden>Photo view</button>
+      <label id="eye-settings-control" hidden>Settings <select id="eye-sidebar" aria-label="Settings">
+        <option value="graphics">Graphics</option><option value="clustering">Clustering</option><option value="hide">Hide</option>
+      </select></label>
+      <button id="eye-chart-toggle" aria-controls="eye-chart-window" aria-expanded="false" hidden>Susceptibility</button>
     </div>
     <div id="canvas-wrap">
       <canvas id="c"></canvas>
       <div id="eye-tools" hidden></div>
+      <aside id="eye-clustering" aria-label="Clustering settings" hidden>
+        <h2>Clustering</h2>
+        <form id="eye-grid-form"><fieldset><legend>Temperature range</legend>
+          <label>Lower T <input name="minimum" type="number" min="0" step="any" required></label>
+          <label>Upper T <input name="maximum" type="number" min="0" step="any" required></label>
+          <label>Temperatures <input name="count" type="number" min="2" max="128" required></label>
+          <button type="submit">Apply range</button>
+          <p>Log-spaced, including both endpoints.</p>
+          <p id="eye-grid-error" role="alert" hidden></p>
+        </fieldset></form>
+        <form id="eye-spc-form"><fieldset><legend>Swendsen–Wang</legend>
+          <label>Potts states q <input name="q" type="number" min="2" max="256" required></label>
+          <label>Neighbors K <input name="k" type="number" min="1" max="64" required></label>
+          <label>Warm-up cycles <input name="burnIn" type="number" min="0" max="50000" required></label>
+          <label>Retained cycles <input name="draws" type="number" min="1" max="50000" required></label>
+          <p>One replica per temperature. Mutual Euclidean KNN, Gaussian coupling, mean edge bandwidth, no repair.</p>
+          <button type="submit">Apply SPC settings</button>
+        </fieldset></form>
+        <form id="eye-bars-form"><fieldset><legend>BARS regression</legend>
+          <label>Response <select name="response"><option value="magnetic">Magnetic χₘ</option>
+            <option value="scaledMagnetic">Tχₘ/N</option><option value="fk">FK susceptibility</option></select></label>
+          <label>Fit coordinate <select name="coordinate"><option value="log">Log T</option><option value="linear">Linear T</option></select></label>
+          <label>Chains <input name="chains" type="number" min="2" max="8" required></label>
+          <label>Burn-in per chain <input name="burnIn" type="number" min="0" max="50000" required></label>
+          <label>Draws per chain <input name="samples" type="number" min="100" max="50000" required></label>
+          <label>Prior mean knots <input name="meanKnots" type="number" min="0.25" max="30" step="any" required></label>
+          <label>BARS seed <input name="seed" type="number" min="-2147483648" max="2147483647" required></label>
+        </fieldset><div class="eye-actions">
+          <button type="submit" id="eye-sweep-fit">Measure sweep &amp; fit</button>
+          <button type="button" id="eye-fit-measured">Fit measured points</button>
+        </div></form>
+        <p id="eye-analysis-status" role="status"></p>
+      </aside>
+      <section id="eye-chart-window" aria-label="Susceptibility plot" hidden>
+        <header><h2>Susceptibility</h2><button id="eye-pop-chart">Pop out</button><button id="eye-close-chart" aria-label="Close susceptibility plot">Close</button></header>
+        <p id="eye-plot-label"></p>
+        <svg id="eye-plot" viewBox="0 0 420 203" role="img" aria-label="Susceptibility against temperature"></svg>
+        <div class="chart-key"><span><b>●</b> SW measurement</span><span class="curve">━ BARS mean</span><span class="curve">▧ ±1 posterior SD</span></div>
+        <p id="eye-plot-readout"></p><p id="eye-fit-diagnostic"></p><p id="eye-chart-status"></p>
+      </section>
       <div id="graph-marquee"></div>
       <div id="legend"></div>
       <div id="eye-key" role="status" aria-live="polite" hidden></div>
@@ -720,6 +789,7 @@
       // ── Scene data — injected by ThreeJsHtmlRenderTarget at __SCENE_DATA__ ───────
       // Schema: JsonExportRenderTarget schema_version 1 (snake_case, flat row-major arrays).
       __EYE_VIEWER__
+      __EYE_THERMAL__
       let SCENE = __SCENE_DATA__;
 
       // ── Semantic colour palette ────────────────────────────────────────────────
@@ -2987,7 +3057,7 @@
       function updateEyeTools() {
         const isEye = SCENE.generator_params?.generator === "EyeTorusToy";
         document.body.classList.toggle("eye-editor", isEye);
-        document.getElementById("photo-toggle").hidden = !isEye;
+        document.getElementById("eye-settings-control").hidden = !isEye;
         pointsMeshRef.visible = !isEye;
         if (isEye) {
           controls.autoRotate = false;
@@ -3018,17 +3088,21 @@
       });
       if (SCENE.generator_params?.generator === "EyeTorusToy")
         eyeEditor.attachGeometry(document.getElementById("gen-body"));
-      document.getElementById("photo-toggle").addEventListener("click", (event) => {
-        const photo = document.body.classList.toggle("photo");
-        event.target.textContent = photo ? "Edit view" : "Photo view";
+      const sidebar = document.getElementById("eye-sidebar");
+      function selectSidebar() {
+        const photo = sidebar.value === "hide";
+        document.body.classList.toggle("photo", photo);
+        document.body.classList.toggle("eye-clustering", sidebar.value === "clustering");
         if (photo) {
           controls.autoRotate = false;
           chkAutoRotate.checked = false;
           eyeEditor.setPlaying(false);
         }
         onResize();
-      });
-      document.getElementById("photo-toggle").textContent = photoMode ? "Edit view" : "Photo view";
+      }
+      sidebar.value = photoMode ? "hide" : viewParams.get("analysis") === "1" ? "clustering" : "graphics";
+      sidebar.onchange = selectSidebar;
+      selectSidebar();
       updateEyeTools();
       // ── Resize ───────────────────────────────────────────────────────────────────
       function onResize() {

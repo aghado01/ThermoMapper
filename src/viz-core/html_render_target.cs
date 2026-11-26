@@ -28,10 +28,15 @@ namespace Viz.Renderers
                     "Embedded resource 'Viz.viewer.html' not found. " +
                     "Ensure viewer.html is marked EmbeddedResource in VizCore.csproj.");
             using var reader = new StreamReader(stream, Encoding.UTF8);
-            using var eyeStream = asm.GetManifestResourceStream("Viz.eye_viewer.js")
-                ?? throw new InvalidOperationException("Embedded resource 'Viz.eye_viewer.js' not found.");
-            using var eyeReader = new StreamReader(eyeStream, Encoding.UTF8);
-            return reader.ReadToEnd().Replace("__EYE_VIEWER__", eyeReader.ReadToEnd());
+            string Script(string name)
+            {
+                using var script = asm.GetManifestResourceStream(name)
+                    ?? throw new InvalidOperationException($"Embedded resource '{name}' not found.");
+                using var js = new StreamReader(script, Encoding.UTF8);
+                return js.ReadToEnd();
+            }
+            return reader.ReadToEnd().Replace("__EYE_VIEWER__", Script("Viz.eye_viewer.js"))
+                .Replace("__EYE_THERMAL__", Script("Viz.eye_thermal.js"));
         }
 
         public void Render(ScenePackage scene, Stream output)

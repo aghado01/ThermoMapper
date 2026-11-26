@@ -55,6 +55,19 @@ app.MapPost("/api/eye/assignments", (EyeTorusRequest request, double? temperatur
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
 });
 
+app.MapPost("/api/eye/temperatures", (EyeTemperatureGrid grid) =>
+{
+    try { return Results.Json(grid.Build()); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+});
+
+app.MapPost("/api/eye/bars", (EyeBarsRequest request) =>
+{
+    try { return Results.Json(request.Fit()); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+    catch (InvalidOperationException ex) { return Results.UnprocessableEntity(new { error = ex.Message }); }
+});
+
 // ── POST /api/regen → ScenePackage JSON ───────────────────────────────────────
 // Receives generator params from viewer.html; returns full ScenePackageJson.
 // Dispatches on req.Generator; add new generators to the switch below.

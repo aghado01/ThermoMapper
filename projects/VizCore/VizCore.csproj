@@ -25,6 +25,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\src\viz-core\viewer.html" LogicalName="Viz.viewer.html" />
     <EmbeddedResource Include="..\..\src\viz-core\eye_viewer.js" LogicalName="Viz.eye_viewer.js" />
+    <EmbeddedResource Include="..\..\src\viz-core\eye_thermal.js" LogicalName="Viz.eye_thermal.js" />
   </ItemGroup>
 
   <ItemGroup>

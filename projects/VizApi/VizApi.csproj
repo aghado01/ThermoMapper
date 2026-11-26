@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\VizCore\VizCore.csproj" />
     <ProjectReference Include="..\Clustering.Graphical.SPC\Clustering.Graphical.SPC.csproj" />
+    <ProjectReference Include="..\Clustering.Graphical.SPC.Bars\Clustering.Graphical.SPC.Bars.csproj" />
     <ProjectReference Include="..\Clustering.Graphical.Indexing\Clustering.Graphical.Indexing.csproj" />
     <ProjectReference Include="..\Synthetic\Synthetic.csproj" />
     <ProjectReference Include="..\Graphs.Proximity\Graphs.Proximity.csproj" />
