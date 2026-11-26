@@ -202,9 +202,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 12. The ledger and S107 to S123 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, S121c and S123's half with S79 are left, each marked "if cheap" or "if Mathlib gives".
+Updated 2026-11-26, after stage 13. The ledger, S107 to S123 and S124a are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, S121c and S123's half with S79 are left, each marked "if cheap" or "if Mathlib gives". S124c is left by its stage's fallback, with what it lacks named.
 
-- **Building:** stage 13, S124a.
+- **Building:** stage 14, S125.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -840,3 +840,44 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 **S122.** The map `x ↦ (x − x₀)/s` is continuous and sends `x₀ + s·u` to `u`, so "near `u`" pulls back to "near `x₀ + s·u`". At each such `x`, `hasDerivAt_affine_unit` gives `g′(x) = f′((x − x₀)/s)`. The chain rule gives the second derivative `f₂·(1/s)`, and `curvature_affine` divides the curvature by `s`.
 
 **S123.** On distinct grid points, a draw's located peaks number its coded count (`card_image_of_injective`). A window holding the grid holds every peak, so S92a's window statement gives the mean gated count. The cells of the grid's points hold every peak's cell, so S92a's binned sum does too.
+
+### 2026-11-26 — Stage 13: S124a proved in the engine's case; S124c left by the fallback
+
+**Landed:** `f4032895`, and the commit that adds this entry.
+
+**Per statement.** `Spline/ClampedZeroCount.lean` holds 6 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage13.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S124a | proved | `theorem456_clamped`: on clamped knots of order `m ≥ 2` with simple interior knots, a draw `Σ βᵢNᵢ` that vanishes on no subinterval of `[lo, hi]` has at most `n − 1` zeros in `[lo, hi]`. This is Theorem 4.56 on the engine's basis, with no premise. Supporting: `draw_piece_ne_zero`, `draw_leftPiece_ne_zero`, `draw_mem_isolatedZeros`: a zero in `[lo, hi]` of a curve that vanishes on no subinterval and has its breaks inside `(lo, hi)` is an isolated zero. |
+| S124a's witness | proved | `theorem456_clamped_witness`: the clamped cubic basis with the interior knot `½` meets the hypotheses at the draw with all coefficients one, the constant 1. |
+| S124's witness | proved | `schoenberg_whitney_witness`: on that basis the first B-spline is zero on `[½, 1)`. So the sites `½ < 5/8 < 3/4 < 7/8 < 15/16`, the first outside its B-spline's support `[0, ½)`, give a zero column and a zero determinant. |
+| S124b | waits | On S112b, at stage 14. |
+| S124c | left | By the stage's fallback. See below. |
+
+**Changes from the posed form.**
+- *(a) is stated on the clamped basis*, the engine's case, rather than on a general sequence `y₁ ≤ ⋯ ≤ y_{n+m}`. The count is over `[lo, hi]` and Theorem 4.53 gives it directly, since `n = m + K`.
+
+**What S124c lacks.** Schumaker's proof of Theorem 4.61 takes `l` the first nonzero coefficient and `r` the first index after it at which the draw vanishes on a span. The block `l, …, r` then has `r − l + 1` zeros, against Theorem 4.56. Four pieces are missing:
+- *Local linear independence.* If a draw vanishes on a nonempty span, the `m` coefficients active there are zero. It follows from (a) on the span's B-splines, but is not stated.
+- *(a) on a block.* `Σ_{i=l}^{r} cᵢNᵢ` is a draw of the full basis with coefficients zero off `[l, r]`. It vanishes on `[lo, y_l]` and on `[y_{r+m}, hi]`. Each end interval must be shown to take `m` from Theorem 4.53's count, through `intervalMult` and `leftEndMult`, leaving `r − l` for the zeros between.
+- *The closed right end.* The clamped basis closes at `hi`: the last B-spline is 1 there. But `InSupport`, the support predicate of `fullRank_of_selection` and `fullRank_iff_greedy`, has the strict right end `x < u j`. Either the sites keep to `[lo, hi)`, or the predicate gains a closed right end for the last function.
+- *The case split itself*, with the case `t_l = y_l`, which forces `y_l = ⋯ = y_{l+m−1}` and `c_l·N_l(t_l) ≠ 0`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 6, as above.
+- Clean-archive verify on `f4032895`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** S124c, with the four pieces above.
+
+#### Methods
+
+**(a)** The draw's curve is a curve of the space of order `m` with simple knots (S85e at agreement order `m − 2`, `drawCurveSmooth_inSpace`). Its breaks are among the interior knots, at most `n − m` of them. So Theorem 4.53 for simple knots (`theorem453_simple_of_rolle`) bounds its `zeroCount` by `m + (n − m) − 1 = n − 1`. A zero `z ∈ [lo, hi]` is an isolated zero:
+- *The piece at `z` is nonzero.* Below `hi` there is an interval `(z, z + δ)` inside `[lo, hi]` with no break, on which the curve is that piece, and the draw is not zero throughout it. At `hi`, which is not a break, the piece is the one in force just to the left.
+- *The piece to the left is nonzero.* At a break, which lies inside `(lo, hi)`, the same argument runs to the left. Off the breaks it is the piece at `z`.
+- *Its multiplicity is positive.* `isolatedMult` is at least the root multiplicity of the piece at `z`, which is positive since the piece is nonzero and vanishes at `z`.
+
+So the zeros number at most `isolatedZeros.card ≤ isolatedPart ≤ zeroCount ≤ n − 1`.
+
+**The witnesses.** The clamped basis sums to one on `[lo, hi]` (`clamped_sum_one`, S114e), so the draw with all coefficients one is 1. The first cubic B-spline has support `[t₀, t₄) = [0, ½)` (`bspline_nonneg_support`), and its column vanishes at every site in `[½, 1)`.
