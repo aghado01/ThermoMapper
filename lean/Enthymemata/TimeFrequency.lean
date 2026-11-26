@@ -52,5 +52,8 @@ import Enthymemata.TimeFrequency.MixtureLawMeasures
 import Enthymemata.TimeFrequency.CompoundMixtureLaws
 import Enthymemata.TimeFrequency.SourcesAlone
 import Enthymemata.TimeFrequency.StreamLength
+import Enthymemata.TimeFrequency.TwoChannelCovariances
+import Enthymemata.TimeFrequency.PeriodWindows
+import Enthymemata.TimeFrequency.FeatureLifts
 
 /-! Phaseless audio recovery statements. -/

@@ -87,3 +87,222 @@ Limits of the check. Part 1 was checked on exact model covariances; nothing was 
 **Working rules.** Those of the [speech and hearing sequence](../speech-hearing/README.md): the report is appended to this brief, lists each change from the posed form, gives each result's axiom set as printed, and ends in a **Methods** section; each module ends with a `#print axioms` line for every theorem and instance; no file under `docs/` is touched; each step ends with a fresh-eyes review; a result whose hypotheses cannot hold is reported as such, not as proved.
 
 **For a later brief.** None of these is worked. Temporal coherence as the source of the couplings in the link graph of the speech and hearing sequence, after the papers on it are read. How far the unmixing vectors move when the covariances are estimated. More talkers than microphones with anchors, where the talkers are the extreme points of the observed normalized points. Circular coordinates from persistent cohomology as a reading of two pitch phases.
+
+## Report (Lean chip, 2026-11-26)
+
+**Status: proved, attempts included.** Everything the Acceptance paragraph asks for is proved without `sorry`: part 1 apart from its attempts, part 2's first four bullets, and part 3. All four attempts are also proved, three of them in a form slightly changed from the posed one, listed under the changes below:
+- Fine and Wilf on ℤ, as posed.
+- M microphones: the rank count and the extraction as posed. For the lines, each column of B is shown proportional to a column of B′. That this pairing is a bijection follows by counting and is not formalized.
+- The circle: stated as an affine combination of the points. That three distinct points of the sphere span a plane is not formalized.
+- The torus: the image is taken over ℝ × ℝ, and h needs no continuity.
+
+No statement failed as posed.
+
+**Modules.** Each is in the TimeFrequency barrel after StreamLength and ends with a `#print axioms` line for every theorem and instance.
+- `Enthymemata/TimeFrequency/TwoChannelCovariances.lean`, part 1. It imports SourcesAlone and Mathlib's PosDef, QuadraticDiscriminant and Matrix.Rank.
+- `Enthymemata/TimeFrequency/PeriodWindows.lean`, part 2. It imports SourcesAlone, `Data.List.PeriodicityLemma` and `Topology.Instances.AddCircle.DenseSubgroup`.
+- `Enthymemata/TimeFrequency/FeatureLifts.lean`, part 3. It imports only Mathlib's Hausdorff dimension and Hausdorff measure.
+
+**Checks.**
+- `lake build Enthymemata.TimeFrequency` succeeds (3821 jobs) with 0 warnings.
+- Meta-CI marks all three modules `PROOF-CLOSED`. Meta-CI as a whole reports FAIL, and the cause is outside this work: the untracked `Enthymemata/ReversibleJump/Bottleneck.lean` and `DirichletForm.lean` of another session are not in the Enthymemata import closure. Neither file is touched here.
+
+**Axioms, as printed.** All 88 theorems were printed with `#print axioms`. None uses `sorryAx` or any axiom outside the standard three.
+- **4 print `[propext, Quot.sound]`:**
+  - PeriodWindows: `periodic_reduce`, `eq_add_val`, `shift_mem_per`, `int_periodic`.
+- **84 print `[propext, Classical.choice, Quot.sound]`:**
+  - TwoChannelCovariances: `sq3_normPt`, `herm_diag`, `herm_off`, `herm_ext`, `four_det`, `quad_re`, `posSemidef_iff`, `A_isHermitian`, `stokes_A`, `S0_A`, `nsq_pos`, `sq3_normPt_A`, `A_smul`, `smul_A_isHermitian`, `stokes_smul`, `eq_smul_of_A_eq`, `normPt_eq_iff`, `sum_mul_conj`, `sum_norm_sq_pos`, `sq3_normPt_cov`, `on_sphere_iff`, `cov_mix`, `cov_mix_orth`, `stokes_add`, `normPt_chord`, `det_comb`, `D_conj_ne_zero`, `det_comb_eq_zero_iff`, `ne_zero_of_D_left`, `ne_zero_of_D_right`, `A_ne_zero`, `det_A`, `D_smul`, `not_both`, `source_of_comb`, `two_windows`, `A_mulVec`, `comb_mulVec`, `ip_swap`, `extract_one`, `extract_two`, `indep_coeffs`, `ip_not_both`, `eigen_picks`, `trace_adjugate_comb`, `trace_det_ratio`, `det_sum`, `det_sum_eq_zero_iff`, `three_sources`, `no_orthogonality`, `mixing_A`, `mixing_det`, `mixing_comb`, `mixCov_apply`, `rank_mixCov`, `mixCov_eigen`, `mixCov_vecMul`, `mixCov_single`, `mixCov_lines`, `mixCov_instance`, `stokes_sum`, `normPt_apply`, `span_iff_affine`, `normPt_ne_of_D`, `windows_instance`.
+  - PeriodWindows: `window_fine_wilf`, `window_congr`, `eq_zero_of_window`, `sources_of_window`, `exists_ne_zero_of_card_lt`, `period_of_equal_windows`, `windows_injective`, `windows_instance`, `int_period_of_window`, `fine_wilf_int`, `torus_dense`.
+  - FeatureLifts: `meetOffsets_eq_range`, `volume_meetOffsets`, `ae_graphs_disjoint`, `lipschitz_proj`, `meetOffsets_proj`, `tracks`, `fields`, `line_instance`.
+
+**Instances for the hypothesis sets.**
+- **Part 1, two windows and extraction.** `TwoChannelCovariances.windows_instance` takes a₁ = (1, 0), a₂ = (1, 1), powers (1, 1) and (1, 2). It checks:
+  - D(a₁, a₂) = 1 ≠ 0, and P₁·P₂′ = 2 ≠ 1 = P₂·P₁′;
+  - ρ₁ = 1 ≠ 2 = ρ₂;
+  - ⟨a₂, (1, −1)⟩ = 0 and ⟨(1, −1), a₁⟩ ≠ 0, so (1, −1) returns source 1;
+  - ⟨a₁, (0, 1)⟩ = 0 and ⟨(0, 1), a₂⟩ ≠ 0, so (0, 1) returns source 2.
+- **Part 1, three sources.** The example is itself the instance. Both weight matrices are invertible, with determinants −16 and 16.
+- **Part 1, M microphones.** `mixCov_instance`: identity mixings and unit weights on three microphones satisfy every hypothesis of `mixCov_lines`.
+- **Part 1, the circle.** The hypotheses, nonzero a_k and b, hold for the three sources of the brief's example. `normPt_ne_of_D` shows their points are distinct.
+- **Part 2.** `PeriodWindows.windows_instance` takes n = 6, d = 2, e = 3, L = 4:
+  - P_2 + P_3 has dimension 4 (`periods_instance`);
+  - `exists_ne_zero_of_card_lt` gives a nonzero vector of it vanishing on {0, 1, 2}.
+- **The torus.** The hypotheses hold for α = √2 (`irrational_sqrt_two`), g = cos 2πx and h = cos(2πx/α). This instance is given in prose only.
+- **Part 3.** `line_instance`: m = 1, k = 2, φ₁(t) = (t, 0), φ₂ = 0. The offsets that fail are exactly the line {c₂ = 0}, and that line has volume 0.
+
+**Results by part.**
+- **Part 1, covariances.**
+  - Basics:
+    - `four_det`: 4·det H = S0² − S1² − S2² − S3², for H Hermitian.
+    - `posSemidef_iff`: H ⪰ 0 ↔ S0 ≥ 0 ∧ S1² + S2² + S3² ≤ S0². This is the criterion the brief found missing from Mathlib.
+    - `herm_ext`: Hermitian matrices with equal Stokes numbers are equal.
+  - Single sources:
+    - `sq3_normPt_A`: n(a) is a unit vector.
+    - `normPt_eq_iff`: n(a) = n(b) ↔ ∃ r ≠ 0, b = r·a.
+  - Windows:
+    - `sq3_normPt_cov`: the formula with the coherence of SourcesAlone.
+    - `on_sphere_iff`: the point is on the sphere ↔ the coherence is 1.
+    - `cov_mix` and `cov_mix_orth`: the cross terms, and the orthogonal case.
+    - `normPt_chord`: the chord, with w = P₁|a₁|²/(P₁|a₁|² + P₂|a₂|²).
+  - Determinants:
+    - `det_comb`: det(x·A(a₁) + y·A(a₂)) = x·y·|D|².
+    - `det_comb_eq_zero_iff`: for D ≠ 0, the determinant is 0 ↔ x = 0 ∨ y = 0.
+  - `two_windows`: the lines through b₁, b₂ are those through a₁, a₂, in some order.
+  - Extraction:
+    - `extract_one` and `extract_two`: the first bullet, and the same with the indices exchanged.
+    - `eigen_picks`: the second bullet.
+    - `trace_det_ratio`: tr(C⁻¹C′) = ρ₁ + ρ₂ and det(C⁻¹C′) = ρ₁ρ₂.
+  - Any number of sources:
+    - `det_sum`: det(Σ P_k·A(a_k)) = Σ_{j<k} P_j·P_k·|D(a_j, a_k)|².
+    - `det_sum_eq_zero_iff`: the windows of rank 1 are the windows with one source.
+  - `three_sources`: three windows with two explanations.
+  - `no_orthogonality`: without orthogonality nothing is fixed.
+  - Change of mixing:
+    - `mixing_A`: M·A(a)·Mᴴ = A(M·a).
+    - `mixing_det`: det(M·C·Mᴴ) = |det M|²·det C.
+    - `mixing_comb`: chords go to chords.
+  - Attempt, M microphones:
+    - `rank_mixCov`: rank(B·diag(x)·Bᴴ) = #{k : x_k ≠ 0}, for invertible B.
+    - `mixCov_eigen`: C′·w = (P′_k/P_k)·C·w whenever ⟨b_j, w⟩ = 0 for every j ≠ k.
+    - `mixCov_lines`: M windows with an invertible weight matrix put each column of B on the line of a column of B′.
+  - Attempt, the circle:
+    - `span_iff_affine`: A(b) ∈ span_ℝ{A(a_k)} ↔ n(b) = Σ λ_k·n(a_k) for some λ with Σ λ_k = 1.
+    - `normPt_ne_of_D`: independent sources have distinct points.
+- **Part 2, the window.**
+  - `eq_zero_of_window`: a vector of P_d ⊔ P_e that vanishes on L consecutive positions is 0.
+  - `sources_of_window`: a − a′ = b′ − b, and this difference is in P_gcd(d, e).
+  - `exists_ne_zero_of_card_lt`: for every set of fewer than L positions, some nonzero vector of P_d ⊔ P_e vanishes on it.
+  - Windows as points:
+    - `period_of_equal_windows`: v(i + (t′ − t)) = v(i) for every i.
+    - `windows_injective`: a mixture with no nonzero period has a different window at every position.
+  - Attempt: `fine_wilf_int`, Fine and Wilf on ℤ with values in any type.
+  - Attempt: `torus_dense`, the vectors of samples lie in the torus image and are dense in it.
+- **Part 3, lifts.**
+  - `volume_meetOffsets` and `ae_graphs_disjoint`: for m < k, the failing offsets are null, and the graphs are disjoint for almost every offset.
+  - `meetOffsets_proj`: for k ≤ m, the projection against 0 meets at every offset.
+  - `tracks` (m = 1, k = 2) and `fields` (m = 2, k = 3): the two counts.
+
+**Changes from the posed form.**
+1. "Rank at most 1" is stated as "determinant 0" in `det_comb_eq_zero_iff` and `det_sum_eq_zero_iff`. For 2×2 matrices the two are the same.
+2. `two_windows` concludes that either b₁ = r·a₁ and b₂ = r′·a₂, or b₁ = r·a₂ and b₂ = r′·a₁, for complex r and r′. That is the statement about lines.
+3. `trace_det_ratio` needs only P₁, P₂ ≠ 0, not P₁, P₂ > 0. C⁻¹ is Mathlib's nonsingular inverse.
+4. Attempt, M microphones:
+   - The weights are complex, with an invertible weight matrix over ℂ. Real powers with linearly independent power vectors are the special case, since the determinant commutes with the cast.
+   - The conclusion is one direction: each column of B is proportional to a column of B′. That the columns pair off one to one is a counting step, since two columns of B on one line of B′ would make B singular. It is not formalized.
+   - `mixCov_eigen` needs only P_k ≠ 0, not positive powers, and holds for any B.
+5. Attempt, the circle:
+   - It is stated for any number of sources, as membership in the affine combinations of the points n(a_k), and needs only a_k, b ≠ 0.
+   - For three pairwise independent sources, the points are distinct (`normPt_ne_of_D`), and three distinct points of a sphere are not collinear. So the affine combinations make up the plane through them, which the sphere meets in a circle. This last geometric step is not formalized.
+6. Part 2:
+   - The first bullet is proved through Fine and Wilf (`List.HasPeriod.gcd`), not through the telescoping sketch. It holds over any field.
+   - "Windows as points" is proved as injectivity of t ↦ (window at t) for a mixture with no nonzero period of ZMod n. The count d·e for coprime d, e is the case n = d·e. The labelling of windows by pairs of phases, which is the Chinese remainder theorem, is not formalized.
+7. Attempt, the torus:
+   - The image is taken over ℝ × ℝ, which by the two periods is the image of (ℝ/ℤ) × (ℝ/αℤ).
+   - Continuity of h is not needed and is dropped.
+   - The offsets are any finite family τ : Fin M → ℝ.
+8. Part 3:
+   - "The graphs meet after offset c" is ∃ z, φ₁(z) = φ₂(z) + c.
+   - "Almost every" is with respect to `volume` on Fin k → ℝ.
+   - The counts are stated as: with k = m the projection meets at every offset, and with k = m + 1 Lipschitz fields are apart for almost every offset.
+
+**What this settles.**
+- On two microphones, two talkers that are orthogonal over each window are located and unmixed from two covariances at different power ratios.
+  - No cell with one talker is needed.
+  - The unmixing vectors are the generalized eigenvectors, and they act on every cell, overlapped cells included.
+  - The two changes of power are read from tr(C⁻¹C′) and det(C⁻¹C′) without the directions.
+- What second-order statistics do not give:
+  - With three talkers on two microphones, three windows can have two explanations.
+  - Without orthogonality over the window, a covariance fixes nothing.
+- With M microphones and M talkers, M windows with independent power vectors fix every talker's line, and each talker is extracted by a vector orthogonal to the other mixing columns.
+- Two periodic sources are fixed by d + e − gcd(d, e) consecutive samples. No set of fewer samples, of any shape, suffices. On ℤ the same holds for sequences with values in any alphabet.
+- For incommensurate periods on ℝ, the vectors of samples at any finite set of offsets are dense in the image of the torus.
+- Disjointness for almost every offset needs more coordinates than parameters: two for tracks over time, three for fields over the time-frequency plane.
+
+**What it leaves.**
+- Covariances estimated from finite windows, where the sources are only nearly orthogonal. Also, how far the generalized eigenvectors move when the covariances are estimated.
+- A mixing that changes across a band or over time, as in a room.
+- The conditioning of the window map when the two periods are close or nearly commensurate.
+- Feature fields of two talkers that are not in general position, such as equal pitch.
+- The one-to-one pairing of lines for M microphones, the non-collinearity step behind the circle, and the labelling of windows by phase pairs, each noted above.
+
+**Methods.**
+
+*Stokes numbers and positive semidefiniteness (part 1).*
+- Write x = h₁₁, y = h₂₂ (real for Hermitian H) and z = h₁₂ = z₁ + i·z₂. Then S1² + S2² + S3² ≤ S0² is |z|² ≤ x·y, and 4·det H = (x + y)² − (x − y)² − 4|z|².
+- Forward direction:
+  - The quadratic form at the basis vectors gives x, y ≥ 0.
+  - At v = (s, −conj z) it is x·s² − 2|z|²·s + y·|z|², nonnegative for every real s.
+  - Its discriminant is therefore ≤ 0 (`discrim_le_zero`), which gives |z|²·(|z|² − x·y) ≤ 0.
+- Backward direction, by the sum-of-squares identity, with v = (u₁ + i·u₂, w₁ + i·w₂):
+  x·q(v) = (x·u₁ + z₁·w₁ − z₂·w₂)² + (x·u₂ + z₁·w₂ + z₂·w₁)² + (x·y − |z|²)·(w₁² + w₂²).
+  - For x > 0 this gives q ≥ 0.
+  - For x = 0, the bound gives z = 0, and q = y·|w|² ≥ 0.
+  - x < 0 cannot occur: x·y ≥ |z|² ≥ 0 would force y ≤ 0, against S0 ≥ 0.
+- Hermitian matrices are fixed by their Stokes numbers: the diagonal by S0 ± S1, h₁₂ by S2 and S3, h₂₁ = conj h₁₂, and the diagonal imaginary parts are 0.
+
+*Single sources and windows.*
+- S(A(a)) = |a|²·(1, n(a)) and A(r·a) = |r|²·A(a).
+- If A(b) = c·A(a) and b_k ≠ 0, then b = (conj b_k/(c·conj a_k))·a, read entrywise.
+- C₁₁ and C₂₂ are Σ|x_k|². Then |C₁₂|² = coherence·C₁₁·C₂₂ by the definition in SourcesAlone, so S1² + S2² + S3² = S0² − 4·C₁₁·C₂₂·(1 − coherence).
+- The cross-term decomposition is bilinearity of the entries.
+- The chord uses that the Stokes numbers are additive and real-homogeneous, with S0(P·A(a)) = P·|a|².
+
+*Two windows.*
+- det A(a) = 0, so the cross terms of det(x·A(a₁) + y·A(a₂)) leave x·y·|D|².
+- Eliminating between the two window equations gives Δ·A(a₁) = α·A(b₁) + β·A(b₂), with Δ = P₁P₂′ − P₂P₁′ ≠ 0.
+- The left side has determinant 0, so α = 0 or β = 0, and a₁ is proportional to b₂ or to b₁. The same holds for a₂.
+- a₁ and a₂ cannot share a b_j, because D(r·b, r′·b) = 0.
+
+*Extraction.*
+- A(a)·w = ⟨a, w⟩·a, so C·w = P₁⟨a₁, w⟩·a₁ + P₂⟨a₂, w⟩·a₂.
+- If ⟨a₂, w⟩ = 0, the ratio C′·w : C·w is ρ₁.
+- If C′·w = λ·C·w, independence of a₁, a₂ makes both coefficients (P′_k − λP_k)⟨a_k, w⟩ vanish.
+- w ≠ 0 forces one ⟨a_k, w⟩ ≠ 0, because the 2×2 system has determinant conj D. That fixes λ = ρ_k, and ρ₁ ≠ ρ₂ kills the other inner product.
+- C⁻¹ = adj(C)/det C. The trace of adj(C)·C′ is the mixed determinant (P₁P₂′ + P₂P₁′)·|D|², and det(C⁻¹C′) = det C′/det C.
+
+*Any number of sources.*
+- `det_fin_two` of the sums is a double sum Σ_{j,k} f(j, k).
+- Split it at k < j, k = j (zero) and k > j, then exchange the first part to k > j. Each pair gives f(j, k) + f(k, j) = P_j·P_k·|D_jk|².
+- With P ≥ 0, all the terms are real and nonnegative, so the sum is 0 exactly when every term is.
+
+*The other part 1 items.*
+- The three-source example is checked entrywise over ℂ by `norm_num`. The weight determinants are −16 and 16, and non-proportionality is a comparison of components.
+- No orthogonality: `PosSemidef.mul_mul_conjTranspose_same` with B⁻¹ and (B⁻¹)ᴴ = (Bᴴ)⁻¹.
+- Change of mixing: by entries, det multiplicative, and det Mᴴ = conj det M.
+
+*M microphones.*
+- Rank is unchanged by invertible factors on either side. Then use `rank_diagonal`.
+- Extraction: Bᴴ·w = ⟨b_k, w⟩·e_k when ⟨b_j, w⟩ = 0 for j ≠ k.
+- Lines:
+  - c = e_k·W⁻¹ satisfies Σ_r c_r·W_r = e_k. Linearity of x ↦ B·diag(x)·Bᴴ then gives A(b_k) = B′·diag(c·Q)·B′ᴴ.
+  - Rank 1 forces c·Q = q·e_m.
+  - Entrywise, b_k(i)·conj b_k(j₀) = q·b′_m(i)·conj b′_m(j₀), with b_k(j₀) ≠ 0 because a zero column would make det B = 0. Hence b′_m = c′·b_k.
+
+*The circle.*
+- The Stokes map is real-linear on sums Σ μ_k·A(a_k).
+- If A(b) = Σ μ_k·A(a_k), divide the Stokes four-vectors by |b|². This gives λ_k = μ_k·|a_k|²/|b|² with Σ λ_k = 1 and n(b) = Σ λ_k·n(a_k).
+- Conversely, μ_k = λ_k·|b|²/|a_k|² reproduces the four Stokes numbers of A(b). Both sides are Hermitian, so they are equal.
+
+*The window (part 2).*
+- For v = a + b vanishing on the window, a = −b there.
+- So the word of a's values on the window has periods d and e, and by `List.HasPeriod.gcd` period g = gcd(d, e).
+- The window has length ≥ d and a has period d, so a has period g everywhere (`periodic_reduce`, through the first window positions). Then v has period e and vanishes on e consecutive positions, so v = 0.
+- `sources_of_window` applies this to the difference of the two mixtures. a − a′ lies in P_d ∩ P_e = P_g (`per_inf`).
+- Sharpness: P_d ⊔ P_e has dimension L (`finrank_per_sup`), so restriction to fewer than L positions has a nonzero kernel (`LinearMap.ker_ne_bot_of_finrank_lt`).
+- Equal windows: the shift v(· + s) stays in P_d ⊔ P_e, and the difference of v and its shift vanishes on a window.
+
+*Fine and Wilf on ℤ.*
+- f = g on the L window integers, so the word there has periods d and e, hence g.
+- A d-periodic sequence whose word on at least d consecutive integers has period g ∣ d has period g everywhere (`int_period_of_window`): reduce any index into the window modulo d. The same holds for g with e.
+- f and g agree on g consecutive integers and both have period g, so they are equal.
+
+*The torus.*
+- AddSubgroup.closure{α, 1} = ℤα + ℤ is dense in ℝ for irrational α (`dense_addSubgroupClosure_pair_iff`).
+- For a target (x, y), the map s ↦ (g(s + τ_k) + h(y + τ_k))_k is continuous. So pick u = mα + l near x − y and put t = y + mα.
+- Then h(t + τ_k) = h(y + τ_k) by period α, and g(t + τ_k) = g(y + u + τ_k) by period 1.
+
+*Lifts (part 3).*
+- The failing offsets are the range of φ₁ − φ₂, which is Lipschitz.
+- Its Hausdorff dimension is ≤ dimH ℝ^m = m (`LipschitzWith.dimH_range_le`, `Real.dimH_univ_pi_fin`).
+- dimH < k gives μH[k] = 0 (`hausdorffMeasure_of_dimH_lt`), and μH[k] is Lebesgue measure on ℝ^k (`hausdorffMeasure_pi_real`).
+- For k ≤ m, extend c by zeros to a preimage under the projection.
