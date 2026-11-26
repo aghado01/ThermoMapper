@@ -57,6 +57,7 @@ import Enthymemata.ReversibleJump.FlowOrder
 import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MeanSquare
 import Enthymemata.ReversibleJump.MovePairs
+import Enthymemata.ReversibleJump.PoincareVariance
 import Enthymemata.ReversibleJump.ProductScan
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
