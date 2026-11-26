@@ -45,5 +45,6 @@ import Enthymemata.TimeFrequency.AlternatingToneStreams
 import Enthymemata.TimeFrequency.SourcePowerIdentifiability
 import Enthymemata.TimeFrequency.UnpairedLinearViews
 import Enthymemata.TimeFrequency.SharedKernelViews
+import Enthymemata.TimeFrequency.ShiftedSourceModels
 
 /-! Phaseless audio recovery statements. -/

@@ -74,3 +74,148 @@ The bound n > 4·k² is what the argument reaches, not what the enumeration foun
 **Working rules.** Those of the [speech and hearing sequence](../speech-hearing/README.md): the report is appended to this brief, lists each change from the posed form, and ends in a **Methods** section; no file under `docs/` is touched; each step ends with a fresh-eyes review; a result whose hypotheses cannot hold is reported as such, not as proved.
 
 **For a later brief.** None of these is worked. Whether a source model X is determined by X + X inside a named class, such as unions of coordinate subspaces over a family of patterns. Whether the law of one source is determined by the law of a sum of two independent copies. A model of pairs with a coupling between the sources, and which symmetries it keeps.
+
+## Report (Lean chip, 2026-11-25)
+
+Everything posed is proved without `sorry`: parts 1 to 3, and both bullets of part 4, which were attempt-and-report. No statement failed as posed, and no link needed a named hypothesis. The exact hull is also proved under a weaker bound than `n > 4·k²`, though it does not come down to the observed one.
+
+**Checks.**
+- New module `Enthymemata/TimeFrequency/ShiftedSourceModels.lean`, in the TimeFrequency barrel, with 63 results.
+- The barrel builds with 0 warnings, and meta-CI passes and marks the module `PROOF-CLOSED`.
+
+**Axioms, as printed.** No result uses `sorryAx` or any axiom outside the standard three.
+- **19 results print `[propext, Quot.sound]`:**
+  - `image_prod`, `mem_hull_prod`, `hull_eq_of_sum_eq`;
+  - `sum_zero_subset_hull`, `zero_sum_subset_hull`;
+  - `identified_prod`, `identified_submodule`, `inter_zero_of_injective`, `identified_injective_zero`, `univ_identified`;
+  - `antidiag_mem_ker`;
+  - `tshift_apply`, `tshift_zero_apply`, `tshift_zero`, `tshift_tshift`, `tshift_one`;
+  - `fixed_iff_stationary`, `view_add_antidiag`, `constants_shift_le`.
+- **44 results print `[propext, Classical.choice, Quot.sound]`:**
+  - `not_injective_of_common_kernel`, `mem_common_kernel_iff`, `cells_common_kernel`, `cells_never_both`;
+  - `mem_supp`, `cnt_eq_sum`, `cnt_zero`, `cnt_eq_zero`, `cnt_le_card`, `cnt_one`, `cnt_neg`, `cnt_add_le`, `cnt_sub_le`, `cnt_add_of_disjoint`, `cnt_tshift`;
+  - `tshift_image_sparse`, `sparse_add`, `image_sparse_prod`, `image_pairBudget`;
+  - `hull_of_images`, `hull_sparse_prod`, `hull_pairBudget`, `sparse_prod_subset`, `pairBudget_subset`;
+  - `sparse_identified_iff`, `separating_shift`, `view_cnt_of_lt`, `mem_pairBudget_of_lt`, `sparse_not_injective`;
+  - `cnt_sub_tshift_le`, `exists_stationary_le`, `near_stationary_snd`, `swap_mem_viewBudget`, `near_stationary_fst`;
+  - `budget_arith`, `band_card_le`;
+  - `pairBudget_add_antidiag_subset`, `viewBudget_zero`, `viewBudget_subset_of_lt`, `exact_hull_of_lt`, `exact_hull`;
+  - `constants_identified`, `constants_not_injective`, `zero_witness_sets`.
+
+**Instances for the hypothesis sets.**
+- **Part 1, third bullet.**
+  - `univ_identified`: `W × W` is identified under any views.
+  - `constants_identified`: a proper instance. Over `ZMod n → K` with `n` invertible, the constants of both sources are identified under all cyclic shifts, through `hull_cyclic`.
+- **Part 1, fifth bullet.** `zero_witness_sets`: under `T ∈ {id, −id}` over `2 ≠ 0`, the model `{0} × {0}` is identified and the view `s₁ + s₂` is injective on it.
+- **Part 2, first bullet.** `constants_not_injective`: the same constants model. Its views share `(1, −1)` and none is injective on it.
+- **Part 4, second bullet.** At `k = 1`, `n = 5` meets `n > 4·k²`. The sharper hypotheses of `exact_hull_of_lt` already hold at `k = 1`, `n = 4`.
+- **Others.**
+  - `sparse_not_injective` needs only `k₁, k₂ ≥ 1` and one band.
+  - The exact hull at `k = 0` (`viewBudget_zero`) holds for every `n ≥ 1`.
+
+**Results by part.**
+1. **Product models of sets.** `K` is any ring, `W` any module, and the sets are arbitrary.
+   - `image_prod` gives the image `X₁ + X₂`, `mem_hull_prod` the hull, and `hull_eq_of_sum_eq` equal hulls for equal sums.
+   - `sum_zero_subset_hull` and `zero_sum_subset_hull`: `(X₁ + X₂) × {0}` and `{0} × (X₁ + X₂)` lie in the hull.
+   - `identified_prod`: an identified product has `X₁ = X₂`, `0 ∈ X₁` and `X₁ + X₁ = X₁`. `identified_submodule`: if `X₁` is also closed under scalars, it is the carrier of a submodule.
+   - `inter_zero_of_injective`: an injective view gives `X₁ ∩ X₂ ⊆ {0}`. It uses `T_j` onto `X₂` for that `j` alone.
+   - `identified_injective_zero`: both together give `X₁ = X₂ = {0}`.
+2. **What no model escapes.**
+   - `not_injective_of_common_kernel`: for any linear views, any ring and any nonempty identified set, a shared nonzero kernel vector rules out an injective view.
+   - `antidiag_mem_ker`: `(u, −u)` is in every kernel when every `T_j` fixes `u`.
+   - `mem_common_kernel_iff`: with an identity among the views, the common kernel is exactly the fixed antidiagonal.
+   - **On the cells.**
+     - `fixed_iff_stationary`: a signal is fixed by every time shift exactly when it is stationary.
+     - `cells_common_kernel`: the common kernel is the stationary antidiagonal.
+     - `cells_never_both`: under all time shifts, no nonempty model of pairs is identified with an injective view.
+3. **Sparse models.** `K` is any field, `n ≥ 1`, and `φ` finite. Here `card v` is `cnt`, `Σ_k` is `sparse`, `T_k` is `pairBudget`, and `H_k` is `viewBudget`.
+   - `tshift_image_sparse`: `τ_j` maps `Σ_k` onto `Σ_k`. `sparse_add`: `Σ_a + Σ_b = Σ_(a+b)`.
+   - `image_sparse_prod` and `image_pairBudget`: every view maps `Σ_k₁ × Σ_k₂` and `T_k` onto `Σ_k`.
+   - `hull_sparse_prod` and `hull_pairBudget`: both hulls are `H_k`. `sparse_prod_subset` and `pairBudget_subset` give `Σ_k₁ × Σ_k₂ ⊆ T_k ⊆ H_k`.
+   - `sparse_identified_iff`: the model is identified exactly when `N ≤ k₁` and `N ≤ k₂`, with `N = n·|φ|`.
+   - `separating_shift`: for `|S₁|·|S₂| < n` some shift sends no cell of `S₁` into `S₂`.
+   - `view_cnt_of_lt` and `mem_pairBudget_of_lt`: when `card p.1 · card p.2 < n`, some view has `card p.1 + card p.2` cells, so a pair of `H_k` lies in `T_k`.
+   - `sparse_not_injective`: no view is injective for `k₁, k₂ ≥ 1`.
+4. **The exact hull.**
+   - **Near-stationarity.**
+     - `cnt_sub_tshift_le`: `card (p.2 − τ_i p.2) ≤ 2·k` for every `i`.
+     - `exists_stationary_le`: the double count, `n·card (x − c) ≤ Σ_i card (x − τ_i x)` for some stationary `c`.
+     - `near_stationary_snd` and `near_stationary_fst`: `n·card (p.i − c) ≤ 2·k·(n − 1)`, for every `n` and `k`.
+   - **The exact hull.**
+     - `viewBudget_zero`: at `k = 0`, `H_0` is the stationary antidiagonal.
+     - `exact_hull_of_lt`: for `k ≥ 1` with `n > k + 2·(2k − 1) = 5k − 2` and `n > (2k − 1)²`, `H_k = T_k + {(u, −u) : u stationary}`.
+     - `exact_hull`: this equality as posed, for `n > 4·k²`.
+     - `pairBudget_add_antidiag_subset`: the `(⊇)` half, at every `n` and `k`.
+
+**Lowering the bound (attempt and report).**
+- The argument needs only `n > 5k − 2`, for the band count, and `n > (2k − 1)²`, for the separating shift, so `n > 4·k²` is not needed. The thresholds are:
+
+  | `k` | posed `n > 4·k²` | proved | observed |
+  | --- | --- | --- | --- |
+  | 1 | `n ≥ 5` | `n ≥ 4` | `n ≥ 2` |
+  | 2 | `n ≥ 17` | `n ≥ 10` | `n ≥ 5` |
+  | 3 | `n ≥ 37` | `n ≥ 26` | `n ≥ 8` |
+
+- The bound stays quadratic. Near-stationarity bounds each source's off-stationary part by `2k − 1` cells, and the separating shift needs the product of the two below `n`.
+- Reaching the linear `3k − 1` needs a different step. Two candidates:
+  - a separating shift that counts only same-band pairs, `Σ_f |u_f|·|w_f| < n`;
+  - a sharper joint bound on `card u + card w`.
+
+  Neither is attempted here.
+
+**Changes from the posed form.**
+- **Generality.**
+  - Part 1 and part 2's first two bullets hold over any ring, for arbitrary sets and views, as posed.
+  - `cells_common_kernel` and `cells_never_both` do not need `n ≥ 1`. The latter needs a nonempty `φ`.
+- **Decidable equality.** `card`, and so part 3 and part 4, carry a `DecidableEq K` instance, which every field has classically. The statements do not otherwise restrict `K`.
+- **Part 1, fourth bullet.** The proof hands `x ∈ X₁ ∩ X₂` across as `(x, 0)` against `(0, y)` with `T_j y = x`. Sets need not be closed under negation, so `(−x, y)` is not used.
+- **Part 3, the separating shift.** It counts all pairs of `S₁ × S₂`, not only same-band pairs. The bound is the same, `|S₁|·|S₂|`.
+- **Part 4, first bullet.** `c` takes in each band the value at the time whose value disagrees with the fewest others, rather than the most frequent value. This avoids multiplicities and gives the same bound.
+- **Part 4, second bullet.** It is proved under the weaker pair of bounds above, with `n > 4·k²` as a corollary. The case `k = 0` holds at every `n ≥ 1`.
+
+**What this settles.**
+- **The dichotomy of the linear brief's part 6 is not about subspaces.** Any product of source models, sparse or not, is identified only when the two sources share one model closed under sums, and then no view separates them. Among models closed under scalars, the identified ones are subspaces. This corrects the linear brief's remark that unions of subspaces escape.
+- **Time shifts cannot assign a stationary part to either source**, whatever the model: the common kernel of the time-shifted views is the stationary antidiagonal.
+- **For sparse sources the shifts count occupied cells but never assign them.**
+  - The hull of `Σ_k₁ × Σ_k₂` depends on `k = k₁ + k₂` alone and contains every pair of total budget `k`.
+  - It is identified only at full budgets, and no view is injective once both budgets are at least `1`.
+  - With all time shifts and `n > max(5k − 2, (2k − 1)²)`, in particular `n > 4·k²`, the hull is exactly the pairs of total budget `k` plus the stationary antidiagonal.
+  - The two sources share one budget, where the linear brief's subspace sources were each free in the whole mixture model.
+
+**What it leaves.**
+- The sharp bound in part 4, observed near `3k − 1`, against the proved quadratic.
+- Identification within a chosen class of models: whether `X` is determined by `X + X`.
+- Models of pairs that are not products.
+- Laws as against sets.
+
+**Methods.**
+- **Products.**
+  - `(a, b) ↦ a + T_j b` maps `X₁ × X₂` onto `X₁ + T_j(X₂) = X₁ + X₂`. Since the hull is `{p : ∀ j, A_j p ∈ A_j(S)}`, it depends on `X₁ + X₂` alone.
+  - `(z, 0)` has every view `z`, and `(0, z)` has view `T_j z`. With `T_j X₁ ⊆ X₁` and `T_j X₂ = X₂`, `T_j z` stays in `X₁ + X₂`.
+  - **Identified.** Take `a ∈ X₁` and `b ∈ X₂`. The pairs `(a + b, 0)` and `(0, a + b)` give `0 ∈ X₂` and `0 ∈ X₁`. Then `X₁ ⊆ X₁ + X₂ ⊆ X₂` and back, so `X₁ = X₂ = X₁ + X₁`. With scalars, `0`, sums and scalar multiples make `X₁` a submodule carrier.
+  - **Injective.** For `x = T_j y ∈ X₁ ∩ X₂`, the pairs `(x, 0)` and `(0, y)` have one image, so `x = 0`.
+- **Common kernel.**
+  - For `s ∈ S`, `s + ν ∈ S + ⨅ ker ⊆ hull S = S` (`add_iInf_ker_subset`), and `s ≠ s + ν` share every image.
+  - `u + T_j(−u) = 0` when `T_j u = u`. Conversely, the identity view gives `p.2 = −p.1`, and every other view then gives `T_j p.1 = p.1`.
+  - On the cells, `(τ_t u)(0, f) = u(t, f)`, so fixed by all shifts means stationary.
+- **Counts.**
+  - `supp (x + y) ⊆ supp x ∪ supp y`, with equality when the supports are disjoint. `τ_j` permutes cells, so it keeps `card`.
+  - **`Σ_a + Σ_b ⊇ Σ_(a+b)`.** Restrict `z` to a set `A` of `min(a, card z)` of its cells, and put the rest in the other summand.
+  - **The hull of `Σ_k₁ × Σ_k₂`.** It has the images `Σ_k₁ + τ_j Σ_k₂ = Σ_k`, the same as those of `T_k`: `(z, 0)` reaches every `z`, and `card (p.1 + τ_j p.2) ≤ card p.1 + card p.2`.
+  - **Identified only at full budgets.** `(1, −1)` has every view `0`, so it lies in the hull. If the model is identified, then `N = card 1 ≤ k₁` and `N ≤ k₂`. Conversely, budgets of at least `N` make `Σ_k` everything.
+  - **Separating shift.** The shifts that meet are the differences `c′.1 − c.1` over `S₁ × S₂`. There are at most `|S₁|·|S₂| < n = |ZMod n|` of them, so some `j` is free, and at that `j` the supports are disjoint.
+  - **Not injective.** `τ_j e_(j,f) = e_(0,f)`, so `(e_(0,f), 0)` and `(0, e_(j,f))` share view `j`.
+- **Near-stationarity.**
+  - The views `0` and `i` differ by `p.2 − τ_i p.2`, so that difference has at most `2k` cells.
+  - **Double count.** Let `D` be the number of cells `(t, f)` and times `t′` with `x(t, f) ≠ x(t′, f)`.
+    - Over `t′ = t + i`, `D = Σ_i card (x − τ_i x)`.
+    - Over bands, `D = Σ_f Σ_t d_f(t)`, where `d_f(t)` counts the times whose value differs from `x(t, f)`. Then `Σ_t d_f(t) ≥ n·min_t d_f(t)`.
+    - The stationary `c` taking at each band the value at a minimizing time has `card (x − c) = Σ_f min_t d_f(t)`.
+    - Since the `i = 0` term vanishes, `D ≤ 2k(n − 1)`.
+  - The first source follows by symmetry: `(p.2, p.1) ∈ H_k` because `p.2 + τ_j p.1 = τ_j(p.1 + τ_{−j} p.2)`.
+- **Exact hull.**
+  - Write `u = p.1 − c₁` and `w = p.2 − c₂`. From `n·card ≤ 2k(n − 1)` with `k, n ≥ 1`, each has at most `2k − 1` cells.
+  - **The stationary parts cancel.** Suppose `c₁ + c₂ ≠ 0` in some band `f`. Every time where `u` and `w` both vanish is a nonzero cell of view `0` in that band. So `n ≤ k + card u + card w ≤ k + 2(2k − 1) < n`, a contradiction. Hence `c₂ = −c₁`.
+  - **The rest.** `(c₁, −c₁)` is in the common kernel, so `(u, w)` has the views of `p` and lies in `H_k`. `card u · card w ≤ (2k − 1)² < n`, so the separating shift puts it in `T_k`, and `p = (u, w) + (c₁, −c₁)`.
+  - **At `k = 0`.** All views vanish, so `p` is in the common kernel.
+  - **`n > 4·k²`.** With `k = m + 1`, `4(m + 1)² > 5m + 3` and `4(m + 1)² > (2m + 1)²`.
