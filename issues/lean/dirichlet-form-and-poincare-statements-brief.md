@@ -91,8 +91,9 @@ Held as markdown under `D:\aghado01\bibliotecha\codices\Levin2019`, with no erra
 ## Done
 
 - S103 to S106 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
-  - **S103 to S105 met 2026-11-26** (stage 1 and 2 reports): proved, each with its witness, S105d included. Nothing left open.
+  - **Met 2026-11-26** (stage 1 to 3 reports): S103 to S106 proved, each with its witness, S105d and S106f's closing part included. No counterexample arose. Nothing is left open.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
+  - **Met 2026-11-26.** Three entries below. The theory brief's Tierney and Green rows and its cited list were updated at stages 1 to 3.
 
 ## Working rules
 
@@ -102,9 +103,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 2. S103 to S105 are proved and reported below, S105d included.
+Updated 2026-11-26, after stage 3. S103 to S106 are proved and reported below, S105d and S106f's closing part included.
 
-- **Building:** stage 3, S106.
+- **Building:** nothing. The brief's three stages are done.
 
 ### 2026-11-26 — Stage 1: S103 and S104 proved
 
@@ -194,3 +195,56 @@ Updated 2026-11-26, after stage 2. S103 to S105 are proved and reported below, S
 **(c)** `μ(↑u) ≤ 1`. The flows `Q(s, s.erase x)`, `s ∈ F`, `x ∈ s`, are finitely many and positive: `π > 0` on `F`, and a death inside `F` has positive probability (`ReachHyp.death_pos`). The least of them is `q₀`. The chain's flow is nonnegative and, by detailed balance, symmetric; `μ = π/Σπ` vanishes off `F`.
 
 **The witness.** The one-edge paths load `(0, 1)` and `(1, 0)` with `μ(0)·μ(1) = ab/(a + b)²`. That equals `B·Q(0, 1) = (1/(a + b))·(b/(a + b))·a`, and likewise `B·Q(1, 0)`.
+
+### 2026-11-26 — Stage 3: S106 proved, every part
+
+**Landed:** `6a364387`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/PoincareVariance.lean` holds 71 theorems, all printing `propext`, `Classical.choice` and `Quot.sound` (`artifacts/dirichlet-form/axioms-stage3.lean`). No `sorry`, no axiom. Parts (b), (c), (e) and (g), derived for this brief, hold as posed; no counterexample arose.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | | `RevChain P μ`: `P` with nonnegative entries and rows summing to one, reversible for `μ ≥ 0` with `Σμ = 1`. `SolvesPoisson P μ f g`: `g(x) − (Pg)(x) = f(x)` wherever `μ(x) > 0`. `sigma2 μ f g = 2⟨f, g⟩ − ‖f‖²`. `statSum P μ h t = Σ_{s,u<t} γ_{|s−u|}`, with S102's `autocov`. Throughout, `f = centered μ h`. |
+| S106a | proved | `RevChain.selfAdj`, `RevChain.selfAdj_pow`: `⟨u, Pᵏv⟩ = ⟨Pᵏu, v⟩`. `norm_mulVec_le`: `‖Pu‖² ≤ ‖u‖²`. `form_le_two_var`: `ℰ(u) ≤ 2·Var_μ(u)`. `poincare_le_two`: `c ≤ 2` once some function has positive variance. |
+| S106b | proved | `RevChain.statSum_eq`: `Σ_{s,u<t} γ_{|s−u|} = t·σ² − 2⟨g, Pg⟩ + 2⟨g, Pᵗ⁺¹g⟩`. `RevChain.autocov_partial`: `γ₀ + 2·Σ_{k=1}^{n} γ_k = σ² − 2⟨f, Pⁿ⁺¹g⟩`. |
+| S106c | proved | `sigma2_nonneg`. `statSum_le`: at most `(t − 1)·σ² + ‖f‖²` for `t ≥ 1`. `statSum_one`: equality at `t = 1`. |
+| S106d | proved | `inner_fg_le`: `c·⟨f, g⟩ ≤ ‖f‖²`. `sigma2_le`: `σ² ≤ (2/c − 1)·‖f‖²`. `statSum_le_poincare`: (12.31), `Σ_{s,u<t} γ_{|s−u|} ≤ 2·t·‖f‖²/c` at every `t`. `stationary_mse`: from a start drawn from `μ`, S102's `mseMatrix` averages to `statSum/t²`. `stationary_mse_le`: so at most `2·Var_μ(h)/(c·t)`. |
+| S106e | proved | `sigma2_floor`. `sigma2_floor_ind` at `h = 1_S`. |
+| S106f | proved | `poissonSeries_solves`: under `MixingBound` on `A`, with `μ` zero off `A`, the series solves the equation. `poissonSeries_sigma2`: with it, `σ² = γ₀ + 2·Σ_{k≥0} γ_{k+1}`, S102e's quantity. `asymptotic_variance_le_poincare`: that quantity is at most `(2/c − 1)·Var_μ(h)`. The part marked "if it closes" closes: `RevChain.exists_poisson` gives a solution for every `f` of mean zero from `c > 0` alone when `μ > 0` everywhere. |
+| S106g | proved | `burnin_mse_le`: at most `2·Var_μ(h)/(c·t) + 4·G²·Σ_y |Pʳ(x, y) − μ(y)|`. `burnin_mse_le_mixing`: under `MixingBound` from `x ∈ A`, the last term is at most `8·G²·ρ^⌊r/r₀⌋`. Supporting: `moment2_shift`, `stationary_moment2`, `abs_moment2_le`, `burnin_le`. |
+| S106h | proved | `ReachHyp.revChain`. `ReachHyp.share_poincare`, for `|C| ≥ 1` and `q₀` as in S105c. The stationary share of `t` draws in `E` is within mean square `4·|C|·μ(E)·μ(Eᶜ)/(q₀·t)` of `μ(E)`, and that is at most `|C|/(q₀·t)`. From an admitted start after a burn-in `r`, the share is within that plus `8·(1 − δ)^⌊r/(2·|C| + 1)⌋`. |
+| Witness | proved | The two-state kernel (`two_revChain`). `two_mulVec_centered`: `P` multiplies functions of mean zero by `1 − a − b`. `two_autocov`: `γ_k = (1 − a − b)ᵏ·‖f‖²`. `two_poisson`: `g = f/(a + b)` solves the equation. `two_sigma2`: `σ² = (2/(a + b) − 1)·‖f‖²`, which is (d)'s bound at the Poincaré constant `a + b` of S104. `two_floor`: (e)'s floor is attained. |
+
+**Changes from the posed form.**
+- *(d)'s stationary mean-square error is stated in S102's terms*, as `Σ_x μ(x)·mseMatrix(x, t)`. `stationary_mse` shows that it is `statSum/t²`.
+- *(h) takes `|C| ≥ 1`*, so that `q₀/(2·|C|)` is positive. It takes `q₀` as a hypothesis, which S105c's `ReachHyp.exists_q0` discharges. Its event is any set `E` of states, through `ind E`.
+- *(f)'s solution is required only at states of positive mass*, as posed. The series is defined everywhere, and is a solution on `A`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings. The root `Enthymemata` builds, with only the known `sorry` warnings in `Stability.lean` and `CumulativeField/Local.lean`.
+- `#print axioms` on all 71, as above.
+- Clean-archive verify on `6a364387`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none. Theorem 12.21 as a probability still waits on S102d, as the brief records.
+
+#### Methods
+
+**(a)** Reversibility exchanges the two sums in `Σ_{x,y} μ(x)·P(x, y)·u(x)·v(y)`, and powers follow by induction. For the contraction, Jensen's inequality on the row `P(x, ·)`, `(Σ_y P(x, y)·v(y))² ≤ Σ_y P(x, y)·v(y)²`, comes from `Σ_y P(x, y)·(v(y) − m)² ≥ 0`. Stationarity then sums `μ(x)·P(x, y)` over `x` to `μ(y)`. For the form, `ℰ` ignores constants, so take `w = u − μ(u)`. Then `0 ≤ ‖w + Pw‖²` and the contraction give `−⟨w, Pw⟩ ≤ ‖w‖²`, and `ℰ(w) = ‖w‖² − ⟨w, Pw⟩` by S103a.
+
+**(b)** A weighted inner product sees only states of positive mass, so `f` may be replaced by `g − Pg` in either slot. Write `a_k = ⟨f, Pᵏg⟩` and `b_k = ⟨g, Pᵏg⟩`. By (a), `γ_k = ⟨Pᵏf, f⟩ = a_k − a_{k+1}` and `a_k = b_k − b_{k+1}`, and `σ² = 2a₀ − γ₀ = a₀ + a₁`. The partial sum telescopes to `σ² − 2a_{n+1}`. Adding time `t` to the double sum adds `γ₀ + 2·Σ_{j<t} γ_{j+1}`, and induction gives `t·σ² − 2b₁ + 2b_{t+1}`.
+
+**(c)** `σ² = a₀ + a₁ = b₀ − b₂ = ‖g‖² − ‖Pg‖² ≥ 0`. By (b) the bound is `b_{t+1} ≤ b₂ = ‖Pg‖²` for `t ≥ 1`. An even power gives `b_{2m} = ‖Pᵐg‖²`, which does not increase with `m`. An odd power gives `b_{2m+1} = ⟨v, Pv⟩` with `v = Pᵐg`, at most `‖v‖²` because `ℰ(v) ≥ 0` (S103a, S103b). This is the brief's pairing.
+
+**(d)** `ℰ(g) = ⟨(I − P)g, g⟩ = ⟨f, g⟩`. Since `μ(f) = 0`, `⟨f, g⟩ = ⟨f, w⟩` with `w = g − μ(g)`. Then `0 ≤ ‖f − c·w‖²` and `c·‖w‖² = c·Var(g) ≤ ℰ(g) = ⟨f, g⟩` give `2c·⟨f, g⟩ ≤ ‖f‖² + c·⟨f, g⟩`, with no square root taken. (12.31) follows from (c) and `c·‖f‖² ≤ 2·‖f‖²`, which is (a) at `h`. With `A = ⟨f, g⟩` and `F = ‖f‖²`: `c·Σ ≤ c·(t − 1)·(2A − F) + c·F ≤ 2·(t − 1)·F − (t − 2)·c·F ≤ 2·t·F`. From a start drawn from `μ`, `Pˢ(x, ·)` averages against `μ` to `μ`, so S102's `moment2` averages to `γ_{u−s}`.
+
+**(e)** `ℰ(g − λf) ≥ 0` expands to `⟨f, g⟩ − 2λ·‖f‖² + λ²·ℰ(f)`, since `ℰ(g, f) = ⟨(I − P)g, f⟩ = ‖f‖²`. Taking `λ = ‖f‖²/ℰ(f)` gives `⟨f, g⟩ ≥ ‖f‖⁴/ℰ(f)`. At `1_S`, S104a gives `‖f‖² = μ(S)·μ(Sᶜ)` and `ℰ(f) = Q(S, Sᶜ)`.
+
+**(f)** For `x ∈ A`, `|(Pᵏf)(x)| ≤ 2G·ρ^⌊k/r₀⌋` by S102's `centered_time`, which is summable. In `(Pg)(x) = Σ_y P(x, y)·Σ_k (Pᵏf)(y)`, a row entry is nonzero only toward `A`. So the finite sum passes inside the series, and gives `Σ_k (Pᵏ⁺¹f)(x) = g(x) − f(x)`. In the same way `⟨f, g⟩ = Σ_k γ_k`, so `σ² = 2·Σ_k γ_k − γ₀ = γ₀ + 2·Σ_{k≥1} γ_k`.
+
+With `μ > 0` everywhere, the map `u ↦ u − Pu + μ(u)` is linear on a finite-dimensional space, and injective. Suppose `u − Pu + μ(u) = 0`. Applying `μ` gives `μ(u) = 0`, since `μ(Pu) = μ(u)` by stationarity. So `Pu = u`, `ℰ(u) = 0` and `c·Var(u) ≤ 0`, and `μ > 0` forces `u = 0`. So the map is onto. A preimage of `f` has mean `μ(f) = 0`, so it solves the equation everywhere.
+
+**(g)** `M_x(r + a, r + b) = Σ_w Pʳ(x, w)·M_w(a, b)` (`moment2_shift`), and `Σ_w μ(w)·M_w(a, b) = γ_{b−a}`. So each term is `γ_{b−a} + Σ_w (Pʳ(x, w) − μ(w))·M_w(a, b)`, with `|M_w| ≤ 4G²` because `|f| ≤ 2G` and the rows of `Pᵏ` sum to one. Summing over the `t²` pairs, dividing by `t²` and applying (d) gives the bound.
+
+**(h)** S99b's chain is a `RevChain` under `μ = π/Σπ`. S102f's `ReachHyp.mixingBound` gives (f)'s hypotheses with `A = F`, `r₀ = 2·|C| + 1` and `ρ = 1 − δ`, and S105c gives `c = q₀/(2·|C|)`. At `h = 1_E`, `G = 1` and `Var = μ(E)·μ(Eᶜ) ≤ ¼`.
+
+**The witness.** A function `f` of mean zero has `b·f(0) + a·f(1) = 0`, so `Pf = (1 − a − b)·f`. Then `(I − P)(f/(a + b)) = f`, `γ_k = (1 − a − b)ᵏ·‖f‖²` and `⟨f, g⟩ = ‖f‖²/(a + b)`. By S104, `ℰ(f) = (a + b)·‖f‖²`.
