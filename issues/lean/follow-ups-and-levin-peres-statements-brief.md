@@ -1,6 +1,6 @@
-# The recorded follow-ups, then the rest of Levin and Peres: statements S107 to S119
+# The recorded follow-ups, then the rest of Levin and Peres: statements S107 to S124
 
-Posed 2026-11-26 at the user's direction ("follow ups then levin in peres"). It follows the [Dirichlet form and Poincaré brief](dirichlet-form-and-poincare-statements-brief.md), closed the same day. Part 1 takes up what the earlier reports left as follow-ups. Part 2 poses what that brief listed under "Assumed, and not posed" from Levin and Peres. S114 and S120 stand apart, for the reasons given at each.
+Posed 2026-11-26 at the user's direction ("follow ups then levin in peres"). It follows the [Dirichlet form and Poincaré brief](dirichlet-form-and-poincare-statements-brief.md), closed the same day. Part 1 takes up what the earlier reports left as follow-ups. Part 2 poses what that brief listed under "Assumed, and not posed" from Levin and Peres. S114 and S120 stand apart, for the reasons given at each. Part 3 poses four rows of stage 1's ledger.
 
 ## Why
 
@@ -104,6 +104,28 @@ Every statement is on a Poincaré constant or an eigenpair given as a hypothesis
 - **Witness.** The two-state kernel, with (b) attained when a = b.
 - *Why it matters.* It holds for the scan, which is not reversible, at each of its real eigenvalues.
 
+## Part 3: from the ledger
+
+Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). The other open rows of the ledger stay unposed.
+
+**S121. E2's marginal at the unit-information prior** (ledger: "the Gaussian convolution behind E2's marginal"). Z an n × p design with G = ZᵀZ invertible, σ² > 0, m > 0, β Gaussian with mean zero and covariance m·σ²·G⁻¹, and ε Gaussian with mean zero and covariance σ²·I, jointly Gaussian and uncorrelated.
+- **(a) The law.** y = Zβ + ε is Gaussian (`BASS.gaussian_linear_response`) with mean zero and covariance σ²·(I + m·H), H = Z·G⁻¹·Zᵀ.
+- **(b) The algebra.** H is a symmetric projection of trace p. So (I + m·H)·(I − (m/(m + 1))·H) = I and det(I + m·H) = (m + 1)ᵖ. The quadratic form of the inverse at y is E2's scale, yᵀy − (m/(m + 1))·bᵀG⁻¹b with b = Zᵀy, which `unitInfo_scale_eq` already rewrites.
+- **(c) The density,** if Mathlib gives the density of a nondegenerate Gaussian vector: it is (2πσ²)^{−n/2}·(m + 1)^{−p/2}·exp(−a/(2σ²)) with a the scale of (b). If it does not, say what is missing and leave (a) and (b).
+- **Witness.** One column and two sites, with H, the inverse and the determinant written out.
+- *Why it matters.* The theory brief lists "the Gaussian integral behind the marginal" as cited with no Lean target. (a) and (b) are that integral's content without the integral.
+
+**S122. The second derivative under the affine map, as one statement** (ledger: "g″ as one statement"). For f with `HasDerivAt f f₁ u` near u and `HasDerivAt f′ f₂ u`, and g(x) = s·f((x − x₀)/s) + b with s > 0: g′(x₀ + s·u) = f₁ and g″(x₀ + s·u) = f₂/s as `HasDerivAt` facts, so the curvature of g at x₀ + s·u is the curvature of f at u divided by s. This is `hasDerivAt_affine_unit` and `curvature_affine` joined on g. *Witness:* a parabola.
+
+**S123. S92 on S70's set** (ledger). An `Ensemble` whose `peaks i` is draw i's set of gated peaks from S70. S92's statements at it: additivity, the window's intensity as the mean number of gated peaks, the binned values, and the coverage. If cheap, with S79's lower half: where every draw lies in the band of S80, the mean gated count at gate g is at least the reference's count at g + 2ε.
+
+**S124. Theorem 4.61 at every order** (ledger: "Theorem 4.61 itself"; Schumaker Theorems 4.56 and 4.61, `Schumaker_Ch04_…`, lines 1462 to 1472 and 1550 on). The premise `h461` of `fullRank_of_selection` and `fullRank_iff_greedy` for the B-splines of order m: sites strictly increasing, each in its B-spline's support, give a nonsingular collocation matrix.
+- **(a) Simple interior knots,** the engine's case, with the clamped ends: from `theorem453_simple_of_rolle` through Theorem 4.56's count, n − 1 zeros at most for a combination of n B-splines that vanishes on no interval. This part does not wait on S112b.
+- **(b) Repeated knots,** after S112b, if it lands.
+- **(c)** `fullRank_iff_greedy` with no premise for the clamped basis of every order, at the multiplicities (a) and (b) reach. `h461_hat` stays as the order-2 instance.
+- **Witness.** A cubic basis with a site outside its B-spline's support, and the determinant zero.
+- If Theorem 4.56 outgrows the stage, land what it needs as named lemmas and say what is left.
+
 ## Apart: S114 and S120
 
 **S114. Convergence on a measurable space** (knots in ℝ; Meyn and Tweedie, Theorem 16.2.4). Worked last, because it alone needs measures and kernels. κ a Markov kernel on a measurable space E, κⁿ its n-fold composition, ν a probability measure.
@@ -115,7 +137,7 @@ Every statement is on a Poincaré constant or an eigenpair given as a hypothesis
 - **What stays a premise for the engine,** named and not proved: its kernel as a measurable object on the union of the knot spaces; invariance of the posterior, which is Green's detailed balance there; and ε, a lower bound on the probability of an accepted death over the admissible configurations, a compactness argument on the ratio of marginal likelihoods.
 - If the kernel calculus outgrows the stage, land (a) and (c)'s counting, and say what (b) lacks.
 
-**S120. The scan's rate in L²** (proposed by the supervising session; **not commissioned** until the user says so). Rungs `RevChain (k i) (μ i)`, each with a rate ρᵢ: ‖kᵢu‖ ≤ ρᵢ·‖u‖ for μᵢ(u) = 0, which S118a supplies. Π the product target, K = `prodScanKernel` with any list of exchanges, ρ the largest ρᵢ.
+**S120. The scan's rate in L²** (proposed by the supervising session; commissioned 2026-11-26 on the user's word, "Yes, commission it"). Rungs `RevChain (k i) (μ i)`, each with a rate ρᵢ: ‖kᵢu‖ ≤ ρᵢ·‖u‖ for μᵢ(u) = 0, which S118a supplies. Π the product target, K = `prodScanKernel` with any list of exchanges, ρ the largest ρᵢ.
 - **(a) Tensorization.** ‖(⊗kᵢ)u‖_Π ≤ ρ·‖u‖_Π for Π(u) = 0.
 - **(b) The scan.** An exchange is reversible for Π (S98a), so it contracts L²(Π) and keeps the mean. So ‖Ku‖_Π ≤ ρ·‖u‖_Π for Π(u) = 0, and the same for the reversed scan.
 - **(c)** (Σ_y |Kⁿ(x, y) − Π(y)|)² ≤ ρ²ⁿ·(1/Π(x) − 1), through the reversed scan.
@@ -144,7 +166,9 @@ Every statement is on a Poincaré constant or an eigenpair given as a hypothesis
   8. S117.
   9. S118.
   10. S114.
-- **S120 is not started** without the supervising session's word.
+  11. S120.
+  12. S121, S122 and S123.
+  13. S124, after stage 5.
 - **Where a part is marked "if it closes"** or a stage's fallback is given, land the rest, state what the part lacks, and go on.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement.** Sampler statements in new modules under `Enthymemata/ReversibleJump/`, spline statements beside the modules they extend, named by what they state.
@@ -154,7 +178,8 @@ Every statement is on a Poincaré constant or an eigenpair given as a hypothesis
 
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
-- S107 to S119 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+- S121 to S124 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
+- S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
 
 ## Working rules
