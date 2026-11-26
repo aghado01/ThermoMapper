@@ -1,5 +1,5 @@
 // The measurement cache is shared with the point-cloud slider. BARS sees a fixed snapshot of it.
-function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature, getFrame, applySpc, applyGrid }) {
+function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature, getFrame, applySpc, applyGrid, applyGraph }) {
   const el = id => document.getElementById(id);
   const panel = el("eye-clustering"), chart = el("eye-chart-window"), plot = el("eye-plot");
   const toggle = el("eye-chart-toggle"), pop = el("eye-pop-chart"), close = el("eye-close-chart");
@@ -8,6 +8,7 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
   const status = el("eye-analysis-status"), chartStatus = el("eye-chart-status");
   const spcForm = el("eye-spc-form"), bars = el("eye-bars-form");
   const range = el("eye-grid-form"), gridError = el("eye-grid-error");
+  const graph = el("eye-graph-form"), graphStatus = el("eye-graph-status"), graphSummary = el("eye-graph-summary");
   const partial = el("eye-fit-measured"), sweep = el("eye-sweep-fit");
   const response = bars.elements.response, coordinate = bars.elements.coordinate;
   const descriptions = {
@@ -16,11 +17,15 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
     fk: "FK susceptibility χ = ⟨Σ |C|²⟩ / N"
   };
   let endpoint, gridEndpoint, rangeRequest, appliedSpc, fit = null, job = null, popup = null, message = "";
+  let appliedGraph, graphRequest;
   const format = n => Number(n.toPrecision(4)).toString();
   const values = form => Object.fromEntries([...form.elements].filter(e => e.name)
     .map(e => [e.name, e.type === "number" ? e.valueAsNumber : e.value]));
   function fill(form, settings) {
-    for (const [name, value] of Object.entries(settings)) form.elements.namedItem(name).value = value;
+    for (const [name, value] of Object.entries(settings)) {
+      const field = form.elements.namedItem(name);
+      if (field) field.value = value;
+    }
   }
   function rows() {
     return grid().filter(t => frames.get(t)?.measurement)
@@ -72,6 +77,16 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
   function draw() {
     if (!endpoint) return;
     const data = rows(), ts = grid();
+    const built = frames.values().next().value?.graph;
+    if (built) {
+      const widths = built.mixtureBandwidth;
+      const scale = widths ? "widths (G/C/L) " + [widths.gaussian, widths.cauchy, widths.laplacian].map(format).join(" / ") :
+        built.bandwidth != null ? "width " + format(built.bandwidth) : "width unavailable";
+      const topology = built.k == null ? "ε = " + format(built.radius) : built.filter + " K = " + built.k;
+      graphSummary.textContent = built.edges.toLocaleString() + " edges · " + built.coupledComponents +
+        " coupled components · " + built.repairEdges + " repair edges. " + built.metric + " · " + topology + " · " +
+        built.kernel + " · " + scale + " · gauge ×" + format(built.gaugeFactor) + " · LMP " + (built.lmp ? "on" : "off");
+    } else graphSummary.textContent = "";
     partial.disabled = !!job || data.length < 4;
     sweep.disabled = !!job;
     sweep.textContent = ts.length < 4 ? "Measure sweep" : data.length === ts.length ? "Refit full sweep" : "Measure sweep & fit";
@@ -185,20 +200,68 @@ function createEyeThermal({ frames, grid, selectedTemperature, selectTemperature
   spcForm.onsubmit = e => {
     e.preventDefault(); const next = values(spcForm);
     if (Object.keys(next).every(k => next[k] === appliedSpc[k])) return;
-    cancelFit(); appliedSpc = next; applySpc(next); draw();
+    cancelFit(); appliedSpc = { ...appliedSpc, ...next }; applySpc(appliedSpc); draw();
   };
-  function setScene(params, spc, first) {
+  function graphFields() {
+    const inputs = graph.elements;
+    function show(name, visible) {
+      inputs[name].disabled = !visible;
+      inputs[name].closest("label").hidden = !visible;
+    }
+    show("minkowskiP", inputs.metric.value === "minkowski");
+    const knn = inputs.neighborhood.value !== "EpsilonBall";
+    show("k", knn); show("radius", !knn);
+    for (const weight of ["gaussianWeight", "cauchyWeight", "laplacianWeight"])
+      show(weight, inputs.kernel.value === "Mixture");
+    show("fixedBandwidth", inputs.bandwidth.value === "Fixed");
+    show("scaleRank", knn && inputs.bandwidth.value !== "Fixed");
+    inputs.scaleRank.max = inputs.k.value;
+    show("scaleEdges", inputs.bandwidth.value === "MeanEdgeDistance" && inputs.repair.value !== "NoRepair" && (!knn || !inputs.scaleRank.value));
+    show("lmpRank", inputs.lmp.value !== "Off");
+  }
+  graph.oninput = () => { graphRequest?.abort(); graphStatus.textContent = "Unapplied settings"; graphFields(); };
+  graph.onsubmit = async event => {
+    event.preventDefault();
+    const next = { ...appliedGraph };
+    for (const field of graph.elements) {
+      if (!field.name || field.name === "k" || field.disabled) continue;
+      next[field.name] = field.type !== "number" ? field.value : field.value === "" ? null : field.valueAsNumber;
+    }
+    const k = graph.elements.k.disabled ? appliedSpc.k : graph.elements.k.valueAsNumber;
+    if (k === appliedSpc.k && Object.keys(next).every(key => next[key] === appliedGraph[key])) {
+      graphStatus.textContent = "Using the current graph settings.";
+      if (!frames.has(selectedTemperature())) selectTemperature(selectedTemperature());
+      return;
+    }
+    graphRequest?.abort();
+    const controller = new AbortController(); graphRequest = controller;
+    graphStatus.textContent = "Compiling graph and sampling the selected temperature…";
+    try {
+      const settings = await applyGraph(next, k, controller.signal);
+      cancelFit(); appliedGraph = next; appliedSpc = settings;
+      graphStatus.textContent = "Graph applied."; draw();
+    } catch (error) {
+      if (!controller.signal.aborted) graphStatus.textContent = error.name === "AbortError" ? "Graph update interrupted." : error.message;
+    }
+  };
+  el("eye-open-graph").onclick = () => { sidebar.value = "graph"; sidebar.onchange(); };
+  function setScene(params, spc, graphSettings, first) {
     cancelFit(); rangeRequest?.abort(); gridError.hidden = true;
+    graphRequest?.abort(); graphStatus.textContent = "";
     endpoint = params?.barsEndpoint; gridEndpoint = params?.gridEndpoint;
     const live = Boolean(endpoint && params?.assignmentEndpoint);
     panel.hidden = toggle.hidden = !live;
     sidebar.querySelector('[value="clustering"]').disabled = !live;
+    sidebar.querySelector('[value="graph"]').disabled = !live || !graphSettings;
+    el("eye-open-graph").hidden = !live || !graphSettings;
     if (!live) {
       closeChart();
-      if (sidebar.value === "clustering") { sidebar.value = "graphics"; sidebar.onchange(); }
+      if (sidebar.value === "clustering" || sidebar.value === "graph") { sidebar.value = "graphics"; sidebar.onchange(); }
       return;
     }
     appliedSpc = spc; fill(spcForm, spc);
+    appliedGraph = graphSettings;
+    if (appliedGraph) { fill(graph, { ...appliedGraph, k: spc.k }); graphFields(); }
     fill(range, {minimum: grid()[0], maximum: grid().at(-1), count: grid().length});
     if (first) fill(bars, params.barsSettings);
     draw();

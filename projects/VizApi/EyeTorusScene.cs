@@ -22,7 +22,8 @@ internal sealed record EyeTorusRequest(
     double ZThickness = 1, double HalfArcTaper = 0.65,
     string CrossSection = "Shell", double StructureNoiseSigma = 0.025,
     double DensityGradientStrength = 0.4, double BackgroundDensityRatio = 0,
-    double SpectralExponent = 1, double BackgroundContrast = 1, int Seed = 42, EyeSpcSettings? Spc = null);
+    double SpectralExponent = 1, double BackgroundContrast = 1, int Seed = 42, EyeSpcSettings? Spc = null,
+    EyeGraphSettings? Graph = null);
 
 internal sealed record EyeTemperatureGrid(double Minimum = .0045, double Maximum = .1, int Count = 31)
 {
@@ -88,12 +89,13 @@ internal static class EyeTorusScene
             throw new ArgumentException("SPC temperature must be finite and positive.");
         var settings = request.Spc ?? new EyeSpcSettings();
         settings.Validate();
-        string key = JsonSerializer.Serialize(request with { Spc = settings });
+        var graph = request.Graph ?? new EyeGraphSettings();
+        string key = JsonSerializer.Serialize(request with { Spc = settings, Graph = graph });
         Lazy<EyeClusterResult> frame;
         lock (ModelLock)
         {
             if (lastCloud?.Key != key)
-                lastCloud = new(key, new EyeClusterModel(Generate(request, out _), request.Seed, settings));
+                lastCloud = new(key, new EyeClusterModel(Generate(request, out _), request.Seed, settings, graph));
             var cloud = lastCloud;
             if (!cloud.Frames.TryGetValue(temperature, out var cached))
             {
@@ -135,6 +137,7 @@ internal static class EyeTorusScene
         parameters["barsEndpoint"] = "/api/eye/bars";
         parameters["gridEndpoint"] = "/api/eye/temperatures";
         parameters["spc"] = JsonSerializer.SerializeToElement(request.Spc ?? new EyeSpcSettings(), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        parameters["graph"] = JsonSerializer.SerializeToElement(request.Graph ?? new EyeGraphSettings(), new JsonSerializerOptions(JsonSerializerDefaults.Web));
         parameters["barsSettings"] = JsonSerializer.SerializeToElement(new EyeBarsSettings(), new JsonSerializerOptions(JsonSerializerDefaults.Web));
         parameters["spcTemperatures"] = Temperatures;
         parameters["spcDefaultTemperature"] = InitialTemperature;

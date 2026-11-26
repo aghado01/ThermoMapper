@@ -325,6 +325,8 @@
       #eye-clustering legend { color: #83dce0; padding-right: 7px; font-weight: 600; }
       #eye-clustering label { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 6px 0; }
       #eye-clustering input { width: 80px; }
+      #eye-clustering select { max-width: 63%; }
+      body.eye-graph-settings .eye-cluster-page, body:not(.eye-graph-settings) .eye-graph-page { display: none; }
       #eye-clustering p, #eye-chart-window p { color: #abbacb; font-size: 12px; margin: 7px 0; }
       #eye-clustering button:disabled { opacity: .5; cursor: default; }
       #eye-clustering .eye-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
@@ -356,7 +358,7 @@
       <button id="eye-play" hidden>Pause motion</button>
       <button id="eye-collect" aria-pressed="false" hidden>Collect</button>
       <label id="eye-settings-control" hidden>Settings <select id="eye-sidebar" aria-label="Settings">
-        <option value="graphics">Graphics</option><option value="clustering">Clustering</option><option value="hide">Hide</option>
+        <option value="graphics">Graphics</option><option value="graph">Graph compiler</option><option value="clustering">Clustering</option><option value="hide">Hide</option>
       </select></label>
       <button id="eye-chart-toggle" aria-controls="eye-chart-window" aria-expanded="false" hidden>Susceptibility</button>
     </div>
@@ -364,6 +366,7 @@
       <canvas id="c"></canvas>
       <div id="eye-tools" hidden></div>
       <aside id="eye-clustering" aria-label="Clustering settings" hidden>
+        <div class="eye-cluster-page">
         <h2>Clustering</h2>
         <form id="eye-grid-form"><fieldset><legend>Temperature range</legend>
           <label>Lower T <input name="minimum" type="number" min="0" step="any" required></label>
@@ -375,11 +378,11 @@
         </fieldset></form>
         <form id="eye-spc-form"><fieldset><legend>Swendsen–Wang</legend>
           <label>Potts states q <input name="q" type="number" min="2" max="256" required></label>
-          <label>Neighbors K <input name="k" type="number" min="1" max="64" required></label>
           <label>Warm-up cycles <input name="burnIn" type="number" min="0" max="50000" required></label>
           <label>Retained cycles <input name="draws" type="number" min="1" max="50000" required></label>
-          <p>One replica per temperature. Mutual Euclidean KNN, Gaussian coupling, mean edge bandwidth, no repair.</p>
+          <p>One replica per temperature.</p>
           <button type="submit">Apply SPC settings</button>
+          <button type="button" id="eye-open-graph">Graph compiler…</button>
         </fieldset></form>
         <form id="eye-bars-form"><fieldset><legend>BARS regression</legend>
           <label>Response <select name="response"><option value="magnetic">Magnetic χₘ</option>
@@ -395,6 +398,34 @@
           <button type="button" id="eye-fit-measured">Fit measured points</button>
         </div></form>
         <p id="eye-analysis-status" role="status"></p>
+        </div>
+        <form id="eye-graph-form" class="eye-graph-page">
+          <h2>Graph compiler</h2>
+          <fieldset><legend>Neighborhood</legend>
+            <label>Distance <select name="metric"><option value="euclidean">Euclidean</option><option value="manhattan">Manhattan</option><option value="minkowski">Minkowski</option></select></label>
+            <label>Minkowski p <input name="minkowskiP" type="number" min="1" max="2" step="any" required></label>
+            <label>Neighbors <select name="neighborhood"><option value="MutualKnn">Mutual KNN (AND)</option><option value="OrRule">Union KNN (OR)</option><option value="Auto">KNN · auto filter</option><option value="EpsilonBall">Radius (ε-ball)</option></select></label>
+            <label>Neighbor count K <input name="k" type="number" min="1" max="64" required></label>
+            <label>Radius ε <input name="radius" type="number" min="0" step="any" required></label>
+            <label>Connectivity repair <select name="repair"><option value="NoRepair">None</option><option value="MstMin">Minimal MST bridges</option><option value="Auto">Auto</option></select></label>
+          </fieldset>
+          <fieldset><legend>Coupling</legend>
+            <label>Kernel <select name="kernel"><option>Gaussian</option><option>Cauchy</option><option>Laplacian</option><option>Linear</option><option>Mixture</option></select></label>
+            <label>Gaussian weight <input name="gaussianWeight" type="number" min="0" step="any" required></label>
+            <label>Cauchy weight <input name="cauchyWeight" type="number" min="0" step="any" required></label>
+            <label>Laplacian weight <input name="laplacianWeight" type="number" min="0" step="any" required></label>
+            <label>Bandwidth <select name="bandwidth"><option value="MeanEdgeDistance">Mean edge distance</option><option value="MadConsistencyFactor">MAD consistency</option><option value="QuantileNormalized">Quantile normalized</option><option value="LogScaleHyperbolic">Log-scale MAD</option><option value="Metric">Metric default</option><option value="Fixed">Fixed width</option></select></label>
+            <label>Fixed width <input name="fixedBandwidth" type="number" min="0" step="any" required></label>
+            <label>Bandwidth neighbor rank <input name="scaleRank" type="number" min="1" max="64" placeholder="Default"></label>
+            <label>Mean over edges <select name="scaleEdges"><option value="BeforeRepair">Before repair</option><option value="AfterRepair">After repair</option></select></label>
+            <label>Coupling gauge <select name="gauge"><option value="InverseMeanDegree">Inverse mean degree</option><option value="None">None</option></select></label>
+            <label>Local mutual proximity <select name="lmp"><option>Off</option><option>On</option><option>Auto</option></select></label>
+            <label>LMP rank rule <select name="lmpRank"><option>Strict</option><option>Inclusive</option></select></label>
+            <label>Coupling floor <input name="couplingFloor" type="number" min="0" step="any" required></label>
+          </fieldset>
+          <div class="eye-actions"><button type="submit">Apply graph</button></div>
+          <p id="eye-graph-status" role="status"></p><p id="eye-graph-summary"></p>
+        </form>
       </aside>
       <section id="eye-chart-window" aria-label="Susceptibility plot" hidden>
         <header><h2>Susceptibility</h2><button id="eye-pop-chart">Pop out</button><button id="eye-close-chart" aria-label="Close susceptibility plot">Close</button></header>
@@ -3092,7 +3123,10 @@
       function selectSidebar() {
         const photo = sidebar.value === "hide";
         document.body.classList.toggle("photo", photo);
-        document.body.classList.toggle("eye-clustering", sidebar.value === "clustering");
+        const graphSettings = sidebar.value === "graph";
+        document.body.classList.toggle("eye-clustering", sidebar.value === "clustering" || graphSettings);
+        document.body.classList.toggle("eye-graph-settings", graphSettings);
+        document.getElementById("eye-clustering").setAttribute("aria-label", graphSettings ? "Graph compiler settings" : "Clustering settings");
         if (photo) {
           controls.autoRotate = false;
           chkAutoRotate.checked = false;
@@ -3100,7 +3134,7 @@
         }
         onResize();
       }
-      sidebar.value = photoMode ? "hide" : viewParams.get("analysis") === "1" ? "clustering" : "graphics";
+      sidebar.value = photoMode ? "hide" : viewParams.get("settings") === "graph" ? "graph" : viewParams.get("analysis") === "1" ? "clustering" : "graphics";
       sidebar.onchange = selectSidebar;
       selectSidebar();
       updateEyeTools();

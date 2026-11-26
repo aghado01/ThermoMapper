@@ -7,7 +7,6 @@ using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using Clustering.Primitives;
 using Graphs;
 using Graphs.Coupling;
-using Graphs.Distance;
 using Graphs.Models.Potts.Observables;
 using Graphs.Primitives;
 using Synthetic;
@@ -15,7 +14,11 @@ using Synthetic;
 namespace VizApi;
 
 internal sealed record EyeClusterResult(int[] Labels, ImmutableArray<ClusterCorrespondence> Groups,
-    double Temperature, int Q, int K, int BurnIn, int Draws, int Seed, EyeSusceptibility? Measurement);
+    double Temperature, int Q, int K, int BurnIn, int Draws, int Seed, EyeSusceptibility? Measurement, EyeCompiledGraph? Graph);
+
+internal sealed record EyeCompiledGraph(string Metric, int? K, double? Radius, int Edges, int CoupledComponents,
+    string Filter, string Repair, int RepairEdges,
+    string Kernel, double? Bandwidth, MixtureBandwidth? MixtureBandwidth, bool Lmp, double GaugeFactor);
 
 internal sealed record EyeSusceptibility(double Magnetic, double ScaledMagnetic, double Fk);
 internal sealed record EyeSpcSettings(int Q = 20, int K = 10, int BurnIn = 200, int Draws = 1000)
@@ -34,26 +37,29 @@ internal sealed class EyeClusterModel
     private readonly int seed, k;
     private readonly EyeSpcSettings settings;
     private readonly CsrGraph graph;
+    private readonly EyeCompiledGraph? compiled;
     private readonly VertexDomain domain;
     private readonly ReferencePartition reference;
 
-    public EyeClusterModel(SyntheticDataset data, int seed, EyeSpcSettings settings)
+    public EyeClusterModel(SyntheticDataset data, int seed, EyeSpcSettings settings, EyeGraphSettings construction)
     {
         settings.Validate();
         this.settings = settings;
         this.seed = seed;
         var points = data.Features;
         k = Math.Min(settings.K, points.Length - 1);
+        var config = construction.Compiler(k);
+        var metric = construction.Bind(points);
         if (k > 0)
         {
-            var config = new GraphCompilerConfig
-            {
-                Topology = new() { Kind = TopologyKind.Knn, K = k },
-                Filter = new() { Kind = FilterKind.MutualKnn }, Repair = new() { Kind = RepairKind.NoRepair },
-                Projection = new CouplingProjection { Kernel = new Gaussian(0), BandwidthOverride = BandwidthStrategy.MeanEdgeDistance,
-                    Gauge = GaugeKind.InverseMeanDegree, LmpRescale = false }
-            };
-            graph = GraphCompiler.Build(config, points.Length, GraphMetric.FromFeatures(points)).Graph;
+            var build = GraphCompiler.Build(config, points.Length, metric);
+            graph = build.Graph;
+            var resolved = build.Resolved!;
+            var coupling = resolved.Coupling!;
+            compiled = new(metric.Properties?.Name ?? "Euclidean", config.Topology.K, config.Topology.Epsilon,
+                graph.Targets.Length / 2, coupling.CoupledComponents, resolved.Filter.ToString(),
+                resolved.Repair.ToString(), resolved.RepairEdges, coupling.Kernel, coupling.Bandwidth,
+                build.MixtureBandwidth, coupling.Lmp, coupling.GaugeFactor);
         }
         var rows = new VertexDomain("EyeTorusToy", "generator-order", points.Length);
         string coordinates = rows.Fingerprint("xyz", writer =>
@@ -85,6 +91,6 @@ internal sealed class EyeClusterModel
         }
         var index = new MembershipIndex<string>(domain, [new("SPC", assignment)]);
         return new(assignment.Labels, PartitionCorrespondence.Match(index.Partitions[0], reference),
-            temperature, q, k, k == 0 ? 0 : burnIn, k == 0 ? 0 : draws, seed, measurement);
+            temperature, q, k, k == 0 ? 0 : burnIn, k == 0 ? 0 : draws, seed, measurement, compiled);
     }
 }
