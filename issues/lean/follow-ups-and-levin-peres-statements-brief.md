@@ -190,9 +190,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 5. The ledger and S107 to S113 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
+Updated 2026-11-26, after stage 6. The ledger, S107 to S113, S115 and S119a to c are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S119d waits on S116, stage 7.
 
-- **Building:** stage 6, S115 and S119.
+- **Building:** stage 7, S116 and S119d.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -475,3 +475,52 @@ With (d) inside the sum and S106's `moment2_shift`, the expected square is `Σ_y
 **The step's reach.** The derivative's space keeps `μ`. So the step at order `m` with `μ = m − 1` asks for Theorem 4.53 at a full knot of order `m − 1`. Iterated down to order `1`, the multiplicities must be `1`.
 
 **(b)** By induction on `m`. At order `1`, `μ ≡ 1`, which is S81. At order `m + 1`, Lemma 4.52 gives `g'` with multiplicities in `[1, m]`, the same `K` and at least as many zeros. The induction hypothesis at order `m` holds for those multiplicities, and the step gives `Z(g) ≤ Z(g') ≤ (m + 1) + K − 1`.
+
+### 2026-11-26 — Stage 6: S115 and S119a to c proved; S119d with S116 at stage 7
+
+**Landed:** `869d6814`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/PathChebyshev.lean` holds 5 theorems and `EigenLowerBound.lean` 9. All 14 print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage6.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S115a | proved | `chebyshev_weights`: for nonnegative weights, `W{|Z| ≥ η} ≤ Σ_ω W(ω)·Z(ω)²/η²`. |
+| S115b | proved | `RevChain.far_prob_le`. Under S106d's hypotheses, with `farEvent` the indicator that a path's average of `h` is `η` or more from `μ(h)`: for a burn-in `r` and `t = k + 1` states, `W_x(D) ≤ 2·Var_μ(h)/(c·t·η²) + ½·Σ_y |Pʳ(x, y) − μ(y)|`. Supporting: `sum_mul_le_half_tv`, `Σ_y v(y)·p(y) ≤ ½·Σ_y |v(y)|` when `Σ v = 0` and `0 ≤ p ≤ 1`. |
+| S115c | proved | `RevChain.far_prob_le_eps`, (12.29): if `½·Σ_y |Pʳ(x, y) − μ(y)| ≤ ε/2` and `t ≥ 4·Var_μ(h)/(η²·ε·c)`, then `W_x(D) ≤ ε`. |
+| S115d | proved | `ReachHyp.far_prob_le`, at S99b's chain with `|C| ≥ 1`, `q₀` as in S105c and an event `E`, from an admitted start. The bound is `4·|C|·μ(E)·μ(Eᶜ)/(q₀·t·η²) + (1 − δ)^⌊r/(2·|C| + 1)⌋`. |
+| S119a | proved | `eigen_mean_zero`: with `μ` stationary, an eigenfunction for `λ ≠ 1` has mean zero. Supporting: `mean_mulVec_of_stationary`. |
+| S119b | proved | `eigen_lower`: `|λ|ᵗ ≤ Σ_y |Pᵗ(x, y) − μ(y)|` at a state where `|f|` is largest. `exists_eigen_lower` gives such a state for a nonzero `f`. Supporting: `mulVec_pow_eigen`, `eigen_expand`. |
+| S119c | proved | `eigen_le_rate`: under `MixingBound P μ A r ρ`, with `μ` stationary and zero off `A` and `f` not zero on `A`, `|λ|ʳ ≤ ρ`. |
+| S119d | stage 7 | It needs S116's eigenpair, so it lands with S116. |
+| S119's witness | proved | `eigen_witness`: the two-state kernel with `a = b`. `(1, −1)` is an eigenfunction for `1 − 2a`, and from state `0` the distance to `(½, ½)` after `t` steps is exactly `|1 − 2a|ᵗ`, so (b) holds with equality. Supporting: `two_pow_entries`. |
+
+**Changes from the posed form.**
+- *S115's paths have length `r + k + 1`*, with the average over the times `r, …, r + k`, so `t = k + 1`.
+- *S119 asks no nonnegativity of `P`* in (a) and (b). (c) takes it from `MixingBound`.
+- *S119d moves to stage 7*, where S116 supplies the eigenpair.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 14, as above.
+- Clean-archive verify on `869d6814`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none beyond S119d at stage 7.
+
+#### Methods
+
+**S115a.** `1[|Z| ≥ η]·η² ≤ Z²` term by term, and the weights are nonnegative.
+
+**S115b.**
+- By S107e, `W_x(D) = Σ_y Pʳ(x, y)·p(y)`, where `p(y)` is the same probability without burn-in, from `y`. Its values lie in `[0, 1]`, since the weights sum to one.
+- Split `Pʳ(x, ·) = μ + (Pʳ(x, ·) − μ)`. The second part has total zero, so it moves `p` by at most half its mass: `v·p ≤ max(v, 0)` term by term, and `Σ max(v, 0) = ½·Σ |v|` when `Σ v = 0`.
+- The first part is `Σ_y μ(y)·p(y)`. Chebyshev at each `y` bounds it by the stationary expected square over `η²`, which S107d and S106d bound by `2·Var_μ(h)/(c·t)`.
+
+**S115c.** `t ≥ 4V/(η²εc)` gives `2V/(c·t·η²) ≤ ε/2`.
+
+**S115d.** S106h's instance with S115b. `MixingBound` gives `Σ_y |Pʳ(x, y) − μ(y)| ≤ 2·(1 − δ)^⌊r/(2|C| + 1)⌋`. `c = q₀/(2·|C|)` turns `2·Var/c` into `4·|C|·μ(E)·μ(Eᶜ)/q₀`.
+
+**S119.**
+- *(a)* `μ(Pf) = μ(f)` by stationarity, and `μ(Pf) = λ·μ(f)`.
+- *(b)* `Pᵗf = λᵗf`, so `λᵗ·f(x) = Σ_y Pᵗ(x, y)·f(y) = Σ_y (Pᵗ(x, y) − μ(y))·f(y)`, using `μ(f) = 0`. With `|f(y)| ≤ |f(x)|`, divide by `|f(x)| > 0`.
+- *(c)* Take `x ∈ A` where `|f|` is largest on `A`. For `y ∉ A`, both `Pᵗ(x, y)` and `μ(y)` are zero, so (b)'s bound holds with the maximum over `A`, and `MixingBound` gives `|λ|ᵗ ≤ 2·ρ^⌊t/r⌋`. At `t = r·n`, `(|λ|ʳ)ⁿ ≤ 2·ρⁿ` for every `n`. If `|λ|ʳ > ρ > 0`, the ratio's powers are unbounded (`pow_unbounded_of_one_lt`); if `ρ = 0`, `n = 1` gives `|λ|ʳ ≤ 0`.
+- *The witness.* `Pᵗ(0, 0) = (1 + (1 − 2a)ᵗ)/2` and `Pᵗ(0, 1) = (1 − (1 − 2a)ᵗ)/2`, by induction.
