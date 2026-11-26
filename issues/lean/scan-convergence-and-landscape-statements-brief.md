@@ -96,6 +96,7 @@ Finite state types throughout. A kernel K is *stationary* for nonnegative weight
 - S98 to S101 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
   - **Met 2026-11-26** (stage 1 to 4 and closers reports): all proved. S99c holds for rungs each over its own family, for any list of exchanges and for the deterministic and stochastic even-odd schedules. Nothing is left open.
 - S102 proved without `sorry`, with its witness and its instance at S99b's chain; (d) proved or named as open.
+  - **Met 2026-11-26** (stage 6 report): proved, with its witness and its instances at S99b's chain and at S99c's scan; (d) named as open, with what it lacks.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's statuses are updated for D5 and for the cited items that close.
   - **Met for stages 1 to 5, 2026-11-26.** The theory brief was updated with stage 4 and with the closers.
 
@@ -107,9 +108,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after the closers stage. S98 to S101 are proved and reported below, S99c in the closers entry. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
+Updated 2026-11-26, after stage 6. S98 to S102 are proved and reported below, S99c in the closers entry; S102d, the path form, is open, with what it lacks in the stage 6 report. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
 
-- **Building:** stage 6, S102.
+- **Building:** nothing. The brief's six stages are done.
 
 ### 2026-11-25 — Stage 1: S98 proved
 
@@ -289,3 +290,55 @@ None of the three is formalized here. Each is routine but long. Step 1 is a posi
 **The assembly** (Meyn and Tweedie, Theorem 16.2.4, with a point mass). `δ` is the least of `P^N(x, ∅)` over admitted `x`, so `P^N(x, y) ≥ δ·[y = ∅]`, and `convergence_doeblin` applies with `ν` the point mass. The normalized target is stationary. The admitted configurations are those of positive target, which the kernel never leaves (`Π(x) > 0`, `Π(y) = 0` and `Σ_x Π(x)P(x, y) = Π(y)` force `P(x, y) = 0`), and `μ` vanishes off them.
 
 **S99a for any minorizing measure.** `v = P^{n−r}(x, ·) − μ` sums to zero and vanishes off `A`. So `Pⁿ(x, y) − μ(y) = Σ_z v(z)·(P^r(z, y) − δν(y))`; the `δν` term drops because `Σ v = 0`. For `z ∈ A` the factor `P^r(z, y) − δν(y)` is nonnegative with row sum `1 − δ`, and off `A`, `v(z) = 0`. So `Σ_y |Pⁿ(x, y) − μ(y)| ≤ (1 − δ)·Σ_z |v(z)|`, and strong induction on `n` gives the bound, with `2` below `r`. Meyn and Tweedie's form divides `ν` by its mass `δ`. The witness's rows `(½, ½)` and `(1, 0)` have stationary vector `(⅔, ⅓)`. The first column gives `ν = (1, 0)` and `δ = ½` at `r = 1`, while `P(1, 1) = 0 < δ·⅓` for every `δ > 0`.
+
+### 2026-11-26 — Stage 6: S102 proved; (d), the path form, open
+
+**Landed:** `828ba83e` (S102), and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/MeanSquare.lean` holds 28 theorems, all printing `propext`, `Classical.choice` and `Quot.sound` (`artifacts/scan-convergence/axioms-s102.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | | `MixingBound P μ A r ρ`, S99a's conclusion as the hypothesis. `P` is nonnegative with rows summing to one; `μ ≥ 0` sums to one; `A` is not left; `1 ≤ r` and `0 ≤ ρ < 1`; and `Σ_y |Pᵏ(x, y) − μ(y)| ≤ 2·ρ^⌊k/r⌋` for `x ∈ A`. `mean μ g = μ(g)` and `centered μ g = ḡ`. |
+| S102a | proved | `one_time`. |
+| S102b | proved | `moment2`, `moment2_le`, for every `s` and `t`. |
+| S102c | proved | `mseMatrix`, `mse_le`: `|mseMatrix| ≤ 8·G²·r/((1 − ρ)·n)`, `n = 0` included, where both sides are `0`. Supporting: `sum_pow_div_le`, `Σ_{d<m} ρ^⌊d/r⌋ ≤ r/(1 − ρ)`, and `sum_dist_le`, the same summed over the second time, at most twice that. |
+| S102d | **open** | See below. |
+| S102e | proved | `autocov`, `autocov_le`, `autocov_summable`, `asymptotic_variance_le`. |
+| S102f | proved | At S99b's chain: `ReachHyp.mixingBound` (`ρ = 1 − δ`, `r = 2·|C| + 1`), `ReachHyp.mse_le`, and `ReachHyp.share_mse_le`, for an indicator `8·r/(δ·n)`. At S99c's scan: `scan_mixingBound` (`r = |C| + 1`) and `scan_mse_le`. |
+| Witness | proved | `iid_witness`: two states redrawn uniformly at every step, `r = 1`, `ρ = 0`, `g` the indicator of the first state. The mean-square error is exactly `1/(4n)`, against the bound `8/n`. Supporting: `iid_mixingBound`, `iid_moment`, `iid_mse`. |
+
+**Changes from the posed form.**
+- *`μ` is not asked to be stationary.* (a) to (e) use only `μ ≥ 0`, `Σ μ = 1` and the bound, so S99a's conclusion is the whole hypothesis.
+- *(b) holds for every `s` and `t`*, with `t − s` truncated at `0`. For `s ≤ t` it is the posed form.
+- *(e)* is stated as `|γ₀ + 2·Σ_{k≥0} γ_{k+1}| ≤ 8·G²·r/(1 − ρ)`, together with the absolute summability of `γ`.
+- *(f)* derives `δ ≤ 1` from the bound at `k = r` at an admitted start (`∅`, or `(∅, …, ∅)` for the scan). So `ρ = 1 − δ` lies in `[0, 1)`.
+
+**S102d, what it lacks.** Three pieces:
+1. The law of the first `n` states from `x`, as weights `[ω₀ = x]·∏ᵢ P(ωᵢ, ωᵢ₊₁)` on `Fin n → X`.
+2. Its two-time marginal: `Σ_ω w(ω)·f(ω_s)·h(ω_t) = Σ_y Pˢ(x, y)·f(y)·Σ_z Pᵗ⁻ˢ(y, z)·h(z)` for `s ≤ t < n`.
+3. The expansion of `(average − μ(g))²` into the double sum of two-time moments, which is (c)'s expression.
+
+The route for 2: split off the first state with `Fin.consEquiv` and induct on `s`. Summing out the states after `t` uses rows that sum to one. None of it is formalized here. The matrix form carries (c), and the supervisor's sweep checked the identity to `5·10⁻¹⁵`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings. The root `Enthymemata` builds; its two `sorry` warnings are `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
+- `#print axioms` on all 28, as above.
+- Clean-archive verify on `828ba83e`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:**
+- *S102d*, by the route above.
+
+#### Methods
+
+**(a)** `Σ_y Pᵏ(x, y)·g(y) − μ(g) = Σ_y (Pᵏ(x, y) − μ(y))·g(y)`, which is at most `G` times the total-variation bound.
+
+**(b)** The rows of `Pᵗ⁻ˢ` sum to one, so the inner sum `Σ_z Pᵗ⁻ˢ(y, z)·ḡ(z)` is `Σ_z Pᵗ⁻ˢ(y, z)·g(z) − μ(g)`. For `y` reached from `x` with positive probability, `y ∈ A`, and (a) bounds the inner sum by `2·G·ρ^⌊(t−s)/r⌋`. Since `|μ(g)| ≤ G`, `|ḡ| ≤ 2G`. Summing against `Pˢ(x, ·)` gives `4·G²·ρ^⌊(t−s)/r⌋`.
+
+**(c)** The double sum is at most `4G²·Σ_s Σ_t ρ^⌊|t−s|/r⌋`. For fixed `s`, split `t ≤ s` from `t > s` and reindex each side by the gap. Each side is at most `Σ_d ρ^⌊d/r⌋ ≤ r/(1 − ρ)`, since each block of `r` consecutive gaps contributes `r·ρ^q`. So the double sum is at most `8G²·r·n/(1 − ρ)`, and dividing by `n²` gives the bound.
+
+**(e)** As in (b), with `μ` in place of `Pˢ(x, ·)`; `μ` vanishes off `A`. The series is dominated by `4G²·ρ^⌊k/r⌋`, which is summable with sum at most `4G²·r/(1 − ρ)`. And `|γ₀| + 2·Σ_{k≥1} |γ_k| ≤ 2·4G²·Σ_{k≥0} ρ^⌊k/r⌋`.
+
+**(f)** S99b's and S99c's conclusions are the bound with `ρ = 1 − δ`. The admitted set is not left, since the kernel never enters a state of zero target. At `k = r` the bound at an admitted start gives `0 ≤ 2·(1 − δ)`, so `δ ≤ 1`.
+
+**The witness.** `Pᵏ = P` for `k ≥ 1`, so states at different times are independent and their centered moment vanishes; at equal times it is `ḡ² = ¼`. The double sum is `n/4`, and the error is `1/(4n)`.
