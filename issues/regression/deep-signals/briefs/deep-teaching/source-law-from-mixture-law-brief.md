@@ -1,6 +1,6 @@
 # The law of one source from the law of a sum of two: square roots under convolution
 
-Posed 2026-11-25. Not queued.
+Posed 2026-11-25. Queued for the Lean chip the same day at the user's request (asked "Queue the law-level brief for the Lean chip?", the user answered "Yes, queue it").
 
 **Question.** [Unpaired linear views](unpaired-linear-views-brief.md) and [sparse sources shifted against each other](sparse-sources-relative-shifts-brief.md) worked with sets of admissible signals and closed in the negative: no product of source models is both identified and separable by a view, and the hull of a mixture model holds every split of the mixture. Both left laws open. Take two independent sources with one law p. The mixture s₁ + s₂ then has the law p ∗ p. Is p determined by p ∗ p? The decision it bears on: if it is, recordings of two talkers in one channel can teach the law of one talker with no separate-channel data; if it is not, they cannot, whatever the estimator.
 
