@@ -58,6 +58,18 @@ Finite state types throughout. A kernel K is *stationary* for nonnegative weight
 - **(c) The schedule's flows** (`DmgkSchedule`'s docstring). With S61's `birthProb` and `deathProb` at constant c ≥ 0, count-prior values p(k), p(k + 1) > 0 written p_k and p_{k+1}, and forward and reverse factors A_f, A_r ≥ 0 for the likelihood and proposal density: the birth and death flow is c·min(p_k, p_{k+1})·min(A_f, A_r). Under the constant schedule b = d = c it is c·min(p_k·A_f, p_{k+1}·A_r). The first is at most the second, with equality when A_f = A_r. *Witness:* a strict case.
 - *Why it matters.* (c) is a claim the code makes. (a) and (b) say the engine's acceptance and its use of the whole birth density in the ratio are the dominant choices; the variance half of Peskun's theorem is not posed.
 
+**S102. Draw averages converge in mean square at rate 1/n** (posed 2026-11-26; Meyn and Tweedie, Theorems 17.0.1 and 17.1.7, are the general form, held in `codices/MeynTweedie2005`, chapter 17; Aldous and Fill, Theorem 2.1). The readout estimates a posterior probability by the share of draws in an event. S59 and S80 take the posterior as given; this is the statement that the share converges to it.
+- **The setting.** P a stochastic matrix on a finite type, μ a stationary probability vector, A a set P does not leave, and the conclusion of S99a as the hypothesis: Σ_y |Pᵏ(x, y) − μ(y)| ≤ 2·ρ^⌊k/r⌋ for every x in A and every k, with r ≥ 1 and 0 ≤ ρ < 1. A function g with |g| ≤ G, and ḡ = g − μ(g).
+- **(a) One time.** |Σ_y Pᵏ(x, y)·g(y) − μ(g)| ≤ 2·G·ρ^⌊k/r⌋ for x in A.
+- **(b) Two times.** For s ≤ t the two-time moment from x, M(s, t) = Σ_y Pˢ(x, y)·ḡ(y)·Σ_z Pᵗ⁻ˢ(y, z)·ḡ(z), has |M(s, t)| ≤ 4·G²·ρ^⌊(t−s)/r⌋.
+- **(c) The average.** The mean-square error of the average of the first n states from x in A, (1/n²)·Σ_{s,t<n} M(min(s, t), max(s, t)), is at most 8·G²·r/((1 − ρ)·n).
+- **(d) The path form.** With the law of the first n states from x given by the products of the kernel's entries along a path, the expectation of (the average of g along the path − μ(g))² is (c)'s expression. If it outgrows the stage, say so and leave (c) on the matrix form.
+- **(e) The asymptotic variance.** The stationary autocovariances γ_k = Σ_x μ(x)·ḡ(x)·Σ_z Pᵏ(x, z)·ḡ(z) satisfy |γ_k| ≤ 4·G²·ρ^⌊k/r⌋, given μ zero off A. So γ₀ + 2·Σ_{k≥1} γ_k, Meyn and Tweedie's (17.3), converges absolutely and is at most 8·G²·r/(1 − ρ) in size.
+- **(f) Instances.** The chain of S99b, with ρ = 1 − δ and r = 2·|C| + 1, and the scan of S99c once it lands. For an indicator, G = 1: the share of n draws in an event is within mean-square 8·r/(δ·n) of the event's probability under the target.
+- **Witness.** A two-state chain with its mean-square error computed, against the bound.
+- *Checked outside Lean.* A seeded sweep over 500 chains of 2 to 4 states, 400 with r = 1 and 100 that need r = 2: the bounds of S99a, (b) and (c) hold to rounding, the matrix form of (c) equals the sum over paths to 5·10⁻¹⁵, and the mean-square error is at most a third of its bound.
+- *Why it matters.* It is the first statement that connects the draws to the posterior they are read for. It is in mean square, from any admitted start, with the start's bias inside the bound. The almost-sure form is not posed.
+
 ## Assumed, and not posed
 
 - **A fixed ladder.** During burn-in the ladder adapts and can be resized. The statements are for a fixed ladder.
@@ -72,6 +84,8 @@ Finite state types throughout. A kernel K is *stationary* for nonnegative weight
   2. S99, which needs S98 for (c) and S97 for (b) and (c).
   3. S100, independent of the others.
   4. S101, independent of the others.
+  5. The closers, as the In progress entry lists them: the scan on the product kernel, S99a for any minorizing measure, and S99c.
+  6. S102, posed after stage 4. It needs S99a's conclusion only; its instance at the scan needs S99c.
 - **If S99c outgrows its stage,** land (a) and (b), state what (c) lacks, and go on. The same for S98d's product-kernel identity.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement.** S98, S99 and S101 in new modules under `Enthymemata/ReversibleJump/`; S100 beside `PeakBarcodeStability.lean`. Name modules by what they state.
@@ -80,6 +94,7 @@ Finite state types throughout. A kernel K is *stationary* for nonnegative weight
 ## Done
 
 - S98 to S101 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+- S102 proved without `sorry`, with its witness and its instance at S99b's chain; (d) proved or named as open.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's statuses are updated for D5 and for the cited items that close.
 
 ## Working rules
