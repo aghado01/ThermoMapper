@@ -62,6 +62,7 @@ import Enthymemata.Spline.DrawCurve
 import Enthymemata.Spline.Enumeration
 import Enthymemata.Spline.FeatureCounts
 import Enthymemata.Spline.Features
+import Enthymemata.Spline.KnotInsertion
 import Enthymemata.Spline.PiecewisePoly
 import Enthymemata.Spline.Rolle
 import Enthymemata.Spline.SuperlevelRuns
