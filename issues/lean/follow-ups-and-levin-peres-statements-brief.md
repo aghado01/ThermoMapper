@@ -202,9 +202,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 11. The ledger and S107 to S120 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, marked "if cheap", is left.
+Updated 2026-11-26, after stage 12. The ledger and S107 to S123 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, S121c and S123's half with S79 are left, each marked "if cheap" or "if Mathlib gives".
 
-- **Building:** stage 12, S121, S122 and S123.
+- **Building:** stage 13, S124a.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -791,3 +791,52 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 - Adding the last row and column, the double sum grows by `2·ρ/(1 − ρ) + 1 = (1 + ρ)/(1 − ρ)` at each step.
 
 **The witnesses.** On functions of mean zero the two-state kernel multiplies by `1 − a − b` (S106), so its rate is `|1 − a − b| ≤ 1`, with equality.
+
+### 2026-11-26 — Stage 12: S121, S122 and S123 proved, with S121c and S123's S79 half left
+
+**Landed:** `c9308d26`, and the commit that adds this entry.
+
+**Per statement.** 17 theorems over three modules, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage12.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S121a | proved | `unitInfo_law` (`ReversibleJump/UnitInfoMarginal.lean`): with `β` and `ε` Gaussian, independent and centred, `β` of covariance `m·σ²·G⁻¹` and `ε` of covariance `σ²·I`, `y = Zβ + ε` is Gaussian, centred, of covariance `σ²·(I + m·H)`. It is `BASS.gaussian_marginal_response` at `Ω = I` and `τ = 1/m`. |
+| S121b | proved | `hatMat_symm`, `hatMat_idem`, `hatMat_trace`: `H = Z·G⁻¹·Zᵀ` is a symmetric projection of trace `p`. `unitInfo_inverse`: `(I + m·H)·(I − (m/(m + 1))·H) = I`. `unitInfo_det`: `det(I + m·H) = (m + 1)ᵖ`. `unitInfo_quadratic`: `yᵀ(I − (m/(m + 1))·H)y = yᵀy − (m/(m + 1))·bᵀG⁻¹b`, E2's scale, which `unitInfo_scale_eq` rewrites further. |
+| S121c | left | Mathlib defines `multivariateGaussian` on `EuclideanSpace ℝ ι` (`Probability/Distributions/Gaussian/Multivariate.lean`) but holds no density for it. What is missing: the density of a nondegenerate Gaussian vector against Lebesgue measure, `(2π)^{−n/2}·det(S)^{−1/2}·exp(−½·yᵀS⁻¹y)`, and the identification of a `HasGaussianLaw` vector of given mean and covariance with that measure. With both, (a) and (b) give the posed density at once. |
+| S121's witness | proved | `unitInfo_witness`: one column and two sites, `Z = (1, 1)ᵀ`. Then `G = 2`, `H = ½·𝟙𝟙ᵀ` and `det(I + m·H) = m + 1`, and the inverse has diagonal `(m + 2)/(2(m + 1))` and off-diagonal `−m/(2(m + 1))`. |
+| S122 | proved | `Spline.affine_second_deriv` (`Spline/AffineSecondDerivative.lean`). Take `f` with derivative `f′(v)` at every `v` near `u`, `f′` with derivative `f₂` at `u`, and `g(x) = s·f((x − x₀)/s) + b` with `s > 0`. Near `x₀ + s·u`, `g` has derivative `f′((x − x₀)/s)`. That derivative has derivative `f₂/s` at `x₀ + s·u` and equals `f′(u)` there. The curvature is divided by `s`. |
+| S122's witness | proved | `affine_second_deriv_witness`: the parabola `f(v) = v²`, where `g″ = 2/s`. |
+| S123 | proved | `BARS.gatedEnsemble` (`BARS/GatedEnsemble.lean`): S92's ensemble with draw `i`'s peaks S70's `significantPeaks (f i) θ` on a grid `x`. With the grid's points distinct: `gated_meanCount`, the mean count is `Σ_i wᵢ·significantPeakCount (f i) θ`; `gated_intensity_union`; `gated_intensity_window`, a window holding the grid has intensity the mean gated count; `gated_sum_binValue`, the cells of the grid's points carry values summing to it; `gated_coverage_mem`. |
+| S123, with S79's lower half | left | Marked "if cheap". See below. |
+| S123's witness | proved | `gated_witness`: two draws of weight ½ on the grid `0, …, 4`, S75c's twin list (two gated peaks at `9/10`) and its tie broken (one). The mean gated count and the intensity of `[0, 4]` are both `3/2`. |
+
+**Changes from the posed form.**
+- *S121a takes `β` and `ε` independent*, as `gaussian_marginal_response` does. For a jointly Gaussian pair, uncorrelated is independent.
+- *S123's spans are the draws' reported spans.* S92b holds for any spans, so S70's span level is not threaded through.
+
+**S123's half with S79, left.** S70's coded count gates relative to each draw's own range, `θ·range(fᵢ)`. S79's sandwich gates bar lengths at a fixed gate. Joining them needs two things: the coded count as a bar count, which S70d and S74 give only per convention; and a bound on how far the range moves inside S80's band, which moves the relative gate by up to `2ε·θ`. Not cheap.
+
+**Gates:**
+- `lake build` by name on the three modules with the linter set: no warnings.
+- `#print axioms` on all 17, as above.
+- Clean-archive verify on `c9308d26`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:**
+- S121c, when Mathlib gives a Gaussian vector's density.
+- S123's half with S79, as above.
+
+#### Methods
+
+**S121a.** The covariance hypotheses are `gaussian_marginal_response`'s at `Ω = I` and `τ = m⁻¹`: `(σ²·(m⁻¹)⁻¹)·(Zᵀ·I⁻¹·Z)⁻¹ = (m·σ²)·G⁻¹`, and its conclusion `σ²·(I + (m⁻¹)⁻¹·Z·(ZᵀZ)⁻¹·Zᵀ)` is `σ²·(I + m·H)`. `inv_inv` holds at `m = 0` too.
+
+**S121b.**
+- *Symmetry.* `Hᵀ = Z·(G⁻¹)ᵀ·Zᵀ`, with `(G⁻¹)ᵀ = (Gᵀ)⁻¹ = G⁻¹`.
+- *Projection.* `H·H = Z·(G⁻¹·G)·G⁻¹·Zᵀ = H`.
+- *Trace.* `tr(Z·(G⁻¹Zᵀ)) = tr(G⁻¹·ZᵀZ) = tr(I) = p`.
+- *Inverse.* `(I + m·H)(I − c·H) = I + (m − c − m·c)·H`, by `H² = H`, and `m − c − m·c = 0` at `c = m/(m + 1)`.
+- *Determinant.* Sylvester's identity, `det(I + A·B) = det(I + B·A)` (`Matrix.det_one_add_mul_comm`), with `A = m·Z` and `B = G⁻¹Zᵀ`, gives `det(I_p + m·I_p) = (m + 1)ᵖ`.
+- *Quadratic form.* `yᵀHy = (Zᵀy)ᵀG⁻¹(Zᵀy)`, by moving `Z` across the dot product.
+
+**S122.** The map `x ↦ (x − x₀)/s` is continuous and sends `x₀ + s·u` to `u`, so "near `u`" pulls back to "near `x₀ + s·u`". At each such `x`, `hasDerivAt_affine_unit` gives `g′(x) = f′((x − x₀)/s)`. The chain rule gives the second derivative `f₂·(1/s)`, and `curvature_affine` divides the curvature by `s`.
+
+**S123.** On distinct grid points, a draw's located peaks number its coded count (`card_image_of_injective`). A window holding the grid holds every peak, so S92a's window statement gives the mean gated count. The cells of the grid's points hold every peak's cell, so S92a's binned sum does too.
