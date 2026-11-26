@@ -202,9 +202,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 8. The ledger, S107 to S113 and S115 to S117 and S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
+Updated 2026-11-26, after stage 9. The ledger, S107 to S113 and S115 to S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
 
-- **Building:** stage 9, S118.
+- **Building:** stage 10, S114.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -633,3 +633,56 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 **The sandwich.** S104b at the set where `φ·μ(S₀) = Q(S₀, S₀ᶜ)`: `c·μ(S₀) ≤ 2·Q(S₀, S₀ᶜ) = 2·φ·μ(S₀)`.
 
 **The witness.** With `a ≤ b`, the sets of mass at most `½` are `∅`, `{1}`, and `{0}` when `a = b`. `Q({1}, {0}) = ab/(a + b) = b·μ{1}`.
+
+### 2026-11-26 — Stage 9: S118 proved, (d) included
+
+**Landed:** `7dce7a35`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/TwoStepMixing.lean` holds 23 theorems. All print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage9.lean`). No `sorry`, no axiom. (d)'s fallback was not needed.
+
+| | Status | What it states |
+|---|---|---|
+| S118a | proved | `RevChain.form_sq`: the form of `P²`'s flow is `‖u‖² − ‖Pu‖²`. `RevChain.contract`: if `c₂` is a Poincaré constant of `P²`'s flow, `‖Pᵗu‖² ≤ (1 − c₂)ᵗ·‖u‖²` for `μ(u) = 0`. Supporting: `RevChain.pow`, that `Pᵗ` is reversible for `μ`, and `RevChain.contract_one`. |
+| S118b | proved | `RevChain.tv_sq_le`: for `μ(x) > 0` and every `t`, `(Σ_y |Pᵗ(x, y) − μ(y)|)² ≤ (1 − c₂)ᵗ·(1/μ(x) − 1)`. |
+| S118c | proved | `RevChain.two_step_of_stays`: if `P(x, x) ≥ a ≥ 0` at every state of positive mass and `c` is a Poincaré constant of `P`'s flow, `2·a·c` is one of `P²`'s. `RevChain.two_step_lazy`: at `a = ½`, `c` itself. |
+| S118d | proved | `ReachHyp.two_step_poincare`: at S99b's chain with `q₀` as in S105c and `σ = K(∅, ∅) > 0`, `q₀·min(q₀, σ)/(|C| + 1)` is a Poincaré constant of `K²`'s flow. `pair_poincare` holds it on any reversible chain whose mass lies on a down-closed family. Supporting: `stayPath`, `stayPath_edge`, `stayPath_card`, `stayPath_flow`, `pairPath`, `pairPath_count_le`, `pairPath_flow`. |
+| S118e | proved | `ReachHyp.one_stay_rate`, (b) with (d): from every admitted start `s`, `(Σ_t |Kⁿ(s, t) − μ(t)|)² ≤ (1 − q₀·min(q₀, σ)/(|C| + 1))ⁿ·(1/μ(s) − 1)`. `ReachHyp.two_step_rate` is the same on any given `c₂`. |
+| S118's witnesses | proved | `two_step_witness`: for the two-state kernel, `1 − (1 − a − b)²` is a Poincaré constant of `P²`'s flow, with equality at every function. At `a = b`, (b) holds with equality from state `0`: both sides are `(1 − 2a)^{2t}`. `one_stay_witness`: at the two-point chain (d)'s hypotheses hold together, so `K²`'s flow has a positive constant there. |
+
+**Changes from the posed form.**
+- *(d) is proved on any reversible chain whose mass lies on a down-closed family* (`pair_poincare`), then applied at S99b's chain.
+- *The constant keeps the posed `|C| + 1`.* The two-step paths have at most `|C|` edges, so for `|C| ≥ 1` the same argument gives `q₀·min(q₀, σ)/|C|`. That form is not stated in Lean.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 23, as above.
+- Clean-archive verify on `7dce7a35`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**(a)** `Pᵗ` is reversible for `μ`, by induction on `t`. S103a for `P²` gives `ℰ₂(u) = ‖u‖² − ⟨u, P(Pu)⟩`, and self-adjointness turns the second term into `‖Pu‖²`.
+- *One step.* For `μ(v) = 0` the Poincaré inequality reads `c₂·‖v‖² ≤ ‖v‖² − ‖Pv‖²`, so `‖Pv‖² ≤ (1 − c₂)·‖v‖²`.
+- *The induction.* `P` keeps the mean zero, since `μ` is stationary. If `‖u‖ = 0`, every power keeps it zero, since `‖Pv‖ ≤ ‖v‖` (S106a). Otherwise the step at `u` shows `1 − c₂ ≥ 0`, which the induction needs.
+
+**(b)** Let `g = 1_x/μ(x) − 1`. It has mean zero and `‖g‖² = 1/μ(x) − 1`.
+- By reversibility of `Pᵗ`, `Pᵗ(x, y) − μ(y) = μ(y)·(Pᵗg)(y)`.
+- So `Σ_y |Pᵗ(x, y) − μ(y)| = Σ_y μ(y)·|(Pᵗg)(y)|`. The weighted Cauchy–Schwarz inequality with `Σ μ = 1` bounds its square by `‖Pᵗg‖²`, and (a) bounds that.
+
+**(c)** For `x ≠ y` with `μ(x) > 0` and `P(x, y) > 0`, reversibility gives `μ(y) > 0`. The terms `z = x` and `z = y` of `P²(x, y) = Σ_z P(x, z)·P(z, y)` give `P²(x, y) ≥ (P(x, x) + P(y, y))·P(x, y) ≥ 2a·P(x, y)`. So off the diagonal `P²`'s flow is at least `2a` times `P`'s, and S103c orders the forms.
+
+**(d)** S105b with paths of `K²`'s edges.
+- *The paths.* `stayPath s t` is S105's canonical path from `s` down to `∅` and up to `t`, with one step at `∅` when `|s| + |t|` is odd, so its length is even. `pairPath s t` takes every other state.
+- *Each edge carries enough flow.* A step of `stayPath` is a removal from a subset of `s`, an addition into a subset of `t`, or the stay. Between sets of `F` a removal carries flow at least `q₀`, and so does an addition, by symmetry of the flow. A two-step edge `a → b → c` has `K²`-flow at least `μ(a)·K(a, b)·K(b, c)`:
+  - with no stay, `Q(a, b)·K(b, c) ≥ q₀·Q(b, c) ≥ q₀²`, since `μ(b) ≤ 1`;
+  - with the stay first, `σ·Q(∅, c) ≥ σ·q₀`;
+  - with the stay second, `Q(a, ∅)·σ ≥ q₀·σ`.
+
+  The stay is a single step, so an edge cannot hold it twice.
+- *No edge occurs twice on a path.* Along `stayPath` the sizes fall by one to `0`, hold at most once, then rise by one. So the sizes at the two ends of a two-step edge fix its place: a falling pair lies on the way down, a rising pair on the way up, and an equal pair only at the bottom. This is `omega` over the size of each state.
+- *The load.* A path has at most `|C| + 1` edges. Let `m = q₀·min(q₀, σ)`. An edge used by some pair of positive mass carries `K²`-flow at least `m`, and its load is at most `(|C| + 1)·Σ_{s,t} μ(s)·μ(t) = |C| + 1 ≤ (|C| + 1)/m·Q₂(e)`. An edge no such pair uses carries no load. S105b gives the constant `m/(|C| + 1)`.
+
+**(e)** (b) with (d)'s constant.
+
+**The witnesses.** On functions of mean zero the two-state kernel multiplies by `1 − a − b` (S106). So with `w` the centred `f`, `ℰ₂(f) = ‖w‖² − (1 − a − b)²·‖w‖² = (1 − (1 − a − b)²)·Var(f)`. At `a = b`, S119's witness gives the distance `|1 − 2a|ᵗ` from state `0`, and `μ(0) = ½`. At the two-point chain, S105c's `q₀` exists and the stay at `∅` is positive (S97c).
