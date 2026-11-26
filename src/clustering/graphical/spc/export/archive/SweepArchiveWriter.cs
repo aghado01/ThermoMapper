@@ -52,6 +52,7 @@ public sealed class SweepArchiveWriter : IDisposable
             ArgumentException.ThrowIfNullOrWhiteSpace(spec.NodeOrderId);
             if (spec.Observations is { } domain && domain.Count != graph.NodeCount)
                 throw new ArgumentException("Observation domain size differs from graph node count.");
+            spec.Retention.DrawMembership?.RequireDomain(spec.Observations ?? new(spec.DatasetId, spec.NodeOrderId, graph.NodeCount));
             if (spec.Q < 2 || graph.NodeCount <= 0 || spec.InlineLabelLimit < 0 ||
                 spec.Retention.PartitionEvery < 0 || spec.Retention.SpinsEvery < 0)
                 throw new ArgumentException("Invalid archive dimensions or retention settings.", nameof(spec));

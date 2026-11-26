@@ -20,6 +20,8 @@ namespace Clustering.Graphical.SPC.Runtime.Core.Sampler;
 /// </remarks>
 public sealed record Accumulator
 {
+    public DrawMembershipResult? DrawMembership { get; init; }
+
     // ── Identifying (validated on Restore) ───────────────────────────────
     public required double Temperature  { get; init; }
     public required int    Q            { get; init; }

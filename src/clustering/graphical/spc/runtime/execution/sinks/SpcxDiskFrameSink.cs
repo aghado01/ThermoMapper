@@ -66,6 +66,7 @@ public sealed class SpcxDiskFrameSink : IFrameSink
             return null;
 
         var accumulator = _serializer.ReadFromFile(task.CheckpointPath);
+        DrawMembershipResult.Check(task.Accumulation.DrawMembership, accumulator);
 
         return new SpcRunResult
         {

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Clustering.Primitives/Clustering.Primitives.csproj" />
+    <ProjectReference Include="../Clustering.Graphical.Indexing/Clustering.Graphical.Indexing.csproj" />
     <ProjectReference Include="../Clustering.Dendrograms/Clustering.Dendrograms.csproj" />
     <ProjectReference Include="../Clustering.Export/Clustering.Export.csproj" />
     <ProjectReference Include="../Graphs.Primitives/Graphs.Primitives.csproj" />

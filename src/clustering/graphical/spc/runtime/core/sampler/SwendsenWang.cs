@@ -122,6 +122,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
     private readonly int[]? _labelScratch;  // [N] root -> canonical label, sentinel -1
 
     private int _drawCount;
+    private readonly DrawMembershipReducer? _membership;
 
     public SwendsenWang(
         CsrGraph graph,
@@ -141,6 +142,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
             throw new ArgumentOutOfRangeException(nameof(q), "Kept spins take one byte each, so they need q ≤ 256.");
 
         _graph = graph;
+        if (accumulation.DrawMembership is { } spec) _membership = new(graph, spec);
         _temperature = temperature;
         _q = q;
         _n = graph.NodeCount;
@@ -245,7 +247,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
         if (cycles < 0) throw new ArgumentOutOfRangeException(nameof(cycles));
         ReserveRecord(checked(_drawCount + cycles));
         for (int i = 0; i < cycles; i++)
-            Draw();
+            Draw(scoreMembership: false);
         if (_burnInEnergyPerDraw is not null)
             AppendBurnInTrace();
         ResetAccumulators();
@@ -272,7 +274,9 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
     /// One Swendsen-Wang cycle: bond formation (with energy as a free byproduct),
     /// cluster flip, and observable accumulation.
     /// </summary>
-    public void Draw()
+    public void Draw() => Draw(scoreMembership: true);
+
+    private void Draw(bool scoreMembership)
     {
         _uf.Reset();
 
@@ -445,6 +449,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
             _keptSpinsCount++;
         }
 
+        if (scoreMembership) _membership?.Observe(_drawCount, _spins, _uf);
         _drawCount++;
     }
 
@@ -528,6 +533,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
             // The kept states travel the same way — runtime-gated, null when off, trimmed to the kept draws.
             KeptPartitions = _keptPartitions?.AsSpan(0, _keptPartitionCount * _n).ToArray(),
             PartitionEvery = _partitionEvery,
+            DrawMembership = _membership?.Snapshot(),
             KeptSpins      = _keptSpins?.AsSpan(0, _keptSpinsCount * _n).ToArray(),
             SpinsEvery     = _spinsEvery,
             // Per-edge currency arrays travel in the same accumulator — each null when
@@ -543,6 +549,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
 
     public void Restore(Accumulator result)
     {
+        DrawMembershipResult.Check(_membership?.Spec, result);
         // Capability validation. Each per-edge currency array's presence IS its gate
         // now: a snapshot taken with a currency can only restore into a specialization
         // that tracks it, and vice versa — validated independently.
@@ -614,6 +621,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
         // Copy mutable state. Array.Copy because we want elementwise copy,
         // not reference assignment — the DTO keeps its arrays, the runner
         // keeps its arrays, neither aliases the other.
+        if (result.DrawMembership is { } membership) _membership!.Restore(membership);
         Array.Copy(result.Spins, _spins, _n);
         Array.Copy(result.ClusterSizeHistogram, _clusterSizeHistogram, _clusterSizeHistogram.Length);
         if (_exactClusterSizeHistogram is not null)
@@ -698,6 +706,7 @@ internal sealed class SwendsenWang<TConfig> : ISwEngine
     /// </summary>
     private void ResetAccumulators()
     {
+        _membership?.Clear();
         _runningSumSqClusterSizes     = 0.0;
         _runningSumSqClusterSizesExcl = 0.0;
         _runningSumEnergy             = 0.0;

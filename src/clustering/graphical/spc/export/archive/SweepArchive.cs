@@ -31,6 +31,8 @@ public sealed class SweepArchive
 
     /// <summary>Open the verified, ordered graph used for the measurements in this archive.</summary>
     public CsrGraph ReadGraph() => _files.Graph(Manifest);
+    public VertexDomain ObservationDomain => Manifest.Run.Observations ??
+        new(Manifest.Run.DatasetId, Manifest.Run.NodeOrderId, Manifest.SiteCount);
 
     private SurveyGridDefinition? StoredGrid => Plan?.Grid ?? Manifest.Run.Grid;
     public SurveyGridDefinition? RecordedGrid => StoredGrid?.Enclose(SurveyWindow());
@@ -162,6 +164,33 @@ public sealed class SweepArchive
             foreach (var row in group) yield return (row, ReadCheckpoint(row));
     }
 
+    /// <summary>Score retained survey states independently per temperature and replica in this revision.</summary>
+    public IEnumerable<ArchiveMembershipReadout> ReplayMembership(DrawMembershipSpec spec, double? temperature = null, int? replica = null) =>
+        MembershipRows(spec, temperature, replica, replay: true);
+
+    /// <summary>Read the per-site counts accumulated during sampling, including runs with raw retention off.</summary>
+    public IEnumerable<ArchiveMembershipReadout> ReadMembership(double? temperature = null, int? replica = null) =>
+        MembershipRows(Manifest.Run.Retention.DrawMembership ?? throw new InvalidOperationException("Survey did not accumulate named membership."),
+            temperature, replica, replay: false);
+
+    private IEnumerable<ArchiveMembershipReadout> MembershipRows(DrawMembershipSpec spec, double? temperature, int? replica, bool replay)
+    {
+        spec.RequireDomain(ObservationDomain);
+        var groups = SweepGroups(Measurements.Where(m =>
+            (!temperature.HasValue || m.Task.Temperature == temperature) && (!replica.HasValue || m.Task.Replica == replica)));
+        if (groups.Length == 0) throw new ArgumentException("No survey measurements match the requested temperature and replica.");
+        var reducer = replay ? new DrawMembershipReducer(ReadGraph(), spec) : null;
+        string revision = RevisionSha256;
+        ImmutableArray<string> names = [.. spec.Reference.References.Select(r => r.Name)];
+        foreach (var group in groups)
+            foreach (var row in group)
+            {
+                var frame = ReadCheckpoint(row);
+                yield return new(Manifest.Run.RunId, Revision, revision, Manifest.Graph.Sha256, row.BatchId,
+                    row.Checkpoint.Sha256, row.Task.Temperature, row.Task.Replica, names, reducer?.Replay(frame) ?? frame.DrawMembership!);
+            }
+    }
+
     internal static IGrouping<double, ArchiveMeasurement>[] SweepGroups(IEnumerable<ArchiveMeasurement> measurements) =>
         measurements.Where(m => m.Task.Role == MeasurementRole.Sweep).OrderBy(m => m.Task.Replica)
             .GroupBy(m => m.Task.Temperature).OrderBy(g => g.Key).ToArray();
@@ -187,6 +216,8 @@ public sealed class SweepArchive
             f.Spins.Length != manifest.SiteCount || f.Q != manifest.Run.Q)
             throw new InvalidDataException($"Checkpoint identity differs from task {task.Id}.");
         var r = task.Role == MeasurementRole.Equilibrium ? task.Retention ?? manifest.Run.Retention : manifest.Run.Retention;
+        r.DrawMembership?.RequireDomain(manifest.Run.Observations ?? new(manifest.Run.DatasetId, manifest.Run.NodeOrderId, manifest.SiteCount));
+        DrawMembershipResult.Check(r.DrawMembership, f);
         static bool Missing(Array? array, long length) => array?.LongLength != length;
         long KeptLength(int interval) => (1L + (f.DrawCount - 1) / interval) * manifest.SiteCount;
         if (!double.IsFinite(f.RunningSumMag) || !double.IsFinite(f.RunningSumMagSq) ||

@@ -46,6 +46,31 @@ Define the fit response in `analysis.series`. The Iris acquisition preset also r
 
 The run manifest records the effective survey settings under `sweep.retention`. Archive refinements reuse `run.retention` from `sweep-archive/archive.json`, so choose the histories needed for later analysis before the first acquisition. `survey_only` ends after the survey. In a full fixed-grid clustering run, a separately sampled equilibrium pass at the chosen temperature collects bond formation, spin agreement and FK co-membership with both draw histories off. [Engine settings and checkpoint encoding](./SpcEngine.md#configuration)
 
+### Named memberships from sampled partitions
+
+To score a conventional cut or a previously discovered core, take the `reference` object from its `spc-index` report. Place one such object per name in the ordered list below. The example names one set in a four-site dataset. In a real request, use the dataset ID and node order recorded in the archive's observation domain. The sets must be disjoint and may cover a subset of the sites.
+
+```json
+{
+  "partition": "connected_colors",
+  "every": 2,
+  "references": [
+    {"name":"core A","membership":{"domain":{"dataset_id":"four","node_order_id":"rows","count":4},"vertices":[0,1]}}
+  ]
+}
+```
+
+Save this object as `membership.json` for replay, or embed it as `retention.draw_membership` in a survey preset to count during sampling. The setting is optional. Live counting also runs during a separately sampled chosen-temperature equilibrium measurement. Each temperature and replica has its own counts. Live scoring requires no color or FK histories. Replay uses `spins=k` for `connected_colors` and `partitions=k` for `fk_components`. The scoring interval must be a positive multiple of the retained interval. Both start at measured draw zero after burn-in.
+
+```text
+UserRepl spc-index --run-dir <archive> --replay membership.json --replica 2 --temperature 0.05 --output replay.jsonl
+UserRepl spc-index --run-dir <archive> --recorded-membership --output live.jsonl
+```
+
+Each command emits one JSONL record per selected survey measurement. `connected_colors` forms connected components along graph edges whose endpoints have the same post-update color. `fk_components` uses the sampled bond components. A component inherits a name when its intersection contains strictly more than half of both the component and the named set. Every site in that component receives the name, including sites outside the original set. Ties and unrecognized components contribute to unmatched.
+
+For `K` names, site `i` occupies `result.counts.site_counts[i*(K+1) .. (i+1)*(K+1))` in `names` order, with unmatched in the final column. Divide each entry by `result.counts.draws` for that site's empirical membership probabilities. The row sums to the scored draw count. `result.counts.recognized[j]` counts draws in which name `j` was recognized anywhere. To pool replicas using equal weight per draw, add their counts and denominators for the same reference, representation and temperature. The number of names comes from the reference family and can exceed the number of Potts colors.
+
 ## Temperatures and coordinates
 
 | Choice | Control | Meaning |

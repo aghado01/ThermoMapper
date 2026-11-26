@@ -68,6 +68,8 @@ public static class SpcCommand
             var analyzerInput = options.SurveyOnly ? null : options.ResolveAnalyzerInput();
 
             SpcUserDataset dataset = GraphRun.LoadDataset(options);
+            options.Accumulation.DrawMembership?.RequireDomain(new(GraphConstructionPersistence.ComputeDatasetFingerprint(dataset, null),
+                "input-row-order", dataset.Features.Length));
             var graphConfig = GraphRun.BuildGraphConfig(options);
             IDistanceMetric? distanceMetric = GraphRun.DistanceMetric(options);
 
@@ -428,7 +430,7 @@ public static class SpcCommand
                 case "--replicas": options.Replicas = GraphRun.ParseInt(RequireValue(next, arg)); i++; break;
                 case "--sweep": options.SweepBudget = ParseRunBudget(RequireValue(next, arg), arg); i++; break;
                 case "--equilibrium": options.EquilibriumBudget = ParseRunBudget(RequireValue(next, arg), arg); i++; break;
-                case "--accumulation": options.Accumulation = ParseAccumulationSpec(RequireValue(next, arg)); i++; break;
+                case "--accumulation": options.SetAccumulation(RequireValue(next, arg)); i++; break;
                 case "--q": options.Q = GraphRun.ParseInt(RequireValue(next, arg)); i++; break;
 
                 // Profile analyzer + cut policy
@@ -742,6 +744,8 @@ public static class SpcCommand
         public RunBudget SweepBudget { get; set; } = new(200, 1000);
         public RunBudget EquilibriumBudget { get; set; } = new(1000, 5000);
         public AccumulationSpec Accumulation { get; set; } = AccumulationSpec.None;
+        internal void SetAccumulation(string tokens) =>
+            Accumulation = ParseAccumulationSpec(tokens) with { DrawMembership = Accumulation.DrawMembership };
         public int Q { get; set; } = 20;
 
         // Profile analyzer + cut policy

@@ -152,7 +152,7 @@ public sealed record SpcPreset
         if (Replicas.HasValue)            options.Replicas             = Replicas.Value;
         if (Sweep is not null)            options.SweepBudget          = SpcCommand.ParseRunBudget(Sweep, "sweep");
         if (Equilibrium is not null)      options.EquilibriumBudget    = SpcCommand.ParseRunBudget(Equilibrium, "equilibrium");
-        if (Accumulation is not null)     options.Accumulation         = SpcCommand.ParseAccumulationSpec(Accumulation);
+        if (Accumulation is not null)     options.SetAccumulation(Accumulation);
         if (Q.HasValue)                   options.Q                    = Q.Value;
         if (MinClusterSize.HasValue)      options.MinClusterSize       = MinClusterSize.Value;
 

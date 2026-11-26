@@ -32,6 +32,8 @@ public sealed record SweepArchiveManifest(int Version, SweepArchiveSpec Run, int
 public sealed record SweepRoundPlan(int Revision, string RunId, string GraphSha256, ImmutableArray<SweepBatch> Tasks,
     ImmutableDictionary<string, TemperatureCutSpec> Cuts, SurveyRoundSource? Refinement = null, SurveyGridDefinition? Grid = null);
 public sealed record ArchiveMeasurement(string RunId, string BatchId, SweepBatch Task, SweepScalarSums Sums, ArchiveFile Checkpoint);
+public sealed record ArchiveMembershipReadout(string RunId, int Revision, string RevisionSha256, string GraphSha256,
+    string BatchId, string CheckpointSha256, double Temperature, int Replica, ImmutableArray<string> Names, DrawMembershipResult Result);
 public sealed record ArchivedCut(string Name, TemperatureCutSpec Definition, double Temperature, string GraphSha256,
     ImmutableArray<string> Inputs, int[]? Labels, ArchiveFile? LabelFile);
 internal sealed record ArchiveRevision(int Number, string ManifestSha256, ArchiveFile Plan,

@@ -291,7 +291,7 @@ public sealed class FixedGridSweepStrategy : ISweepStrategy
             ReplicaIndex   = 0,
             Budget         = cfg.EquilibriumBudget,
             Q              = cfg.Sampler.Q,
-            Accumulation   = AccumulationSpec.Currencies,
+            Accumulation   = AccumulationSpec.Currencies with { DrawMembership = cfg.Accumulation.DrawMembership },
             BaseSeed       = SpcSeedHelper.Derive(cfg.BaseSeed, chosenT, replica: 0, round: -1),
             CheckpointPath = CheckpointFor(cfg.CheckpointDirectory, chosenT, replica: 0, schedule: 1),
         };

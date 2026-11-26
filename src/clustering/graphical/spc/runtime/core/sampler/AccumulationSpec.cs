@@ -29,6 +29,10 @@ namespace Clustering.Graphical.SPC.Runtime.Core.Sampler;
 /// </remarks>
 public readonly record struct AccumulationSpec
 {
+    /// <summary>Optional per-site membership counts against declared references, independent of raw state retention.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DrawMembershipSpec? DrawMembership { get; init; }
+
     /// <summary>Accumulate per-edge bond-survival counts → the <c>Affinities</c> currency.</summary>
     public bool Affinities { get; init; }
 

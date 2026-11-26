@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using Archivory.Jso;
 using Clustering.Graphical.Indexing;
 using Clustering.Graphical.SPC.Export;
+using Clustering.Graphical.SPC.Runtime.Core.Sampler;
 using Clustering.Graphical.SPC.Profiling;
 using Clustering.Primitives;
 using Graphs;
@@ -39,8 +40,7 @@ public sealed record SpcIndexReport(NamedMembership Reference, ReferenceOrigin O
 /// <summary>Read measured cuts once per revision. Thermal ordering belongs to this adapter.</summary>
 public static class SavedMembershipIndex
 {
-    private static VertexDomain Domain(SweepArchive archive) => archive.Manifest.Run.Observations ??
-        new(archive.Manifest.Run.DatasetId, archive.Manifest.Run.NodeOrderId, archive.Manifest.SiteCount);
+    private static VertexDomain Domain(SweepArchive archive) => archive.ObservationDomain;
 
     public static MembershipIndex<CutOccurrence> Read(SweepArchive archive, VertexAlignment? alignment = null)
     {
@@ -193,6 +193,11 @@ internal static class SpcIndexCommand
             {
                 Console.WriteLine("""
                     spc-index --run-dir <archive or run> --request <json> [--revision N] [--output new.json]
+                    spc-index --run-dir <archive or run> --replay <draw-membership.json> [--revision N]
+                              [--temperature T] [--replica R] [--output new.jsonl]
+                    Use --recorded-membership to export counts already accumulated by the sampler.
+                    Replay accepts the same draw_membership object as SPC preset retention. Each entry in references
+                    is the reference object in a saved index report. The final site-count column is unmatched.
                     Request example: {"select":{"name":"daughter","cut":"cores","temperature":0.05,"label":2},
                                       "build_tree":{"cut":"fiedler_median"},"weight_kind":"coupling"}
                     Use an exact measured temperature. Use reference_from or tree_from to reopen a previous report.
@@ -203,25 +208,45 @@ internal static class SpcIndexCommand
                     """);
                 return 0;
             }
-            string? directory = null, requestFile = null, output = null;
-            int? revision = null;
-            for (int i = 0; i < args.Length; i += 2)
+            string? directory = null, requestFile = null, replayFile = null, output = null;
+            bool recorded = false;
+            int? revision = null, replica = null;
+            double? temperature = null;
+            for (int i = 0; i < args.Length; i++)
             {
+                if (args[i] == "--recorded-membership") { recorded = true; continue; }
                 if (i + 1 == args.Length) throw new ArgumentException($"Missing value for {args[i]}.");
-                string value = args[i + 1];
-                switch (args[i])
+                string option = args[i], value = args[++i];
+                switch (option)
                 {
                     case "--run-dir": directory = value; break;
                     case "--request": requestFile = value; break;
+                    case "--replay": replayFile = value; break;
+                    case "--temperature": temperature = double.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
+                    case "--replica": replica = GraphRun.ParseInt(value); break;
                     case "--revision": revision = GraphRun.ParseInt(value); break;
                     case "--output": output = value; break;
-                    default: throw new ArgumentException($"Unknown spc-index option {args[i]}.");
+                    default: throw new ArgumentException($"Unknown spc-index option {option}.");
                 }
             }
-            if (directory == null || requestFile == null) throw new ArgumentException("Supply --run-dir and --request.");
+            int modes = (requestFile != null ? 1 : 0) + (replayFile != null ? 1 : 0) + (recorded ? 1 : 0);
+            if (directory == null || modes != 1)
+                throw new ArgumentException("Supply --run-dir and one of --request, --replay or --recorded-membership.");
+            if (requestFile != null && (temperature.HasValue || replica.HasValue))
+                throw new ArgumentException("--temperature and --replica select replay measurements.");
             var archive = File.Exists(Path.Combine(directory, "archive.json")) ? SweepArchive.Open(directory, revision)
                 : SavedSweep.OpenArchive(directory, RunManifest.ReadFrom(directory), revision);
-            var request = JsonSerializer.Deserialize<SpcIndexRequest>(File.ReadAllText(requestFile), Options)
+            if (recorded || replayFile != null)
+            {
+                var rows = recorded ? archive.ReadMembership(temperature, replica) :
+                    archive.ReplayMembership(JsonSerializer.Deserialize<DrawMembershipSpec>(File.ReadAllText(replayFile!), Options)
+                        ?? throw new JsonException("Expected a draw membership specification."), temperature, replica);
+                if (output == null)
+                    foreach (var row in rows) Console.WriteLine(JsonSerializer.Serialize(row, Options));
+                else new JsonArtifactWriter(Options).WriteRecords(rows, output, overwrite: false);
+                return 0;
+            }
+            var request = JsonSerializer.Deserialize<SpcIndexRequest>(File.ReadAllText(requestFile!), Options)
                 ?? throw new JsonException("Expected an index request.");
             var report = SavedMembershipIndex.Query(archive, request);
             if (output == null) Console.WriteLine(JsonSerializer.Serialize(report, Options));
