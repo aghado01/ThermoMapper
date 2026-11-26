@@ -9,6 +9,10 @@ Statement S99 of `issues/lean/scan-convergence-and-landscape-statements-brief.md
   with a stationary probability vector `μ`, a set `A` that `P` does not leave, and a minorization
   `P^r(x, y) ≥ δ·μ(y)` on `A`, `Σ_y |Pⁿ(x, y) − μ(y)| ≤ 2·(1 − δ)^⌊n/r⌋` for every `x ∈ A`. No
   reversibility is assumed.
+* `convergence_doeblin` (S99a for any minorizing measure, Doeblin's condition): the same bound
+  for `P^r(x, y) ≥ δ·ν(y)` with any `ν` summing to one, given `μ` zero off `A`. `doeblin_witness`,
+  `doeblin_converges`: a two-state chain that no `δ > 0` minorizes by its stationary vector at
+  `r = 1`, and the bound with `ν = (1, 0)`.
 * `ReachHyp.converges` (S99b): one chain under S97's `ReachHyp` with a positive stay at `∅`
   converges to its normalized target from every admitted start, with `r = 2·|C| + 1`.
 * `moveKernel_self_ge`, `twoPoint_stay`, `twoPoint_aperiodic`, `twoPoint_converges`: S97c's and
@@ -117,7 +121,102 @@ theorem convergence (hP0 : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P x y = 1)
     _ = 2 * (1 - δ) ^ (n / r) := by
         rw [← sum_mul, hRsum, ← hk, pow_succ]; ring
 
+/-- **S99a for any minorizing measure** (Doeblin's condition; Levin and Peres, § 4.3, by
+contraction). Let `P` be a stochastic matrix with a stationary probability vector `μ`, let `A` be a
+set that `P` does not leave and off which `μ` vanishes, and suppose `P^r(x, y) ≥ δ·ν(y)` for every
+`x ∈ A` and every `y`, for some `ν` summing to one and `r ≥ 1`. Then
+`Σ_y |Pⁿ(x, y) − μ(y)| ≤ 2·(1 − δ)^⌊n/r⌋` for every `x ∈ A` and every `n`. -/
+theorem convergence_doeblin (hP0 : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P x y = 1) {μ : X → ℝ}
+    (hμ0 : ∀ y, 0 ≤ μ y) (hμ1 : ∑ y, μ y = 1) (hμP : ∀ y, ∑ x, μ x * P x y = μ y) {A : Set X}
+    (hA : ∀ x ∈ A, ∀ y, P x y ≠ 0 → y ∈ A) (hμA : ∀ y, y ∉ A → μ y = 0) {ν : X → ℝ}
+    (hν1 : ∑ y, ν y = 1) {r : ℕ} (hr : 1 ≤ r) {δ : ℝ}
+    (hmin : ∀ x ∈ A, ∀ y, δ * ν y ≤ (P ^ r) x y) :
+    ∀ (n : ℕ) (x : X), x ∈ A → ∑ y, |(P ^ n) x y - μ y| ≤ 2 * (1 - δ) ^ (n / r) := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro x hx
+  have hδ1 : δ ≤ 1 := by
+    have := sum_le_sum fun y (_ : y ∈ univ) => hmin x hx y
+    rwa [← mul_sum, hν1, mul_one, matPow_row_sum hP1] at this
+  rcases lt_or_ge n r with hnr | hnr
+  · rw [Nat.div_eq_of_lt hnr, pow_zero, mul_one]
+    calc ∑ y, |(P ^ n) x y - μ y| ≤ ∑ y, ((P ^ n) x y + μ y) :=
+          sum_le_sum fun y _ => (abs_sub _ _).trans (by
+            rw [abs_of_nonneg (matPow_nonneg hP0 n x y), abs_of_nonneg (hμ0 y)])
+      _ = 2 := by rw [sum_add_distrib, matPow_row_sum hP1, hμ1]; norm_num
+  -- the signed vector `P^(n−r)(x, ·) − μ`: it sums to zero and lives on `A`
+  set v : X → ℝ := fun z => (P ^ (n - r)) x z - μ z with hv
+  have hvA : ∀ z, z ∉ A → v z = 0 := fun z hz => by
+    have hP : (P ^ (n - r)) x z = 0 := by
+      by_contra h
+      exact hz (matPow_closed hP0 hA (n - r) x hx z h)
+    simp only [v, hP, hμA z hz, sub_zero]
+  have hvsum : ∑ z, v z = 0 := by
+    simp only [v, sum_sub_distrib, matPow_row_sum hP1, hμ1, sub_self]
+  have hsplit : ∀ y, (P ^ n) x y - μ y = ∑ z, v z * ((P ^ r) z y - δ * ν y) := fun y => by
+    have hpow : (P ^ n) x y = ∑ z, (P ^ (n - r)) x z * (P ^ r) z y := by
+      rw [← Matrix.mul_apply, ← pow_add, Nat.sub_add_cancel hnr]
+    have hst := matPow_stationary hμP r y
+    have e1 : ∑ z, v z * ((P ^ r) z y - δ * ν y) =
+        ∑ z, ((P ^ (n - r)) x z * (P ^ r) z y - μ z * (P ^ r) z y) - (∑ z, v z) * (δ * ν y) := by
+      rw [sum_mul, ← sum_sub_distrib]
+      exact sum_congr rfl fun z _ => by simp only [v]; ring
+    rw [e1, hvsum, zero_mul, sub_zero, sum_sub_distrib, hst, ← hpow]
+  have hk : (n - r) / r + 1 = n / r := by
+    rw [Nat.div_eq_sub_div (by omega) hnr]
+  calc ∑ y, |(P ^ n) x y - μ y| = ∑ y, |∑ z, v z * ((P ^ r) z y - δ * ν y)| :=
+        sum_congr rfl fun y _ => by rw [hsplit y]
+    _ ≤ ∑ y, ∑ z, |v z| * ((P ^ r) z y - δ * ν y) := sum_le_sum fun y _ =>
+        (abs_sum_le_sum_abs _ _).trans (le_of_eq (sum_congr rfl fun z _ => by
+          rw [abs_mul]
+          by_cases hz : z ∈ A
+          · rw [abs_of_nonneg (sub_nonneg.2 (hmin z hz y))]
+          · rw [hvA z hz, abs_zero, zero_mul, zero_mul]))
+    _ = ∑ z, |v z| * (1 - δ) := by
+        rw [sum_comm]
+        exact sum_congr rfl fun z _ => by
+          rw [← mul_sum, sum_sub_distrib, matPow_row_sum hP1, ← mul_sum, hν1, mul_one]
+    _ ≤ 2 * (1 - δ) ^ ((n - r) / r) * (1 - δ) := by
+        rw [← sum_mul]
+        exact mul_le_mul_of_nonneg_right (ih (n - r) (by omega) x hx) (by linarith)
+    _ = 2 * (1 - δ) ^ (n / r) := by rw [← hk, pow_succ]; ring
+
 end Convergence
+
+/-! ### S99a for any minorizing measure, the witness -/
+
+/-- The two-state matrix with rows `(½, ½)` and `(1, 0)`. -/
+noncomputable def doeblinMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, 1 / 2; 1, 0]
+
+/-- Its stationary vector `(⅔, ⅓)`. -/
+noncomputable def doeblinStationary : Fin 2 → ℝ := ![2 / 3, 1 / 3]
+
+/-- **The witness.** The first column minorizes every row at `r = 1` with `δ = ½` and `ν = (1, 0)`,
+while no `δ > 0` minorizes by the stationary vector at `r = 1`, since `P(1, 1) = 0`. -/
+theorem doeblin_witness :
+    (∀ y, ∑ x, doeblinStationary x * doeblinMatrix x y = doeblinStationary y) ∧
+      (∀ x y, 1 / 2 * ![(1 : ℝ), 0] y ≤ (doeblinMatrix ^ 1) x y) ∧
+      ∀ δ > 0, ¬ ∀ x y, δ * doeblinStationary y ≤ (doeblinMatrix ^ 1) x y := by
+  refine ⟨fun y => ?_, fun x y => ?_, fun δ hδ h => ?_⟩
+  · fin_cases y <;> simp [doeblinStationary, doeblinMatrix, Fin.sum_univ_two] <;> norm_num
+  · fin_cases x <;> fin_cases y <;> norm_num [doeblinMatrix]
+  · have := h 1 1
+    simp [doeblinStationary, doeblinMatrix] at this
+    linarith
+
+/-- **The instance.** The two-state chain converges to `(⅔, ⅓)` at rate `½`, from either state. -/
+theorem doeblin_converges (n : ℕ) (x : Fin 2) :
+    ∑ y, |(doeblinMatrix ^ n) x y - doeblinStationary y| ≤ 2 * (1 - 1 / 2) ^ (n / 1) := by
+  obtain ⟨hst, hmin, -⟩ := doeblin_witness
+  refine convergence_doeblin (A := Set.univ) (ν := ![1, 0]) (fun x y => ?_) (fun x => ?_)
+    (fun y => ?_) ?_ hst (fun _ _ _ _ => trivial) (fun y hy => absurd trivial hy) ?_ le_rfl
+    (fun x _ y => hmin x y) n x trivial
+  · fin_cases x <;> fin_cases y <;> simp [doeblinMatrix]
+  · fin_cases x <;> norm_num [doeblinMatrix, Fin.sum_univ_two]
+  · fin_cases y <;> norm_num [doeblinStationary]
+  · simp [doeblinStationary, Fin.sum_univ_two]; norm_num
+  · simp [Fin.sum_univ_two]
 
 /-! ### S99b, one chain -/
 
