@@ -145,6 +145,34 @@ Numbering continues the series at S75. Each is the main session's posing. Sharpe
 - **(e) A witness where the second test does the work.** `(x − 3/4)² + (y − 1/4)²` on the four quarter cells of `[0, 1]²`. The first test discards the two left cells and the second the two top cells, so `[½, 1] × [½, 1]` is kept by the first and discarded by the second, and the one cell left, `[½, 1] × [0, ½]`, holds the critical point `(3/4, 1/4)`. State it on a `BoxSurface` if that is cheap, otherwise through `bernCoeff` as `enclosure_tensor_halves` does.
 - *Why it matters.* Without (b) and (c) only one of the engine's two discard tests is certified.
 
+### Part 7. The sampler reaches its whole support (posed 2026-11-25, after stage 10)
+
+S62 proves the chain reversible for its target. Convergence also needs the chain to reach every admitted configuration, and no statement says that for the engine's moves once the support gate restricts the target. The gate (`SplineTarget`) admits a configuration when every basis function has column mass Σᵢ Bⱼ(xᵢ) at least `MinColumnMass`. `BarsEnsemble.OnSupport` already relies on dropping knots to reach an admitted configuration.
+
+**S95. Removing a knot never lowers the smallest column mass.**
+- **(a) One-knot insertion, on the B-splines.** Let `t̂` be the knot sequence `t` with one knot `z` inserted, both of order m. Then N_j = α_j·N̂_j + (1 − α_{j+1})·N̂_{j+1}, with α_j = 1 if z ≥ t_{j+m−1}, α_j = 0 if z ≤ t_j, and α_j = (z − t_j)/(t_{j+m−1} − t_j) between. This is Schumaker's Theorem S.2 (Boehm), which is stated for the coefficients, read for the basis. State it on S85's `bspline`, by induction on the order from the recurrence.
+- **(b) The weights.** Each α_j lies in [0, 1] and α_j is nonincreasing in j, so α_j + (1 − α_{j+1}) ≥ 1.
+- **(c) The masses.** For points xᵢ and weights wᵢ ≥ 0, write M_j = Σᵢ wᵢN_j(xᵢ) and M̂_j likewise. Then M_j ≥ min(M̂_j, M̂_{j+1}), so the smallest M is at least the smallest M̂.
+- **(d) The gate is closed under deletion.** On clamped knots with distinct interior knots, if a configuration passes the gate at level c, so does every configuration obtained by removing interior knots. If any configuration passes, the knot-free one does. The identity is on the half-open window; `clamped`'s value at `hi` is its left limit, so a data point at `hi` is covered by continuity of both sides.
+- **Witnesses.** One removal that strictly raises the smallest mass, and one configuration the gate refuses whose sub-configuration it admits.
+- **If (a) outgrows the stage,** carry it as a named premise, as `Rolle450` was carried, with instances at orders 1 and 2, prove (b) to (d) from it, and say so.
+- *Checked outside Lean.* A seeded sweep (orders 1 to 5, 1 to 7 interior knots, 5,993 removals, with and without weights): the identity of (a) holds to 9·10⁻¹⁶, α is monotone every time, and the smallest mass never drops.
+
+**S96. The admitted set is connected through the knot-free configuration.** For a family of finite sets that is closed under subsets: every member reaches ∅ by removing one element at a time inside the family, and any two members ξ and η are joined inside it by |ξ| removals followed by |η| additions.
+
+**S97. The chain is irreducible and aperiodic on its support.** On S62's `moveKernel`, with states the subsets of a finite candidate set, a birth move that adds one candidate and a death move that removes one, each the other's reverse:
+- **(a) An edge carries flow exactly when both ends do.** With π, w and q nonnegative, the off-diagonal kernel from s to t is positive exactly when some move has positive forward mass π(s)·w_j(s)·q_j(s, t) and positive reverse mass.
+- **(b) Irreducible.** Suppose the target is positive exactly on a family closed under subsets, the death move is selected with positive probability at every nonempty member and proposes each of its knots with positive probability, and the birth move is selected and proposes z with positive probability whenever adding z stays in the family. Then for all members s and t there is n ≤ |s| + |t| with Pⁿ(s, t) > 0.
+- **(c) Aperiodic, with a uniform power.** If also the knot-free state stays put with positive probability, then Pⁿ(s, t) > 0 for every n ≥ |s| + |t|. So one power of the kernel is positive on the whole support, which is the hypothesis the proof of the convergence theorem for finite chains uses (Levin and Peres, Theorem 4.9, through Proposition 1.7; held in `codices/Levin2019`, chapter 4).
+- **Witness.** A candidate set of two points with one of the four subsets refused: the hypotheses hold and the three admitted states communicate.
+- *Why it matters.* With S62's stationarity this is everything convergence asks of the chain on a finite candidate set. Without it, reversibility alone would allow a chain that samples one piece of the support.
+
+**What Part 7 assumes of the engine,** to be reported with the result and not proved here:
+- *The count prior's support is an initial segment* {0, …, K}, so that deaths are selected all the way down (`DmgkSchedule`: d_k > 0 needs p(k − 1) > 0).
+- *The birth density is positive at every location.* It is when the exploratory share ε is positive, since both bases are positive on the window. At ε = 0 it depends on the support of the knot kernel, and a kernel of bounded support is not covered.
+- *Only the support gate.* The numerical admission of the factor (`DesignAdmission`) and a model's own refusals also set the target to zero. Whether those sets are closed under deletion is not posed.
+- *The continuous form is not posed.* On knots in ℝ, φ-irreducibility is S95d with the positive densities integrated, and Roberts and Rosenthal's Theorem 4 then applies as a cited premise.
+
 ## Still waiting
 
 - **Theorem 4.53 with multiple knots,** which needs Lemmas 4.51 and 4.52. A knot of multiplicity between 2 and m − 1 reaches full multiplicity under differentiation, so the general theorem does not come without them.
@@ -199,6 +227,7 @@ Numbering continues the series at S75. Each is the main session's posing. Sharpe
   8. S90 to S93.
   9. The closers, as the stage 9 report lists them.
   10. S94, posed after stage 9. One commit or two, a stage 10 report entry, and the clean-archive verify.
+  11. S95 to S97, posed after stage 10. S95 in a module beside `Spline/BSplineBasis.lean`; S96 and S97 beside `ReversibleJump/MovePairs.lean`, which stays as it is. A stage 11 report entry and the clean-archive verify.
 - **If S77 outgrows a stage,** land S78 to S80 on it as a named premise, as `Theorem453` was carried, with witnesses of the premise on small lists, and say so. The statements after it do not wait.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement.** S75 to S77 beside `PathPersistence.lean`. S78 to S80 in a module of their own that imports neither stability module. S81 to S83 with the zero count. S84 to S86 in modules that do not import the axioms; `BasisPremise` now sits in `StabilityOnDomain.lean`, so state it where the new modules can reach it and say how. Surface statements in namespace `BAMRS`. Name modules by what they state.
@@ -210,6 +239,7 @@ Numbering continues the series at S75. Each is the main session's posing. Sharpe
   - **Met 2026-11-25** (stage 9 report): all proved; S79's upper half at `g ≤ 2ε` returned with its counterexample (S79d); nothing left open. What still rests on a premise is listed there.
 - S94 proved without `sorry`, with its instance (d) and witness (e), and reported as stage 10.
   - **Met 2026-11-25** (stage 10 report).
+- S95 to S97 proved without `sorry`, each with its witness, and reported as stage 11; or S95a carried as a named premise and said so. The report restates what Part 7 assumes of the engine.
 - A report appended here in the first brief's form, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's statuses are updated for the IDs that close.
 
 ## Working rules
