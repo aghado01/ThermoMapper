@@ -74,7 +74,7 @@ An earlier run (seed 20261128, 600 draws) found the hull of a subspace under gen
 
 **Working rules.** Those of the [speech and hearing sequence](../speech-hearing/README.md): the report is appended to this brief, lists each change from the posed form, and ends in a **Methods** section; no file under `docs/` is touched; each step ends with a fresh-eyes review; a result whose hypotheses cannot hold is reported as such, not as proved.
 
-**For a later brief.** Equality for almost every family of views. Unions of subspaces as source models under relative shifts: the smallest model class that escapes part 6. Laws under relative shifts, where independence enters. Operators equivariant up to a modulation, such as a choice of Fourier rows. A mask of more than two samples under shift, where the spacing condition becomes a condition on a difference set.
+**For a later brief.** Equality for almost every family of views. Unions of subspaces as source models under relative shifts: the smallest model class that escapes part 6. (Posed 2026-11-25 in [sparse sources shifted against each other](sparse-sources-relative-shifts-brief.md), which finds that this class does not escape: the dichotomy of part 6 holds for any product of sets.) Laws under relative shifts, where independence enters. Operators equivariant up to a modulation, such as a choice of Fourier rows. A mask of more than two samples under shift, where the spacing condition becomes a condition on a difference set.
 
 ## Report (Lean chip, 2026-11-25)
 
