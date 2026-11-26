@@ -142,6 +142,15 @@ Pointed out by the user on 2026-11-25. `D:\aghado01\bibliotecha` now carries inv
 - *One convention differs.* Roberts and Rosenthal set the acceptance to 1 where π(x)q(x, y) = 0, Tierney to 0 off R. They differ only on a μ-null set. S62 follows Tierney's, through Lean's division by zero.
 - *Corrected readings, already in the conversions.* Tierney's "rejection probability" for α is the acceptance probability, and the last term of his check of (ii) is α(y, x).
 
+**Aldous and Fill, for finite chains.** `codices/Aldous2002` holds all fourteen chapters of *Reversible Markov Chains and Random Walks on Graphs*, with `errata.md`. Asked about by the user on 2026-11-25, after S95 to S97 were posed. Read that day: § 2.1 (Theorems 2.1 and 2.2), § 3.1 with Lemma 3.4, § 11.2.1 and § 11.4.1.
+
+- *S62's flow is their (11.5).* For a proposal matrix K the Metropolis–Hastings chain has π_x·p_xy = min(π_x·k_xy, π_y·k_yx) for y ≠ x, which is `moveFlow_eq_min` with the selection weights inside K.
+- *S97's criterion is theirs.* § 11.2.1: with π strictly positive, the chain is irreducible when the graph whose edges are the pairs with min(k_xy, k_yx) > 0 is connected. S97a is that edge condition and S97b that connectivity, on the support of a target that is zero elsewhere. What is this repository's own is that the graph is connected for the engine's moves under the support gate (S95, S96).
+- *Which theorem needs what.* On a finite irreducible chain the ergodic theorem (Theorem 2.1) gives the long-run share of time in each state from any start, with no aperiodicity. The convergence theorem (Theorem 2.2) gives P(X_t = j) → π_j and needs aperiodicity. The readout averages over draws, so S97b is what it needs; S97c is for the law of a single draw.
+- *The usual acceptance is the best one, in finite form.* § 11.4.1, Lemma 11.1 (Peskun's theorem): a reversible chain for π with p_xy ≤ k_xy has p_xy = β_xy·p_xy^Metro with β symmetric and at most 1, and so an asymptotic variance no smaller, by Peskun's lemma (Lemma 3.4, repeated as 11.5). The first half is three lines from reversibility. This is the finite form of what Tierney proves in general; neither half has a Lean statement here.
+- *A corrected reading.* After Lemma 11.1 the text speaks of a "max(1, ·)" acceptance probability; the rule above it is min(1, ·). Not in `errata.md`.
+- Not read: Chapter 13's section on continuous state spaces.
+
 **Still waiting.** The Daley and Vere-Jones codex holds chapters 6 to 8, without the chapter that defines the intensity measure, so S92's citation is unread. `codices/MeynTweedie2005` is there for Theorem 17.0.1 and was not opened.
 
 ### To convert
