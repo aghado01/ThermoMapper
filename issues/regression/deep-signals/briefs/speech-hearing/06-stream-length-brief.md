@@ -113,7 +113,7 @@
 7. Part 6's three-tone bound is stated for any tones i, j = i + 1, k = i + 2 of an n-tone sequence. "Strictly larger" is stated against the two-tone law with the same J_x, J_s and β, for J_x, J_s, β > 0.
 
 **What this settles.**
-- The separation that two streams need stays bounded in the number of tones. At β = log E/J_s every sequence splits into its two streams once J_s/J_x > 2(2E − 1)·log E/θ. In the stimulus, that is a separation above log(2(2E − 1)·log E/θ), which is 20·log 3 ≈ 21.97 at q = 2, θ = 1/2. Slice 3's cut-bound route grows like log(n − 1) and is the better of the two up to 14 tones. So in this model streams stay apart over long sequences without couplings that decay with age.
+- The separation that two streams need stays bounded in the number of tones. At β = log E/J_s every sequence splits into its two streams once J_s/J_x > 2(2E − 1)·log E/θ. In the stimulus, that is a separation above log(2(2E − 1)·log E/θ). At q = 2, θ = 1/2 the ratio constant is 20·log 3 ≈ 21.97, so the separation needed is at most log(20·log 3) ≈ 3.09. Slice 3's cut-bound route asks for a separation that grows like log(n − 1), and it is the smaller of the two up to 14 tones. So in this model streams stay apart over long sequences without couplings that decay with age.
 - The leak bound 2·(1 − e^(−βJ_x))·(2e^(βJ_s) − 1) holds for every tone and every n. At p_x = 0 the streams are never joined.
 - The separation does rise at first: three tones connect across the streams strictly more than two.
 - The first-exit bound holds on any finite graph, for every q > 0 before the conditioning step and for q ≥ 1 after it. Each cut pair is weighted by the probability of reaching it from inside, and bounding that probability by 1 gives back the union form of the cut bound.
