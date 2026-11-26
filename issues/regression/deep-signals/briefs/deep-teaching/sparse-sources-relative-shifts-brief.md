@@ -73,7 +73,7 @@ The bound n > 4·k² is what the argument reaches, not what the enumeration foun
 
 **Working rules.** Those of the [speech and hearing sequence](../speech-hearing/README.md): the report is appended to this brief, lists each change from the posed form, and ends in a **Methods** section; no file under `docs/` is touched; each step ends with a fresh-eyes review; a result whose hypotheses cannot hold is reported as such, not as proved.
 
-**For a later brief.** None of these is worked. Whether a source model X is determined by X + X inside a named class, such as unions of coordinate subspaces over a family of patterns. Whether the law of one source is determined by the law of a sum of two independent copies. A model of pairs with a coupling between the sources, and which symmetries it keeps.
+**For a later brief.** None of these is worked. Whether a source model X is determined by X + X inside a named class, such as unions of coordinate subspaces over a family of patterns. Whether the law of one source is determined by the law of a sum of two independent copies. (Posed 2026-11-25 in [the law of one source from the law of a sum of two](source-law-from-mixture-law-brief.md), which finds that it depends on the group the amplitudes add in.) A model of pairs with a coupling between the sources, and which symmetries it keeps.
 
 ## Report (Lean chip, 2026-11-25)
 
