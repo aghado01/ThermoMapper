@@ -1,4 +1,4 @@
-# The recorded follow-ups, then the rest of Levin and Peres: statements S107 to S124
+# The recorded follow-ups, then the rest of Levin and Peres: statements S107 to S125
 
 Posed 2026-11-26 at the user's direction ("follow ups then levin in peres"). It follows the [Dirichlet form and Poincaré brief](dirichlet-form-and-poincare-statements-brief.md), closed the same day. Part 1 takes up what the earlier reports left as follow-ups. Part 2 poses what that brief listed under "Assumed, and not posed" from Levin and Peres. S114 and S120 stand apart, for the reasons given at each. Part 3 poses four rows of stage 1's ledger.
 
@@ -126,6 +126,17 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
 - **Witness.** A cubic basis with a site outside its B-spline's support, and the determinant zero.
 - If Theorem 4.56 outgrows the stage, land what it needs as named lemmas and say what is left.
 
+**S125. Lemmas 4.51 and 4.52** (posed 2026-11-26 on the user's word, "Pose it", after stage 5 left S112b on `Lemma452` as a premise; Schumaker, `Schumaker_Ch04_…`, lines 1378 to 1412, with Definitions 4.45 to 4.47 at lines 1271 to 1330).
+- **A corrected reading.** The source's formula for s_δ is off by (m − 1)! in its first term and in the corrections, so (4.123) fails in the constant term at order 3 and above. The form to prove is the one below. It is not in the codex's `errata.md`.
+- **(a) The expansion at a knot.** Near a break ξ a curve of the carrier is p_L + Σ_{i<m} cᵢ·(x − ξ)₊ⁱ/i!, with cᵢ the jump of the i-th derivative at ξ.
+- **(b) Lemma 4.51's curve.** For δ > 0 below the distance to the previous break: s_δ = p_L + c₀·(x − ξ + δ)₊^{m−1}/δ^{m−1} + Σ_{i=1}^{m−1} (cᵢ − δ^{−i}·c₀·(m − 1)!/(m − i − 1)!)·(x − ξ)₊ⁱ/i!, as a `PiecewisePoly` with breaks at ξ − δ and ξ. It equals s off (ξ − δ, ξ), which is (4.123), and lies in the space with multiplicity 1 at ξ − δ and m − 1 at ξ. The mirrored curve has its simple knot at ξ + δ.
+- **(c) The sandwich** (4.124), with an explicit threshold in place of the source's limit. On [ξ − δ, ξ], s_δ − p_L = c₀·((x − ξ + δ)/δ)^{m−1}. For δ ≤ min(1, |c₀|/Σ_{i≥1} |cᵢ|/i!), s_δ lies between p_L and p_R there. When c₀ = 0 the curve is already continuous at ξ and s itself serves.
+- **(d) Lemma 4.52's count.** Splitting every knot of multiplicity m, to the side the source's rule picks at an isolated zero, loses no zeros: `zeroCount` of s is at most that of s_δ, with the total multiplicity kept.
+- **(e) The premise discharged.** `Lemma452 m` for every m ≥ 2. So `theorem453_of_lemma452` gives Theorem 4.53 at every multiplicity with no premise, S112c restates the results that rested on `Theorem453`, and S124b holds with no premise.
+- **Witness.** Order 3 with one triple knot: s_δ written out, with (4.123) checked in the constant term, where the source's form fails.
+- If (d) outgrows the stage, land (a) to (c), which is Lemma 4.51 in full, and say what (d) lacks.
+- *Checked outside Lean* (`lemma451_check.py`, seed 20261129): over 2000 cases at orders 2 to 6, the corrected s_δ equals s to the right of ξ, is continuous at ξ, and meets the sandwich at (c)'s threshold to rounding; the source's form misses (4.123) at every order from 3.
+
 ## Apart: S114 and S120
 
 **S114. Convergence on a measurable space** (knots in ℝ; Meyn and Tweedie, Theorem 16.2.4). Worked last, because it alone needs measures and kernels. κ a Markov kernel on a measurable space E, κⁿ its n-fold composition, ν a probability measure.
@@ -168,7 +179,8 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
   10. S114.
   11. S120.
   12. S121, S122 and S123.
-  13. S124, after stage 5.
+  13. S124a, after stage 5. S124b after stage 14.
+  14. S125, then S112c and S124b with no premise.
 - **Where a part is marked "if it closes"** or a stage's fallback is given, land the rest, state what the part lacks, and go on.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement.** Sampler statements in new modules under `Enthymemata/ReversibleJump/`, spline statements beside the modules they extend, named by what they state.
@@ -178,7 +190,7 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
 
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
-- S121 to S124 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
+- S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
 - S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
 
