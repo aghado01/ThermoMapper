@@ -122,7 +122,7 @@ theorem kernel_selfAdjoint (hK : Stochastic K) (hr : Reversible μ K) (u v : X �
       wInner μ u (fun x => v x - ∑ y, K x y * v y) := by
   rw [← pair_kernel hK hr, pair_comm, pair_kernel hK hr, wInner_comm]
 
-/-- **S103b** (Levin and Peres, Remark 13.8). For a probability vector `μ`,
+/-- **S103b** (Levin and Peres, Remark 13.9, (13.5)). For a probability vector `μ`,
 `Var_μ(f) = ½·Σ_{x,y} (f(x) − f(y))²·μ(x)·μ(y)`: the form of the kernel that draws afresh from
 `μ`. -/
 theorem variance_eq_form (hμ : ∑ x, μ x = 1) (f : X → ℝ) :
