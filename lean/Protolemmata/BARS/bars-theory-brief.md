@@ -254,7 +254,7 @@ Status 2026-11-25: total variation, widths, arc length and curvature PROVED (S90
 | D2 | `stability_event_subset`, `confidence_pushforward` | PROVED |
 | D3 | The gated-count sandwich of B9 | OBLIGATION |
 | D4 | A band on f gives no band on f′; features of f′ need a band on f′ itself | PROVED (S49c): `no_band_on_derivative` |
-| D5 | `landscape_stable` | Open; an AXIOM by the estate's own policy until the landscape is defined |
+| D5 | `landscape_stable` | Concrete form PROVED (S100, `PersistenceLandscape.lean`): the landscapes of two bar multisets split as in `peakBarcode_stable` are within ε (`landscape_close`), and so are those of two admissible curves within ε on the window, with the window's minimum as floor (`curveLandscape_close`), with confidence and ensemble forms. `landscape_stable` over the opaque types keeps its `sorry`; whether it is retired is the user's decision |
 
 - **D1 needs three repairs.**
   - A tameness hypothesis, which B1's finiteness results discharge for a curve.
@@ -278,7 +278,7 @@ The obligations ledger left the sampler out. This is the map, taken from [BARS.m
 | E7 | Under the support gate the count law is p(k)s(k)/Z, with s(k) the chance that k uniform knots pass | PROVED (S60c): `restricted_count_marginal`; `CountLawTests` checks it by sampling |
 | E8 | A mixture of reversible kernels with a common target is reversible for it | PROVED (S62e) for constant weights; with state-dependent selection the weights enter the ratio (S62b, `offKernel_detailed_balance`) |
 
-CITED, no Lean target: the Gaussian integral behind the marginal, the swap acceptance and the stepping-stone identity of tempering, ergodicity and mixing, posterior contraction, and the approximation rate of splines.
+CITED, no Lean target: the Gaussian integral behind the marginal, the stepping-stone identity of tempering, the almost-sure ergodic theorem, posterior contraction, and the approximation rate of splines. Proved since: the swap acceptance and the scan's stationarity (S98, `TemperingScan.lean`), and geometric convergence of a chain on a finite candidate set under a minorization (S99a and S99b, `Convergence.lean`). The scan's own convergence is S99c, open.
 
 ## Order of work
 
@@ -312,9 +312,9 @@ Citations are from memory; confirm editions before acquiring.
 | Edelsbrunner and Harer, *Computational Topology* | Elder rule and extended persistence, for the B3 decision | Not on the shelf |
 | Dey and Wang, *Computational Topology for Data Analysis* | Merge trees, stability | On the shelf (`DeyWang2021`) |
 | Fasy et al. (2014), confidence sets for persistence diagrams | D2's prior art | Not held; listed to acquire in [literature-followup.md](literature-followup.md). Its significance rule, a point farther than the level-α bottleneck bound from the diagonal, was read on 2026-11-25 from Wasserman (2016) and Chazal and Michel (2021), held as markdown: in lengths it is the gate at 2ε of S79 and S80 |
-| Green (1995); DiMatteo, Genovese and Kass (2001) | E1, E3 to E5 | Held as markdown in the BARS compendium. Re-checked on 2026-11-25: the rows match the papers as stated; see [the literature notes](../../../issues/lean/free-knot-spline-literature.md) |
+| Green (1995); DiMatteo, Genovese and Kass (2001) | E1, E3 to E5 | Held as markdown in the BARS compendium. Re-checked on 2026-11-25: the rows match the papers as stated; see [the literature notes](../../../issues/lean/free-knot-spline-literature.md). `DmgkSchedule`'s flow comparison is S101c (`dmgk_flow_le_const`) |
 | Denison, Mallick and Smith (1998) | The uniform birth | Not checked |
-| Tierney (1998), Metropolis–Hastings kernels on general state spaces | E4, E6, E8 in measure-theoretic form | Held as markdown and read in full on 2026-11-25. E4 and E6 are the two conditions of its theorem, with Green's kernel as its third special case. E8 is § 4 for constant weights; state-dependent selection goes inside the proposal, as S62b has it. Its ordering of the two mixture constructions has no Lean statement; see [the literature notes](../../../issues/lean/free-knot-spline-literature.md) |
+| Tierney (1998), Metropolis–Hastings kernels on general state spaces | E4, E6, E8 in measure-theoretic form | Held as markdown and read in full on 2026-11-25. E4 and E6 are the two conditions of its theorem, with Green's kernel as its third special case. E8 is § 4 for constant weights; state-dependent selection goes inside the proposal, as S62b has it. Its ordering of the two mixture constructions is S101b (`mixture_flow_le_mixed`), and the maximality of the usual acceptance in § 3 is S101a (`flow_le_offKernel`); see [the literature notes](../../../issues/lean/free-knot-spline-literature.md) |
 | Liang et al. (2008); Kass and Wasserman (1995) | E2 and the unit-information prior | Liang held; Kass and Wasserman not checked |
 | Gasser and Kneip (1995); Kneip and Gasser (1992) | Prior art for a pooled intensity of feature locations | Not checked |
 

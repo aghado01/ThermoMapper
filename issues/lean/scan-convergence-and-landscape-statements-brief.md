@@ -90,9 +90,11 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 3. S100 is proved and reported below. S98, S99a and S99b are proved and reported below; S99c is open, with what it lacks in the stage 2 report. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
+Updated 2026-11-26, after stage 4. S98, S99a, S99b, S100 and S101 are proved and reported below; S99c is open, with what it lacks in the stage 2 report. Added with stage 2, at the supervisor's request: S97c's instance at the two-point chain (`twoPoint_stay`, `twoPoint_aperiodic`), and the gate's family closed under subsets (`gateFamily_downClosed`), the seam between S95 and S97.
 
-- **Building:** stage 4, S101. Its module is committed at `3c4fd385` (18 declarations, standard axioms, lint-clean); its clean-archive verify, its report entry and the theory brief's statuses are still to do.
+- **Building:** a closers stage, at the supervisor's request.
+  1. The scan on the product kernel `∏ᵢ kᵢ(xᵢ, yᵢ)`, the rungs stepping at once as the engine runs them: stationary for `Π` by a product of sums, then followed by the exchanges by `Stationary.comp`.
+  2. S99c for two rungs on that kernel, by the three steps of the stage 2 report; `L` rungs and the even-odd pair if they close. If it wants one, an instance at the gate through the subtype of the candidate set.
 
 ### 2026-11-25 — Stage 1: S98 proved
 
@@ -195,3 +197,34 @@ None of the three is formalized here. Each is routine but long. Step 1 is a posi
 #### Methods
 
 **Order statistic.** `kth` folds `max` from `0` over the distinct elements `u` with `#{m ≥ u} ≥ k + 1`. For `v > 0`, `v ≤ kth` gives such a `u ≥ v`, whose count bounds that of `v`; conversely the least element `≥ v` has the same count as `v` and lies at or above `v`. Monotonicity in `k` and the bound by an upper bound of the elements follow from the fold. **Stability.** For `M = M₁ + M₂`, `N = N₁ + N₂` with `M₁, N₁` matched within `ε` and unmatched elements at most `ε`: if `v = kth N k − ε > 0`, the `k + 1` elements of `N` at or above `kth N k` all lie in `N₁`, and their partners are `≥ v`, so `kth M k ≥ v`; by symmetry `|kth M k − kth N k| ≤ ε`. A tent is 1-Lipschitz in birth and death jointly (`|max − max| ≤ |·|`, `|min − min| ≤ max`), and a bar of length at most `2ε` has a tent at most `ε`. **Curves.** `peakBarcode_stable` gives the split; the floors are within `ε` since both minima are read on a common refinement (`IsRefinement.inf'_eq`). The minimum is attained at a list point and bounds every window value through the monotone piece containing it. **Averaging.** `Σwᵢλ⁽ⁱ⁾ − λ = Σwᵢ(λ⁽ⁱ⁾ − λ)` with `Σwᵢ = 1`, `wᵢ ≥ 0`.
+
+### 2026-11-26 — Stage 4: S101 proved
+
+**Landed:** `3c4fd385` (S101), and the commit that adds this entry and the theory brief's statuses.
+
+**Per statement.** `ReversibleJump/FlowOrder.lean` holds 18 declarations, all printing `propext`, `Classical.choice` and `Quot.sound` (`artifacts/scan-convergence/axioms-stage4.lean`). No `sorry`, no axiom. `MovePairs.lean` and `CountSchedule.lean` are unchanged.
+
+| | Status | What it states |
+|---|---|---|
+| S101a | proved | `Balances`: the brief's balance of an acceptance `a` over every move pair. `flow_le_moveFlow`: for `a ≤ 1` that balances, `π(s)·w_j(s)·q_j(s, t)·a_j(s, t) ≤ moveFlow`. `flow_le_offKernel`, summed over the moves; `offKernelWith_le`, the entries at a state of positive target. `usual_balances`: the usual acceptance is in the class, so it attains the bound. `barker_balances`, `barker_le_one`: Barker's acceptance is in it too. |
+| S101b | proved | `sum_mul_min_le`. `mixture_flow_eq`: the mixture `Σ βᵢPᵢ`, S62's model with constant weights `βᵢ` and each move its own reverse, has flow `Σ βᵢ·min(π(s)Qᵢ(s, t), π(t)Qᵢ(t, s))`. `mixed_flow_eq`: the kernel on `Σ βᵢQᵢ`, one move of weight one, has flow `min(π(s)·Σ βᵢQᵢ(s, t), π(t)·Σ βᵢQᵢ(t, s))`. `mixture_flow_le_mixed`. |
+| S101c | proved | `dmgk_flow`: `c·min(p_k, p_{k+1})·min(A_f, A_r)`. `const_flow`: `c·min(p_k·A_f, p_{k+1}·A_r)`. `dmgk_flow_le_const`, and `dmgk_flow_eq_const` at `A_f = A_r`. |
+| Witnesses | proved | `barker_flow_half`: two states, target, selection and proposal all one; Barker's flow is `½` against `1`. `sum_mul_min_strict`: `0` against `½`. `mixed_flow_strict`: two one-way proposals, each always rejected alone; the mixture's flow is `0`, the mixed proposal's `½`. `dmgk_flow_strict`: `c = 1`, `p_0 = 1`, `p_1 = 2`, `A_f = 2`, `A_r = 1` give `1` against `2`. |
+
+**Changes from the posed form.**
+- *S101a* asks only `a ≤ 1`: the bound does not use `0 ≤ a`.
+- *S101b.* The weights need not sum to one for the comparison; a move of weight zero carries no flow on either side.
+- *S101c* states each flow as the lesser of the forward mass `p_k·b_k·A_f` and the reverse mass `p_{k+1}·d_{k+1}·A_r`, the form `moveFlow_eq_min` gives a birth–death pair, with `A` the docstring's likelihood times proposal density. `dmgk_flow` needs no sign on `A_f`, `A_r`; `dmgk_flow_eq_const` needs only `A ≥ 0`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 18.
+- Clean-archive verify on `3c4fd385`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+#### Methods
+
+**S101a** (Aldous and Fill, Lemma 11.1, first half; Tierney § 3). Write `F = π(s)w_j(s)q_j(s, t)` and `R = π(t)w_{j′}(t)q_{j′}(t, s)`, both nonnegative. With `a ≤ 1`, `F·a ≤ F`; balance gives `F·a = R·a′ ≤ R`. So `F·a ≤ min(F, R)`, which is `moveFlow` by S62b. Summing over moves bounds the kernel; dividing by `π(s) > 0` bounds its entries. The usual acceptance balances by `moveFlow_pair`. Barker's `a = R/(F + R)` balances because `F·R/(F + R)` is symmetric in `F` and `R`, and it lies in `[0, 1]`.
+
+**S101b** (Tierney § 4). Each term `βᵢ·min(aᵢ, bᵢ)` is at most `βᵢaᵢ` and at most `βᵢbᵢ`. For the mixture, a constant weight factors out of both masses, so `moveFlow_eq_min` gives `βᵢ·min(π(s)Qᵢ(s, t), π(t)Qᵢ(t, s))` for each move. For the mixed proposal, one move of weight one gives the lesser of the two summed masses. The inequality is the termwise bound applied to those masses.
+
+**S101c** (`DmgkSchedule`'s docstring). S61's schedule gives `p_k·b_k = c·min(p_k, p_{k+1}) = p_{k+1}·d_{k+1}`, the identity of S61b with both sides unfolded. So both masses carry the factor `c·min(p_k, p_{k+1})`, and the flow is that factor times `min(A_f, A_r)`. Under `b = d = c` the flow is `c·min(p_k·A_f, p_{k+1}·A_r)`. For nonnegative factors `min(p_k, p_{k+1})·min(A_f, A_r)` is at most `p_k·A_f` and at most `p_{k+1}·A_r`, so the first flow is at most the second. At `A_f = A_r = A` both are `c·min(p_k, p_{k+1})·A`.
