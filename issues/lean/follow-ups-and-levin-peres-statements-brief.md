@@ -181,6 +181,7 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
   12. S121, S122 and S123.
   13. S124a, after stage 5. S124b after stage 14.
   14. S125, then S112c and S124b with no premise.
+  15. S124a and S124c (added 2026-11-26 at the stage 13 review): Theorem 4.61 on the clamped basis at simple interior knots, then `fullRank_iff_greedy` there with no premise. Fallback: land local linear independence and the count on a block as named lemmas, and say what the case split lacks.
 - **Where a part is marked "if it closes"** or a stage's fallback is given, land the rest, state what the part lacks, and go on.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement.** Sampler statements in new modules under `Enthymemata/ReversibleJump/`, spline statements beside the modules they extend, named by what they state.
@@ -191,7 +192,9 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
 - S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
+  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S125d, Lemma 4.52's count; S125e and S124b, which wait on S125d. **S124 is not met:** Theorem 4.56 on the clamped basis is proved (stage 13); S124a and S124c are stage 15.
 - S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+  - **Met 2026-11-26** (stage 2 to 11 reports). Proved with witnesses: S107 to S111, S113, S115 to S120, S112a, and S114a to c and e; S109b's general constructor at stage 14. No counterexample arose; S117's median route and S118's two-step route both closed. Left and named: S112b, which holds on `Lemma452` as a premise (now S125d); S112c, which waits on it; and S114d, marked "if cheap".
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
 
 ## Working rules
@@ -202,9 +205,10 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 13. The ledger, S107 to S123 and S124a are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, S121c and S123's half with S79 are left, each marked "if cheap" or "if Mathlib gives". S124c is left by its stage's fallback, with what it lacks named.
+Updated 2026-11-26, after stage 14. The ledger, S107 to S123, Theorem 4.56 on the clamped basis, and S125a to c are below. Left, each named with what it lacks: S125d, Lemma 4.52's count, and with it S125e, S112b's premise, S112c and S124b; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib. S124a and S124c are open, as stage 15.
 
-- **Building:** stage 14, S125.
+- **Building:** stage 15, Theorem 4.61 on the clamped basis at simple interior knots.
+- **Owed:** S120 at the scan that runs, the closer from the stage 11 review.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -375,6 +379,7 @@ With (d) inside the sum and S106's `moment2_shift`, the expected square is `Σ_y
 - *The birth proposes every addition*, not only those that pass the gate. `ReachHyp` asks positivity only for the additions inside the family. A proposal outside it is rejected, since the target is zero there.
 - *S105c's bundle asks `|cand| ≥ 1`*, as `ReachHyp.exists_poincare` does.
 - *S110b's hypotheses are per rung.* A finite set `red` names the redraws.
+- *S109b was posed for any death and birth moves that propose as described*, while `gate_reachHyp` is one concrete pair, `gateSelect` and `gatePropose`, the satisfiability witness. The general constructor, `gate_reachHyp_of`, landed at stage 14 (`f63dc76f`): any moves meeting `ReachHyp`'s move fields on `gateCands`, with the target positive exactly there.
 
 **Gates:**
 - `lake build` by name with the linter set: no warnings.
@@ -841,7 +846,7 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 
 **S123.** On distinct grid points, a draw's located peaks number its coded count (`card_image_of_injective`). A window holding the grid holds every peak, so S92a's window statement gives the mean gated count. The cells of the grid's points hold every peak's cell, so S92a's binned sum does too.
 
-### 2026-11-26 — Stage 13: S124a proved in the engine's case; S124c left by the fallback
+### 2026-11-26 — Stage 13: Theorem 4.56 on the clamped basis proved; S124a and S124c open
 
 **Landed:** `f4032895`, and the commit that adds this entry.
 
@@ -849,11 +854,12 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 
 | | Status | What it states |
 |---|---|---|
-| S124a | proved | `theorem456_clamped`: on clamped knots of order `m ≥ 2` with simple interior knots, a draw `Σ βᵢNᵢ` that vanishes on no subinterval of `[lo, hi]` has at most `n − 1` zeros in `[lo, hi]`. This is Theorem 4.56 on the engine's basis, with no premise. Supporting: `draw_piece_ne_zero`, `draw_leftPiece_ne_zero`, `draw_mem_isolatedZeros`: a zero in `[lo, hi]` of a curve that vanishes on no subinterval and has its breaks inside `(lo, hi)` is an isolated zero. |
-| S124a's witness | proved | `theorem456_clamped_witness`: the clamped cubic basis with the interior knot `½` meets the hypotheses at the draw with all coefficients one, the constant 1. |
+| Theorem 4.56 | proved | `theorem456_clamped`: on clamped knots of order `m ≥ 2` with simple interior knots, a draw `Σ βᵢNᵢ` that vanishes on no subinterval of `[lo, hi]` has at most `n − 1` zeros in `[lo, hi]`. This is Theorem 4.56 on the engine's basis, with no premise. Supporting: `draw_piece_ne_zero`, `draw_leftPiece_ne_zero`, `draw_mem_isolatedZeros`: a zero in `[lo, hi]` of a curve that vanishes on no subinterval and has its breaks inside `(lo, hi)` is an isolated zero. |
+| Theorem 4.56's witness | proved | `theorem456_clamped_witness`: the clamped cubic basis with the interior knot `½` meets the hypotheses at the draw with all coefficients one, the constant 1. |
 | S124's witness | proved | `schoenberg_whitney_witness`: on that basis the first B-spline is zero on `[½, 1)`. So the sites `½ < 5/8 < 3/4 < 7/8 < 15/16`, the first outside its B-spline's support `[0, ½)`, give a zero column and a zero determinant. |
+| S124a | open | The premise `h461` at simple interior knots; Theorem 4.56 is its ingredient, not the statement. Stage 15. |
 | S124b | waits | On S112b, at stage 14. |
-| S124c | left | By the stage's fallback. See below. |
+| S124c | open | Stage 15. See below. |
 
 **Changes from the posed form.**
 - *(a) is stated on the clamped basis*, the engine's case, rather than on a general sequence `y₁ ≤ ⋯ ≤ y_{n+m}`. The count is over `[lo, hi]` and Theorem 4.53 gives it directly, since `n = m + K`.
@@ -861,7 +867,7 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 **What S124c lacks.** Schumaker's proof of Theorem 4.61 takes `l` the first nonzero coefficient and `r` the first index after it at which the draw vanishes on a span. The block `l, …, r` then has `r − l + 1` zeros, against Theorem 4.56. Four pieces are missing:
 - *Local linear independence.* If a draw vanishes on a nonempty span, the `m` coefficients active there are zero. It follows from (a) on the span's B-splines, but is not stated.
 - *(a) on a block.* `Σ_{i=l}^{r} cᵢNᵢ` is a draw of the full basis with coefficients zero off `[l, r]`. It vanishes on `[lo, y_l]` and on `[y_{r+m}, hi]`. Each end interval must be shown to take `m` from Theorem 4.53's count, through `intervalMult` and `leftEndMult`, leaving `r − l` for the zeros between.
-- *The closed right end.* The clamped basis closes at `hi`: the last B-spline is 1 there. But `InSupport`, the support predicate of `fullRank_of_selection` and `fullRank_iff_greedy`, has the strict right end `x < u j`. Either the sites keep to `[lo, hi)`, or the predicate gains a closed right end for the last function.
+- *The closed right end* does not arise (correction at the stage 13 review). `h461` quantifies over sites that satisfy `InSupport`, so every site lies left of its support's right end. `InSupport` stays as it is.
 - *The case split itself*, with the case `t_l = y_l`, which forces `y_l = ⋯ = y_{l+m−1}` and `c_l·N_l(t_l) ≠ 0`.
 
 **Gates:**
@@ -869,7 +875,7 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 - `#print axioms` on all 6, as above.
 - Clean-archive verify on `f4032895`: build, axioms and meta-CI exit 0, no `sorryAx`.
 
-**Follow-ups:** S124c, with the four pieces above.
+**Follow-ups:** S124a and S124c, as stage 15, with the three pieces above.
 
 #### Methods
 
@@ -881,3 +887,65 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 So the zeros number at most `isolatedZeros.card ≤ isolatedPart ≤ zeroCount ≤ n − 1`.
 
 **The witnesses.** The clamped basis sums to one on `[lo, hi]` (`clamped_sum_one`, S114e), so the draw with all coefficients one is 1. The first cubic B-spline has support `[t₀, t₄) = [0, ½)` (`bspline_nonneg_support`), and its column vanishes at every site in `[½, 1)`.
+
+### 2026-11-26 — Stage 14: S125a to c proved, Lemma 4.51 in full; `Lemma452`'s conclusion witnessed at order 2; S125d left by the fallback
+
+**Landed:** `94c6b816`, `f63dc76f`, and the commit that adds this entry.
+
+**Per statement.** `Spline/KnotSplitting.lean` holds 14 theorems. `f63dc76f` also adds `gate_reachHyp_of` to `ReversibleJump/GateChain.lean`, the general constructor owed from the stage 3 review. Over both modules, all 36 declarations print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage14.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S125a | proved | `knot_expansion`: if `p_R − p_L` has degree below `m`, then `p_R(x) − p_L(x) = Σ_{i<m} cᵢ·(x − ξ)ⁱ/i!`, `cᵢ = p_R⁽ⁱ⁾(ξ) − p_L⁽ⁱ⁾(ξ)`. |
+| S125b | proved | `splitCurve`: `g` with breaks at `ξ − δ` and `ξ` added and its piece on `[ξ − δ, ξ)` replaced by `splitPiece`, `p_L + c₀·((x − ξ + δ)/δ)^{m−1}`. `splitCurve_eval_eq`, (4.123): for `m ≥ 2` and no break of `g` in `[ξ − δ, ξ)`, it equals `g` off `(ξ − δ, ξ)`. `splitCurve_inSpace`: if `g` lies in the space of order `m` with multiplicities `μ` and `ξ` is a break with `μ ξ = m`, it lies in the space with multiplicity `1` at `ξ − δ`, `m − 1` at `ξ` and `μ` elsewhere (`splitMult`). `splitCurve_sum_mult`: with `ξ − δ` not a break, `Σμ` is kept. Supporting: `piece_eq_leftPiece`, `iterate_derivative_power_eval`, `iterate_derivative_add'`. |
+| S125c | proved | `splitPiece_between`: for `0 < δ ≤ 1` and `δ·Σ_{1≤i<m} |cᵢ|/i! ≤ |c₀|`, `p_L + c₀·((x − ξ + δ)/δ)^{m−1}` lies between `p_L` and `p_R` on `[ξ − δ, ξ]`. |
+| S125d | left | By the stage's fallback. See below. |
+| S125e | waits | On S125d. So do S112c and S124b. |
+| S125's witnesses | proved | `split_witness`: order 3, a triple knot at `0`, `p_L = 0` and `p_R = 1 + x + x²`. The corrected piece `((x + δ)/δ)²` takes `p_R`'s value `1` at `0`, while the source's form gives `c₀·δ²/(2!·δ²) = ½` and fails (4.123) in the constant term. `jumpCurve`, `split_inSpace_witness`: that curve lies in the space of order 3 with a triple knot at `0`, and every split of it in the split space. |
+| `Lemma452`'s conclusion at order 2 | proved | `lemma452_witness`, asked at the stage 5 review. Take the jump through zero `jumpTwo`: `−1` left of `0`, `1` from `0`, a double knot at `0`, multiplicity `2` there and `1` elsewhere. Its split at `δ = 1` is continuous with simple knots at `−1` and `0`, keeps the total multiplicity `2`, and counts at least as many zeros. `jumpTwo_zeroCount_le`: the jump curve counts at most one zero. The split piece `2x + 1` has an isolated zero at `−½`. The conventions of the count do not make the premise's form false here. |
+| S109b, any moves | proved | `gate_reachHyp_of`: selection weights and proposals that meet `ReachHyp`'s move fields on `gateCands`, with the target positive exactly there, meet `ReachHyp`. `gate_reachHyp` is its instance at `gateSelect` and `gatePropose`. |
+
+**Changes from the posed form.**
+- *The curve is `g` with one piece replaced.* To the right of `ξ`, the brief's corrected formula equals `p_R`, by (a) and the binomial expansion of `((x − ξ + δ)/δ)^{m−1}`. So the two descriptions are one curve. That identity is not stated in Lean, since the construction does not need it.
+- *The mirrored curve*, with its simple knot at `ξ + δ`, is not built. Only (d) needs it, at a zero the source's rule approaches from the right.
+- *(c)'s threshold avoids a division:* `δ ≤ 1` and `δ·Σ_{1≤i<m} |cᵢ|/i! ≤ |c₀|`. When every higher jump is zero, any `δ ≤ 1` serves. "Between" is `min ≤ · ≤ max`, for either sign of `c₀`.
+
+**What S125d lacks.** Splitting every `m`-tuple knot loses no zeros: `zeroCount m μ` of `s` is at most that of the split curve, with `Σμ` kept. Four pieces are missing:
+- *One `δ` below every threshold:* the gaps to the neighbouring breaks, (c)'s threshold, and the distance from `ξ` to the other roots of `p_L` and `p_R`, so that the window holds no zero of `s` except possibly `ξ`.
+- *The count at `ξ`.* `s` takes `isolatedMult (p_L, p_R)` there, Definition 4.47's rule of parity and sign, or a zero interval's start. The split curve is continuous at `ξ` and takes its zeros at `ξ` and inside `[ξ − δ, ξ]`. The comparison needs the cofactor signs of `p_L`, `p_R` and the split piece at `ξ`, the sandwich, and the source's side rule, with the mirrored curve where the rule picks the right. The order-2 witness is this comparison at one jump.
+- *Localization.* The terms of `zeroCount` away from the window agree, since the pieces do: `isolatedPart`, the interval starts and `leftEndMult` restricted to the breaks and zeros outside `[ξ − δ, ξ]`.
+- *The induction over the `m`-tuple knots*, which `splitCurve_inSpace` and `splitCurve_sum_mult` carry.
+
+With (d), `Lemma452 m` holds for every `m ≥ 2` (S125e). Then `theorem453_of_lemma452` gives Theorem 4.53 at every multiplicity, S112c restates the results that rested on `Theorem453`, and S124b follows.
+
+**Gates:**
+- `lake build` by name on both modules with the linter set: no warnings.
+- `#print axioms` on all 36, as above.
+- Clean-archive verify: `94c6b816` exit 0; `f63dc76f`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** S125d, as above; then S125e, S112c and S124b.
+
+#### Methods
+
+**(a)** `p_R − p_L` has degree below `m`, so it is its own Taylor polynomial at `ξ`. Its value at `x` is `Σ_{i<m} aᵢ·(x − ξ)ⁱ` with `aᵢ` the `i`-th Hasse derivative at `ξ`, which is `cᵢ/i!` (`taylor_eval`, `eval_eq_sum_range'`, `taylor_coeff`, `factorial_smul_hasseDeriv`).
+
+**(b)**
+- *Constancy between breaks.* The replaced window `[ξ − δ, ξ)` is bounded by two of the new breaks. Inside it both pieces are the split piece; across either end a break intervenes.
+- *(4.123).* Off the open window only `x = ξ − δ` carries the new piece. There it is `p_L(ξ − δ) + c₀·0^{m−1} = p_L(ξ − δ)`, and `g`'s piece at `ξ − δ` is `p_L`, since `g` has no break in `[ξ − δ, ξ)`.
+- *The space.* The split piece has degree at most `m − 1`.
+  - At `ξ − δ`, the split piece less `p_L` is `c₀·δ^{1−m}·(X − (ξ − δ))^{m−1}`. Its derivatives below order `m − 1` vanish at `ξ − δ` (`iterate_derivative_X_sub_pow`), which is agreement at multiplicity 1.
+  - At `ξ`, multiplicity `m − 1` asks only the value: `p_L(ξ) + c₀ = p_R(ξ)`.
+  - Elsewhere both pieces are `g`'s, or both the split piece.
+- *Total multiplicity.* `ξ` stays a break, with `m − 1` in place of `m`, and `ξ − δ` joins with `1`.
+
+**(c)** Put `u = ξ − x ∈ [0, δ]`. Then `θ = ((x − ξ + δ)/δ)^{m−1} = (1 − u/δ)^{m−1}` lies in `[0, 1 − u/δ]`, since `m − 1 ≥ 1`.
+- By (a), `p_R − p_L = c₀ + e` with `|e| ≤ Σ |cᵢ|·uⁱ/i! ≤ u·Σ |cᵢ|/i! ≤ u·|c₀|/δ`. This uses `uⁱ ≤ u` for `u ≤ 1` and the threshold.
+- For `c₀ ≥ 0`: `0 ≤ c₀·θ ≤ c₀ − c₀·u/δ ≤ c₀ + e`. The case `c₀ < 0` is the mirror.
+- So `s_δ − p_L = c₀·θ` lies between `0` and `p_R − p_L`.
+
+**`Lemma452`'s witness.**
+- *The jump curve.* Its pieces are the nonzero constants `−1` and `1`, so `zeroSupport ⊆ {0}`, every root multiplicity is `0`, and the one term of `isolatedPart` is at most `0 + 1`. No piece is zero, so no interval starts and `leftEndMult = 0`.
+- *The split curve.* `c₀ = 2`, so the split piece on `[−1, 0)` is `−1 + 2·(x + 1) = 2x + 1`. It is nonzero and vanishes at `−½`, which is not a break. So `−½` is an isolated zero, and `zeroCount ≥ isolatedZeros.card ≥ 1`.
+- *The multiplicities.* `splitMult` is `1` at `−1`, `1` at `0` and `1` elsewhere, inside `[1, m − 1]` as `Lemma452` asks.
+
+**The other witnesses.** `(δ⁻¹·δ)² = 1 = p_R(0)`, while the source's constant term is `c₀·δ²/(2δ²) = ½`. The triple-knot curve's agreement condition is vacuous at order 3, and it has no break in `[−δ, 0)`.
