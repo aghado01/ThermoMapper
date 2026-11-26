@@ -90,4 +90,63 @@ public sealed class LazyRipsFiltrationTests
         Assert.DoesNotContain(phMat.Bars, b => b.Dimension == 1);
         Assert.DoesNotContain(phLazy.Bars, b => b.Dimension == 1);
     }
+
+    [Fact]
+    public void MaxDimension3_Octahedron_MatchesMaterializedBoundariesCoboundariesAndH2Barcode()
+    {
+        double[][] octahedron =
+        [
+            [ 1.0,  0.0,  0.0],
+            [-1.0,  0.0,  0.0],
+            [ 0.0,  1.0,  0.0],
+            [ 0.0, -1.0,  0.0],
+            [ 0.0,  0.0,  1.0],
+            [ 0.0,  0.0, -1.0],
+        ];
+
+        var edges = new List<Edge>();
+        for (int i = 0; i < octahedron.Length; i++)
+        {
+            for (int j = i + 1; j < octahedron.Length; j++)
+            {
+                double dx = octahedron[i][0] - octahedron[j][0];
+                double dy = octahedron[i][1] - octahedron[j][1];
+                double dz = octahedron[i][2] - octahedron[j][2];
+                edges.Add(new Edge(i, j, System.Math.Sqrt(dx * dx + dy * dy + dz * dz)));
+            }
+        }
+
+        CsrGraph g = CsrGraph.FromEdges(edges.ToArray(), octahedron.Length);
+
+        for (int maxDim = 0; maxDim <= 4; maxDim++)
+        {
+            SimplicialFiltration materialized = RipsFiltration.GraphRips(g, FiltrationWeights.RawDistance, maxDimension: maxDim);
+            var lazy = new LazyRipsFiltration(g, FiltrationWeights.RawDistance, maxDimension: maxDim);
+
+            Assert.Equal(materialized.Count, lazy.Count);
+            for (int s = 0; s < materialized.Count; s++)
+            {
+                Assert.Equal(materialized.GetDimension(s), lazy.GetDimension(s));
+                Assert.Equal(materialized.GetBirth(s), lazy.GetBirth(s));
+                Assert.Equal(materialized.GetVertices(s).ToArray(), lazy.GetVertices(s).ToArray());
+                Assert.Equal(materialized.GetBoundaryIndices(s), lazy.GetBoundaryIndices(s));
+                Assert.Equal(materialized.GetCoboundaryIndices(s), lazy.GetCoboundaryIndices(s));
+            }
+        }
+
+        SimplicialFiltration mat3 = RipsFiltration.GraphRips(g, FiltrationWeights.RawDistance, maxDimension: 3);
+        var lazy3 = new LazyRipsFiltration(g, FiltrationWeights.RawDistance, maxDimension: 3);
+
+        Barcode phMat = PersistentHomology.Compute(mat3, maxDimension: 2);
+        Barcode phLazy = PersistentHomology.Compute(lazy3, maxDimension: 2);
+        Barcode pcohMat = PersistentCohomology.Compute(mat3, maxDimension: 2);
+        Barcode pcohLazy = PersistentCohomology.Compute(lazy3, maxDimension: 2);
+
+        Assert.Equal(Signatures(phMat), Signatures(phLazy));
+        Assert.Equal(Signatures(pcohMat), Signatures(pcohLazy));
+
+        Bar h2Void = Assert.Single(pcohLazy.Bars, b => b.Dimension == 2 && b.Death - b.Birth > 1e-9);
+        Assert.Equal(System.Math.Sqrt(2.0), h2Void.Birth, 1e-12);
+        Assert.Equal(2.0, h2Void.Death, 1e-12);
+    }
 }
