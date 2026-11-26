@@ -61,6 +61,7 @@ import Enthymemata.ReversibleJump.FlowOrder
 import Enthymemata.ReversibleJump.GateChain
 import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MeanSquare
+import Enthymemata.ReversibleJump.MeasurableConvergence
 import Enthymemata.ReversibleJump.MovePairs
 import Enthymemata.ReversibleJump.PathChebyshev
 import Enthymemata.ReversibleJump.PathLaw
