@@ -297,6 +297,10 @@
       #eye-play { margin-left: auto; }
       #eye-assignment-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       #eye-assignment-controls select { color: #e1e7ee; background: #232735; padding: 5px; border: 1px solid #41485b; border-radius: 4px; }
+      #eye-temperature-control { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+      #eye-temperature { width: clamp(80px, 11vw, 155px); accent-color: #63cdd2; }
+      #eye-temperature-value { min-width: 5ch; font-variant-numeric: tabular-nums; }
+      #eye-temperature-status { color: #b5c6cf; font-size: 12px; }
       #eye-key { position: absolute; right: 12px; bottom: 12px; max-height: 32%; overflow: auto;
         background: #141820ee; color: #d4d8de; padding: 9px 12px; border-radius: 6px; font: 12px/1.6 system-ui; }
       #eye-key i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
@@ -320,6 +324,8 @@
       <div id="eye-assignment-controls" hidden>
         <select id="eye-assignment" aria-label="Point assignments"><option value="truth">Ground truth</option><option value="spc">SPC clusters</option></select>
         <select id="eye-palette" aria-label="Cluster palette" hidden><option value="reference">Match ground truth</option><option value="stable">Stable cluster names</option></select>
+        <label id="eye-temperature-control" hidden>Temperature <input id="eye-temperature" type="range" min="0" step="1" aria-label="SPC temperature"><output for="eye-temperature" id="eye-temperature-value"></output></label>
+        <span id="eye-temperature-status" role="status"></span>
       </div>
       <button id="eye-play" hidden>Pause motion</button>
       <button id="eye-collect" aria-pressed="false" hidden>Collect</button>

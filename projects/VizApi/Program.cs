@@ -49,9 +49,9 @@ static string RenderEye(bool compare)
     return Encoding.UTF8.GetString(ms.ToArray());
 }
 
-app.MapPost("/api/eye/assignments", (EyeTorusRequest request) =>
+app.MapPost("/api/eye/assignments", (EyeTorusRequest request, double? temperature) =>
 {
-    try { return Results.Json(EyeTorusScene.Cluster(request)); }
+    try { return Results.Json(EyeTorusScene.Cluster(request, temperature ?? EyeClusterModel.DefaultTemperature)); }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
 });
 

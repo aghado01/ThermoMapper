@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
+using Clustering.Graphical.SPC.Runtime.Scheduling;
 using Synthetic;
 using Synthetic.Euclidean;
 using Viz;
@@ -24,6 +26,12 @@ internal sealed record EyeTorusRequest(
 
 internal static class EyeTorusScene
 {
+    private static readonly double[] Temperatures = [
+        .. SpcScheduleHelpers.LogSpaceGrid(.0045, EyeClusterModel.DefaultTemperature, 16),
+        .. SpcScheduleHelpers.LogSpaceGrid(EyeClusterModel.DefaultTemperature, .45, 16).Skip(1)];
+    private static readonly object ModelLock = new();
+    private static (string Key, EyeClusterModel Model)? lastCloud;
+
     private static SyntheticDataset Generate(EyeTorusRequest request, out EyeTorusToy.EyeTorusToyConfig config)
     {
         Validate(request);
@@ -61,8 +69,23 @@ internal static class EyeTorusScene
         return EyeTorusToy.Generate(config);
     }
 
-    internal static EyeClusterResult Cluster(EyeTorusRequest request) =>
-        EyeClusterResult.Compute(Generate(request, out _), request.Seed);
+    internal static EyeClusterResult Cluster(EyeTorusRequest request, double temperature)
+    {
+        if (!double.IsFinite(temperature) || temperature <= 0)
+            throw new ArgumentException("SPC temperature must be finite and positive.");
+        string key = JsonSerializer.Serialize(request);
+        EyeClusterModel model;
+        lock (ModelLock)
+        {
+            if (lastCloud is { } cached && cached.Key == key) model = cached.Model;
+            else
+            {
+                model = new EyeClusterModel(Generate(request, out _), request.Seed);
+                lastCloud = (key, model);
+            }
+        }
+        return model.At(temperature);
+    }
 
     internal static Dictionary<int, string> ComponentNames(SyntheticDataset dataset)
     {
@@ -91,8 +114,10 @@ internal static class EyeTorusScene
         parameters["componentNames"] = names;
         parameters["componentColors"] = colors;
         parameters["assignmentEndpoint"] = "/api/eye/assignments";
+        parameters["spcTemperatures"] = Temperatures;
+        parameters["spcDefaultTemperature"] = EyeClusterModel.DefaultTemperature;
         if (compare) parameters["clusterComparison"] = JsonSerializer.SerializeToElement(
-            EyeClusterResult.Compute(dataset, request.Seed), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            new EyeClusterModel(dataset, request.Seed).At(EyeClusterModel.DefaultTemperature), new JsonSerializerOptions(JsonSerializerDefaults.Web));
         var view = new VizDataset(adapted.Points, adapted.LabelLayers, adapted.NodeSignalLayers,
             adapted.EdgeLayers, adapted.GaussianLayers, adapted.TemporalSequences, adapted.SpineLayers,
             generatorParams: parameters, generatorParamSchema: SchemaCatalog.ForGenerator("EyeTorusToy"));

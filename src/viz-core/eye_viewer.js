@@ -434,7 +434,13 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
     objects.clear();
   }
   const assignment = el("eye-assignment"), palette = el("eye-palette"), key = el("eye-key");
+  const slider = el("eye-temperature"), temperatureStatus = el("eye-temperature-status");
+  const frames = new Map();
+  let temperatures = [], debounce;
   let source = null, comparison = null, request = null;
+  const selectedTemperature = () => temperatures[slider.valueAsNumber] ?? source?.generator_params?.spcDefaultTemperature
+    ?? source?.generator_params?.clusterComparison?.temperature;
+  const formatT = value => Number(value.toPrecision(4)).toString();
   function paintAssignments() {
     if (!active || !source) return;
     const predicted = assignment.value === "spc" && comparison;
@@ -465,7 +471,7 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
     if (key.hidden) return;
     el("meta-n").textContent = `N=${source.points.n}  D=${source.points.d}  K=${styles.size}`;
     const heading = document.createElement("strong");
-    heading.textContent = predicted ? `SPC · T = ${comparison.temperature} · q = ${comparison.q}` : "Ground truth";
+    heading.textContent = predicted ? `SPC · T = ${formatT(comparison.temperature)} · q = ${comparison.q}` : "Ground truth";
     key.append(heading);
     for (const entry of [...styles.values()].sort((a,b) => b.count - a.count)) {
       const line = document.createElement("div"), dot = document.createElement("i");
@@ -474,39 +480,93 @@ function createEyeViewer({ THREE, scene, camera, renderer, controls, root, appea
       key.append(line);
     }
   }
-  async function showAssignments() {
-    if (assignment.value !== "spc" || comparison) { paintAssignments(); return; }
-    palette.hidden = true;
-    key.textContent = "Computing SPC assignments…";
+  function showAssignments(delay = 0) {
+    clearTimeout(debounce);
+    temperatureStatus.textContent = "";
+    if (assignment.value !== "spc") { paintAssignments(); return; }
+    const t = selectedTemperature();
+    if (frames.has(t)) {
+      comparison = frames.get(t);
+      paintAssignments();
+      return;
+    }
+    temperatureStatus.textContent = t === undefined ? "Computing SPC…" : `Computing T = ${formatT(t)}…`;
+    if (delay) debounce = setTimeout(() => fetchAssignments(t), delay);
+    else fetchAssignments(t);
+  }
+  async function fetchAssignments(t) {
+    // A drag can cross many uncached frames. Finish one run, then service the latest selection.
     if (request) return;
     const currentScene = source, controller = new AbortController();
     request = controller;
     try {
-      const res = await fetch(source.generator_params.assignmentEndpoint, { method: "POST",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify(source.generator_params), signal: controller.signal });
+      const params = source.generator_params;
+      const url = new URL(params.assignmentEndpoint, location.href);
+      if (t !== undefined) url.searchParams.set("temperature", t);
+      const { clusterComparison, spcFrames, ...fixture } = params;
+      const res = await fetch(url, { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(fixture), signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const result = await res.json();
       if (source !== currentScene) return;
       if (result.labels.length !== source.points.n) throw new Error("Assignment length differs from the point cloud");
-      comparison = result;
-      paintAssignments();
+      if (t !== undefined && result.temperature !== t) throw new Error("Assignment temperature differs from the selection");
+      frames.set(t, result);
+      if (assignment.value === "spc" && selectedTemperature() === t) showAssignments();
     } catch (error) {
-      if (controller.signal.aborted || source !== currentScene || assignment.value !== "spc") return;
+      if (controller.signal.aborted || source !== currentScene || assignment.value !== "spc" || selectedTemperature() !== t) return;
       assignment.value = "truth"; paintAssignments();
-      key.append(document.createTextNode(`SPC unavailable · ${error.message}`));
-    } finally { if (request === controller) request = null; }
+      temperatureStatus.textContent = `SPC unavailable · ${error.message}`;
+    } finally {
+      if (request === controller) {
+        request = null;
+        if (assignment.value === "spc" && selectedTemperature() !== t) showAssignments();
+      }
+    }
   }
   assignment.onchange = () => { setPlaying(false); showAssignments(); };
   palette.onchange = paintAssignments;
+  function syncTemperature() {
+    const label = formatT(selectedTemperature());
+    el("eye-temperature-value").value = label;
+    slider.setAttribute("aria-valuetext", label);
+  }
+  function changeTemperature(delay) {
+    syncTemperature();
+    assignment.value = "spc";
+    setPlaying(false);
+    showAssignments(delay);
+  }
+  slider.oninput = () => changeTemperature(180);
+  slider.onchange = () => changeTemperature(0);
 
   function setScene(data) {
     endDrag();
+    const previousT = selectedTemperature();
+    const keepSpc = active && assignment.value === "spc";
     const first = source === null;
+    clearTimeout(debounce);
     request?.abort(); request = null;
     source = data;
+    frames.clear();
+    temperatureStatus.textContent = "";
     comparison = data.generator_params?.clusterComparison ?? null;
-    const available = Boolean(data.generator_params?.assignmentEndpoint || comparison);
-    assignment.value = first && available && new URLSearchParams(location.search).get("assignments") === "spc" ? "spc" : "truth";
+    if (comparison) frames.set(comparison.temperature, comparison);
+    for (const frame of data.generator_params?.spcFrames ?? []) frames.set(frame.temperature, frame);
+    temperatures = data.generator_params?.spcTemperatures ?? [];
+    el("eye-temperature-control").hidden = !temperatures.length;
+    if (temperatures.length) {
+      slider.max = temperatures.length - 1;
+      const preferred = temperatures.includes(previousT) ? previousT : data.generator_params.spcDefaultTemperature;
+      slider.value = Math.max(0, temperatures.indexOf(preferred));
+      syncTemperature();
+    }
+    const live = Boolean(data.generator_params?.assignmentEndpoint);
+    const available = live || frames.size > 0;
+    const savedSweep = !live && Boolean(data.generator_params?.spcFrames?.length);
+    const initialMode = new URLSearchParams(location.search).get("assignments") ?? (savedSweep ? "spc" : "truth");
+    assignment.value = available && (keepSpc || first && initialMode === "spc") ? "spc" : "truth";
+    el("eye-shape").parentElement.hidden = el("eye-sampling").parentElement.hidden = el("eye-reset").hidden = savedSweep;
     el("eye-assignment-controls").hidden = key.hidden = !available;
     document.body.classList.toggle("eye-comparison", available);
     active = data.generator_params?.generator === "EyeTorusToy";
