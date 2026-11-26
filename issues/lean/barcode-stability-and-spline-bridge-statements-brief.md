@@ -209,6 +209,7 @@ Numbering continues the series at S75. Each is the main session's posing. Sharpe
 - S75 to S93 proved without `sorry`, each with its witness, or returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
   - **Met 2026-11-25** (stage 9 report): all proved; S79's upper half at `g ≤ 2ε` returned with its counterexample (S79d); nothing left open. What still rests on a premise is listed there.
 - S94 proved without `sorry`, with its instance (d) and witness (e), and reported as stage 10.
+  - **Met 2026-11-25** (stage 10 report).
 - A report appended here in the first brief's form, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's statuses are updated for the IDs that close.
 
 ## Working rules
@@ -219,7 +220,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-25, after the closers stage. Stages 1 to 9 are reported below. S75 to S93 are proved, S82 and S85e included; S79's upper half at `g ≤ 2ε` is false as posed (S79d). Follow-ups are listed in the stage 9 report.
+Updated 2026-11-25, after stage 10. Stages 1 to 10 are reported below. S75 to S94 are proved; S79's upper half at `g ≤ 2ε` is false as posed (S79d). What still rests on a premise is listed in the stage 9 report.
 
 - **Building:** nothing.
 
@@ -594,3 +595,44 @@ Updated 2026-11-25, after the closers stage. Stages 1 to 9 are reported below. S
 **S79's lower half.** On curves the count equals the list count on a common refinement only at a positive gate, the bars of length zero being dropped. The lower half of the list sandwich, `N(f; g + 2ε) ≤ N(h; g)`, has gates `g + 2ε` and `g`, both positive when `g` is. The relative form likewise: `θ·range F + 2ε(1 + θ) ≥ θ·range H + 2ε > 0`, since the ranges differ by at most `2ε`.
 
 **S87's edge step.** Inside the closed cell the cell in force is the cell at `z`. On the right edge, agreement of order 1 along axis 0 makes the derivative in `x₀` of the polynomial in force equal to that of the polynomial just left, the cell at `z`. On the top edge the cell above and the cell at `z` agree in value at every point of the edge near `y`, by continuity along axis 1. So their polynomials in `x₀` at the height of the edge are one polynomial, and so are their derivatives. At the corner, agreement along axis 0 carries the partial to the top edge just left, where the previous case applies. That partial is the derivative of the restriction along axis 0, a curve of the carrier of order 1, so a stationary point has partial zero and `enclosure_partial₀` applies.
+
+### 2026-11-25 — Stage 10: S94 proved, both discard tests on a surface
+
+**Landed:** `6aa137eb` (S94), and the commit that adds this entry.
+
+**Per statement.** `BAMRS/BothPartials.lean` holds 16 theorems, all printing `propext`, `Classical.choice` and `Quot.sound` (the list is `artifacts/barcode-stability/axioms-stage10.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S94a | proved | `partial₁_eq`: under `AgreeAxis 1 1` and `AgreeAxis 0 0`, at every point of a closed cell whose half-open part lies in the surface's cell at `z`, the second partial of the cell in force is that of the cell at `z`. `cellPoly₁_right` is the right edge; `hasDerivAt_restrict₁` makes the partial the derivative of the restriction along axis 1. |
+| S94b | proved | `cell_test`: on any closed cell where a finite sum of products `a·P(x)·Q(y)` vanishes, the cell's Bernstein coefficients do not share a strict sign. `test₀_of_stationary`, `test₁_of_stationary`: every closed cell containing a point where the restriction along axis 0 (resp. 1) is stationary passes the first (resp. second) test, the coefficients being `coeff₀` and `coeff₁`. |
+| S94c | proved | `both_tests_of_critical`: under `AgreeAxis 0 1` and `AgreeAxis 1 1`, with the terms in force of degree at most `n + 1` in `x₀` and `m + 1` in `x₁`, every critical point in the box (`HasFDerivAt S.eval 0 y`) lies in a cell of the subdivision, and every cell that contains it passes both tests. |
+| S94d | proved | `tensorDraw_cubic_both`: the bicubic draw of `tensorDraw_cubic_agreeAxis` agrees to order 1 along both axes, and its terms have degree at most 3 on each axis, so (c) applies with `n = m = 2`. |
+| S94e | proved | `quarters_tests`: for `(x − 3/4)² + (y − 1/4)²` on the four quarter cells of `[0, 1]²`, read through `bernCoeff`, the first test passes exactly the two right cells and the second exactly the two bottom cells. Only `[½, 1] × [0, ½]` passes both, and it holds the critical point `(3/4, 1/4)`. `[½, 1] × [½, 1]` passes the first test and is discarded by the second. |
+
+**Changes from the posed form.**
+- *(b)* is stated per cell: it takes the cell's bounds and its inner point `z`, and needs only that cell's half-open part to lie in one cell of the surface. So it holds for every cell containing the point, which (c) uses to combine the two tests.
+- The degree hypotheses read over the terms in force (`∀ x, ∀ α ∈ (S.cell x).1, …`) rather than over the whole factor family. A tensor draw's factors are all the monomials, of unbounded degree, while its cells use those of degree at most `p` and `q`. S87's `enclosure_partial₀` keeps its global form.
+- *(e)* is stated through `bernCoeff`, as `enclosure_tensor_halves` is: the two partials `2(x − 3/4)` and `2(y − 1/4)` are each a single tensor term, so the coefficient arrays are `2·bernCoeff (X − 3/4)·bernCoeff 1` and `2·bernCoeff 1·bernCoeff (X − 1/4)` on each quarter.
+- `agreeAxis_mono` is new: agreement of order `r` gives every lower order.
+
+**Witnesses.** (d) is the instance of (c). (e) is its own, and it is non-vacuous on the second test, which discards a cell the first keeps.
+
+**Gates:**
+- `lean` while drafting; `lake build` by name with the linter set: no warnings. The root `Enthymemata` builds; its two `sorry` warnings are `Stability.lean`'s and `CumulativeField/Local.lean`'s, as before.
+- `#print axioms` on all 16 declarations, as above.
+- Clean-archive verify on `6aa137eb`: build exit 0, axioms exit 0, meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none from this statement. The premise list of stage 9 stands unchanged.
+
+#### Methods
+
+**S94a.** The second partial mirrors the first with the axes exchanged. Inside the closed cell the cell in force is the cell at `z`. On the top edge, agreement of order 1 along axis 1 makes the derivative in `x₁` of the polynomial in force equal to that of the polynomial just below. On the right edge, the cell to the right and the cell at `z` agree in value at every point of the edge near `y`, by continuity along axis 0. So their polynomials in `x₁` at `x₀ = d₀` coincide on an interval, are one polynomial, and have one derivative. The corner combines the two. The restriction along axis 1 is a curve of the carrier agreeing to order 1, so its derivative at `y₁` is the partial read from the cell in force.
+
+**S94b.** On a closed cell, a finite sum of products `a·P(x)·Q(y)` of degrees at most `n` and `m` is, in the cell's coordinates, the tensor Bernstein form of `Σ a·bernCoeff P·bernCoeff Q` (S87). If those coefficients share a strict sign the form has that sign throughout the cell (`no_zero_on_cell₂`), so a zero in the cell forbids it. On a cell whose half-open part lies in the cell at `z`, the edge steps make the surface's partial, read from the cell in force, equal at every point of the closed cell to the cell at `z`'s partial, which is such a sum. At a stationary point of the restriction that partial is zero, by uniqueness of the derivative. No choice of cell enters, so the conclusion holds at every cell that contains the point.
+
+**S94c.** At a point where the surface's derivative is zero, the restriction along each axis, the surface composed with `t ↦ y` updated at that axis, has derivative zero by the chain rule. The subdivision covers the box, so the point lies in some cell, and by (b) every cell containing it passes both tests. Agreement of order 1 along both axes gives the order 0 agreements that the edge steps ask, by `agreeAxis_mono`.
+
+**S94d.** The bicubic draw agrees to order 2 along both axes (stage 9) and so to order 1. Its cell terms are the exponent pairs `(a, b)` with `a, b ≤ 3`, whose factors `x^a`, `y^b` have degree at most 3.
+
+**S94e.** The Bernstein coefficients of degree 1 of `x − r` on `[c, d]` are its end values `c − r` and `d − r`, and those of degree 0 of `1` are `1`. For `2(x − 3/4)` they are `−3/2, −1/2` on `[0, ½]`, both negative, and `−1/2, 1/2` on `[½, 1]`. For `2(y − 1/4)` they are `−1/2, 1/2` on `[0, ½]` and `1/2, 3/2` on `[½, 1]`, both positive. So the first test discards the left cells and the second the top ones.
