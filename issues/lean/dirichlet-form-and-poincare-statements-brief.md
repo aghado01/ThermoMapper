@@ -91,7 +91,7 @@ Held as markdown under `D:\aghado01\bibliotecha\codices\Levin2019`, with no erra
 ## Done
 
 - S103 to S106 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
-  - **S103 and S104 met 2026-11-26** (stage 1 report): proved, each with its witness. Nothing left open.
+  - **S103 to S105 met 2026-11-26** (stage 1 and 2 reports): proved, each with its witness, S105d included. Nothing left open.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
 
 ## Working rules
@@ -102,9 +102,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 1. S103 and S104 are proved and reported below.
+Updated 2026-11-26, after stage 2. S103 to S105 are proved and reported below, S105d included.
 
-- **Building:** stage 2, S105.
+- **Building:** stage 3, S106.
 
 ### 2026-11-26 — Stage 1: S103 and S104 proved
 
@@ -152,3 +152,45 @@ Updated 2026-11-26, after stage 1. S103 and S104 are proved and reported below.
 **S104b.** The Poincaré inequality at `1_S`, with (a). When `μ(S) ≤ ½`, `μ(Sᶜ) = 1 − μ(S) ≥ ½`.
 
 **The two-state witness.** With `μ = (b, a)/(a + b)`, `Var(f) = ab/(a + b)²·(f(0) − f(1))²` and `ℰ(f) = ab/(a + b)·(f(0) − f(1))²`. So `(a + b)·Var = ℰ` at every `f`, and at `f = 1_{0}` that is (b) with equality.
+
+### 2026-11-26 — Stage 2: S105 proved, (d) included
+
+**Landed:** `02f5422f`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/CanonicalPaths.lean` holds 29 theorems, all printing `propext`, `Classical.choice` and `Quot.sound` (`artifacts/dirichlet-form/axioms-stage2.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | | `StatePath X`: a length `len` and states `pt 0, …, pt len`, with edges `(pt i, pt (i + 1))` for `i < len`. `StatePath.count γ e` is `N_e(γ)`. |
+| S105a | proved | `path_sq_le`. Supporting: `sum_edges`, a sum along a path's edges is `Σ_e N_e·h(e)`. |
+| S105b | proved | `variance_le_paths`, as posed. `paths_poincare`: for `B > 0`, `1/B` is a Poincaré constant. |
+| S105c | proved | `ReachHyp.q0_poincare`: `q₀·Var_μ(f) ≤ 2·|C|·ℰ_Q(f)`. `ReachHyp.exists_q0`: the least flow of a removal inside `F` is such a `q₀`. `ReachHyp.q0_poincare_const`: `q₀/(2·|C|)` is a Poincaré constant. `ReachHyp.exists_poincare`: a positive one, given `|C| ≥ 1`. On an abstract chain, `canon_poincare_q0`. |
+| S105d | proved | `canon_poincare` on any down-closed family that carries all of `μ` and any nonnegative symmetric flow. `ReachHyp.up_poincare` at S99b's chain, with `ReachHyp.flow_facts` supplying those hypotheses. (c) is its case `θ = q₀`, since `μ(↑u) ≤ 1`. |
+| Paths | proved | `canonPath s t`: down from `s` to `∅` by `dropOne`, then up to `t` along the reverse of `t`'s way down, of length `|s| + |t|`. `canonPath_edge`: each edge is a removal `(u, dropOne u)` with `u ⊆ s` and `|u| + i = |s|`, or an addition `(dropOne v, v)` with `v ⊆ t` and `|v| + |s| = i + 1`. `canonPath_count_le`: no edge occurs twice. `canonPath_count_pos`. |
+| Witness | proved | `paths_witness`: the two-state kernel of S104 with one-edge paths (`directPath`). Each edge `(x, y)` with `x ≠ y` carries load `μ(x)·μ(y) = B·Q(x, y)` for `B = 1/(a + b)`, and the diagonal carries none. (b) returns `a + b`, attained by `two_poincare_eq`. |
+
+**Changes from the posed form.**
+- *(b) asks no sign on `Q` or `B`.* A pair with `x = y` or of zero mass contributes nothing to the variance, and its path only adds load.
+- *(d)'s `μ(↑u)` is `upMass μ u`*, the mass of all sets containing `u`. `μ` vanishes off `F`, so it is the mass of the members of `F` above `u`. The posed "nonempty `u`" is automatic, since `x ∈ u`.
+- *(c)'s positive constant asks `|C| ≥ 1`.* With no candidates, `q₀/(2·|C|)` is `0` under Lean's division, and is still a Poincaré constant.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 29, as above.
+- Clean-archive verify on `02f5422f`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**(a)** `f(z_m) − f(z_0) = Σ_{i<m} (f(zᵢ₊₁) − f(zᵢ))`, and the square of a sum of `m` terms is at most `m` times the sum of their squares (Mathlib's `sq_sum_le_card_mul_sum_sq`).
+
+**(b)** By S103b, `2·Var = Σ_{x,y} (f(x) − f(y))²·μ(x)·μ(y)`. By (a) each term is at most `μ(x)·μ(y)·|Γ_xy|·Σ_e N_e(Γ_xy)·(f(e₂) − f(e₁))²`. A term with `x = y` or a zero mass vanishes, and its bound is nonnegative. Exchanging the sums gives `Σ_e (f(e₂) − f(e₁))²·load(e) ≤ B·Σ_e (f(e₁) − f(e₂))²·Q(e) = 2B·ℰ_Q(f)`.
+
+**Canonical paths.** `dropOne` removes one knot, the one `Classical.choice` picks. So the down half visits sets of sizes `|s|, |s| − 1, …, 0`, each a subset of `s`, and the up half sizes `1, …, |t|`, each a subset of `t`. Sizes fall along a removal and rise along an addition, so no edge is both, and an edge's sizes fix its index. So no edge occurs twice.
+
+**(d)** Fix an edge `e`. Suppose it is a removal `(u, dropOne u)` with `u` nonempty. The paths that use it start at some `s ⊇ u`, use it once, and have length at most `2·|C|`, so its load is at most `2·|C|·Σ_{s⊇u} μ(s)·Σ_t μ(t) = 2·|C|·μ(↑u)`. If `u ∈ F`, then `dropOne u = u.erase x` for some `x ∈ u`, and the hypothesis gives `θ·μ(↑u) ≤ Q(e)`. If `u ∉ F`, then by down-closure no superset of `u` has mass. An addition `(dropOne v, v)` is used only by paths ending at some `t ⊇ v`, and the same bound follows through `Q`'s symmetry. Every other edge carries nothing. So every load is at most `(2·|C|/θ)·Q(e)`, and (b) gives the bound.
+
+**(c)** `μ(↑u) ≤ 1`. The flows `Q(s, s.erase x)`, `s ∈ F`, `x ∈ s`, are finitely many and positive: `π > 0` on `F`, and a death inside `F` has positive probability (`ReachHyp.death_pos`). The least of them is `q₀`. The chain's flow is nonnegative and, by detailed balance, symmetric; `μ = π/Σπ` vanishes off `F`.
+
+**The witness.** The one-edge paths load `(0, 1)` and `(1, 0)` with `μ(0)·μ(1) = ab/(a + b)²`. That equals `B·Q(0, 1) = (1/(a + b))·(b/(a + b))·a`, and likewise `B·Q(1, 0)`.
