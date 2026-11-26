@@ -202,9 +202,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 6. The ledger, S107 to S113, S115 and S119a to c are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S119d waits on S116, stage 7.
+Updated 2026-11-26, after stage 7. The ledger, S107 to S113, S115, S116 and S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
 
-- **Building:** stage 7, S116 and S119d.
+- **Building:** stage 8, S117.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -536,3 +536,56 @@ With (d) inside the sum and S106's `moment2_shift`, the expected square is `Σ_y
 - *(b)* `Pᵗf = λᵗf`, so `λᵗ·f(x) = Σ_y Pᵗ(x, y)·f(y) = Σ_y (Pᵗ(x, y) − μ(y))·f(y)`, using `μ(f) = 0`. With `|f(y)| ≤ |f(x)|`, divide by `|f(x)| > 0`.
 - *(c)* Take `x ∈ A` where `|f|` is largest on `A`. For `y ∉ A`, both `Pᵗ(x, y)` and `μ(y)` are zero, so (b)'s bound holds with the maximum over `A`, and `MixingBound` gives `|λ|ᵗ ≤ 2·ρ^⌊t/r⌋`. At `t = r·n`, `(|λ|ʳ)ⁿ ≤ 2·ρⁿ` for every `n`. If `|λ|ʳ > ρ > 0`, the ratio's powers are unbounded (`pow_unbounded_of_one_lt`); if `ρ = 0`, `n = 1` gives `|λ|ʳ ≤ 0`.
 - *The witness.* `Pᵗ(0, 0) = (1 + (1 − 2a)ᵗ)/2` and `Pᵗ(0, 1) = (1 − (1 − 2a)ᵗ)/2`, by induction.
+
+### 2026-11-26 — Stage 7: S116 and S119d proved
+
+**Landed:** `26554793`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/SpectralGap.lean` holds 15 theorems. All print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage7.lean`). No `sorry`, no axiom. The setting is `RevChain P μ` with `μ` positive everywhere and two distinct states.
+
+| | Status | What it states |
+|---|---|---|
+| S116a | proved | `RevChain.exists_gap`: the Poincaré constants of `P`'s flow have a greatest element `c*` (`IsGreatest`), and some `f` with `μ(f) = 0` and `‖f‖ = 1` has `ℰ(f) = c*`. Supporting: `unitSphere_compact`, `unitSphere_nonempty`, `continuous_form`, `form_mul_left`. |
+| S116b | proved | `RevChain.gap_eigen`, for any Poincaré constant `c`: a mean-zero `f` with `ℰ(f) = c·‖f‖²` has `Pf = (1 − c)·f`. At `c*` that is the minimizer of (a). |
+| S116c | proved | `RevChain.eigen_le_gap`: every nonzero `g` with `Pg = λg` and `λ ≠ 1` has `μ(g) = 0` and `λ ≤ 1 − c` for every Poincaré constant `c`. With (b), `1 − c*` is the largest eigenvalue of `P` on the functions of mean zero, the source's `λ₂`. |
+| S116d | proved | `RevChain.gap_pos_iff`: for the greatest `c*`, `c* > 0` exactly when every `g` with `Pg = g` is constant. |
+| S119d | proved | `RevChain.gap_lower`: there is a state `x` with `(1 − c*)ᵗ ≤ Σ_y |Pᵗ(x, y) − μ(y)|` at every `t`. Supporting: `eigen_lower_of_mean`, S119b with mean zero in place of `λ ≠ 1`. |
+| S116's witness | proved | `two_gap`: for the two-state kernel the greatest Poincaré constant is `a + b`, and `P` multiplies the functions of mean zero by `1 − (a + b)`. |
+
+**Changes from the posed form.**
+- *(b) and (c) hold for every Poincaré constant `c`*, not only `c*`.
+- *(d) is stated for any `c` that is greatest.* (a) shows that one exists.
+- *S119d holds from one state at every `t`*, which is stronger than the maximum over states at each `t`. It uses S119b with mean zero instead of `λ ≠ 1`, so it also covers `c* = 0`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 15, as above.
+- Clean-archive verify on `26554793`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**(a)** The mean-zero functions of unit norm form a compact set.
+- It is closed, as the preimage of two points under continuous maps.
+- It is bounded, since `μ(x)·f(x)² ≤ ‖f‖² = 1` gives `|f(x)| ≤ √(1/μ(x))`.
+- It is nonempty: `1_{x₁}/μ(x₁) − 1_{x₂}/μ(x₂)`, scaled to unit norm, has mean zero.
+
+The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_isMinOn`).
+- *`c*` is a Poincaré constant.* For any `g`, centre it to `w`. If `‖w‖ = 0` both sides vanish. Otherwise `w/‖w‖` is in the set, and the form scales by the square: `c*·‖w‖² ≤ ℰ(w) = ℰ(g)`.
+- *It is the greatest.* Any Poincaré constant `c` gives `c = c·Var(f) ≤ ℰ(f) = c*`.
+
+**(b)** Write `q(v) = ℰ(v) − c·‖v‖²`. The Poincaré inequality gives `q ≥ 0` on mean-zero `v`, and `q(f) = 0`.
+- For mean-zero `u` and real `s`, `q(f − s·u) = −2s·B + s²·q(u) ≥ 0`, with `B = ℰ(f, u) − c·⟨f, u⟩`. This uses `form_sub_smul` and `wInner_lin`.
+- At `s = B/(q(u) + 1)`, this gives `−B²·(q(u) + 2)/(q(u) + 1)² ≥ 0`, so `B = 0`.
+- By S103a, `B = ⟨f − Pf − c·f, u⟩`. The residual `R = f − Pf − c·f` has mean zero, since `μ(Pf) = μ(f) = 0`. So `u = 1_x − μ(x)` gives `μ(x)·R(x) = 0`, and `μ(x) > 0` gives `R(x) = 0`.
+
+**(c)** `μ(g) = 0` is S119a. `ℰ(g) = ‖g‖² − ⟨g, Pg⟩ = (1 − λ)·‖g‖²` and `Var(g) = ‖g‖² > 0`, so `c ≤ 1 − λ`.
+
+**(d)**
+- *If `c* > 0`:* `Pg = g` gives `ℰ(g) = 0`, so `Var(g) = 0`. By S103b, `Var(g) = ½·Σ (g(x) − g(y))²·μ(x)·μ(y)` with every `μ` positive, so `g` is constant.
+- *Conversely:* if `c* = 0`, the minimizer of (a) has `Pf = f` by (b). It is then constant with mean zero, so `f = 0`, against `‖f‖ = 1`.
+
+**S119d.** The minimizer of (a) is an eigenfunction for `1 − c*` with mean zero. S119b's computation needs only the mean: at a state where `|f|` is largest, `|1 − c*|ᵗ ≤ Σ_y |Pᵗ(x, y) − μ(y)|`, and `(1 − c*)ᵗ ≤ |1 − c*|ᵗ`.
+
+**The witness.** `(a + b)·Var(f) = ℰ(f)` at every `f` (S104), so any Poincaré `c` satisfies `c ≤ a + b` at `f = (1, 0)`, whose variance is positive. The eigenvalue is S106's `two_mulVec_centered`.
