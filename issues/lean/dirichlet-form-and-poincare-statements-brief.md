@@ -91,6 +91,7 @@ Held as markdown under `D:\aghado01\bibliotecha\codices\Levin2019`, with no erra
 ## Done
 
 - S103 to S106 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+  - **S103 and S104 met 2026-11-26** (stage 1 report): proved, each with its witness. Nothing left open.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
 
 ## Working rules
@@ -101,4 +102,53 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Posed 2026-11-26. Nothing started.
+Updated 2026-11-26, after stage 1. S103 and S104 are proved and reported below.
+
+- **Building:** stage 2, S105.
+
+### 2026-11-26 — Stage 1: S103 and S104 proved
+
+**Landed:** `fe7f7438`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/DirichletForm.lean` holds 20 theorems and `Bottleneck.lean` 21. All 41 print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/dirichlet-form/axioms-stage1.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | | `dirichletForm Q f`, `dirichletPair Q u v`, `wInner μ u v`, and `variance μ f = ‖f‖² − μ(f)²` with S102's `mean`. `Poincare Q μ c`: `0 ≤ c` and `c·Var_μ(f) ≤ ℰ_Q(f)` for every `f`. `flow μ K x y = μ(x)·K(x, y)`. |
+| S103a | proved | `form_kernel`: `ℰ(f) = Σ_x μ(x)·f(x)² − Σ_{x,y} μ(x)·K(x, y)·f(x)·f(y)`. `pair_kernel`: the two-function form is `⟨(I − K)u, v⟩`. `pair_comm` and `kernel_selfAdjoint`: it is symmetric in `u` and `v`. Supporting: `dirichletPair_eq`, the two-function form of any symmetric flow. |
+| S103b | proved | `variance_eq_form`: `Var_μ(f)` is the form of the flow `μ(x)·μ(y)`. `form_add_const`, `form_nonneg`, `variance_nonneg`. |
+| S103c | proved | `form_mono`: flows ordered off the diagonal order the forms. `Poincare.mono`: a constant of the smaller flow is one of the larger. |
+| S103d | proved | `poincare_offKernel` at S101a and `poincare_mixed` at S101b. |
+| S103e | proved | `form_level_mono`, `level_poincare_mono`. `level_witness`, below. |
+| S104a | proved | `variance_ind`: `Var_μ(1_S) = μ(S)·μ(Sᶜ)`. `form_ind`: `ℰ_Q(1_S) = ½·(Q(S, Sᶜ) + Q(Sᶜ, S))`. `form_ind_symm`: `Q(S, Sᶜ)` for a symmetric flow. |
+| S104b | proved | `Poincare.cut_le`: `c·μ(S)·μ(Sᶜ) ≤ Q(S, Sᶜ)`. `Poincare.mass_le`: `c·μ(S) ≤ 2·Q(S, Sᶜ)` when `μ(S) ≤ ½`. |
+| Witnesses | proved | `level_witness` for S103e: three states with the uniform target, levels `{0, 1}` and `{2}`. Both kernels are stochastic, with nonnegative entries, and reversible. The smaller flow is `1/6` within the level and `1/12` across it; the larger is `1/6` across it and `0` within. The indicator of state `1` has form `1/6` under the smaller flow and `0` under the larger. `bottleneck_witness` for S104: the two-state kernel with `0 < a, b ≤ 1`, `twoKernel a b` and its target `twoLaw a b = (b, a)/(a + b)`. `a + b` is a Poincaré constant (`two_poincare`), and `two_poincare_eq` gives `(a + b)·Var(f) = ℰ(f)` at every `f`. So (b) holds with equality at `S = {0}`. |
+
+**Changes from the posed form.**
+- *S103a asks no sign on `μ`.* Reversibility and row sums carry it.
+- *S103b asks `Σμ = 1` only.* Nonnegativity of the form asks `Q ≥ 0` off the diagonal only.
+- *S103d is stated with weights `κ·π`, `κ ≥ 0`, and any variance weights `ν`.* The order of the flows does not involve `ν`. `κ = 1/Σπ` with `ν = π/Σπ` is the normalized case. The off-diagonal kernel `offKernelWith` stands for the kernel with its stays, since the diagonal does not enter a form.
+- *S104b asks `μ ≥ 0` only in the source's form*, for `μ(S) ≥ 0`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings in the two modules.
+- `#print axioms` on all 41, as above.
+- Clean-archive verify on `fe7f7438`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**S103a.** Expanding `(u(x) − u(y))·(v(x) − v(y))` gives four sums. For a symmetric flow, exchanging `x` and `y` turns the sum with `u(y)·v(y)` into the one with `u(x)·v(x)`, and the sum with `u(x)·v(y)` into the one with `u(y)·v(x)`. So the form is `Σ_x (Σ_y Q(x, y))·u(x)·v(x) − Σ_{x,y} Q(x, y)·u(y)·v(x)`. A reversible kernel's flow is symmetric, and for a stochastic kernel its row at `x` sums to `μ(x)`. That is `⟨(I − K)u, v⟩`.
+
+**S103b.** The flow `μ(x)·μ(y)` is symmetric, with row sums `μ(x)` when `Σμ = 1`. Its cross term is `(Σ_x μ(x)·f(x))²`, the product of two sums distributed. Constants cancel in every difference. Each term of the form is a square times a weight, and the diagonal terms vanish.
+
+**S103c and S103e.** Term by term. On the diagonal, or within a level, the difference is zero; elsewhere a square multiplies the ordered weights.
+
+**S103d.** S101a's `flow_le_offKernel` and S101b's `mixture_flow_le_mixed` order the flows with weights `π` at every pair. Multiplying by `κ ≥ 0` keeps the order, and S103c passes the constant.
+
+**S104a.** `(1_S(x) − 1_S(y))²` is one exactly when one of `x`, `y` lies in `S`. Splitting both sums over `S` and `Sᶜ` leaves `Q(S, Sᶜ) + Q(Sᶜ, S)`, and for a symmetric flow the two are equal by exchanging the sums. `1_S² = 1_S`, so `‖1_S‖² = μ(1_S) = μ(S)` and `Var = μ(S) − μ(S)² = μ(S)·μ(Sᶜ)`.
+
+**S104b.** The Poincaré inequality at `1_S`, with (a). When `μ(S) ≤ ½`, `μ(Sᶜ) = 1 − μ(S) ≥ ½`.
+
+**The two-state witness.** With `μ = (b, a)/(a + b)`, `Var(f) = ab/(a + b)²·(f(0) − f(1))²` and `ℰ(f) = ab/(a + b)·(f(0) − f(1))²`. So `(a + b)·Var = ℰ` at every `f`, and at `f = 1_{0}` that is (b) with equality.
