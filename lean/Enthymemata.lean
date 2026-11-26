@@ -71,6 +71,7 @@ import Enthymemata.ReversibleJump.RedrawRung
 import Enthymemata.ReversibleJump.SpectralGap
 import Enthymemata.ReversibleJump.TargetForm
 import Enthymemata.ReversibleJump.TemperingScan
+import Enthymemata.ReversibleJump.TwoStepMixing
 import Enthymemata.Spline.AffineInvariance
 import Enthymemata.Spline.BSplineBasis
 import Enthymemata.Spline.BSplineSmooth
