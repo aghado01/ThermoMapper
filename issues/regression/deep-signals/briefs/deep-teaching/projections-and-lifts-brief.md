@@ -1,6 +1,6 @@
 # Projections and lifts for two sources: the chord between two talkers, the window that separates two periods, and the axes that remove a crossing
 
-Posed 2026-11-25. Not queued.
+Posed 2026-11-25. Queued for the Lean chip the same day at the user's request (asked "Queue the projections-and-lifts brief behind slice 6?", the user answered "sure queue 'em up").
 
 **Question.** [Where a source is alone](single-talk-and-non-overlap-brief.md) found that a source is identified where the mixture shows a union and not a sum. Three constructions do more with less. On two microphones, does the covariance of a window, a sum over cells, still say where each talker is when no cell holds one talker alone? For two periodic sources, how long a stretch of the mixture fixes both? And when two sources collide in time and frequency, how many further coordinates remove the collision? The decision each bears on: whether a two-microphone recording of two talkers can be unmixed from its own second-order statistics; how short an analysis window can be for two voices; how many feature axes a representation needs before two sources stop overlapping.
 
