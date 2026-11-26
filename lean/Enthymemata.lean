@@ -49,6 +49,7 @@ import Enthymemata.PersistenceLandscape
 import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly
 import Enthymemata.ReversibleJump.Bottleneck
+import Enthymemata.ReversibleJump.BottleneckLower
 import Enthymemata.ReversibleJump.CanonicalPaths
 import Enthymemata.ReversibleJump.ComposedLifts
 import Enthymemata.ReversibleJump.Convergence
