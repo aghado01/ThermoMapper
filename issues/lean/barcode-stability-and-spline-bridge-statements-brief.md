@@ -135,6 +135,16 @@ Numbering continues the series at S75. Each is the main session's posing. Sharpe
 
 **S93. The branch-relative width does not commute with averaging** (C3's width; the ledger's step 5). On two curves of the carrier, with the span level h − ρ(h − c) and c the death level of S69: the width of the mean differs from the mean of the widths. `fwhm_of_mean_ne_mean_of_fwhm` is the half-maximum form on two tents.
 
+### Part 6. The second partial (posed 2026-11-25, after stage 9)
+
+**S94. Both discard tests on a surface.** Stage 9 encloses the critical points through the first partial's test (`enclosure_critical_of_agree`). An engine discards a cell when either partial's Bernstein coefficients share a strict sign, so the second test needs its statement, in a form the two combine in.
+- **(a) The second partial across edges.** `partial₁_eq`, the counterpart of `partial₀_eq` with the axes exchanged: under `AgreeAxis 1 1` and `AgreeAxis 0 0`, at every point of a closed cell whose half-open part lies in the surface's cell at `z`, the second partial of the cell in force is that of the cell at `z`. With it `hasDerivAt_restrict₁`.
+- **(b) The test at a cell.** For each axis: if `y` lies in the closed cell `k` and the restriction along that axis is stationary at `y`, the coefficients of cell `k` for that partial do not share a strict sign. This holds for every cell that contains `y`. The statements of stage 9 give one such cell; on a shared edge the two tests could then name different cells.
+- **(c) Both tests.** Under agreement of order 1 along both axes, with degrees at most `n + 1` and `m + 1`: every critical point of the surface in the box (`HasFDerivAt S.eval 0 y`) lies in a cell of the subdivision, and every cell that contains it passes both tests. So discarding on either strict sign loses no critical point.
+- **(d) The instance.** The bicubic draw of `tensorDraw_cubic_agreeAxis` meets (c)'s hypotheses.
+- **(e) A witness where the second test does the work.** `(x − 3/4)² + (y − 1/4)²` on the four quarter cells of `[0, 1]²`. The first test discards the two left cells and the second the two top cells, so `[½, 1] × [½, 1]` is kept by the first and discarded by the second, and the one cell left, `[½, 1] × [0, ½]`, holds the critical point `(3/4, 1/4)`. State it on a `BoxSurface` if that is cheap, otherwise through `bernCoeff` as `enclosure_tensor_halves` does.
+- *Why it matters.* Without (b) and (c) only one of the engine's two discard tests is certified.
+
 ## Still waiting
 
 - **Theorem 4.53 with multiple knots,** which needs Lemmas 4.51 and 4.52. A knot of multiplicity between 2 and m − 1 reaches full multiplicity under differentiation, so the general theorem does not come without them.
@@ -187,6 +197,8 @@ Numbering continues the series at S75. Each is the main session's posing. Sharpe
   6. S85 and S86b.
   7. S87 to S89.
   8. S90 to S93.
+  9. The closers, as the stage 9 report lists them.
+  10. S94, posed after stage 9. One commit or two, a stage 10 report entry, and the clean-archive verify.
 - **If S77 outgrows a stage,** land S78 to S80 on it as a named premise, as `Theorem453` was carried, with witnesses of the premise on small lists, and say so. The statements after it do not wait.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement.** S75 to S77 beside `PathPersistence.lean`. S78 to S80 in a module of their own that imports neither stability module. S81 to S83 with the zero count. S84 to S86 in modules that do not import the axioms; `BasisPremise` now sits in `StabilityOnDomain.lean`, so state it where the new modules can reach it and say how. Surface statements in namespace `BAMRS`. Name modules by what they state.
@@ -196,6 +208,7 @@ Numbering continues the series at S75. Each is the main session's posing. Sharpe
 
 - S75 to S93 proved without `sorry`, each with its witness, or returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
   - **Met 2026-11-25** (stage 9 report): all proved; S79's upper half at `g ≤ 2ε` returned with its counterexample (S79d); nothing left open. What still rests on a premise is listed there.
+- S94 proved without `sorry`, with its instance (d) and witness (e), and reported as stage 10.
 - A report appended here in the first brief's form, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's statuses are updated for the IDs that close.
 
 ## Working rules
