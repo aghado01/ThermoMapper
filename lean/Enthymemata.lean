@@ -52,6 +52,7 @@ import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MovePairs
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
+import Enthymemata.ReversibleJump.TemperingScan
 import Enthymemata.Spline.AffineInvariance
 import Enthymemata.Spline.BSplineBasis
 import Enthymemata.Spline.BSplineSmooth
