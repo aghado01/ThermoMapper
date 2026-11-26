@@ -202,9 +202,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 9. The ledger, S107 to S113 and S115 to S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
+Updated 2026-11-26, after stage 10. The ledger and S107 to S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback. S114d, marked "if cheap", is left.
 
-- **Building:** stage 10, S114.
+- **Building:** stage 11, S120.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -686,3 +686,57 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 **(e)** (b) with (d)'s constant.
 
 **The witnesses.** On functions of mean zero the two-state kernel multiplies by `1 − a − b` (S106). So with `w` the centred `f`, `ℰ₂(f) = ‖w‖² − (1 − a − b)²·‖w‖² = (1 − (1 − a − b)²)·Var(f)`. At `a = b`, S119's witness gives the distance `|1 − 2a|ᵗ` from state `0`, and `μ(0) = ½`. At the two-point chain, S105c's `q₀` exists and the stay at `∅` is positive (S97c).
+
+### 2026-11-26 — Stage 10: S114 proved, (d) left
+
+**Landed:** `07ba4f12`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/MeasurableConvergence.lean` holds 23 theorems on Mathlib's `Kernel`, `∘ₖ` and `Kernel.Invariant`. All print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage10.lean`). No `sorry`, no axiom. The stage's fallback was not needed.
+
+| | Status | What it states |
+|---|---|---|
+| The powers | proved | `kpow κ n`, with `κ⁰ = id` and `κⁿ⁺¹ = κⁿ ∘ₖ κ`, is Markov. `kpow_add`: `κᵐ⁺ⁿ = κᵐ ∘ₖ κⁿ`. `kpow_toReal_add`: `κᵐ⁺ⁿ(x, B) = ∫ κᵐ(z, B) dκⁿ(x, dz)`. |
+| S114a | proved | `osc_le`: for probability measures `μ₁`, `μ₂` with `δ·ν ≤ μ₁` and `δ·ν ≤ μ₂`, `ν` a probability, and measurable `f` with `a ≤ f ≤ b`: `∫ f dμ₁ − ∫ f dμ₂ ≤ (1 − δ)·(b − a)`. At `μ₁ = κ(x, ·)` and `μ₂ = κ(y, ·)` it is the posed form. Supporting: `minor_lintegral`, `minor_integral`. |
+| S114b | proved | `kpow_osc_le`: if `δ·ν ≤ κʳ(x, ·)` at every `x`, then `|κⁿ(x, B) − κⁿ(y, B)| ≤ (1 − δ)^⌊n/r⌋` for every measurable `B`. `kpow_dist_le`: the same with `π(B)` in place of `κⁿ(y, B)`, for a probability `π` invariant under `κ`. Supporting: `kpow_osc_step`, `lintegral_kpow_invariant`. |
+| S114c | proved | `atom_kpow`: `κᴷ(x, {o}) ≥ εᴷ` from every `x`. `atom_minor`: `εᴷ·δ_o ≤ κᴷ(x, ·)`. `atom_osc_le`, `atom_dist_le`: (b) with `δ = εᴷ` and `r = K`. Supporting: `atom_reach`, `n` steps reach the level `k(x) − n` with probability at least `εⁿ`. |
+| S114d | left | Marked "if cheap". See below. |
+| S114e | proved | `Spline.clamped_sum_one`: the clamped basis sums to one on `[lo, hi]`. `Spline.gate_count_le`: with the sites in `[lo, hi]`, a configuration passing `Gate … c` with `c > 0` has at most `(Σ_i wᵢ)/c` basis functions. `Spline.gateFamily_card_le`: a configuration of the gate family holds at most `(Σ_i wᵢ)/c − m` knots, so (c)'s `K` exists with no cap in the prior. |
+| S114's witnesses | proved | `const_witness`: on `Fin 2`, the kernel that moves to `0` from every state meets (c)'s hypotheses with `k = val`, `ε = 1` and `K = 1`; `δ_0` is invariant, and (c) gives `κⁿ(x, B) = δ_0(B)` for `n ≥ 1`. `Spline.gate_count_witness`: the order-one basis with one site at `½`, weight 1 and `c = 1` passes the gate, and (e)'s bound `1 ≤ 1/1` is attained. |
+
+**Changes from the posed form.**
+- *(a) is stated for any two probability measures above `δ·ν`.* `δ ≤ 1` is not assumed; a minorization of a probability measure forces it.
+- *(b) holds at every `r`*, `r = 0` included, where the bound is 1.
+- *(c) drops two hypotheses.* `{o}` is measurable because it is `k⁻¹(0)`, and `ε > 0` is not used.
+- *(e) proves its premise.* The posed "where the clamped basis sums to one at every site" becomes "where the sites lie in `[lo, hi]`", by `clamped_sum_one`.
+
+**S114d, left.** It needs `P` as a kernel on a finite type, `x ↦ Σ_y P(x, y)·δ_y`. Then `κⁿ(x, {y}) = Pⁿ(x, y)` by an induction through integrals against sums of point masses. Finally, S99a's form needs a sum over states, `Σ_y |Pⁿ(x, y) − μ(y)| = 2·max_B (Pⁿ(x, B) − μ(B))`, where (b) bounds sets. S99a already holds on finite types. On the brief's "if cheap", this is not cheap.
+
+**What stays a premise for the engine,** as posed, named and not proved:
+- its kernel as a measurable object on the union of the knot spaces;
+- invariance of the posterior, Green's detailed balance there;
+- `ε`, a lower bound on the probability of an accepted death over the admissible configurations.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 23, as above.
+- Clean-archive verify on `07ba4f12`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** S114d, if wanted: the matrix kernel and the identity `κⁿ(x, {y}) = Pⁿ(x, y)`, then the sum over states from the bound on sets.
+
+#### Methods
+
+**(a)** Shift `f` both ways: `g = f − a` and `h = b − f` lie in `[0, b − a]`.
+- *The minorization passes to integrals.* `δ·∫ g dν = ∫ g d(δ·ν) ≤ ∫ g dμ` for `g ≥ 0`, by monotonicity of the lower integral in the measure. In real numbers this needs `g` bounded, so the lower integral is finite.
+- *The step.* `δ·(∫ f dν − a) ≤ ∫ f dμ₂ − a` and `δ·(b − ∫ f dν) ≤ b − ∫ f dμ₁`. Adding them gives `∫ f dμ₁ − ∫ f dμ₂ ≤ (1 − δ)·(b − a)`, and `∫ f dν` cancels. No residual measure `(μ − δ·ν)/(1 − δ)` is formed.
+
+**(b)** Let `fₙ(z) = κⁿ(z, B)`, with values in `[0, 1]`.
+- *One block.* `κⁿ⁺ʳ(x, B) = ∫ fₙ dκʳ(x, ·)`. If `fₙ` varies by at most `c`, take `a = inf fₙ` and `b = a + c`; then (a) bounds the variation of `fₙ₊ᵣ` by `(1 − δ)·c`.
+- *The blocks.* Write `n = s + q·r` with `s = n mod r`. `fₛ` varies by at most 1, and each of the `q` blocks multiplies the bound by `1 − δ`.
+- *The limit.* Invariance passes to powers: `∫ κⁿ(z, B) dπ(z) = π(B)`, by induction through `π.bind κ = π`. So `π(B)` is an average of `fₙ`, within `(1 − δ)^q` of `fₙ(x)`.
+
+**(c)** By induction on `n`: from `x`, `n` steps reach `{k = k(x) − n}` with probability at least `εⁿ`, with ℕ's truncated subtraction.
+- *The first step.* It lands in `{k = k(x) − 1}` with probability at least `ε`. Where `k(x) = 0` that set is `{o}`, and the stay gives `ε`.
+- *The rest.* From `z` in that set, `{k = k(x) − (n + 1)} = {k = k(z) − n}`, so the induction applies at `z`.
+- *At `n = K`.* `k(x) − K = 0` and the set is `{o}`. On a measurable `B`, `εᴷ·δ_o(B)` is `εᴷ` if `o ∈ B` and `0` otherwise, and `κᴷ(x, B) ≥ κᴷ(x, {o})`.
+
+**(e)** Below `hi`, the clamped basis is the B-spline basis, which sums to one there (S85c). At `hi`, it is the last span's polynomials, which sum to the polynomial 1. Summing the gate over the `n` basis functions: `n·c ≤ Σ_j Σ_i wᵢ·N_j(xᵢ) = Σ_i wᵢ·Σ_j N_j(xᵢ) = Σ_i wᵢ`. The gate family's configurations have clamped knots (`knotSeq_clamped`) and `m + |ξ|` basis functions.
