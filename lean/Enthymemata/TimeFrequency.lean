@@ -43,5 +43,7 @@ import Enthymemata.TimeFrequency.LogPowerUpdate
 import Enthymemata.TimeFrequency.PowerReadingInformation
 import Enthymemata.TimeFrequency.AlternatingToneStreams
 import Enthymemata.TimeFrequency.SourcePowerIdentifiability
+import Enthymemata.TimeFrequency.UnpairedLinearViews
+import Enthymemata.TimeFrequency.SharedKernelViews
 
 /-! Phaseless audio recovery statements. -/

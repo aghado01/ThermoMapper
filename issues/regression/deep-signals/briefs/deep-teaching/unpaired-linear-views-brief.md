@@ -75,3 +75,161 @@ An earlier run (seed 20261128, 600 draws) found the hull of a subspace under gen
 **Working rules.** Those of the [speech and hearing sequence](../speech-hearing/README.md): the report is appended to this brief, lists each change from the posed form, and ends in a **Methods** section; no file under `docs/` is touched; each step ends with a fresh-eyes review; a result whose hypotheses cannot hold is reported as such, not as proved.
 
 **For a later brief.** Equality for almost every family of views. Unions of subspaces as source models under relative shifts: the smallest model class that escapes part 6. Laws under relative shifts, where independence enters. Operators equivariant up to a modulation, such as a choice of Fourier rows. A mask of more than two samples under shift, where the spacing condition becomes a condition on a difference set.
+
+## Report (Lean chip, 2026-11-25)
+
+Everything posed is proved without `sorry`, including all three attempt-and-report items. No statement failed as posed, and no link needed a named hypothesis.
+
+**Checks.**
+- Two new modules:
+  - `Enthymemata/TimeFrequency/UnpairedLinearViews.lean`, parts 1 to 3, 34 results.
+  - `Enthymemata/TimeFrequency/SharedKernelViews.lean`, parts 4 to 6, 44 results.
+- Every result prints `[propext, Classical.choice, Quot.sound]`.
+- Both modules are in the TimeFrequency barrel. Its build has 0 warnings, including the lake-only linters on `Fintype` and `DecidableEq` binders.
+- Meta-CI passes and marks both modules `PROOF-CLOSED`.
+
+**Instances for the hypothesis sets.**
+- **Part 2's injective views.** `constants_three_masks`: the constants of `K³` under the masks `{0,1}`, `{1,2}`, `{0,2}` are identified, each mask is injective on them with rank 2, `k = 1` and `n = 3`. So `G·(m − k) = 3 ≥ 2 = n − k`.
+- **Part 6's fourth bullet.** `zero_model_witness`: over `2 ≠ 0`, the views `s₁ + s₂` and `s₁ − s₂` meet both mapping conditions on `⊥ × ⊥`, identify it, and are injective on it.
+- **Trivial cases of the count.**
+  - `linearHull_of_isEmpty`: with no views the hull is `V`, and the count reads `n ≤ n`.
+  - `piece_eq_top`: a view injective on `X` with rank at most `finrank X` has `X ⊔ ker A = ⊤`. So at `m = k` every piece is `V`.
+  - At `X = ⊥` the count reads `n ≤ finrank (⨅ ker) + Σ rank`, which is rank and nullity of the stacked views. It is an instance of `count` and is not stated separately.
+- **Other hypothesis sets.** Each is met by a proved instance:
+  - masks: `masks_attain`;
+  - one kernel: `hull_reorderings` and `hull_convolution`;
+  - shifted sources: `hull_cyclic` at `X₁ = X₂ = ⊥`;
+  - the gcd: `pair_two_not_identified` at `n = 4`.
+
+**Results by part.**
+
+1. **The hull of linear views.** Here `K` is any ring and `J` any type.
+   - `mem_hull_iff` and `hull_eq_iInter` give `hull A S = ⋂_j (S + ker A_j)` for any set `S`.
+   - `hull_eq_linearHull` shows the hull of a subspace is the carrier of `⨅_j X ⊔ ker A_j`.
+   - `private_iff` and `all_private_iff`: every point of `X` is private exactly when some view is injective on `X`.
+   - `unique_iff`: `X` is unique exactly when it is identified and some view is injective on it.
+   - `iInf_ker_le` and `add_iInf_ker_subset`: the rank condition, for any set and without finiteness.
+2. **The count.** Here `K` is any field and `V` is finite-dimensional.
+   - `one_piece`, `finrank_iInf` and `count`, the last for arbitrary views.
+   - `count_injective`: `n + G·k ≤ finrank (hull) + G·m`.
+   - `identified_count`: both `n + G·k ≤ k + G·m` and `n − k ≤ G·(m − k)` in `ℕ`.
+   - `source_conditions`: with `G ≥ 1`, `m > k + n/G` gives `n − k ≤ G·(m − k)`, and that gives `m ≥ n/G`.
+3. **Masks.**
+   - `ker_mask`, `supported_sup`, `iInf_supported` and `finrank_supported` give the four facts.
+   - `linearHull_masks`: the hull of the masks at `supported T` is `supported (T ∪ (⋃_j S_j)ᶜ)`.
+   - `finrank_linearHull_masks`: its dimension is `n − |(⋃_j S_j) \ T|`.
+   - `masks_identified_iff`: `supported T` is identified exactly when every coordinate outside `T` is kept by some mask.
+   - `masks_attain`: for every `k ≤ m ≤ n` and every `G`, the posed block masks (`blockMask`) contain `T = firstCoords` and have exactly `m` coordinates each, and their hull has dimension `max k (n − G·(m − k))`.
+4. **One kernel.**
+   - `hull_of_shared_kernel` and `linearHull_of_shared_kernel` give `S + N` and `X ⊔ N`.
+   - `ker_comp_of_intertwine` is the forward half: `A ∘ T = R ∘ A` with `R` injective on the range gives `ker (A ∘ T) = ker A`.
+   - `intertwiner_of_ker_eq` is the converse. It gives the self-equivalence of `range A` that carries `A v` to `A (T v)`.
+   - `hull_of_equivariant` packages the forward half for a family of symmetries.
+   - `sup_eq_self_iff`.
+   - `add_ne_self_of_bounded`: `S + N ≠ S` for nonempty bounded `S` in a real normed space and `N ≠ ⊥`.
+   - `shared_kernel_not_identified`: under views of one nonzero kernel no nonempty bounded model is identified.
+5. **Instances.**
+   - **Sum of sources.**
+     - `sum_reorder`: `(B ∘ Σ) ∘ T_σ = B ∘ Σ`.
+     - `hull_reorderings`: the hull is `S + ker (B ∘ Σ)`.
+     - `two_sources_shift`: `(s₁ + d, s₂ − d)` is in the hull, for every family of reorderings and every `d`.
+   - **Unequal gains.**
+     - `gains_ker_eq_iff`: `ker (A ∘ swap) = ker A ↔ a² = b²`, for `W` nontrivial.
+     - `gains_disjoint`: the kernels are disjoint for `a² ≠ b²`.
+     - `gains_count`: `2·k ≤ finrank (hull)` when both views are injective on `X`.
+     - `gains_not_identified`: such an `X` that is identified is `⊥`.
+   - **Convolution.**
+     - `circ_shift`: `C ∘ τ^j = τ^j ∘ C`.
+     - `ker_circ_shift`: every `C ∘ τ^j` has the kernel of `C`.
+     - `hull_convolution`: under all shifts the hull is `S + ker C`.
+   - **A mask under shift.**
+     - `mem_linearHull_pair`: the hull of the constants is `{v | ∀ i, v (i + d) = v i}`.
+     - `pair_one_identified`: at `d = 1` the constants are identified.
+     - `pair_two_not_identified`: for every even `n ≥ 2`, the even-residue indicator is in the hull at `d = 2` and is not constant.
+     - `pair_views_hypotheses`: each view is injective on the constants and of rank at most 2, so part 2's hypotheses hold with `G·(m − k) = n ≥ n − 1`.
+     - `finrank_linearHull_pair` (attempted, proved): the hull has dimension `gcd(d, n)`, which is `n` at `d = 0`.
+6. **Two sources shifted against each other.** Here `K` is any ring and `W` any module.
+   - `sq_le_linearHull`: `Y × Y` lies in the hull.
+   - `identified_eq`: if the model is identified, `X₁ = X₂`.
+   - `disjoint_of_injective`: if some view is injective on the model, `X₁` and `X₂` are disjoint.
+   - `identified_injective_bot`: if both hold, `X₁ = X₂ = ⊥`.
+   - `hull_cyclic` (attempted, proved): for `W = ZMod n → K` with `(n : K) ≠ 0` and shift-invariant `X₁`, `X₂`, the hull of `X₁ × X₂` under all cyclic shifts is `(Y × Y) ⊔ span {(1, −1)}`.
+
+**Changes from the posed form.**
+- **Generality.**
+  - Parts 1 and 6 and the first two bullets of part 4 hold over any ring, not only a field.
+  - `finrank_supported` and `masks_identified_iff` need only `Finite` index types.
+  - `masks_attain` is stated on `ι = Fin n`. Any finite `ι` is a relabelling of it, and the general mask lemmas hold for every finite `ι`.
+- **Part 2's arithmetic.** It does not need `k ≤ m`.
+- **Part 4's converse.** It needs `T` only surjective, not bijective. Only `range (A ∘ T) = range A` uses `T`.
+- **Nonempty families.**
+  - `hull_of_shared_kernel` and `hull_reorderings` need `J` nonempty: with no views the hull is `V`, not `S + N`.
+  - `two_sources_shift` holds for every `J`.
+- **Convolution.** `circ_shift` is proved by reindexing the circulant sum (`Equiv.sum_comp`), not through `Matrix.circulant_mul_comm`. The shifts are indexed by `j ∈ ZMod n`, with `τ^j v = v(· + j)`.
+- **The even-residue example.** It holds at every even `n ≥ 2`. At `n = 2`, `d = 2 ≡ 0` and the mask has one sample.
+- **The gcd.** It is reached through Bezout (`Nat.gcd_eq_gcd_ab`), not `ZMod.addOrderOf_coe`.
+- **Part 6's exact hull.** It assumes `(n : K) ≠ 0` and shift invariance as `τ^j X ≤ X` for all `j`. That `τ^j` maps `X₂` onto `X₂` is derived (`shift_map_eq`).
+
+**What this settles, for a mono mixture of two talkers.**
+- **The exchange of the talkers adds no view.** Every reordering of the sources has the kernel of the sum, so the hull of any set is `S + ker (B ∘ Σ)`.
+- **At unequal levels the kernels differ and the count still fails.** The two views see disjoint kernels, yet `2·k ≤ dim hull`, so no nonzero model is identified.
+- **A time-invariant channel is invisible to shift symmetry.** A convolution commutes with every shift, so its hull is `S + ker C`.
+- **A gap can be seen through when its spacing allows.** This is shown for one model only, the constants. The hull is the functions of period `gcd(d, n)`, so a two-sample mask identifies the constants exactly when `gcd(d, n) = 1`.
+- **For linear source models the mixture gives an identified model or recoverable signals, never both.** Under shifts that keep both models, the sum puts `Y × Y` in the hull. So identification forces `X₁ = X₂`, injectivity forces `X₁ ⊓ X₂ = ⊥`, and both together force the zero model. Under all cyclic shifts the hull is exactly `(Y × Y) ⊔ span {(1, −1)}`.
+
+**What it leaves.**
+- **Equality for almost every family of views.** The numeric run found `dim hull = max(k, n − G·(m − k))` for generic views. Here equality is proved only for the block masks.
+- **Models that are not subspaces.** This covers unions of subspaces and bounded sets of low dimension, which are the source's theorems. Part 6 stops applying there, since `Y × Y` is in the hull only because a subspace is closed under sums.
+- **Laws as against sets.** Image sets cannot see independence of the two sources.
+
+**Methods.**
+- **Hull as a sum of kernels.**
+  - `A_j v ∈ A_j(S)` exactly when `v − x ∈ ker A_j` for some `x ∈ S`. So `hull A S = ⋂_j (S + ker A_j)`.
+  - For a subspace, `A_j v ∈ A_j(X)` is `v ∈ comap A_j (map A_j X) = X ⊔ ker A_j` (`Submodule.comap_map_eq`).
+  - Privacy at `x ∈ X` through `A_j` is the condition `X ∩ ker A_j = 0` translated by `x`. It is therefore the same for every `x` and holds at `x = 0` exactly when the view is injective on `X`.
+  - Uniqueness is `support_unique_iff` with these two readings.
+- **The count.**
+  - **One piece.** Restrict `A` to `P = X ⊔ ker A`. Its range is `map A P = map A X`, and its kernel is `ker A`, since `ker A ≤ P`. So `dim P = dim map A X + dim ker A`, and rank and nullity of `A` give `dim P + rank A = n + dim map A X`.
+  - **Intersections.** Induct over a finset with `dim (U ⊓ R) + dim (U ⊔ R) = dim U + dim R` and `dim (U ⊔ R) ≤ n`.
+  - **The count.** Summing one piece over `j` and substituting into the intersection bound with `U_j = X ⊔ ker A_j` gives `count`.
+  - **Injective views.** Here `dim map A_j X = k`, from `X ⊓ ker A_j = 0`, and `rank A_j ≤ m`.
+  - **Identified.** The hull is `X`. The truncated form uses `k = dim map ≤ rank ≤ m` when `J` is nonempty.
+- **Masks.**
+  - `ker (mask S) = supported Sᶜ`.
+  - Splitting `v` by the indicator of `T` gives `supported T ⊔ supported U = supported (T ∪ U)`.
+  - The infimum is `supported` on the coordinates in every `T_j`.
+  - `mask` is surjective, so rank and nullity give `dim supported T = |T|`.
+  - So the hull is `supported (⋂_j (T ∪ S_jᶜ)) = supported (T ∪ (⋃ S_j)ᶜ)`.
+  - Supports are injective by testing `Pi.single i 1`, which gives the identification criterion.
+  - **Block masks.** A coordinate `k ≤ i < n` lies in a block `[k + o_j, m + o_j)`, `o_j = min(j(m − k), n − m)`, exactly when `i < k + min(n − k, G(m − k))`.
+    - Given such an `i`, take `j = ⌊(i − k)/(m − k)⌋`. If `j(m − k) > n − m`, the capped last block `[n − (m − k), n)` still contains `i`.
+    - Conversely, the blocks end before `n` and before `k + G(m − k)`.
+    - The hull's support is then `[0, k) ∪ [k + c, n)` with `c = min(n − k, G(m − k))`. Its size `n − c` is `max(k, n − G(m − k))`.
+- **One kernel.**
+  - Equal kernels make every term of `⋂_j (S + ker A_j)` the same.
+  - **Forward.** `R(Av) = 0 = R(A0)` with `R` injective on the range gives `Av = 0`.
+  - **Converse.** Compose `range A ≅ V/ker A = V/ker (A∘T) ≅ range (A∘T) = range A`. The last equality is where surjectivity of `T` enters. On `A v` the composite reads `A (T v)`.
+  - **Bounded sets.** With `u ∈ N` nonzero and `s ∈ S`, every `s + t u` is in `S + N = S`. At `t = (R + ‖s‖ + 1)/‖u‖` this contradicts `‖·‖ ≤ R` on `S`, since `‖t u‖ ≤ ‖s + t u‖ + ‖s‖`.
+- **Instances.**
+  - **Reorderings.** `Σ_i v(σ i) = Σ_i v i`.
+  - **Gains.**
+    - `(a² − b²) s₁ = a(a s₁ + b s₂) − b(b s₁ + a s₂)`, and the same with `s₂`, so for `a² ≠ b²` the kernels are disjoint.
+    - The kernel of `A` is nonzero, by `(b w, −a w)` or `(0, w)`. So disjoint kernels cannot be equal.
+    - For `a² = b²`, `b = ±a` makes `A ∘ swap = ±A`.
+    - The count with `n = 2d`, `G = 2` and `m = d` gives `2k ≤ dim hull`.
+  - **Convolution.** `Σ_k h(i − k) v(k + j) = Σ_k h(i + j − k) v(k)`, by `k ↦ k + j`. A shift is injective, so it serves as the intertwiner `R`.
+  - **The mask under shift.**
+    - `v ∈ constants ⊔ ker (mask S ∘ τ^j)` exactly when `v(· + j)` is constant on `S`. For `S = {a, a + d}` and all `j`, this is `v(i + d) = v(i)` for every `i`.
+    - **Period `d` equals period `g = gcd(d, n)`.** Bezout gives `g ≡ d·x (mod n)`, and `g ∣ d` gives the converse. Each follows by iterating the period, `v(x + q·e) = v(x)`.
+    - Functions of period `g` on `ZMod n`, with `g ∣ n`, are linearly equivalent to `Fin g → K`. One direction restricts to `r < g`. The other reads `w(i mod g)`, which is well defined because `(i + g) mod n mod g = i mod g`. So the dimension is `g`.
+    - **At `d = 1`.** Induction on `i.val` gives `v i = v 0`.
+    - **At `d = 2` and `n` even.** `(i + 2) mod n` has the parity of `i`.
+- **Two sources shifted.**
+  - **`Y × Y` in the hull.** For `(y, y′) ∈ Y × Y`, `z = y + T_j y′ ∈ Y`, because `T_j` maps `X₁` into `X₁` and `X₂` onto `X₂`. Write `z = x₁ + T_j x₂` with `x_i ∈ X_i`. Then `(y, y′)` and `(x₁, x₂)` have the same image under view `j`.
+  - **Identified.** The diagonal `(y, y)` of `Y × Y` gives `Y ≤ X₁` and `Y ≤ X₂`.
+  - **Injective.** For `x ∈ X₁ ⊓ X₂`, write `x = T_j x₂` with `x₂ ∈ X₂`. Then `(−x, x₂)` is in the model and in `ker` of view `j`, so `x = 0`.
+  - **Exact hull under all cyclic shifts.**
+    - `(1, −1)` is in every kernel.
+    - For `p` in the hull, `p₁ + τ^j p₂ ∈ Y` for all `j`, so `τ^j p₂ − p₂ ∈ Y`.
+    - Average over `j`: `Σ_j τ^j p₂ = (Σ_i p₂ i)·1`. So `μ·1 − p₂ ∈ Y`, with `μ = n⁻¹ Σ_i p₂ i`.
+    - Then `p = (p₁ + p₂ + (μ1 − p₂), −(μ1 − p₂)) + (−μ)(1, −1)`, where `p₁ + p₂ ∈ Y` is the `j = 0` view.
