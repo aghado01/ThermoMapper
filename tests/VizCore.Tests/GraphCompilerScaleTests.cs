@@ -63,6 +63,33 @@ public sealed class GraphCompilerScaleTests
         return sum / count;
     }
 
+    [Theory]
+    [InlineData(ScaleEdgeSet.BeforeRepair, null)]
+    [InlineData(ScaleEdgeSet.AfterRepair, null)]
+    [InlineData(ScaleEdgeSet.BeforeRepair, 2)]
+    public void MixtureMeanUsesTheSameEdgesAsASingleKernel(ScaleEdgeSet sample, int? rank)
+    {
+        var single = Mean(sample, rank);
+        var mixture = single with { Kernel = new Mixture(.2, .3, .5) };
+        double width = GraphCompiler.Build(Config(5, single), Points.Length, Metric()).SingleBandwidth!.Value;
+        var widths = GraphCompiler.Build(Config(5, mixture), Points.Length, Metric()).MixtureBandwidth;
+        Assert.Equal(new MixtureBandwidth(width, width, width), widths);
+    }
+
+    [Fact]
+    public void IsolatedRadiusVerticesDoNotContributeToMadBandwidth()
+    {
+        double[] x = [0, .2, .5, 1.3, 20];
+        var metric = new GraphMetric((i, j) => Math.Abs(x[i] - x[j]));
+        var mad = Mean() with { BandwidthOverride = BandwidthStrategy.MadConsistencyFactor };
+        var config = Config(0, mad, RepairKind.NoRepair, TopologyKind.EpsilonBall);
+        var four = GraphCompiler.Build(config, 4, metric);
+        var five = GraphCompiler.Build(config, 5, metric);
+        Assert.True(four.SingleBandwidth > 0);
+        Assert.Equal(four.SingleBandwidth, five.SingleBandwidth);
+        Assert.Equal(2, five.Resolved!.Components);
+    }
+
     [Fact]
     public void MeanEdgeBandwidth_BeforeRepair_IgnoresTheBridges_AfterRepairAveragesThem()
     {

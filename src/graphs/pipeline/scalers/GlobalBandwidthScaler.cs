@@ -340,7 +340,7 @@ public sealed class GlobalBandwidthScaler : IEdgeScaler
         ValidateFidelitySupport();
 
         MixtureBandwidth resolved = _explicitMixtureBandwidth
-            ?? EstimateMixture(refined, ScaleSample(refined));
+            ?? EstimateMixture(refined);
 
         Neighbor[][] allNeighbors = refined.AllNeighbors;
         var edges = new List<Edge>(n * (allNeighbors.Length > 0 ? allNeighbors[0].Length : 0));
@@ -378,7 +378,12 @@ public sealed class GlobalBandwidthScaler : IEdgeScaler
     private double[] ScaleSample(NeighborSelection refined)
     {
         if (_context.ScaleRank is not int rank || _context.DirectedSelection is not { } directed)
-            return refined.KthNeighborDistances;
+        {
+            var distances = refined.KthNeighborDistances;
+            // A row with no neighbor has no distance observation for bandwidth estimation.
+            return Array.IndexOf(distances, double.PositiveInfinity) < 0 ? distances :
+                Array.FindAll(distances, d => !double.IsPositiveInfinity(d));
+        }
 
         var sample = new double[directed.AllNeighbors.Length];
         for (int i = 0; i < sample.Length; i++)
@@ -466,8 +471,14 @@ public sealed class GlobalBandwidthScaler : IEdgeScaler
         };
     }
 
-    private MixtureBandwidth EstimateMixture(NeighborSelection refined, double[] sample)
+    private MixtureBandwidth EstimateMixture(NeighborSelection refined)
     {
+        if (_strategy == BandwidthStrategy.MeanEdgeDistance)
+        {
+            double width = EstimateMeanEdgeDistance(refined);
+            return new(width, width, width);
+        }
+        double[] sample = ScaleSample(refined);
         ReadOnlySpan<double> span = sample;
         Span<double> scratch = stackalloc double[sample.Length <= 512 ? sample.Length : 0];
         double[]? scratchArr = scratch.Length == 0 ? new double[sample.Length] : null;

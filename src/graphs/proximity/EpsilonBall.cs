@@ -56,24 +56,20 @@ namespace Graphs.Proximity
             }
 
             var allNeighbors = new Neighbor[n][];
-            var nnDistances = new List<double>(n);
-            var kthDistances = new List<double>(n);
+            var nnDistances = new double[n];
+            var kthDistances = new double[n];
 
             for (int i = 0; i < n; i++)
             {
                 lists[i].Sort((a, b) => a.Distance.CompareTo(b.Distance));
                 allNeighbors[i] = lists[i].ToArray();
 
-                if (allNeighbors[i].Length > 0)
-                {
-                    nnDistances.Add(allNeighbors[i][0].Distance);
-                    // Per-node furthest-included distance — the analog of the
-                    // k-th neighbor distance for an epsilon-ball rule.
-                    kthDistances.Add(allNeighbors[i][allNeighbors[i].Length - 1].Distance);
-                }
+                var row = allNeighbors[i];
+                nnDistances[i] = row.Length > 0 ? row[0].Distance : double.PositiveInfinity;
+                kthDistances[i] = row.Length > 0 ? row[^1].Distance : double.PositiveInfinity;
             }
 
-            return new NeighborSelection(allNeighbors, nnDistances.ToArray(), kthDistances.ToArray());
+            return new NeighborSelection(allNeighbors, nnDistances, kthDistances);
         }
     }
 }

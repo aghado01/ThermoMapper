@@ -2,12 +2,37 @@ using System;
 using Graphs;
 using Graphs.Pipeline.Filters;
 using Graphs.Primitives;
+using Graphs.Proximity;
 using Xunit;
 
 namespace VizCore.Tests;
 
 public sealed class TopologyFilterTests
 {
+    [Fact]
+    public void RadiusSelectionKeepsScaleSamplesAlignedAcrossIsolatedVertices()
+    {
+        double[] x = [10, 0, 20, .25, .75];
+        var selection = ProximityGraph.SelectEpsilonBall(x.Length, .6, (i, j) => Math.Abs(x[i] - x[j]));
+        Assert.Empty(selection.AllNeighbors[0]);
+        Assert.Empty(selection.AllNeighbors[2]);
+        Assert.Equal(new[] { double.PositiveInfinity, .25, double.PositiveInfinity, .25, .5 }, selection.NearestNeighborDistances);
+        Assert.Equal(new[] { double.PositiveInfinity, .25, double.PositiveInfinity, .5, .5 }, selection.KthNeighborDistances);
+    }
+
+    [Fact]
+    public void OrFilterRetainsAOneSidedNominationAfterAReciprocalPair()
+    {
+        Neighbor[][] rows = [
+            [new() { Index = 1, Distance = 1 }], [new() { Index = 0, Distance = 1 }],
+            [new() { Index = 1, Distance = 2 }]];
+        var input = new NeighborSelection(rows, [1, 1, 2], [1, 1, 2]);
+        var union = new PassThroughFilter().Filter(input, 3, static (_, _) => throw new InvalidOperationException());
+        Assert.Contains(union.AllNeighbors[1], neighbor => neighbor.Index == 2 && neighbor.Distance == 2);
+        Assert.Contains(union.AllNeighbors[2], neighbor => neighbor.Index == 1 && neighbor.Distance == 2);
+        Assert.Equal(input.KthNeighborDistances, union.KthNeighborDistances);
+    }
+
     [Fact]
     public void MutualKnnFilter_IsolatedNodes_ProduceLengthNArrays()
     {
