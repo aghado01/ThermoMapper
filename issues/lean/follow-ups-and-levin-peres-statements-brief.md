@@ -190,9 +190,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 1. The ledger is below.
+Updated 2026-11-26, after stage 2. The ledger and S107 and S108 are below.
 
-- **Building:** stage 2, S107 and S108.
+- **Building:** stage 3, S109 and S110.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -292,3 +292,52 @@ The barcode brief's stage 10 and the Dirichlet brief's stages 1 and 2 recorded n
 #### Methods
 
 Every `**Follow-ups:**` block in the reports of the seven briefs was read, with the noise-law brief's follow-up queue. Each bullet was checked against later report entries and the theory brief's rows, and against the Lean tree: `rg` for the declarations it names, and `lean/Lemmas/` for promotions. A bullet is closed only where a named declaration or commit meets it. A bullet met in part is listed with both halves.
+
+### 2026-11-26 — Stage 2: S107 and S108 proved
+
+**Landed:** `9e5516d8`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/PathLaw.lean` holds 22 theorems and `ComposedLifts.lean` 8. 27 print `propext`, `Classical.choice` and `Quot.sound`, and `snoc_zero'`, `snoc_mk_lt` and `snoc_mk_last` print `propext` alone (`artifacts/follow-ups/axioms-stage2.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | | `pathWeight P x ω` for `ω : Fin (m + 1) → X` is `[ω₀ = x]·∏_{i<m} P(ωᵢ, ωᵢ₊₁)`. A path of length `n` has `n = m + 1`, so `n ≥ 1` is built in. |
+| S107a | proved | `pathWeight_nonneg`, `sum_pathWeight`. |
+| S107b | proved | `path_one_time`. |
+| S107c | proved | `path_two_time`, for `s ≤ t ≤ m`. |
+| S107d | proved | `path_mse`: `Σ_ω W_x(ω)·((1/n)·Σᵢ g(ωᵢ) − μ(g))² = mseMatrix P μ g x n`. `mseMatrix_nonneg`. The bounds on an expected square: `path_mse_le` from S102c, `path_scan_mse_le` from S102f at the scan, and `path_stationary_mse_le` from S106d. |
+| S107e | proved | `path_shift`, for a function of the last `k + 1` states of a path of length `r + k + 1`. `path_burnin_mse`: so S106g's expression is the expected square of the error of the average over the times `r, …, r + k`. |
+| S107's witness | proved | `iid_pathWeight`: under `iidMatrix`, every path of length `m + 1` from `x` weighs `2^{−m}`. |
+| S108 | proved | `partProd k s`: the rungs in `s` step by `k`, and the others stay. `compList_lifts`: lifts on a list of distinct rungs compose to `partProd` on its set. `compList_lifts_perm`: on all rungs, each once, in any order, they compose to the product kernel. `compList_lifts_finRange` is the order of `Fin L`. `scanKernel_eq`: `scanKernel π k pairs = prodScanKernel π k pairs`. Supporting: `idK_pi`, `partProd_empty`, `comp_lift_partProd`. |
+| S108's witness | proved | `lifts_two_orders`: on two rungs, both orders give the product kernel. |
+
+**Changes from the posed form.**
+- *Lengths.* A path of length `n` is written with `n = m + 1`. In (e) the time window is `r, …, r + k`, so its length `t` is `k + 1`.
+- *S108's "any order"* is every list in which each rung appears exactly once.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 30, as above.
+- Clean-archive verify on `9e5516d8`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none. With S108, S99c's convergence and S102f's bound at the scan are statements about S98d's `scanKernel` as well.
+
+#### Methods
+
+**The path law.** A path of length `m + 2` is a path of length `m + 1` with a last state appended (`Fin.snocEquiv`). Its weight is the shorter path's weight times `P(ω_m, z)` (`pathWeight_snoc`), so a sum over paths splits off the last state (`sum_paths_succ`).
+- (a) is induction on `m`, since rows sum to one.
+- (c) is induction on `m`, in three cases.
+  - When `t ≤ m`, the last state is summed out by its row.
+  - When `t = m + 1 > s`, the sum over the last state applies `P` to `ψ`. The case `t = m` with `Pψ` in place of `ψ` then gives `Pᵗ⁻ˢ` through `matPow_succ_sum`.
+  - When `s = t = m + 1`, the same holds with `P(φψ)`.
+- (b) is (c) at `s = t` with `ψ = 1`.
+
+**(d)** The constants average to `μ(g)`, so the average's error is `(1/n)·Σᵢ ḡ(ωᵢ)`. Its square is `(1/n²)·Σ_{i,j} ḡ(ωᵢ)·ḡ(ω_j)`. By (c) at `(min, max)`, the expectation of each term is S102's `moment2`. Sums over `Fin n` become sums over `range n`.
+
+**(e)** By induction on the tail's length.
+- For a tail of one state it is (b) at time `r`, with paths of one state.
+- A longer tail ends in the whole path's last state (`tail_snoc`), so splitting that state off splits the tail's too. The induction applies to the function of the shorter tail that sums the last state against its row, and `sum_paths_succ` folds the result back.
+
+With (d) inside the sum and S106's `moment2_shift`, the expected square is `Σ_y Pʳ(x, y)·mseMatrix(y, t)`, which is S106g's expression.
+
+**S108.** `liftRung i k x y` is `k(xᵢ, yᵢ)` when `y` agrees with `x` off rung `i`, and `0` otherwise. So composing it with `partProd k s`, with `i ∉ s`, sums the intermediate configuration over its value at rung `i` only (`sum_agree'`). On rung `i` the factor of `partProd` is `idK`, which picks `zᵢ`; every other rung keeps its factor. The result is `partProd k (insert i s)`. `compList` of the empty list is `idK`, which is the product of the rungs' `idK`s. Induction along a list of distinct rungs gives `partProd` on its set, and on all rungs that is `prodKernel`, in any order.
