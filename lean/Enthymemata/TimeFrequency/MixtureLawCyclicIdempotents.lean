@@ -250,4 +250,20 @@ theorem card_twins_nearUnif :
   exact card_twins_near_unif (isLaw_nearUnif hε0.le hε1) (isUnit_nearUnif hε0.ne')
     (nearUnif_near hε0.le)
 
+#print axioms transform_mul
+#print axioms transform_injective
+#print axioms transform_zero
+#print axioms isIdempotentElem_iff_transform
+#print axioms transform_even
+#print axioms conj_invDFT
+#print axioms transform_ofTransform
+#print axioms idempotentEquivPattern_zero
+#print axioms rep_neg
+#print axioms natCast_rep
+#print axioms rep_natCast
+#print axioms card_idempotents
+#print axioms card_idempotents_mass_zero
+#print axioms card_twins_near_unif
+#print axioms card_twins_nearUnif
+
 end TimeFrequency.MixtureLawRoots

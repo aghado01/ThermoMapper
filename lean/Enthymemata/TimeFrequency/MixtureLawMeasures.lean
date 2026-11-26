@@ -317,4 +317,30 @@ theorem eq_of_conv_self_eq_of_ball {μ ν : Measure E} [IsProbabilityMeasure μ]
 
 end Bounded
 
+#print axioms charFun_conv_self
+#print axioms charFun_zero_prob
+#print axioms eq_of_conv_self_eq
+#print axioms eq_of_conv_self_eq_of_ne_zero
+#print axioms dirac_determined
+#print axioms gaussian_determined
+#print axioms isProbabilityMeasure_convPow
+#print axioms charFun_convPow
+#print axioms isDiscrete_rootsOfUnity
+#print axioms eq_of_convPow_eq
+#print axioms dirac_determined_convPow
+#print axioms conv_compl_Icc_eq_zero
+#print axioms ae_mem_Icc
+#print axioms sq_Ioi_le_conv_self
+#print axioms sq_Iio_le_conv_self
+#print axioms bounded_of_conv_self_eq
+#print axioms integrable_cexp_of_ae_mem_Icc
+#print axioms analyticOnNhd_complexMGF_of_bounded
+#print axioms complexMGF_conv
+#print axioms complexMGF_zero_prob
+#print axioms eq_of_conv_self_eq_of_bounded
+#print axioms dirac_bounded
+#print axioms dirac_ball
+#print axioms charFun_eq_charFun_map_inner
+#print axioms eq_of_conv_self_eq_of_ball
+
 end TimeFrequency.MixtureLawMeasures
