@@ -7,9 +7,8 @@ namespace Graphs;
 // =========================================================================
 // GraphCompilerConfig — the declarative DTO that drives GraphCompiler.Build
 // =========================================================================
-// One record per pipeline stage. Strategy enums carry Auto as default at
-// every stage EXCEPT Topology (which is a mental-model choice the engine
-// can't guess — Knn vs EpsilonBall). Build() evaluates the whole config
+// One record per pipeline stage. The caller chooses the topology and
+// explicitly opts into any connectivity repair. Build() evaluates the whole config
 // holistically before executing, so order-of-method-calls and
 // X-interrupts-Y questions go away (LMP renders global bandwidth dead,
 // for example — the engine sees the whole board).
@@ -106,7 +105,7 @@ public enum FilterKind
     /// the other. Denser; hub-prone in high D.</summary>
     OrRule,
     /// <summary>AND-rule: edge (i,j) only if both nominated. Suppresses
-    /// hubs; shatters in high D — usually paired with MstMin repair.</summary>
+    /// hubs and can leave disconnected components.</summary>
     MutualKnn,
 }
 
@@ -114,7 +113,7 @@ public enum FilterKind
 
 public sealed record RepairConfig
 {
-    public RepairKind Kind { get; init; } = RepairKind.Auto;
+    public RepairKind Kind { get; init; } = RepairKind.NoRepair;
 }
 
 public enum RepairKind

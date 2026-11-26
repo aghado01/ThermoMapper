@@ -99,7 +99,9 @@ The frame adapters and their cores are static resolvers. The session does not ca
    - External evaluators run when both they and the reference labels are supplied.
    - Graph evaluators run on the chosen affinities.
 
-When no `graphConfig` is passed, the features overload builds a kNN graph (K = 10) with a Gaussian kernel of bandwidth 0.5 and LMP disabled.
+The features overload and the `spc` command default to `SpcGraphBuilder.DefaultConfig`. Each point nominates its five nearest neighbors, including exact ties at the fifth distance. A pair becomes an undirected edge when both points nominate each other (mutual kNN). The default metric is Euclidean. Repair, coupling thinning and local mutual-proximity rescaling are off.
+
+For the resulting edge set $E$, let $a$ be the mean distance over unique edges and $\widehat K=2|E|/N$ the mean degree over all sites, including isolates. The Gaussian interaction is $J_{ij}=\exp[-d_{ij}^2/(2a^2)]/\widehat K$. Changing only the global prefactor rescales the temperature axis by the same factor because the bond probability depends on $J_{ij}/T$. Changing $a$ also changes the relative strengths of short and long edges. With `--ensure-connected`, new bridges enter both averages. Path-neighbor refinement leaves Euclidean edge lengths unchanged up to roundoff by the triangle inequality. [Graph construction](../Graphs/GraphConstruction.md)
 
 ### Flat cuts
 
@@ -247,7 +249,9 @@ The archive uses relative paths and SHA-256 digests for binary graph, checkpoint
 
 ### Running the Iris analysis and revisiting a cut
 
-Run the Figure 7 comparison from the repository root with `userrepl spc --config presets/spc/bwd1997-iris-profile.json`. The preset specifies the raw Iris features, mutual five-nearest-neighbor graph with MST repair, Gaussian coupling and 451 log-spaced temperatures. Its `analyzer_series` names the magnetization fluctuation `chi_m * T / N` as the input to the plateau detector. It also reports `chi_m / N`. The plotted cut pools FK co-memberships from the survey replicas at each temperature, applies a strict spin-correlation threshold of 0.5 and links each point to its strongest neighbor. Five size ranks reproduce the figure legend. The chosen-temperature partition has its own peripheral-capture setting. [Methodological comparison](../../issues/spc-BARS/stopping-theory-primer.md#1216-why-iris-reads-differently-and-how-bwd-and-domany-read-it)
+Run the Figure 7 comparison from the repository root with `userrepl spc --config presets/spc/bwd1997-iris-profile.json`. The preset uses the raw Iris features, unrepaired mutual five-nearest-neighbor graph, Gaussian coupling and 451 log-spaced temperatures. Add `--ensure-connected` for the historical repaired control. Its `analyzer_series` names the magnetization fluctuation `chi_m * T / N` as the input to the plateau detector. It also reports `chi_m / N`. The plotted cut pools FK co-memberships from the survey replicas at each temperature, applies a strict spin-correlation threshold of 0.5 and links each point to its strongest neighbor. Five size ranks reproduce the figure legend. The chosen-temperature partition has its own peripheral-capture setting. [Methodological comparison](../../issues/spc-BARS/stopping-theory-primer.md#1216-why-iris-reads-differently-and-how-bwd-and-domany-read-it)
+
+BWD use peaks to locate structural changes and select a temperature within each resulting regime to read the clusters. For Iris they report 80 and 40 flowers in the cooler regime, then 45, 40 and 38 in the warmer one. Compare the partitions on both sides of each peak and track the membership of the mixed group into its daughters. On a disconnected interaction graph, any cluster returned by the edge cut lies within one starting component at every temperature. [BWD §§4.3 and 5.4](https://arxiv.org/pdf/cond-mat/9702072)
 
 Supply the same `partitions` and `analysis` blocks for another dataset, either inline in its preset or in a file passed with `--analysis`. Live acquisition takes the union of the requested cuts' edge statistics and the explicit retention. A named `--analyzer-series` must appear in `analysis.series`. The existing `--susceptibility` choices independently select a built-in detector response.
 
@@ -394,7 +398,7 @@ Columns derived from dictionaries (channels, enrichments, scores) follow the fix
 
 ## Walkthrough
 
-1. **Graph.** Build or supply a `CsrGraph` of couplings. The features overload defaults to kNN (K = 10) with a Gaussian kernel.
+1. **Graph.** Build or supply a `CsrGraph` of couplings. The features overload defaults to mutual kNN (K = 5) with the mean-edge-distance Gaussian described above.
 2. **Sweep.** Choose a sweep: `FixedGridSweepStrategy` over a grid that brackets the transitions. `AutoGridFixedSweep.BuildConfig` gives a 12-point log grid. For the hierarchical resolvers, enable co-membership accumulation, and also a cluster-size landscape for Track 1 and Thermal EOM.
 3. **Profile.** The sweep assembles the profile and picks $T_{\text{clus}}$.
 4. **Flat cut.** At $T_{\text{clus}}$ the currencies are computed and a flat cut applied. The default is $\bar\delta>0.5$.

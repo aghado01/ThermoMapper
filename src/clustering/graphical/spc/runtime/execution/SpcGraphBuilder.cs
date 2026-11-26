@@ -9,6 +9,24 @@ namespace Clustering.Graphical.SPC.Runtime.Execution;
 
 public static class SpcGraphBuilder
 {
+    /// <summary>The default SPC interaction graph. The Gaussian width is the mean
+    /// distance of interacting pairs, and the coupling unit is inverse mean degree.</summary>
+    public static GraphCompilerConfig DefaultConfig { get; } = new()
+    {
+        Topology = new TopologyConfig { Kind = TopologyKind.Knn, K = 5 },
+        Filter = new FilterConfig { Kind = FilterKind.MutualKnn },
+        Repair = new RepairConfig { Kind = RepairKind.NoRepair },
+        Projection = new CouplingProjection
+        {
+            Kernel = new Gaussian(),
+            BandwidthOverride = BandwidthStrategy.MeanEdgeDistance,
+            ScaleEdges = ScaleEdgeSet.AfterRepair,
+            Gauge = GaugeKind.InverseMeanDegree,
+            CouplingFloor = 0.0,
+            LmpRescale = false,
+        },
+    };
+
     /// <summary>
     /// Build the SPC graph for a feature matrix, returning the rich
     /// <see cref="GraphBuildResult"/> that surfaces the directed

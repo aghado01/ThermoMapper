@@ -63,6 +63,21 @@ public sealed class GraphCompilerResolvedTests
     }
 
     [Fact]
+    public void OmittedRepairPreservesDisconnectedComponents()
+    {
+        var result = Build(new GraphCompilerConfig
+        {
+            Topology = new TopologyConfig { Kind = TopologyKind.Knn, K = 4 },
+            Filter = new FilterConfig { Kind = FilterKind.OrRule },
+            Projection = Coupling(),
+        });
+        Assert.Equal(RepairKind.NoRepair, result.Resolved!.Repair);
+        Assert.Equal(2, result.Resolved.Components);
+        Assert.Equal(0, result.Resolved.RepairEdges);
+        Assert.False(result.EnsureConnectedApplied);
+    }
+
+    [Fact]
     public void AutoRepair_ResolvesByCoverageAgainstTheConfiguredThreshold()
     {
         // Two lines far apart: coverage after the OR-rule filter is 0.5.

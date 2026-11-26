@@ -6,6 +6,7 @@
   "k": 10,
   "filter": "mutualknn",
   "ensure_connected": true,
+  "coupling_floor": 1e-10,
   "kernel": "gaussian",
   "bandwidth_strategy": "mean-edge-distance",
   "gauge": "inverse-mean-degree",

@@ -7,7 +7,6 @@ using Clustering.Primitives;
 using Clustering.Graphical.SPC.Runtime.Execution;
 using Clustering.Graphical.SPC.Partitions;
 using Graphs;
-using Graphs.Coupling;
 using Graphs.Distance;
 using Clustering.Graphical.SPC.Partitions.Hierarchical;
 using Clustering.Graphical.SPC.Partitions.Strategies;
@@ -151,19 +150,7 @@ public static class SpcClusteringSession
         IEnumerable<IGraphPartitionEvaluator>? spcEvaluators = null,
         int[]? referenceLabels = null)
     {
-        GraphCompilerConfig effectiveConfig = graphConfig ?? new GraphCompilerConfig
-        {
-            Topology = new TopologyConfig
-            {
-                Kind = TopologyKind.Knn,
-                K = 10,
-            },
-            Projection = new CouplingProjection
-            {
-                Kernel = new Gaussian(0.5),
-                LmpRescale = false,
-            },
-        };
+        GraphCompilerConfig effectiveConfig = graphConfig ?? SpcGraphBuilder.DefaultConfig;
 
         CsrGraph graph = SpcGraphBuilder.BuildResult(features, effectiveConfig, metric).Graph;
         return Run(

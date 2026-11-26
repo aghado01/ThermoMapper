@@ -8,7 +8,7 @@
   "topology": "knn",
   "k": 5,
   "filter": "mutualknn",
-  "ensure_connected": true,
+  "ensure_connected": false,
   "kernel": "gaussian",
   "bandwidth_strategy": "mean-edge-distance",
   "gauge": "inverse-mean-degree",

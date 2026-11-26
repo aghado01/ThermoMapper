@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Graphs;
 using Graphs.Coupling;
 using Graphs.Diagnostics;
@@ -173,13 +174,13 @@ internal static class GraphRun
             : $"knn (k={config.Topology.K ?? 10})";
 
         Console.WriteLine(
-            $"Graph              : {topologyDesc}, " +
+            $"Graph              : {topologyDesc}, Filter={config.Filter.Kind}, " +
             $"Kernel={kernelDesc}, " +
             $"DistanceMetric={(options.DistanceMetricSpec ?? "EuclideanDefault")}, " +
             $"MST-repair={(config.Repair.Kind == RepairKind.MstMin)}, " +
             $"LMP={((config.Projection as CouplingProjection)?.LmpRescale == true)}" +
             (config.Projection is CouplingProjection cp
-                ? $", Gauge={cp.Gauge}, CouplingFloor={cp.CouplingFloor:G}, ScaleEdges={cp.ScaleEdges}"
+                ? $", BandwidthStrategy={cp.BandwidthOverride?.ToString() ?? "metric"}, Gauge={cp.Gauge}, CouplingFloor={cp.CouplingFloor:G}, ScaleEdges={cp.ScaleEdges}"
                 : string.Empty));
     }
 
@@ -278,7 +279,7 @@ internal static class GraphRun
 
     // ── Help ─────────────────────────────────────────────────────────────
     /// <summary>The dataset, output and graph sections of every graph command's help.</summary>
-    internal static void PrintHelp()
+    internal static void PrintHelp(GraphRunOptions defaults)
     {
         Console.WriteLine("Available synthetic generators:");
         foreach (var kind in DatasetKinds) Console.WriteLine($"  {kind}");
@@ -300,24 +301,27 @@ internal static class GraphRun
         Console.WriteLine();
         Console.WriteLine("Graph topology:");
         Console.WriteLine("  --topology <knn|epsilon>            Graph topology kind (default: knn)");
-        Console.WriteLine("  --filter <or_rule|mutualknn>        Graph filter kind (default: or_rule)");
-        Console.WriteLine("  --k <int>                             KNN k (default: 10)");
+        string filter = defaults.FilterKind == FilterKind.MutualKnn ? "mutualknn" : "or_rule";
+        Console.WriteLine($"  --filter <or_rule|mutualknn>          Either endpoint (OR) or both endpoints (mutual) nominate an edge (default: {filter})");
+        Console.WriteLine($"  --k <int>                             KNN k (default: {defaults.K})");
         Console.WriteLine("  --epsilon <double>                    Epsilon-ball radius (epsilon mode only)");
         Console.WriteLine("  --distance-metric <spec>              euclidean | manhattan | minkowski:p=N");
         Console.WriteLine("                                        | poincare | cosine | hamming.");
         Console.WriteLine("                                        Default: euclidean (inline, no metric obj).");
-        Console.WriteLine("  --ensure-connected                    MST-repair the graph (Blatt: typically on)");
+        Console.WriteLine("  --ensure-connected                    Add MST bridges between components (opt-in)");
         Console.WriteLine("  --lmp                                 Apply Local Mutual Proximity scaling");
         Console.WriteLine();
         Console.WriteLine("Coupling kernel:");
         Console.WriteLine("  --kernel <gaussian|cauchy|laplacian|linear>   Single-kernel coupling (default: gaussian)");
         Console.WriteLine("  --bandwidth <double>                          Kernel bandwidth (0=auto)");
-        Console.WriteLine("  --bandwidth-strategy <mad|quantile-normalized|log-scale-hyperbolic|mean-edge-distance>");
-        Console.WriteLine("                                                Auto-bandwidth estimator (default: from the metric)");
-        Console.WriteLine("  --gauge <none|inverse-mean-degree>            Global factor on the finished couplings (default: none)");
-        Console.WriteLine("  --scale-edges <before-repair|after-repair>    Edges the mean-edge-distance bandwidth averages (default: before-repair)");
+        Console.WriteLine("  --bandwidth-strategy <metric|mad|quantile-normalized|log-scale-hyperbolic|mean-edge-distance>");
+        var tokens = JsonNamingPolicy.KebabCaseLower;
+        string bandwidth = tokens.ConvertName(defaults.BandwidthStrategy?.ToString() ?? "metric");
+        Console.WriteLine($"                                                Auto-bandwidth estimator (default: {bandwidth})");
+        Console.WriteLine($"  --gauge <none|inverse-mean-degree>            Global factor on the finished couplings (default: {tokens.ConvertName(defaults.Gauge.ToString())})");
+        Console.WriteLine($"  --scale-edges <before-repair|after-repair>    Edges the mean-edge-distance bandwidth averages (default: {tokens.ConvertName(defaults.ScaleEdges.ToString())})");
         Console.WriteLine("  --scale-rank <int>                            Read the bandwidth from each node's first r neighbours (r <= K; default: K)");
-        Console.WriteLine("  --coupling-floor <double>                     Drop couplings at or under this, keeping repair edges and what connectivity needs (default: 1e-10; 0 = keep all)");
+        Console.WriteLine($"  --coupling-floor <double>                     Thin weak edges while preserving components (default: {defaults.CouplingFloor:g}, 0 = keep all)");
         Console.WriteLine("  --lmp-rank <strict|inclusive>                 LMP rank rule (default: strict)");
         Console.WriteLine("  --mixture <spec>                              Kernel mixture weights, e.g.");
         Console.WriteLine("                                                'gauss=0.5,cauchy=0.3,laplace=0.2'.");
@@ -384,14 +388,15 @@ internal static class GraphRun
         _ => throw new ArgumentException($"Unknown gauge '{value}'. Expected none | inverse-mean-degree."),
     };
 
-    internal static Graphs.Distance.BandwidthStrategy ParseBandwidthStrategy(string value) => value.ToLowerInvariant() switch
+    internal static Graphs.Distance.BandwidthStrategy? ParseBandwidthStrategy(string value) => value.ToLowerInvariant() switch
     {
+        "metric"               => null,
         "mad"                  => Graphs.Distance.BandwidthStrategy.MadConsistencyFactor,
         "quantile-normalized"  => Graphs.Distance.BandwidthStrategy.QuantileNormalized,
         "log-scale-hyperbolic" => Graphs.Distance.BandwidthStrategy.LogScaleHyperbolic,
         "mean-edge-distance"   => Graphs.Distance.BandwidthStrategy.MeanEdgeDistance,
         _ => throw new ArgumentException(
-            $"Unknown bandwidth strategy '{value}'. Valid: mad, quantile-normalized, log-scale-hyperbolic, mean-edge-distance."),
+            $"Unknown bandwidth strategy '{value}'. Valid: metric, mad, quantile-normalized, log-scale-hyperbolic, mean-edge-distance."),
     };
 
     internal static char ParseDelimiter(string value) => value.Trim() switch

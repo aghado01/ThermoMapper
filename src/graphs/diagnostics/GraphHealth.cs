@@ -182,8 +182,8 @@ namespace Graphs.Diagnostics
                        "Consider raising --k, switching --proximity from mutualknn to knn, or relaxing the kernel.";
 
             if (connectivityConcern)
-                return $"Largest component covers only {connectivity.LargestComponent}/{connectivity.NodeCount} nodes. " +
-                       "The graph is disconnected — add --ensure-connected, or raise --k.";
+                return $"Largest component covers {connectivity.LargestComponent}/{connectivity.NodeCount} nodes. " +
+                       "Use --ensure-connected if a single connected component is required.";
 
             if (hubnessConcern)
                 return $"In-degree skewness {hubness.InDegreeSkewness:F2} is high. " +

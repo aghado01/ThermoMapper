@@ -116,7 +116,7 @@ public static class GraphCompiler
         {
             log.Warning(
                 "Filter",
-                $"Coverage after filtering is {coveragePre:P1}; repair may be advisable to avoid a fragmented graph.");
+                $"Coverage after filtering is {coveragePre:P1} across {connectivityPre.ComponentCount} components.");
         }
 
         // Stage 3 — Repair (Auto resolved here)
@@ -152,7 +152,7 @@ public static class GraphCompiler
             {
                 log.Warning(
                     "Repair",
-                    $"Coverage after repair is {coverage:P1}; graph is formally connected but still sparse.");
+                    $"Largest-component coverage after the repair stage is {coverage:P1}.");
             }
         }
 

@@ -28,7 +28,7 @@ flowchart TD
   S1 -->|directed NeighborSelection| G1{"Gate 1 — hubness: warn if skew > 2.0; throw if > MaxHubnessSkewness"}
   G1 --> S2["Stage 2 — filter. Auto: skew > 3.0 → MutualKnn, else OR rule"]
   S2 --> G2{"Gate 2 — coverage: info; warn below 0.98"}
-  G2 --> S3["Stage 3 — repair. Auto: coverage < 0.95 → MST-min, else none"]
+  G2 --> S3["Stage 3 — no repair by default. Optional Auto or MST-min"]
   S3 --> G3{"Gate 3 (only if MinLargestCoverage set): throw below limit"}
   G3 --> S4["Stage 4 — PathNeighborRefiner"]
   S4 --> P{"projection"}
@@ -63,7 +63,7 @@ When repair was applied, both output paths also return a `PreRepairGraph`: the r
 **Declarative config and a pure static engine.**
 
 - `GraphCompiler` is a static class with no instance state.
-- `GraphCompilerConfig` is an immutable record with one sub-record per stage. Every strategy defaults to `Auto` except topology and projection, which are required.
+- `GraphCompilerConfig` is an immutable record with one sub-record per stage. Callers supply the topology and projection. Filter and refinement default to `Auto`. Repair defaults to `NoRepair`, preserving disconnected components.
 - `GraphSession(n, metric)` binds data for repeated builds. It does no caching.
 - The code notes that fluent builders belong at the REPL boundary, not in the engine.
 
@@ -71,7 +71,7 @@ When repair was applied, both output paths also return a `PreRepairGraph`: the r
 
 **Auto decisions are made at run time from the previous stage's diagnostics.** The filter choice reads Stage-1 hubness, and the repair choice reads Stage-2 coverage. So the config is resolved incrementally. Invalid choices therefore fail late: Euclidean refinement throws after stages 1–3, and `AffinityProjection` after stages 1–4.
 
-**The k-th sample is never polluted.** The k-th-distance vector passes unchanged through OR symmetrization, repair and refinement, so long bridge edges never enter the k-th-sample estimators. `MeanEdgeDistance` on the single-kernel path averages the unique edges of the pre-repair selection by default (`ScaleEdges = BeforeRepair`); `AfterRepair` averages the repaired edges, bridges included, as the BWD papers do.
+**The k-th sample is never polluted.** The k-th-distance vector passes unchanged through OR symmetrization, repair and refinement, so long bridge edges never enter the k-th-sample estimators. `MeanEdgeDistance` on the single-kernel path averages the unique edges of the pre-repair selection by default (`ScaleEdges = BeforeRepair`). With `AfterRepair`, any added bridges contribute to that mean.
 
 **Scalers compose as decorators.** `BuildScaler` creates a `GlobalBandwidthScaler`, for a single kernel or a mixture. It then wraps it in `LocalMutualProximityScaler` (LMP forced), `AutoLmpScaler` (LMP decided at run time) or nothing, and last in `GaugeScaler` when a gauge is set. Each runs the inner scaler first, then re-weights its graph, so the order is fixed: scale and shape, thinning, measure, gauge. A `ScalingContext` hands the scalers the repair edges, the floor and the neighbor sample the bandwidth reads.
 
@@ -246,7 +246,7 @@ where $\prec$ means "weaker": `<` for couplings, `>` for distances. Protected pa
 |---|---|---|
 | `TopologyConfig.Kind` / `K` / `Epsilon` | required / 10 / required for ε-ball | Stage 1 |
 | `FilterConfig.Kind` / `MutualBandwidthSource` | `Auto` / `DirectedKth` | Auto: skew > 3.0 → mutual kNN |
-| `RepairConfig.Kind` | `Auto` | Auto: coverage < 0.95 → MST-min |
+| `RepairConfig.Kind` | `NoRepair` | Explicit `Auto` selects MST-min below the configured coverage threshold. Explicit `MstMin` connects the components. |
 | `RefinementConfig.Kind` / `MaxDistance` | `Auto` (path-neighbor) / ∞ | Path-neighbor is the one refiner |
 | `PathologyInterruptConfig` MaxHubnessSkewness / MinLargestCoverage / MinMedianWeight / MaxMedianWeight / MaxNearZeroEdgeRatio | all null (off) | Fail-fast thresholds |
 | `CouplingProjection.Kernel` | required | Bandwidth 0 means estimate |
@@ -277,7 +277,7 @@ The brief (`issues/spc-BARS/graph-compiler-brief.md`, §4.1) found the gauge dec
 | Coupling floor and connectivity | After thinning, the strongest dropped edge across each split goes back and joins the LMP protect set. | Keep the cut and report it; exempt graph bridges only; a floor of 0. | Measured on 90 graphs (five datasets, K = 5, 10, 20, three settings, two kernels; `issues/spc-BARS/stopping-theory-primer.md` §13.20): the floor split 24, all Gaussian, 22 of them under the MAD bandwidth or compiler defaults, with half of BlattHierarchy's points split off at defaults, K = 5. Exempting bridges fixes 6 of the 24, because a piece held on by two weak edges has no bridge. A floor of 0 keeps up to 4,573 more edges and moves K̂ by up to 2.9. This rule adds 1–103 edges and moves K̂ by at most 0.064. SW doesn't feel them at reachable T (ln J is at most about −23); merge heights, the thermal dendrogram and S₂'s cold limit do. |
 | Thinning before the measure step | Floor on raw kernel couplings, then LMP. | Thin after LMP (the first proposal). | The floor is defined on kernel couplings and LMP outputs rank products; thinning after would change every LMP graph that cuts a non-repair edge, and 1e-10 means nothing on rank weights. |
 | Gauge | Its own field, applied last; K̂ is the returned graph's mean degree. | Implied by the bandwidth strategy (before). | A pure $T\to gT$ only when no threshold depends on it. |
-| Edge set for the bandwidth | Pre-repair by default; `AfterRepair` selectable. | Always the repaired edges (before). | Bridges are the longest edges by construction: on Blatt K = 5, 82 of 2,169 edges. The BWD papers' mean includes the superimposed MST, so the BWD presets and the parity config select `AfterRepair`. |
+| Edge set for the bandwidth | Pre-repair by default; `AfterRepair` selectable. | Always the repaired edges (before). | On Blatt K = 5, repair added 82 of 2,169 edges. The SPC defaults select `AfterRepair` so the mean describes the actual interacting pairs when repair is enabled. |
 | `PreRepairGraph` | The returned graph without the repair edges. | A second scaling pass on the filtered edges (before). | Same units, topology change only; one scaling pass fewer. |
 | LMP and repair edges | Repair edges join the protect set. Inclusive rank added beside strict; default strict. | Strict as is; flip the default. | Strict zeroes every node's weakest edge (above). Inclusive is a different estimator, so flipping the default moves every LMP graph. The comparison in the brief was mixed, and the user kept strict as the default (2026-11-01). |
 | Auto-LMP trigger | Counts kept, non-repair edges only. | Count dropped edges too (commit 7a35ffd did). | Dropped edges would switch a graph to the scaler that fragments it. |
@@ -295,7 +295,7 @@ Every knob has one concern; the invariance test is what keeps it there. Constant
 |---|---|---|---|---|
 | `Topology.K` | structure | 10 | the bandwidth, unless `ScaleRank` is set | `GraphCompilerScaleTests.ScaleRank_FixesTheBandwidthWhileKGrows` |
 | `Filter.Kind`, `Auto.FilterSkewness` | structure | Auto, 3.0 | repair coverage | `GraphCompilerResolvedTests.AutoFilter_ResolvesBySkewness…` |
-| `Repair.Kind`, `Auto.RepairCoverage` | structure | Auto, 0.95 | the floor and LMP (exempt, protected) | `GraphCompilerReturnedGraphTests.GaussianRepairBridge_UnderTheFloor_StaysInTheReturnedGraph`; `GraphBuilderBandwidthTests.Build_EnsureConnected_PreservesWeightsOnExistingEdges` |
+| `Repair.Kind`, `Auto.RepairCoverage` | structure | NoRepair, 0.95 for explicit Auto | the floor and LMP (exempt, protected) | `GraphCompilerResolvedTests.OmittedRepairPreservesDisconnectedComponents`; `GraphCompilerReturnedGraphTests.GaussianRepairBridge_UnderTheFloor_StaysInTheReturnedGraph` |
 | `BandwidthOverride`, metric strategy | scale | the metric's | the kernel | `GraphBuilderBandwidthTests` |
 | `ScaleEdges` | scale | `BeforeRepair` | repair | `GraphCompilerScaleTests.MeanEdgeBandwidth_BeforeRepair_DoesNotDependOnWhetherRepairRan` |
 | `ScaleRank` | scale | null (K) | K | `GraphCompilerScaleTests.ScaleRank_*` |

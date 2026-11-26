@@ -18,7 +18,7 @@ internal static class SpcCommandHelp
         Console.WriteLine("                                the corresponding preset entry. Multiple --config");
         Console.WriteLine("                                files stack in argv order (later wins).");
         Console.WriteLine();
-        GraphRun.PrintHelp();
+        GraphRun.PrintHelp(new SpcCommand.Options());
         Console.WriteLine("SPC output:");
         Console.WriteLine("  --analysis <file>             Archive the sweep and export the requested series, cuts and ranks.");
         Console.WriteLine("  --analyzer-series <name>      Use this named analysis.series entry to select the equilibrium temperature.");

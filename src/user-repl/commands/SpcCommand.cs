@@ -709,6 +709,18 @@ public static class SpcCommand
     // ── Options bag ──────────────────────────────────────────────────────
     internal sealed class Options : GraphRunOptions
     {
+        public Options()
+        {
+            var config = SpcGraphBuilder.DefaultConfig;
+            var projection = (CouplingProjection)config.Projection;
+            K = config.Topology.K!.Value;
+            FilterKind = config.Filter.Kind;
+            BandwidthStrategy = projection.BandwidthOverride;
+            ScaleEdges = projection.ScaleEdges;
+            Gauge = projection.Gauge;
+            CouplingFloor = projection.CouplingFloor;
+        }
+
         // Output (SPC-only: run-folder GUID, checkpoint resume)
         public bool NoGuid { get; set; }
         public bool SurveyOnly { get; set; }

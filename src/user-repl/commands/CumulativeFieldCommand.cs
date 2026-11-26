@@ -259,7 +259,7 @@ public static class CumulativeFieldCommand
         Console.WriteLine("Builds the coupling graph, evaluates the closed-form cumulative-field affinity");
         Console.WriteLine("over a temperature grid, and resolves one partition by thermal excess of mass.");
         Console.WriteLine();
-        GraphRun.PrintHelp();
+        GraphRun.PrintHelp(new Options());
         Console.WriteLine("Cumulative field:");
         Console.WriteLine("  --field <mean|local>                     Ladder pooling (default: mean)");
         Console.WriteLine("  --symmetrization <mutual|inclusive|mean> Reconcile a local edge's two directed values");
