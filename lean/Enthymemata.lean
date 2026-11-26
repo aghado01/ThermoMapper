@@ -48,6 +48,7 @@ import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly
 import Enthymemata.ReversibleJump.CornerMass
 import Enthymemata.ReversibleJump.CountSchedule
+import Enthymemata.ReversibleJump.Irreducible
 import Enthymemata.ReversibleJump.MovePairs
 import Enthymemata.ReversibleJump.ReadoutRule
 import Enthymemata.ReversibleJump.TargetForm
