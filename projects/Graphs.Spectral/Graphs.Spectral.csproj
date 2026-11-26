@@ -12,5 +12,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Graphs.Primitives\Graphs.Primitives.csproj" />
     <ProjectReference Include="..\Maths.LinAlg\Maths.LinAlg.csproj" />
+    <ProjectReference Include="..\Maths.Rng\Maths.Rng.csproj" />
   </ItemGroup>
 </Project>

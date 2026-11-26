@@ -43,7 +43,7 @@ public sealed class LazyRipsFiltration : IFiltration
         Label = label;
         _maxDimension = maxDimension;
 
-        Dictionary<(int Lo, int Hi), double> edgeWeights = ResolveEdgeWeights(graph, weights);
+        Dictionary<(int Lo, int Hi), double> edgeWeights = RipsFiltration.ResolveEdgeWeights(graph, weights);
         int n = graph.NodeCount;
         _sortedAdj = BuildSortedAdjacency(n, edgeWeights);
 
@@ -329,35 +329,5 @@ public sealed class LazyRipsFiltration : IFiltration
             }
         }
         return write;
-    }
-
-    static Dictionary<(int Lo, int Hi), double> ResolveEdgeWeights(CsrGraph g, FiltrationWeights weights) =>
-        weights switch
-        {
-            RawDistanceWeights => BuildRawDistanceWeights(g),
-            EffectiveResistanceWeights er => EffectiveResistance.BuildEdgeWeights(g, er.Eigenpairs),
-            _ => throw new ArgumentException($"Unknown {nameof(FiltrationWeights)}: {weights.GetType().Name}", nameof(weights)),
-        };
-
-    static Dictionary<(int Lo, int Hi), double> BuildRawDistanceWeights(CsrGraph g)
-    {
-        var map = new Dictionary<(int Lo, int Hi), double>();
-        for (int u = 0; u < g.NodeCount; u++)
-        {
-            int rowEnd = g.RowPointers[u + 1];
-            for (int e = g.RowPointers[u]; e < rowEnd; e++)
-            {
-                int v = g.Targets[e];
-                if (v <= u) continue;
-
-                double w = g.Weights[e];
-                if (w < 0.0)
-                    throw new ArgumentException("Rips filtration requires non-negative edge weights (distances).");
-
-                map[(u, v)] = w;
-            }
-        }
-
-        return map;
     }
 }

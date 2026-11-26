@@ -16,6 +16,12 @@ namespace TDA.Ph;
 public abstract record FiltrationWeights
 {
     public static FiltrationWeights RawDistance { get; } = RawDistanceWeights.Instance;
+
+    /// <summary>
+    /// Effective-resistance edge weights computed via <see cref="Graphs.Spectral.EffectiveResistance.ComputeEdgeWeights"/>
+    /// (exact grounded Cholesky on small components, Spielman–Srivastava JL + Jacobi-PCG on large components).
+    /// </summary>
+    public static FiltrationWeights EffectiveResistance { get; } = new EffectiveResistanceWeights(new EffectiveResistanceOptions());
 }
 
 /// <summary>CSR edge weights as Rips filtration values (SPRED SA path).</summary>
@@ -26,18 +32,50 @@ public sealed record RawDistanceWeights : FiltrationWeights
 }
 
 /// <summary>
-/// Effective-resistance edge weights from Laplacian eigenpairs (faithfulness gate).
+/// Effective-resistance edge weights (faithfulness gate), backed either by direct grounded Cholesky / JL-PCG
+/// solves (<see cref="SolverOptions"/> / <see cref="EdgeResistances"/>) or by explicit Laplacian eigenpairs.
 /// </summary>
 public sealed record EffectiveResistanceWeights(IReadOnlyList<EigenPair> Eigenpairs) : FiltrationWeights
 {
-    /// <summary>Compute eigenpairs (adaptive K) and wrap for <see cref="RipsFiltration"/>.</summary>
+    public IReadOnlyDictionary<(int Lo, int Hi), double>? EdgeResistances { get; init; }
+    public EffectiveResistanceOptions? SolverOptions { get; init; }
+
+    public EffectiveResistanceWeights(EffectiveResistanceOptions options)
+        : this(Array.Empty<EigenPair>())
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        SolverOptions = options;
+    }
+
+    public EffectiveResistanceWeights(IReadOnlyDictionary<(int Lo, int Hi), double> edgeResistances)
+        : this(Array.Empty<EigenPair>())
+    {
+        ArgumentNullException.ThrowIfNull(edgeResistances);
+        EdgeResistances = edgeResistances;
+    }
+
+    /// <summary>
+    /// Computes edge effective resistances via <see cref="Graphs.Spectral.EffectiveResistance.ComputeEdgeWeights"/>
+    /// using default <see cref="EffectiveResistanceOptions"/> (exact Cholesky for small components, JL-PCG for large).
+    /// </summary>
+    public static EffectiveResistanceWeights FromGraph(CsrGraph graph) =>
+        new(Graphs.Spectral.EffectiveResistance.ComputeEdgeWeights(graph));
+
+    /// <summary>
+    /// Computes edge effective resistances via <see cref="Graphs.Spectral.EffectiveResistance.ComputeEdgeWeights"/>
+    /// with explicit <paramref name="options"/>.
+    /// </summary>
+    public static EffectiveResistanceWeights FromGraph(CsrGraph graph, EffectiveResistanceOptions options) =>
+        new(Graphs.Spectral.EffectiveResistance.ComputeEdgeWeights(graph, options));
+
+    /// <summary>Compute bottom-K Laplacian eigenpairs and wrap for <see cref="RipsFiltration"/>.</summary>
     public static EffectiveResistanceWeights FromGraph(
         CsrGraph graph,
-        double tailEpsilon = EffectiveResistance.DefaultTailEpsilon,
-        int kMax = EffectiveResistance.DefaultKMax,
+        double tailEpsilon = Graphs.Spectral.EffectiveResistance.DefaultTailEpsilon,
+        int kMax = Graphs.Spectral.EffectiveResistance.DefaultKMax,
         int seed = 12345,
         SolverKind solverKind = SolverKind.Auto) =>
-        new(EffectiveResistance.ComputeEigenpairs(
+        new(Graphs.Spectral.EffectiveResistance.ComputeEigenpairs(
             graph, tailEpsilon, kMax, seed, solverKind: solverKind));
 }
 
@@ -109,13 +147,40 @@ public static class RipsFiltration
         return new SimplicialFiltration(simplices, label);
     }
 
-    static Dictionary<(int Lo, int Hi), double> ResolveEdgeWeights(CsrGraph g, FiltrationWeights weights) =>
+    internal static Dictionary<(int Lo, int Hi), double> ResolveEdgeWeights(CsrGraph g, FiltrationWeights weights) =>
         weights switch
         {
             RawDistanceWeights => BuildRawDistanceWeights(g),
+            EffectiveResistanceWeights { EdgeResistances: { } precomputed } => ExtractGraphEdgeResistances(g, precomputed),
+            EffectiveResistanceWeights { SolverOptions: { } opts } => EffectiveResistance.ComputeEdgeWeights(g, opts),
             EffectiveResistanceWeights er => EffectiveResistance.BuildEdgeWeights(g, er.Eigenpairs),
             _ => throw new ArgumentException($"Unknown {nameof(FiltrationWeights)}: {weights.GetType().Name}", nameof(weights)),
         };
+
+    static Dictionary<(int Lo, int Hi), double> ExtractGraphEdgeResistances(
+        CsrGraph g,
+        IReadOnlyDictionary<(int Lo, int Hi), double> precomputed)
+    {
+        var map = new Dictionary<(int Lo, int Hi), double>();
+        for (int u = 0; u < g.NodeCount; u++)
+        {
+            int rowEnd = g.RowPointers[u + 1];
+            for (int e = g.RowPointers[u]; e < rowEnd; e++)
+            {
+                int v = g.Targets[e];
+                if (v <= u) continue;
+
+                if (!precomputed.TryGetValue((u, v), out double r))
+                    throw new ArgumentException($"Precomputed effective resistance missing canonical edge ({u}, {v}).", nameof(precomputed));
+                if (double.IsNaN(r) || r < 0.0)
+                    throw new InvalidOperationException($"Effective resistance on edge ({u},{v}) is {r}; expected non-negative finite or +∞.");
+
+                map[(u, v)] = r;
+            }
+        }
+
+        return map;
+    }
 
     static Dictionary<(int Lo, int Hi), double> BuildRawDistanceWeights(CsrGraph g)
     {

@@ -101,6 +101,26 @@ public sealed class RipsFiltrationTests
         Assert.All(filtration.Simplices.Where(s => s.Dimension == 1), s => Assert.True(s.FiltrationValue > 0.0));
     }
 
+    [Fact]
+    public void EffectiveResistanceSolverWeights_MatchesExactTriangleResistanceOnGraphAndLazyRips()
+    {
+        var g = TriangleGraph(edgeWeight: 1.0);
+
+        SimplicialFiltration viaStatic = RipsFiltration.GraphRips(g, FiltrationWeights.EffectiveResistance, maxDimension: 2);
+        SimplicialFiltration viaFromGraph = RipsFiltration.GraphRips(g, EffectiveResistanceWeights.FromGraph(g), maxDimension: 2);
+        var lazy = new LazyRipsFiltration(g, FiltrationWeights.EffectiveResistance, maxDimension: 2);
+
+        // Unit-conductance triangle has exact R_eff = 2/3 on every edge.
+        foreach (Simplex edge in viaStatic.Simplices.Where(s => s.Dimension == 1))
+            Assert.Equal(2.0 / 3.0, edge.FiltrationValue, precision: 12);
+        foreach (Simplex edge in viaFromGraph.Simplices.Where(s => s.Dimension == 1))
+            Assert.Equal(2.0 / 3.0, edge.FiltrationValue, precision: 12);
+
+        Assert.Equal(viaStatic.Count, lazy.Count);
+        for (int i = 0; i < viaStatic.Count; i++)
+            Assert.Equal(viaStatic.GetBirth(i), lazy.GetBirth(i), precision: 12);
+    }
+
     static CsrGraph TriangleGraph(double edgeWeight)
     {
         return CsrGraph.FromEdges(new[]
