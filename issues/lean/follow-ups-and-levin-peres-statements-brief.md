@@ -190,9 +190,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 4. The ledger, S107 to S111 and S113 are below.
+Updated 2026-11-26, after stage 5. The ledger and S107 to S113 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
 
-- **Building:** stage 5, S112.
+- **Building:** stage 6, S115 and S119.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -431,3 +431,47 @@ With (d) inside the sum and S106's `moment2_shift`, the expected square is `Σ_y
 - *The first identity* `ω_k·α_k = β_k·ω̂_k` fails as functions only when `t_k = z` and `k + m = ℓ + 1`. There `N̂_{k,m}` is supported on `[t̂_k, t̂_{k+m}) = [z, z)`, which is empty. The inserted sequence is monotone (`insertKnot_mono`), so `N̂_{k,m}` is zero there.
 - *The induction* uses the first identity only multiplied by `N̂_{k,m}`, so `linear_combination` closes as before.
 - *The gate.* The clamped form, the mass bound and the removal follow S95d's proofs with the weak inequality. Removal at `p` re-inserts `u_p` after index `p − 1`, which needs `u_{p−1} ≤ u_p < u_{p+1}`; the first holds by monotonicity. In the knot-free reduction the last interior knot always lies below `hi`.
+
+### 2026-11-26 — Stage 5: S112a proved; (b) proved from Lemma 4.52 as a premise, by the fallback
+
+**Landed:** `d83d1dc9`, and the commit that adds this entry.
+
+**Per statement.** `Spline/ZeroCountMultiple.lean` holds 4 theorems and the definition `Lemma452`. All 4 print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage5.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S112a | proved | `theorem453_step`: for `2 ≤ m` and `μ ≤ m − 1` everywhere, `Theorem453 (m − 1) μ` gives `Theorem453 m μ`. `theorem453_simple_via_step`: from S81's base case the step reaches simple knots at every order, which is S83 again. |
+| S112b | proved, conditional | `Lemma452 m` is Schumaker's Lemma 4.52 as a named premise. It sends a nonzero spline with multiplicities in `[1, m]` to a nonzero one with multiplicities in `[1, m − 1]`, the same total multiplicity, and at least as many zeros. `theorem453_of_lemma452`: with it at every order `m ≥ 2`, `Theorem453 m μ` holds for every `μ` with values in `[1, m]`. Lemma 4.52 itself is open; what it lacks is below. |
+| S112c | open | Waits on (b). Nothing is restated, and the results resting on `Theorem453` stand as the barcode brief's stage 9 report lists them. |
+| S112's witness | proved | `step_witness`: the step at order `2` with simple knots, from S81. |
+
+**What Lemma 4.51 and Lemma 4.52 lack.** Three pieces, none formalized here.
+1. *Lemma 4.51's spline.* Near the `m`-tuple knot `ξ`, write `s = p_L + Σ_{i<m} c_i·(x − ξ)₊^i/i!`. Then `s_δ = p_L + c₀·(x − ξ + δ)₊^{m−1}/((m − 1)!·δ^{m−1}) + Σ_{i≥1} (c_i − δ^{−i}·c₀/(m − i − 1)!)·(x − ξ)₊^i/i!`. Building it needs three things in Lean:
+   - the truncated-power expansion of a `PiecewisePoly` at a knot, that is, the jumps `c_i` of its derivatives;
+   - the new curve as a `PiecewisePoly` with breaks at `ξ − δ` and `ξ`;
+   - its membership in the space with multiplicities `1` and `m − 1` (`AgreeMult` at both knots).
+2. *Lemma 4.51's sandwich (4.124)*, `p_L ≤ s_δ ≤ p_R` on `[ξ − δ, ξ]` for small `δ`. This is a limit argument as `δ → 0`, on `D₊s_δ(ξ−)`.
+3. *Lemma 4.52's count*, `Z(s_δ) = Z(s)` under Definitions 4.45 to 4.47. Each `m`-tuple knot is split to the side the source's rule picks at an isolated zero, with the interval and end cases. This is the bulk. `zeroCount` sums over isolated zeros, interval starts and the left end, and each term at `ξ` must be matched with the terms of `s_δ` near `ξ`.
+
+**Changes from the posed form.**
+- *(a)'s bound on `μ` holds at every point*, not only at breaks. `Theorem453` quantifies over every curve, so the multiplicity function is global.
+- *(b) takes multiplicity functions with values in `[1, m]` at every point.* At order `1` that makes `μ ≡ 1`, which is S81, with no congruence of `zeroCount` under a change of `μ` off the breaks.
+- *(b)'s premise asks `Z(s) ≤ Z(s_δ)`.* Schumaker has equality.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 4, as above.
+- Clean-archive verify on `d83d1dc9`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:**
+- *Lemma 4.52*, by the three pieces above. With it, (b) holds with no premise, and (c) can restate each result that rests on `Theorem453`.
+
+#### Methods
+
+**(a)** With `μ_b + 1 ≤ m` at every break, `AgreeMult m μ` gives agreement of order `0` (`agreeOrder_of_agreeMult`), so the spline is continuous. S82's `zeroCount_le_derivCurve`, which holds for any `μ`, bounds `Z_m(g)` by `Z_{m−1}(D₊g) + 1`. The derivative lies in the space of order `m − 1` with multiplicities `min(m − 1, μ) = μ` (`InSpace.derivCurve`), and has the same breaks.
+- If the derivative is not identically zero, the premise at order `m − 1` gives `Z_{m−1}(D₊g) ≤ (m − 1) + K − 1`, so `Z_m(g) ≤ m + K − 1`.
+- If it is, `g` is a nonzero constant (`eval_eq_of_derivCurve_zero`), which has no zeros.
+
+**The step's reach.** The derivative's space keeps `μ`. So the step at order `m` with `μ = m − 1` asks for Theorem 4.53 at a full knot of order `m − 1`. Iterated down to order `1`, the multiplicities must be `1`.
+
+**(b)** By induction on `m`. At order `1`, `μ ≡ 1`, which is S81. At order `m + 1`, Lemma 4.52 gives `g'` with multiplicities in `[1, m]`, the same `K` and at least as many zeros. The induction hypothesis at order `m` holds for those multiplicities, and the step gives `Z(g) ≤ Z(g') ≤ (m + 1) + K − 1`.
