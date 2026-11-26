@@ -153,6 +153,7 @@ Every statement is on a Poincaré constant or an eigenpair given as a hypothesis
 ## Done
 
 - The ledger is in the report.
+  - **Met 2026-11-26** (stage 1 report).
 - S107 to S119 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
 
@@ -164,4 +165,105 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Posed 2026-11-26. Nothing started.
+Updated 2026-11-26, after stage 1. The ledger is below.
+
+- **Building:** stage 2, S107 and S108.
+
+### 2026-11-26 — Stage 1: the follow-up ledger
+
+**Landed:** the commit that adds this entry. No Lean.
+
+**Summary.** 68 follow-up items across the seven briefs. The noise-law brief's follow-up queue is included, since its report answers it, and the free-knot stage 2 bullet on scope counts as its two items.
+- 37 are closed: 32 by a later statement or commit, and 5 by a decision or a scope note.
+- 10 are open and posed here, as S107, S108, S109c, S111, S112, S113 and S115. Some of them repeat one another.
+- 21 are open and not posed: 11 are Lean work, 3 are code work, 6 are promotion reviews for the user's decision, and 1 waits on a derivation or on Mathlib.
+
+**The ledger.**
+
+| Brief, entry | Follow-up | State |
+|---|---|---|
+| Free-knot, stages 1 to 5 | Promotion review of each stage's modules (five bullets) | Open, not posed. Each module needs the README's checks and a semantic review before it moves to `Lemmas/`; the user's decision. None of these modules has moved. |
+| Free-knot, stage 1 | The code is not touched; the docstring's contracts stand | Closed: a record, nothing owed. |
+| Free-knot, stages 2 and 3 | One strict predicate, moved to a shared module when O3 or S56 lands (two bullets) | Open, not posed. Both have landed (S56; O3 on lists through S68 and S69). `BARS.IsStrictLocalMax` (`BARS/CountInstability.lean`) and `BAMRS.IsStrictLocalMaxOn` (`BAMRS/MultiAffine.lean`) are still separate. Unifying them is Lean work that changes existing modules, so it also needs the user's word. |
+| Free-knot, stage 2 | S59d as a statement about a regular conditional law | Open, not posed. Lean work on Mathlib's conditional kernels (`condDistrib`); whether it is wanted is the user's decision. |
+| Free-knot, stage 2 | The Gaussian convolution behind E2's marginal | Partly closed. The noise-law brief's S14/S4 (`BASS.gaussian_linear_response`, `78a1f4e`) gives `Zβ + ε` a Gaussian law for any jointly Gaussian `(β, ε)`. E2's marginal at the unit-information prior is not instantiated from it: small Lean work. |
+| Free-knot, stage 3 | S53 next | Closed: S53, stage 4. |
+| Free-knot, stage 4 | Theorem 4.53's proof (Theorem 4.50, Lemmas 4.51 and 4.52) | Partly closed: S81 at order 1; S82 and S83 at simple knots (`theorem453_simple_of_rolle`). Multiplicities are posed as S112. |
+| Free-knot, stage 4 | B8's remaining rows | Closed. Prominence and the gate by the peak-prominence brief (S67 to S74); total variation, widths, arc length and curvature by S90. |
+| Free-knot, stage 4 | B4.1 at a break, with one-sided third derivatives | Closed: S91 (`inflection_kind_at_break`). |
+| Free-knot, stage 4 | The code's absolute y-side tolerances (`SplineExtrema.cs`) | Open, not posed: code work in `src/`. |
+| Free-knot, stage 5 | `tensorExpansion` as an instance of `cellExpansion` | Closed: S89 (`tensorExpansion_eq_cellExpansion`). |
+| Free-knot, stage 5 | Continuity across edges, an agreement order for `BoxSurface` | Closed: S86b (`continuous_tensorDraw`), S88 (`AgreeAxis`, `agreeAxis_of_contDiff`), and S87's edge step at the barcode brief's stage 9. |
+| Free-knot, stage 5 | A cell's Bernstein coefficients from its tensor expansion | Closed: S87 (`bernCoeff`, `tensor_eq_bernsteinForm₂`), used by S94b. |
+| Free-knot, stage 6 | Semantic review of the restated axiom, then replacement of the old forms | Closed by decision. The restatement was reviewed and accepted, and the old form stays (theory brief, D1). |
+| Free-knot, stage 6 | The surface band | Closed: S86a (`band_le₂`). |
+| Free-knot, stage 6 | Discharging the premise for the clamped B-spline basis | Closed: S85d (`clamped_premise`), with S85e for smoothness. |
+| Free-knot, stage 6 | Tameness for a curve | Open, not posed. `Tame` is opaque; discharging it needs the diagram of a curve defined, and then S53's finiteness. Lean work. On lists, S77 already proves stability with no axiom. |
+| Free-knot, closers | Stability for a cut set | Closed: S77 (`PathPersistence.barMultiset_stable`, every cut set). |
+| Free-knot, closers | Theorem 4.53 at order 1 | Closed: S81. |
+| Free-knot, closers | Closer 2's witness as a concrete relative reduction | Open, not posed: Lean work, only if a statement comes to need it. |
+| Free-knot, closers | The change of basis to Bernstein coefficients for a `BoxSurface` | Closed: S87, with S94b (`cell_test`) reading a cell's coefficients. |
+| Free-knot, closers | Agreement of order r ≥ 1 from smoothness | Closed: S88 (`agreeAxis_of_contDiff`). |
+| Spline-space | Promotion review of the three modules | Closed: promoted in `f0cc4e22` (`Lemmas/Spline/DesignRank.lean`, `TrigonometricBSpline.lean`, `FreeKnotSteps.lean`). |
+| Spline-space | Theorem 4.61 itself | Partly closed. Order 2 is the noise-law brief's S16 (`h461_hat`, `Lemmas/Spline/HatDesignRank.lean`). General order is open, not posed. It needs Theorem 4.56's zero count at order m, which S112 brings within reach: Lean work. |
+| Spline-space | S9's optional bounded-variation form | Open, not posed: Lean work, on demand. |
+| Spline-space | S8's null space as the full solution set | Open, not posed: ODE uniqueness from Mathlib, Lean work, on demand. |
+| Noise-law, queue and report | S16 (two bullets) | Closed: `h461_hat`, promoted in `9cf612b`. |
+| Noise-law, queue | S10c | Partly closed: the jointly circular pair (`Lemmas/TimeFrequency/LogPowerCovariance.lean`, `DilogKernel.lean`). The log-power covariance of a noncircular pair is open, not posed. It needs a derivation or a numerical qualification, and the multivariate Gaussian it would rest on is not in Mathlib. |
+| Noise-law, queue and report | S11 and S15, Isserlis's rule (two bullets) | Closed: `6c08cfc` (`gaussian_four_projections`, `covariance_gaussian_powers`, `variance_gaussian_quadForm`). |
+| Noise-law, queue | S12 | Closed: `Lemmas/TimeFrequency/ExponentialMaximum.lean`. |
+| Noise-law, queue | S14/S4 | Closed: `78a1f4e` (`BASS.gaussian_marginal_response`). |
+| Noise-law, report | Clean-archive verification | Closed: the coordinator's replay, `artifacts/verify-lean-6c08cfc/` and `verify-lean-1313d60/`. |
+| Peak-prominence | Ties | Closed as scope. The code's tie rule stays outside Lean (the barcode brief's list); S75c shows that it disagrees with both neighbouring lists. |
+| Peak-prominence | The code against the model | Open, not posed: a test in `tests/` comparing `SignificantPeaks` with the model on random lists. Code work. |
+| Peak-prominence | MP-3 on curves | Closed: S79c (`sigCount_locally_constant` on curves). |
+| Peak-prominence | S73 composed with S48b | Closed: closer 4 (`gatedCount_insert_cubic`). |
+| Peak-prominence | Promotion review of the three modules | Open, not posed, as for the free-knot modules. |
+| Barcode, stage 1 | Decisions asked for | Closed: decided at S77 (the held route) and S84 (`BasisPremise` in an axiom-free module). |
+| Barcode, stage 1 | The code's tie rule | Closed as scope: outside Lean. |
+| Barcode, stage 2 | S78 to S80 | Closed: stage 3. |
+| Barcode, stage 3 | S79d's counterexample in Lean | Closed: stage 9. |
+| Barcode, stage 3 | The code's count at an end maximum | Closed as scope: outside Lean. |
+| Barcode, stage 4 | S82 itself | Closed: stage 9. |
+| Barcode, stage 4 | Theorem 4.53 with multiple knots | Posed: S112. |
+| Barcode, stage 5 | S86b | Closed: stage 6. |
+| Barcode, stage 6 | S85e | Closed: stage 9 (`Spline/BSplineSmooth.lean`). |
+| Barcode, stage 6 | `EvaluateBasis` against S85 | Open, not posed: a test in `tests/`. Code work. |
+| Barcode, stage 7 | S87's edge step on a C¹ surface | Closed: stage 9. |
+| Barcode, stage 8 | g″ as one statement | Open, not posed: a `HasDerivAt` chain beside `curvature_affine` in `Spline/AffineInvariance.lean`. Small Lean work. |
+| Barcode, stage 8 | S92 on S70's set | Open, not posed: an `Ensemble` built from each draw's gated peaks (S70). Small Lean work. |
+| Barcode, stage 8 | The closers stage | Closed: stage 9. |
+| Barcode, stage 9 | S79d with closed ends | Posed: S111. |
+| Barcode, stage 9 | Theorem 4.53 at general multiplicities | Posed: S112. |
+| Barcode, stage 9 | S87's second partial | Closed: S94a (`partial₁_eq`). |
+| Barcode, stage 11 | S95a at a repeated knot | Posed: S113. |
+| Scan, stage 1 | The product kernel equals the composed lifts | Posed: S108. |
+| Scan, stage 2 | S99c, then L rungs and the even-odd pair | Closed: the closers (`scan_converges`, `evenOdd_converges`, `stochasticEvenOdd_converges`; `f968e90d`). |
+| Scan, closers | The gate instance of S99c | Posed: S109c. |
+| Scan, closers | The identity with S98d's composed lifts | Posed: S108. |
+| Scan, stage 6 | S102d | Posed: S107. |
+| Dirichlet, stage 3 | Theorem 12.21 as a probability, after S102d | Posed: S115. |
+
+The barcode brief's stage 10 and the Dirichlet brief's stages 1 and 2 recorded no follow-ups.
+
+**Open and not posed, by what it would take.**
+- *Lean work:*
+  - One strict predicate.
+  - S59d as a conditional law.
+  - E2's marginal from S14/S4.
+  - Tameness for a curve.
+  - Closer 2's witness.
+  - Theorem 4.61 at general order.
+  - S9's bounded-variation form.
+  - S8's null space.
+  - g″ as one statement.
+  - S92 on S70's set.
+
+  The strict predicate also needs the user's decision, since it changes existing modules.
+- *Code work:* the y-side tolerances in `SplineExtrema.cs`; `SignificantPeaks` against the model; `EvaluateBasis` against S85.
+- *The user's decision:* the promotion reviews of the free-knot and peak-prominence modules.
+- *A derivation, or Mathlib's multivariate Gaussian:* the noncircular log-power covariance.
+
+#### Methods
+
+Every `**Follow-ups:**` block in the reports of the seven briefs was read, with the noise-law brief's follow-up queue. Each bullet was checked against later report entries and the theory brief's rows, and against the Lean tree: `rg` for the declarations it names, and `lean/Lemmas/` for promotions. A bullet is closed only where a named declaration or commit meets it. A bullet met in part is listed with both halves.
