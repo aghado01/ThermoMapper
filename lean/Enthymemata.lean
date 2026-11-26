@@ -44,6 +44,7 @@ import Enthymemata.PathPersistence
 import Enthymemata.PeakBarcodeStability
 import Enthymemata.PeakCountGate
 import Enthymemata.PenalizedAdmission
+import Enthymemata.PersistenceLandscape
 import Enthymemata.PottsPK
 import Enthymemata.ReversibleJump.AcceptOnly
 import Enthymemata.ReversibleJump.Convergence
