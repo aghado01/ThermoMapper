@@ -46,5 +46,8 @@ import Enthymemata.TimeFrequency.SourcePowerIdentifiability
 import Enthymemata.TimeFrequency.UnpairedLinearViews
 import Enthymemata.TimeFrequency.SharedKernelViews
 import Enthymemata.TimeFrequency.ShiftedSourceModels
+import Enthymemata.TimeFrequency.MixtureLawRoots
+import Enthymemata.TimeFrequency.MixtureLawCyclicIdempotents
+import Enthymemata.TimeFrequency.MixtureLawMeasures
 
 /-! Phaseless audio recovery statements. -/
