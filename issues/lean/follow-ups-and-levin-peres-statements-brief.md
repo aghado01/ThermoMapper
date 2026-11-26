@@ -202,9 +202,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 7. The ledger, S107 to S113, S115, S116 and S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
+Updated 2026-11-26, after stage 8. The ledger, S107 to S113 and S115 to S117 and S119 are below. S112b is conditional on Lemma 4.52 and S112c waits on it, by the stage's fallback.
 
-- **Building:** stage 8, S117.
+- **Building:** stage 9, S118.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -589,3 +589,47 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 **S119d.** The minimizer of (a) is an eigenfunction for `1 − c*` with mean zero. S119b's computation needs only the mean: at a state where `|f|` is largest, `|1 − c*|ᵗ ≤ Σ_y |Pᵗ(x, y) − μ(y)|`, and `(1 − c*)ᵗ ≤ |1 − c*|ᵗ`.
 
 **The witness.** `(a + b)·Var(f) = ℰ(f)` at every `f` (S104), so any Poincaré `c` satisfies `c ≤ a + b` at `f = (1, 0)`, whose variance is positive. The eigenvalue is S106's `two_mulVec_centered`.
+
+### 2026-11-26 — Stage 8: S117 proved, the level sets included
+
+**Landed:** `b66f069f`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/BottleneckLower.lean` holds 9 theorems. All print `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage8.lean`). No `sorry`, no axiom. The stage's fallback was not needed.
+
+| | Status | What it states |
+|---|---|---|
+| The level sets | proved | `coarea_ge`: for `g ≥ 0` whose positive set has mass at most `½`, `2·φ·Σ_x μ(x)·g(x) ≤ Σ_{x,y} Q(x, y)·|g(x) − g(y)|`. It needs a symmetric `Q` and `μ ≥ 0`. Supporting: `sum_abs_ind`, `Σ_{x,y} Q(x, y)·|1_S(x) − 1_S(y)| = 2·Q(S, Sᶜ)`. |
+| S117a | proved | `lemma1311`, Lemma 13.11: for `ψ ≥ 0` whose positive set has mass at most `½`, `(φ²/2)·‖ψ‖² ≤ ℰ_Q(ψ)`. Supporting: `weighted_cs`, the weighted Cauchy–Schwarz inequality. |
+| S117b | proved | `form_parts`: with `f₊ = max(f − M, 0)` and `f₋ = max(M − f, 0)`, `ℰ(f₊) + ℰ(f₋) ≤ ℰ(f)`, for any level `M` and `Q ≥ 0`. |
+| S117c | proved | `bottleneck_poincare`: `φ²/2` is a Poincaré constant of `(Q, μ)`. Supporting: `exists_median`. `bottleneck_sandwich` adds S104: if the bound is attained at a set of positive mass at most `½`, every Poincaré constant is at most `2·φ`, so the largest lies in `[φ²/2, 2·φ]`. |
+| S117's witness | proved | `bottleneck_lower_witness`: the two-state kernel with `0 < a ≤ b ≤ 1`. `φ = b` bounds every set of mass at most `½`, with equality at `{1}`, and the largest Poincaré constant `a + b` (`two_gap`) lies in `[b²/2, 2b]`. |
+
+**Changes from the posed form.**
+- *The level sets are done by induction on the size of the positive set*, the brief's second option. There is no integral over the level.
+- *(b) asks only `Q ≥ 0`*; (a) and (c) ask also a symmetric `Q` with `Σ_y Q(x, y) ≤ μ(x)`, as posed.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 9, as above.
+- Clean-archive verify on `b66f069f`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**The level sets.** By induction on the size of the positive set `S` of `g`. Let `v > 0` be the least positive value of `g`, taken at `x₀`, and let `h = g − v·1_S`.
+- *`h` is smaller.* `h ≥ 0`, and its positive set lies in `S` without `x₀`, so it is smaller and still has mass at most `½`.
+- *The pairs split.* For every pair, `|g(x) − g(y)| = |h(x) − h(y)| + v·|1_S(x) − 1_S(y)|`, in each of the four cases of membership.
+- *The induction closes.* The first part is at least `2·φ·Σ μ·h` by induction. The second is `v·2·Q(S, Sᶜ) ≥ 2·φ·v·μ(S)`. And `Σ μ·g = Σ μ·h + v·μ(S)`.
+
+**(a)** Apply the level sets to `g = ψ²`, which has the same positive set: `2·φ·‖ψ‖² ≤ Σ Q·|ψ(x)² − ψ(y)²| = Σ Q·|ψ(x) − ψ(y)|·(ψ(x) + ψ(y))`. Cauchy–Schwarz bounds the square of the right side by `Σ Q·(ψ(x) − ψ(y))² · Σ Q·(ψ(x) + ψ(y))² ≤ 2ℰ(ψ)·4‖ψ‖²`, using `(s + t)² ≤ 2s² + 2t²`, symmetry and `Σ_y Q(x, y) ≤ μ(x)`. So `4φ²‖ψ‖⁴ ≤ 8ℰ(ψ)‖ψ‖²`. No square root is taken.
+
+**(b)** Pointwise, `(u⁺ − v⁺)² + (u⁻ − v⁻)² ≤ (u − v)²`, since `u − v = (u⁺ − v⁺) − (u⁻ − v⁻)` and `(u⁺ − v⁺)·(u⁻ − v⁻) ≤ 0`. It is checked in the four sign cases, and summed against `Q ≥ 0`.
+
+**The median.** `M` is the least value `v` of `f` with `μ{f ≤ v} ≥ ½`, so `μ{f > M} ≤ ½`. If `μ{f < M} > ½`, the largest value below `M` would qualify, against the choice of `M`.
+
+**(c)** `f₊` and `f₋` are positive exactly on `{f > M}` and `{f < M}`, so (a) applies to each, and (b) adds them. `‖f₊‖² + ‖f₋‖² = Σ μ·(f − M)² = Var(f) + (μ(f) − M)² ≥ Var(f)`.
+
+**The sandwich.** S104b at the set where `φ·μ(S₀) = Q(S₀, S₀ᶜ)`: `c·μ(S₀) ≤ 2·Q(S₀, S₀ᶜ) = 2·φ·μ(S₀)`.
+
+**The witness.** With `a ≤ b`, the sets of mass at most `½` are `∅`, `{1}`, and `{0}` when `a = b`. `Q({1}, {0}) = ab/(a + b) = b·μ{1}`.
