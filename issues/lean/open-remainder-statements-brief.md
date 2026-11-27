@@ -1,0 +1,79 @@
+# The open remainder: statements S130 to S135
+
+Posed 2026-11-26 at the user's direction ("ok queue 'em up"), after the [follow-ups brief](follow-ups-and-levin-peres-statements-brief.md) and the [knot identification brief](knot-identification-and-innovation-statements-brief.md) closed. Each statement takes up a part that a stage report left open and named. The reports hold the detail of what each lacks.
+
+## Why
+
+Five parts were left open by design, each with a reason on record. Four of them now have a route. The fifth waits on Mathlib for one lemma and can be reduced to it.
+
+## The statements
+
+**S130. The gated count against the peak-count bound** (S123's half with S79; stage 12 report of the follow-ups brief). S70's coded count gates at θ times each draw's own range. S79's lower half gates bar lengths at a fixed level.
+- **(a) The range moves by at most 2ε.** For two value lists, or two curves on a window, within ε of each other: |range(f) − range(g₀)| ≤ 2·ε.
+- **(b) The coded count is a bar count.** `significantPeakCount f θ` is the number of bars longer than θ·range(f), in each convention for which S70d and S74 give it.
+- **(c) The link.** For f within ε of g₀: the gated count of f at θ is at least the number of g₀'s bars longer than θ·(range(g₀) + 2ε) + 2ε. *The route:* (b), then S79's lower half at the gate θ·range(f), then (a) and the count's monotonicity in the gate.
+- **(d) On an ensemble.** For `gatedEnsemble` with every draw within ε of g₀, the mean gated count is at least (c)'s count.
+- **Witness.** A list with one bar well above the gate, kept at every draw within ε.
+- If (b) holds in one convention only, land (c) and (d) there and say what the other lacks.
+
+**S131. A B-spline's truncated-power coordinates** (S128c). For knots t_i < ⋯ < t_{i+m}, with w_k = (t_{i+m} − t_i)/∏_{l≠k} (t_{i+k} − t_{i+l}).
+- **(a) The divided difference annihilates.** Σ_k w_k·p(t_{i+k}) = 0 for every polynomial p of degree below m.
+- **(b) The forward form.** `bspline t m i x` = (−1)ᵐ·Σ_k w_k·(x − t_{i+k})₊^{m−1}, in S128b's forward convention.
+- **(c) The jumps.** The (m − 1)-th derivative of the B-spline jumps by (−1)ᵐ·(m − 1)!·w_k at t_{i+k}, which is not zero. With S126: a B-spline on distinct knots has every one of its m + 1 knots active.
+- **Witness.** The hat function: jumps 1, −2, 1 of the slope.
+
+**S132. The finite case of S114, and a witness that is not degenerate** (S114d; stage 10 report).
+- **(a) The matrix as a kernel.** For a stochastic matrix P with nonnegative entries on a finite type with the discrete σ-algebra, x ↦ Σ_y P(x, y)·δ_y is a Markov kernel.
+- **(b) Powers agree.** `kpow` of that kernel at (x, {y}) is Pⁿ(x, y).
+- **(c) Sets against sums.** For two probability vectors, Σ_y |p(y) − q(y)| = 2·(p(B) − q(B)) at B = {p > q}, and no set does better.
+- **(d) S99a recovered.** From `kpow_dist_le`: under Pʳ(x, y) ≥ δ·ν(y) for every x and y, Σ_y |Pⁿ(x, y) − μ(y)| ≤ 2·(1 − δ)^⌊n/r⌋ for the stationary μ.
+- **(e) A witness for S114c with ε < 1.** The two-state kernel of S104 as a measurable kernel, level the state's value, o = 0: the hypotheses of `atom_dist_le` hold with ε = min(b, 1 − a) and K = 1.
+
+**S133. Theorem 4.61 at an interior knot of full multiplicity** (S124b's remainder; its report in the follow-ups brief). The proposed route avoids the count that fell one short: split the basis at the knot.
+- **(a) The basis splits.** On clamped knots with an interior knot ξ of multiplicity m, the B-splines whose knots end at ξ vanish from ξ on, and those whose knots start at ξ vanish before ξ.
+- **(b) Each side is a clamped family.** A B-spline depends on its own m + 1 knots only, so each side's functions are the B-splines of the clamped sequence on [lo, ξ] or on [ξ, hi].
+- **(c) The matrix is block diagonal.** For sites strictly increasing, each in its support: the sites of the left side lie below ξ and the others at or above it, so the collocation determinant is the product of the two sides' determinants.
+- **(d) The theorem.** By induction on the number of interior knots of full multiplicity, with `h461_clamped_mult` on each side: `h461` for clamped knots at every interior multiplicity up to m. Then `fullRank_iff_greedy` there with no premise, and the forms with a site at `hi`.
+- **Witness.** A cubic basis with ξ = ½ of multiplicity 4, two sides of four functions each, with a site at ½ itself.
+- If the induction outgrows the stage, land (a) to (c) and the theorem at one such knot.
+
+**S134. The density of E2's marginal** (S121c; stage 12 report). Mathlib has no density for a Gaussian vector. The route builds the one needed.
+- **(a) An explicit square root.** With H the projection of S121b and c = √(m + 1) − 1: (I + c·H)² = I + m·H and det(I + c·H) = (m + 1)^{p/2}. So A = σ·(I + c·H) has A·Aᵀ = σ²·(I + m·H).
+- **(b) The standard vector.** n independent standard normal coordinates have density (2π)^{−n/2}·e^{−‖x‖²/2} with respect to Lebesgue measure on ℝⁿ.
+- **(c) A linear image.** If η has density q and A is invertible, A·η has density q(A⁻¹y)/|det A|.
+- **(d) The same law.** A·η and S121a's y are both Gaussian, centred, with one covariance, so they have one law.
+- **(e) The density.** y has density (2πσ²)^{−n/2}·(m + 1)^{−p/2}·exp(−a/(2σ²)), a the scale of S121b.
+- **Witness.** One column and two sites, S121's witness, with the density written out.
+- If Mathlib lacks (b) or (c) in a usable form, land (a) and (d), prove (e) from (b) and (c) as named hypotheses, and name the missing lemma.
+
+**S135. S129b under the hypotheses as posed** (S129's follow-up). The K pairs (A_k, τ_k) mutually independent, and each amplitude independent of its location, give the mutual independence of all 2K variables that `second_moment_fixed_count` assumes. So S129b holds under the posed hypotheses.
+
+*Checked outside Lean* (`full_mult_split.py`, seed 20261201). Over 254 clamped sequences of orders 2 to 4 with one interior knot of full multiplicity: each side's functions vanish on the other side exactly, equal the B-splines of their own clamped sequence exactly, and the collocation determinant is the product of the two sides' to 3·10⁻¹⁷. That each factor is nonzero is `h461_clamped_mult`, not a finding of the sweep. S134a over 200 projections of rank one, to 7·10⁻¹⁵. S131's jumps are the ones the sweep at S127 read from S128's weights, to 4·10⁻¹³.
+
+## Scope and order
+
+- **Stages,** each ending in its commits, a report entry here, and one terse message to the supervising session naming both.
+  1. S130.
+  2. S131 and S135.
+  3. S132.
+  4. S133.
+  5. S134.
+- **Where a fallback is written,** land the rest, state what the part lacks, and go on. A part that turns out false is returned with its counterexample and the corrected form.
+- **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
+- **Placement.** Beside the modules each statement extends, named by what it states.
+- **Left alone:** `src/`, `tests/`, `docs/`, the Lemma modules, and the statements of existing modules.
+
+## Done
+
+- S130 to S135 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+- A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The two earlier briefs' "left" lines are updated where a part closes.
+
+## Working rules
+
+Those of the [free-knot spline statements brief](free-knot-spline-statements-brief.md#working-rules).
+
+## Report
+
+### In progress
+
+Posed 2026-11-26. Nothing started.
