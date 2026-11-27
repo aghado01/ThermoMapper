@@ -90,9 +90,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 1. S126 is proved; its report is below.
+Updated 2026-11-26, after stage 2. S126 and S127 are proved; their reports are below.
 
-- **Building:** stage 2, S127, the truncated-power form.
+- **Building:** stage 3, S129, the prior's knots as Poisson points and second moments.
 
 ### 2026-11-26 — Stage 1: S126 proved
 
@@ -134,3 +134,52 @@ Updated 2026-11-26, after stage 1. S126 is proved; its report is below.
 **(d), (e).** By induction on `Refines`. One insertion writes `N_j = α_j·N̂_j + (1 − α_{j+1})·N̂_{j+1}` as functions (`knot_insertion_le`), and a span is closed under such combinations. A finite combination of members of a span lies in it (`Submodule.sum_mem`).
 
 **The witness.** The basis reproduces `1` by `sum_bspline_Ico`. The values `1` and `⅛` of the first B-spline are computed from the recurrence by `norm_num`. If `c·N₀ = 1` on `[0, 1)`, then `c = 1` from `x = 0` and `c/8 = 1` from `x = ½`.
+
+### 2026-11-26 — Stage 2: S127 proved
+
+**Landed:** `de23efbc`, and the commit that adds this entry.
+
+**Per statement.** `Spline/TruncatedPowerForm.lean` holds 13 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s127.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| (a) The form | proved | `eval_eq_truncPow_form`: a curve in the space of order `m` with multiplicities `μ` is its leftmost piece (the piece at `lowPoint`) plus `Σ_{b ≤ x} Σ_{i=m−μ(b)}^{m−1} c_{b,i}·(x − b)ⁱ/i!`, where `c_{b,i} = derivJump b i` is the jump of the `i`-th derivative at `b`. `eval_eq_truncPow_form_simple`: at simple knots there is one term per break, `c_{b,m−1}·(x − b)^{m−1}/(m − 1)!`. Supporting: `piece_eq_telescope`, by which the piece at `x` is the leftmost piece plus the jumps of the pieces at the breaks up to `x`, for any curve; `derivJump_eq_zero`. |
+| (b) The converse | proved | `truncCurve m μ B p c`: breaks `B`, leftmost piece `p`, and jump coefficients `c b i` for `m − μ b ≤ i < m`. `truncCurve_eval`: it evaluates to the sum. `truncCurve_inSpace`: with `p` of degree below `m` and `μ` in `[1, m]` on `B`, it lies in the space. |
+| (c) Coordinates | proved | `truncPow_coords`: if the sum vanishes at every `x`, then `p = 0` and every `c b i` is zero. So on `K` simple knots the space has the `m + K` coordinates `(p, c)`, one more than Theorem 4.53's bound. |
+| (d) A knot with no jump goes | proved | `piece_eq_leftPiece_of_jumps_zero`: zero jumps of every order below `m` make the two pieces at `b` equal. `eraseBreak`, `eraseBreak_inSpace`: removing `b` from the breaks keeps the pieces and the membership. With S126b, `(x − ξ)₊^{m−k}` is the exact member at a knot of multiplicity `k`. |
+| (e) The innovation | proved | `innovation`: the `m`-th derivative of every piece is zero, and the `(m − 1)`-th is a constant. At each point it jumps by `c_{b,m−1}`, as a constant polynomial. |
+| The witness | proved | `truncPow_witness`: at order 2 with one knot, `p = 0` and `c = 1`, the curve lies in the space with a simple knot and evaluates to `max (x − b) 0 = (x − b)₊`. |
+
+**Changes from the posed form.**
+- *(c) holds for any `p`.* It is stated for any polynomial `p`, of any degree.
+- *(e)'s step function* is stated piece by piece: the `(m − 1)`-th derivative of each piece is a constant, and the jump between the two pieces at `b` is `c_{b,m−1}`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 13, as above.
+- Clean-archive verify on `de23efbc`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**(a).** By induction on the number of breaks at or below `x`. With none, the piece is the leftmost one (`piece_eq_lowPoint`). Otherwise let `b` be the largest such break:
+- the piece at `x` is the piece at `b`;
+- the piece just left of `b` is the piece at `leftStart b`, whose breaks at or below it are the others.
+
+So the pieces telescope (`piece_eq_telescope`). Each jump `piece b − leftPiece b` has degree below `m` and is its own Taylor polynomial at `b` (`knot_expansion`), with the jumps of the derivatives as coefficients. `AgreeMult` zeroes those of the orders `i` with `i + μ b < m` (`derivJump_eq_zero`), leaving `m − μ(b) ≤ i < m`.
+
+**(b).** The curve's piece at `x` is `p` plus the shifted sums of the breaks up to `x`, constant between breaks, of degree below `m`. At a point `b`:
+- if `b` is a break, the piece at `b` is the piece just left of it plus `Σ_{i ≥ m−μ(b)} dᵢ·(X − b)ⁱ`, whose derivatives of the orders below `m − μ(b)` vanish at `b` (`eval_iterate_derivative_shifted`);
+- otherwise the two pieces are equal.
+
+**(c).** By strong induction on the break set:
+- *Left of the first break* the sum is `p`, which then has infinitely many roots and is zero.
+- *On `[b₀, b₁)`*, between the first break and the next, the sum is `Q = Σᵢ c_{b₀,i}/i!·(X − b₀)ⁱ`. It has infinitely many roots, so it is zero. Its `i`-th derivative at `b₀` is `c_{b₀,i}` (`eval_iterate_derivative_shifted_self`), so every `c_{b₀,i}` is zero.
+- *The remaining breaks:* `b₀`'s terms are then zero everywhere, and the induction applies to the other breaks.
+
+**(d).** With every jump at `b` zero, the two pieces at `b` agree by the Taylor argument of S126.
+- *The curve without `b`:* its pieces stay constant across `b`.
+- *Agreement:* at a point beyond `b`, it is checked from `b` itself, where `f`'s agreement applies. At `b` the two sides are one piece.
+
+**(e).** A polynomial of degree below `m` has zero `m`-th derivative and a constant `(m − 1)`-th derivative (`natDegree_iterate_derivative`). The difference of the two constants at `b` is the jump of the `(m − 1)`-th derivative there.
