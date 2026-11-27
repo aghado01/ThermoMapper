@@ -76,9 +76,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-27, after stage 2. S130 (with both ends cut), S131 and S135 are proved; their reports are below.
+Updated 2026-11-27, after stage 3. S130 (with both ends cut), S131, S132 and S135 are proved; their reports are below.
 
-- **Building:** stage 3, S132.
+- **Building:** stage 4, S133.
 
 ### 2026-11-27 — Stage 1: S130 proved, (b) with both ends cut
 
@@ -162,3 +162,54 @@ The gated count is the bar count at `θ·range f` (`barCount_eq_gatedCount`).
 - *Grouping:* the event is the intersection over `k` of the pair events `(A_k, τ_k)⁻¹(s_k × u_k)`, where `s_k`, `u_k` is the set attached to `A_k`, `τ_k` if it is in `S`, and `univ` otherwise.
 - *Factoring:* the pairs' independence factors the event over `k`, and independence within each pair factors each pair event.
 - *The `univ` factors* are `1`. The products split along `S = S.toLeft ⊔ S.toRight` (`prod_disjSum`, `prod_ite_mem`).
+
+### 2026-11-27 — Stage 3: S132 proved
+
+**Landed:** `964eda95`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/MatrixKernel.lean` holds 12 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s132.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S132 (a) | proved | `vecMeasure p = Σ_y p(y)·δ_y` and `matKernel P = x ↦ vecMeasure (P x)`. `isMarkovKernel_matKernel`: if the entries are nonnegative and the rows sum to 1, the result is a Markov kernel. Supporting: `vecMeasure_singleton`; `measure_eq_sum`, which says that on a finite discrete space a measure of a set is the sum of its point masses; `vecMeasure_isProb`. |
+| S132 (b) | proved | `kpow_matKernel`: `kpow (matKernel P) n x {y} = Pⁿ(x, y)`. |
+| S132 (c) | proved | `tv_eq_twice_best`: for two vectors of equal total, `Σ_y \|p(y) − q(y)\| = 2·Σ_{y : q(y) < p(y)} (p(y) − q(y))`. For every finite set `A`, `Σ_{y ∈ A} (p(y) − q(y))` is at most that excess. This is (c) for probability vectors and more. |
+| S132 (d) | proved | `matKernel_invariant`: a stationary probability vector gives an invariant measure. `convergence_of_kpow`: under `δ·ν(y) ≤ Pʳ(x, y)` for every `x` and `y`, `Σ_y \|Pⁿ(x, y) − μ(y)\| ≤ 2·(1 − δ)^⌊n/r⌋`. This is S99a's bound, now derived from `kpow_dist_le`. |
+| S132 (d)'s witness | proved | `convergence_witness`: `!![¾, ¼; ¼, ¾]` with `ν = μ = (½, ½)`, `δ = ½` and `r = 1`. The bound is `2·(½)ⁿ`. |
+| S132 (e) | proved | `twoState_atom`: S104's `twoKernel a b` as `matKernel`, with level the state's value and `o = 0`. The level is zero exactly at `0`, and from state 1 one step reaches level 0 with mass `b`. State 0 stays with mass `1 − a`, the level is at most `K = 1`, and `twoLaw a b` is invariant. Both masses are at least `ε = min(b, 1 − a)`. |
+| S132 (e) with S114c | proved | `twoState_half`: at `a = b = ½`, `atom_dist_le` gives `\|κⁿ(x, B) − π(B)\| ≤ (½)ⁿ` for every set `B`, with `ε = ½ < 1`. |
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 12, as above.
+- Clean-archive verify on `964eda95`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** the root `Enthymemata.lean` does not elaborate at `964eda95`, and the cause is outside this stage.
+- `ReversibleJump/RedrawRung.lean:43` and `ReversibleJump/ScanRate.lean:343` both declare `ReversibleJump.redraw_stationary`. ScanRate's comes from S120 (`e49d695d`).
+- Importing both fails with "environment already contains". Builds by module name and the clean-archive verify by name do not import both, so they pass.
+- The fix renames ScanRate's lemma, which states stationarity for one rung of the product scan, and its one use at line 391. That is a change to an existing module's statement, so it is left for a decision.
+
+#### Methods
+
+**S132 (a).** `vecMeasure p` is a finite sum of scaled Dirac masses, and its mass at `{y}` keeps the one term at `y` (`sum_eq_single`). On a discrete space every map is measurable (`Measurable.of_discrete`). For total mass 1: `measure_eq_sum` writes `m B` as the sum of `m {y}` over the points of `B` (`sum_measure_singleton`). At `B = univ` this is `Σ_y p(y) = 1`, passed through `ofReal_sum_of_nonneg`.
+
+**S132 (b)**, by induction on `n`.
+- `κⁿ⁺¹(x, {y})` is the integral of `κⁿ(·, {y})` against `κ(x, ·)` (`kpow_succ`, `Kernel.comp_apply'`).
+- Against `vecMeasure (P x)` that integral splits over the sum (`lintegral_finsetSum_measure`, `lintegral_smul_measure`, `lintegral_dirac`). The result is `Σ_z P(x, z)·Pⁿ(z, y) = Pⁿ⁺¹(x, y)` (`pow_succ'`, `Matrix.mul_apply`).
+- The entries of `Pⁿ` are nonnegative (`matPow_nonneg`), so `ofReal` passes through the sum.
+
+**S132 (c).** Split the states at `{q < p}`.
+- The two parts of `Σ (p − q)` add to `0`, so the part off `{q < p}` is minus the part on it.
+- On `{q < p}`, `|p − q| = p − q`. Off it, `|p − q| = q − p`. So the total is twice the part on `{q < p}`.
+- For a finite set `A`, dropping `A`'s terms off `{q < p}` (each `≤ 0`) and enlarging to all of `{q < p}` (each term positive) only increases the sum.
+
+**S132 (d).**
+- *Invariance:* on a discrete space two measures agree if they agree at every singleton (`Measure.ext_iff_singleton`). At `{y}` the bind is `Σ_x μ(x)·P(x, y) = μ(y)`.
+- *Minorization as measures:* compare at any `B` through `measure_eq_sum`, point by point, using the entrywise bound.
+- *The bound:* `kpow_dist_le` gives `|κⁿ(x, B) − μ(B)| ≤ (1 − δ)^⌊n/r⌋` for every `B`. Take `B = {y : μ(y) < Pⁿ(x, y)}`.
+- *From sets to sums:* by (b), the real values of `κⁿ(x, B)` and `μ(B)` are sums over `B`. The rows of `Pⁿ` sum to 1 (`matPow_row_sum`), so (c) makes this set's excess half of `Σ_y |Pⁿ(x, y) − μ(y)|`.
+
+**S132 (e).**
+- From state 1, the set at level 0 is `{0}`, with mass `b`. At 0 the kernel stays with mass `1 − a`. Both are at least `min(b, 1 − a)`.
+- Invariance is S104's reversibility (`twoLaw_reversible.stationary`), passed through (d)'s invariance lemma.
+- At `a = b = ½` the law is a probability vector, so `atom_dist_le` applies with `K = 1`.
