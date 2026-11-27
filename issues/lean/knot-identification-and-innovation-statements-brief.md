@@ -80,7 +80,9 @@ In Lean: `Spline/PiecewisePoly.lean` (`PiecewisePoly`, `AgreeMult`, `InSpace`), 
 ## Done
 
 - S126 to S129 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+  - **Met 2026-11-26** (stage 1 to 4 reports). S126, S127 and S129 in full; S128 (a) at every order and (b), with (c), marked "if cheap", not built. Yuan's Lemma 1 returned with its counterexample (`lemma1_printed_fails`) and the corrected form proved (S126e); erratum 9 stated as `compound_poisson_not_gaussian`.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list and reading list are updated where a statement closes or adds an item.
+  - **Met 2026-11-26.** Four stage entries below. The theory brief's reading list gains Yuan, Chen and Zhou (stage 1) and Dadi, Aziznejad and Unser (stage 3).
 
 ## Working rules
 
@@ -90,9 +92,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 3. S126, S127 and S129 are proved; their reports are below.
+Updated 2026-11-26, after stage 4. S126 to S129 are proved; their reports are below. Left: S128c, marked "if cheap".
 
-- **Building:** stage 4, S128, the B-spline as a divided difference of truncated powers.
+- **Building:** nothing. The brief's four stages are done.
 
 ### 2026-11-26 — Stage 1: S126 proved
 
@@ -229,3 +231,45 @@ So the pieces telescope (`piece_eq_telescope`). Each jump `piece b − leftPiece
 **(c).** `Σ_K P_{nT}(K)·K = n·T`, so the mixture is `n·T·(σ_w²/n)·(I/T) = σ_w²·I`. At `m = 1` the integrand is the indicator of `(−∞, min(t, u)]`. Its integral over `(0, T]` is the length of `(0, min(t, u)]`.
 
 **(d).** Strictly, `e^z > 1 + z` for `z ≠ 0` (`Real.add_one_lt_exp`); at `z = −y/n`, multiply by `n`. The two exponents are then ordered, and `exp` is strictly increasing.
+
+### 2026-11-26 — Stage 4: S128 proved, (a) at every order and (b); (c) not built
+
+**Landed:** `f5deeeae`, and the commit that adds this entry.
+
+**Per statement.** `Spline/DividedDifference.lean` holds 14 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s128.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| Divided differences | proved | `divDiff y f a n = Σ_{k ≤ n} f_{a+k}/nodeProd y a n k`, where `nodeProd` is `Π_{l ≠ k} (y_{a+k} − y_{a+l})` with the factor `l = k` read as `1`. `divDiff_succ`: on distinct nodes, `[y_a..y_{a+n+1}] f = ([y_{a+1}..y_{a+n+1}] f − [y_a..y_{a+n}] f)/(y_{a+n+1} − y_a)`. `divDiff_mul_linear`, Leibniz's rule with a linear factor: `[y_a..y_{a+n+1}]((· − x)·f) = (y_a − x)·[y_a..y_{a+n+1}] f + [y_{a+1}..y_{a+n+1}] f`. |
+| (a) The identity | proved | `bspline_eq_divDiff`. At every order `m ≥ 1`, for knots `t_i < ⋯ < t_{i+m}`: `bspline t m i x = (t_{i+m} − t_i)·Σ_{k=0}^{m} (t_{i+k} − x)₊^{m−1}/Π_{l≠k} (t_{i+k} − t_{i+l})`. Here `tpow z 0` is `1` for `z > 0` and `0` otherwise, the half-open convention. |
+| (b) On a grid | proved | `bspline_grid`: with `t_k = k·h`, `h > 0`, `m ≥ 1`: `bspline = Σ_{k=0}^{m} (−1)ᵏ·C(m, k)·(x − k·h)₊^{m−1}/((m − 1)!·h^{m−1})`, where `tpowF z 0` is `1` for `z ≥ 0`. Supporting: `nodeProd_grid`, the grid node product `h^m·(−1)^{m−k}·k!·(m − k)!`; `pow_eq_tpowF_add`, `zᵖ = (z)₊ᵖ + (−1)ᵖ·(−z)₊ᵖ` under the two conventions; `sum_choose_pow_eq_zero`, the `m`-th difference of `(x − k·h)^p` vanishing for `p < m`. |
+| (c) With S127 | not built | Marked "if cheap". The jumps of the `(m − 1)`-th derivative of a B-spline at its knots are the divided-difference weights times `(t_{i+m} − t_i)·(m − 1)!`. This would join `derivJump` to `nodeProd` through S127's coordinates, but it is not stated. |
+| The witness | proved | `hat_witness`: the hat function on `0, 1, 2` is `½` at `½` and at `3/2` by the recurrence, and the grid form gives the same values. |
+
+**Changes from the posed form.**
+- *(a) is stated with an `if`-guarded node product:* `Π_{l ≤ m} (if l = k then 1 else t_{i+k} − t_{i+l})`, the posed `Π_{l≠k}`.
+- *(a)'s hypothesis* is the strict order of `t_i, …, t_{i+m}` only, not of the whole sequence.
+- *The fallback was not needed.* (a) holds at every order, not only up to 4.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 14, as above.
+- Clean-archive verify on `f5deeeae`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** (c), if wanted.
+
+#### Methods
+
+**The two identities of divided differences**, coefficient by coefficient. Peeling the last node gives `W_{n+1}(k) = W_n(k)·(y_k − y_{n+1})` for `k ≤ n`; peeling the first gives `W_{n+1}(k + 1) = W′_n(k)·(y_{k+1} − y_0)` (`nodeProd_succ_last`, `nodeProd_succ_first`).
+- *The recurrence.* For `1 ≤ k ≤ n`, `1/W′ − 1/W″ = ((y_k − y_0) − (y_k − y_{n+1}))/W_{n+1} = (y_{n+1} − y_0)/W_{n+1}`. The end coefficients `k = 0` and `k = n + 1` take one side each.
+- *Leibniz.* Split `y_k − x = (y_k − y_0) + (y_0 − x)`. The first part cancels the factor `l = 0` of every node product but the one at `k = 0`, where it vanishes.
+
+**(a)**, by induction on the order.
+- *Order 1:* the two-term sum is `[x < t_{i+1}] − [x < t_i]`, which is the indicator of `[t_i, t_{i+1})`.
+- *The step:* the recurrence gives `N_{i,m+1} = (x − t_i)·[t_i..t_{i+m}]φ + (t_{i+m+1} − x)·[t_{i+1}..t_{i+m+1}]φ`, with `φ = (· − x)₊^{m−1}`. Since `(z)₊^m = z·(z)₊^{m−1}` (`tpow_succ`), Leibniz and the recurrence of divided differences turn `(t_{i+m+1} − t_i)·[t_i..t_{i+m+1}]((· − x)·φ)` into the same expression.
+
+**(b).** (a) at `t_k = k·h` writes the B-spline with backward powers `(kh − x)₊^{m−1}` and node products `h^m·(−1)^{m−k}·k!·(m − k)!`. Two steps turn it into the posed form:
+- each backward power is `(−1)^{m−1}·((x − kh)^{m−1} − (x − kh)₊^{m−1})`;
+- the polynomial part sums to zero. That is the vanishing `m`-th forward difference of a polynomial of degree below `m` (`fwdDiff_iter_pow_eq_zero_of_lt`, `fwdDiff_iter_eq_sum_shift`), at the shift `−x/h`.
+
+The remaining signs `(−1)ᵏ`, `(−1)^{m−k}` and `(−1)^{m−1}` are split by parity. Inconsistent cases fall to the relation `(−1)^{m−1}·(−1) = (−1)ᵏ·(−1)^{m−k}`.
