@@ -1,6 +1,6 @@
 # Learnable from mixtures: a bound for the talker law, slowness as a second window, and the cost of a token error
 
-Posed 2026-11-26 at the user's request (asked "Pose the four candidates as a brief?", the user answered "Yes, pose it"). Not queued.
+Posed 2026-11-26 at the user's request (asked "Pose the four candidates as a brief?", the user answered "Yes, pose it"). Queued for the Lean chip on 2026-11-27 at the user's request (asked "Queue the learnable-from-mixtures brief for the Lean chip?", the user answered "Yes, queue it").
 
 **Question.** [The law of one source from the law of a sum of two](source-law-from-mixture-law-brief.md) and [where a source is alone](single-talk-and-non-overlap-brief.md) say when a mixture's law fixes the talker's law. [Projections and lifts](projections-and-lifts-brief.md) says when two covariances unmix two talkers on two microphones. Three things stand between those results and training on mixtures only. How closely must a model's mixture law match the observed one for its talker law to be close? Where does the second covariance come from when the powers do not change between windows? And what does a wrong token cost when the model works on codec tokens? The decision each bears on: whether matching the law of rendered mixtures to the law of recorded ones is a sound way to train a single-talker model, and with what margin; whether one stereo window is enough to unmix; whether a token predictor should be scored by a cost that knows the codebook's geometry.
 
