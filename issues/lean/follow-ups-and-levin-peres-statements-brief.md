@@ -214,15 +214,15 @@ Posed 2026-11-27 on the user's word ("S124a and S125d"), after the brief closed 
 ## Done
 
 - Part 4: `h461` for the clamped basis at simple interior knots and `Lemma452 m` for every m ≥ 2, each proved without `sorry`, or stopped at a named lemma with what the next part lacks.
-  - **Met 2026-11-26** (stage 16 and 17 reports): `h461_clamped`, and `fullRank_iff_greedy` there with no premise (stage 16, with a site at `hi` by its closer: `h461_clampedBasis`, `fullRank_iff_greedy_clampedLR`); `lemma452` for every m ≥ 2, so Theorem 4.53 at every multiplicity with no premise (stage 17). S124b, at repeated interior knots, is left and named.
+  - **Met 2026-11-26** (stage 16 and 17 reports): `h461_clamped`, and `fullRank_iff_greedy` there with no premise (stage 16, with a site at `hi` by its closer: `h461_clampedBasis`, `fullRank_iff_greedy_clampedLR`); `lemma452` for every m ≥ 2, so Theorem 4.53 at every multiplicity with no premise (stage 17). S124b, at repeated interior knots of multiplicity at most m − 1, proved after the stage 17 review (S124b report); interior knots of full multiplicity m are left.
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
 - S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
-  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S124b, Theorem 4.61 at repeated interior knots (stage 17 report). **S124a and S124c met 2026-11-26** (stage 16 report): Theorem 4.61 on the clamped basis at simple interior knots, and `fullRank_iff_greedy` there with no premise. **S125d and S125e met 2026-11-26** (stage 17 report): Lemma 4.52 for every m ≥ 2, and Theorem 4.53 at every multiplicity with no premise.
+  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S124b at interior knots of full multiplicity m (S124b report). **S124b met 2026-11-26 at interior multiplicities at most m − 1** (S124b report). **S124a and S124c met 2026-11-26** (stage 16 report): Theorem 4.61 on the clamped basis at simple interior knots, and `fullRank_iff_greedy` there with no premise. **S125d and S125e met 2026-11-26** (stage 17 report): Lemma 4.52 for every m ≥ 2, and Theorem 4.53 at every multiplicity with no premise.
 - S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
   - **Met 2026-11-26** (stage 2 to 11 reports). Proved with witnesses: S107 to S111, S113, S115 to S120, S112a, and S114a to c and e; S109b's general constructor at stage 14. No counterexample arose; S117's median route and S118's two-step route both closed. Left and named: S114d, marked "if cheap". **S112b and S112c met 2026-11-26** (stage 17 report): `Lemma452` proved, and `derivCurve_zeroCount_le'` with no premise.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
-  - **Met 2026-11-26.** Seventeen stage entries and the stage 11 and 16 closers below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 17.
+  - **Met 2026-11-26.** Seventeen stage entries, the stage 11 and 16 closers, and the S124b entry below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 17.
 
 ## Working rules
 
@@ -232,7 +232,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 17 and the stage 16 closer. All seventeen stages and the stage 11 and 16 closers have reports below. The clamped design with a site at `hi` is covered (the stage 16 closer). Part 4 is done to its fallback: `h461` for the clamped basis at simple interior knots (stage 16), and `Lemma452 m` for every m ≥ 2 with Theorem 4.53 at every multiplicity (stage 17). Left, each named with what it lacks: S124b, Theorem 4.61 at repeated interior knots; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
+Updated 2026-11-26, after S124b. All seventeen stages, the stage 11 and 16 closers, and S124b have reports below. S124b is proved at interior multiplicities at most m − 1. The clamped design with a site at `hi` is covered (the stage 16 closer). Part 4 is done to its fallback: `h461` for the clamped basis at simple interior knots (stage 16), and `Lemma452 m` for every m ≥ 2 with Theorem 4.53 at every multiplicity (stage 17). Left, each named with what it lacks: S124b at interior knots of full multiplicity m; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
 
 - **Building:** nothing. Part 4 is done to its fallback.
 
@@ -1204,3 +1204,55 @@ Supporting: `null_combination_false`, `h461_clamped`'s case split on the first `
 - *Closed right ends carry forward:* a closed right end at `μ ≤ i` means `μ = n − 1`, so `i = n − 1`.
 - *Support:* a nonzero value at `hi` is the last function's, by `clamped_at_hi`. It lies in support since `t_{n−1} < t_n = hi = t_{n−1+m}`. Elsewhere the clamped function is the B-spline, as at stage 16.
 - *`h461`:* is (a).
+
+### 2026-11-26 — S124b: Theorem 4.61 at repeated interior knots of multiplicity at most m − 1
+
+Started on the user's word ("go") after the stage 17 review, which had sent S124b to the user.
+
+**Landed:** `51ac74c1`, and the commit that adds this entry.
+
+**Per statement.** `Spline/RepeatedKnots.lean` holds 27 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s124b.lean`). No `sorry`, no axiom. The setting is clamped knots of order `m ≥ 2` with no `m` equal interior knots: `hmult`, `t_j < t_{j+m−1}` whenever `m ≤ j` and `j + m ≤ n`. Under it every member is continuous. Stage 16's simple interior knots are a special case.
+
+| | Status | What it states |
+|---|---|---|
+| (a) The curve | proved | `knotMult b`, the number of interior indices `j ∈ [m, n)` with `t_j = b`. `clampedCurve_agreeMult`: each member's curve meets `AgreeMult` with these multiplicities; at a knot of multiplicity `μ`, the derivatives of the orders `j` with `j + μ < m` agree. `clampedDraw_inSpace_mult`: the draw lies in the space with them. `sum_knotMult`: they sum to `n − m`, so Theorem 4.53's bound is `n − 1`, as at simple knots. `knotMult_le`: each is at most `m − 1`. |
+| (b) The ends | proved | `dvd_bsplinePoly_lo'`, `dvd_bsplinePoly_hi'`, `le_rootMultiplicity_lo'`, `le_rootMultiplicity_hi'`, `bspline_at_lo'`, `bspline_zero_at_lo'` and `clamped_at_hi'`: stage 16's lemmas at the ends with no condition on the interior knots. The first and last spans are nonempty by `ClampedKnots.inner` (`span_first`, `span_last`). `closed_eq_zero'`: under `hmult`, only the first support is closed at its left end. |
+| (c) The count on a block | proved | `block_count_mult`. Let `β` vanish off `[l, r]`, with the draw's pieces nonzero on the nonempty spans from `l` to `r + m − 1`, and the span `r + m` nonempty when it is interior. Let `l₀` be the first index of `t_l`'s run. The zeros strictly between `t_l` and `t_{r+m}` number at most `r − l` where `l < m`, and at most `r − l₀` where `l ≥ m`. |
+| (d) The case split | proved | `null_combination_false_mult`, on the first `n'` sites, `n − 1 ≤ n' ≤ n`. |
+| (e) Theorem 4.61 and the premise | proved | `h461_clamped_mult`: `h461` under `hmult`. `fullRank_iff_greedy_clamped_mult`: the greedy check for the B-splines with no premise. With a site at `hi`: `h461_clampedBasis_mult` and `fullRank_iff_greedy_clampedLR_mult`, the stage 16 closer's forms under `hmult`. |
+| The witness | proved | `schoenberg_whitney_nonsingular_double`: the clamped cubic basis on `[0, 1]` with the interior knot `½` doubled, and the sites `0 < ⅛ < ¼ < ⅜ < ⅝ < ¾`, one in each support. The determinant is nonzero. `cubicKnotsDouble_not_simple`: stage 16's `hsimple` fails on these knots. |
+| Full multiplicity `m` inside | left | See below. |
+
+**What is left: an interior knot of multiplicity `m`.** There a member is discontinuous and its support closes on the left at an interior knot. A site may then sit at that closed end, which is a break. The block's left-end interval counts `l₀` and ends at `t_l`, but Definition 4.46 does not add the root of the piece to the right of the interval's end. So the site at `t_l` goes uncounted and the count falls one short of `n`. A route would split the case at such a site, or count that root. Neither is built. This is reasoned by hand; no curve in Lean shows the shortfall.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 27, as above.
+- Clean-archive verify on `51ac74c1`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** interior knots of full multiplicity `m`, as above, if wanted.
+
+#### Methods
+
+**The members' smoothness knot by knot.** `clampedCurve_agreeOrder`'s proof already works one break at a time. At a break `b`, let `k` be the span left of `b` and `K = spanIdx b` the last index with `t_K = b`. The knots `t_{k+1}, …, t_K` all equal `b`, and `iterate_derivative_bsplinePoly_jump_eq` matches the two sides' derivatives up to order `r` when `K − k + 1 + r ≤ m`. The interior indices with value `b` are exactly `k + 1, …, K`, so `knotMult b = K − k`. `AgreeMult`'s condition `j + knotMult b < m` is then the jump lemma's. A combination inherits it (`agreeMult_combo`).
+
+**The multiplicities.**
+- *Their sum:* the interior knots are the image of `[m, n)` under `t`, and their fibres partition `[m, n)` (`card_eq_sum_card_image`).
+- *Their bound:* a run of `m` equal interior knots would give `t_a = t_{a+m−1}` with `a + m ≤ n`, against `hmult`.
+- *Sums over the breaks below or above a value* count the interior indices there (`sum_knotMult_filter`).
+
+**The count on a block.** Theorem 4.53 at the multiplicities (stage 17's `zeroCount_le_of_inSpace`) bounds the draw's count by `n − 1`. First, `t_l < t_{r+m}`:
+- for `l ≥ m`, equality would make `t_l = t_{l+m−1}` with `l + m ≤ n` when `r + m < n`, against `hmult`;
+- when `r + m ≥ n`, it would set an interior knot equal to `hi`.
+
+The count then takes:
+- *The sites and the roots at the ends,* as at stage 16. The spans that `spanIdx_spec` and `exists_span_left` find are nonempty, so the pieces there are covered by the block's hypothesis.
+- *The left end, `l ≥ m`.* The first nonzero break is `t_l`. Its piece is `Q_K` for `K = spanIdx t_l ≥ l`, and `K ≤ r + m − 1` since `t_K = t_l < t_{r+m}`. Every break below `t_l` has its span below `l`. So `leftEndMult = m + Σ_{c < t_l} μ c = m + #{j ∈ [m, n) : t_j < t_l} = l₀`. At simple knots `l₀ = l`; at a repeated `t_l` it is the start of the run, so the left end alone undercounts.
+- *The right end, `r + m ≤ n − 1`.* The span `r + m` is nonempty, so `t_{r+m}` is the last of its run. The open-ended interval from it counts `m + #{j ∈ [m, n) : t_j > t_{r+m}} = m + (n − 1 − (r + m)) = n − 1 − r`.
+
+**The case split.**
+- `r` is the first `j ≥ l` at which the draw vanishes on a nonempty span `j + m`, or else `n' − 1`. Local linear independence on that span zeroes `β_{r+1}, …, β_{r+m}`. The block's pieces are nonzero on the nonempty spans up to `r + m − 1`, by local independence near `l` and by the minimality of `r` beyond.
+- Where `l ≥ m`, take the sites from `l₀`. Each lies strictly right of `t_{l₀} = t_l`, since `closed_eq_zero'` closes no interior support. Rows vanish at every site, so these are `r − l₀ + 1` zeros against `block_count_mult`'s `r − l₀`.
+- Where `l < m` the sites run from `l` as at stage 16, with the root of order `l` at `lo` making up the count.
+
+The forms with a site at `hi` take `n' = n − 1` after `clamped_at_hi'` zeroes the last coefficient, as in the stage 16 closer.
