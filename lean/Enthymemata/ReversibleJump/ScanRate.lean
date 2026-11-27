@@ -340,7 +340,7 @@ theorem redraw_pyth (hμ0 : ∀ i s, 0 ≤ μ i s) (hμ1 : ∀ i, ∑ s, μ i s 
   ring
 
 omit [DecidableEq S] in
-theorem redraw_stationary (hμ1 : ∀ i, ∑ s, μ i s = 1) (i : Fin L) :
+theorem redrawFam_stationary (hμ1 : ∀ i, ∑ s, μ i s = 1) (i : Fin L) :
     Stationary (μ i) (redrawFam μ i) := fun b => by
   simp only [redrawFam]
   rw [← sum_mul, hμ1, one_mul]
@@ -388,7 +388,7 @@ theorem partProd_contract (hP : ∀ i, RevChain (k i) (μ i)) {ρ : Fin L → �
     rw [← hc2 u] at ih1
     have ih2 := ih u
     obtain ⟨hEs0, hEs1, hEsst⟩ := partProd_facts (μ := μ) (kk := redrawFam μ)
-      (fun j _ b => hμ0 j b) (fun j _ => hμ1 j) (fun j => redraw_stationary hμ1 j) s
+      (fun j _ b => hμ0 j b) (fun j _ => hμ1 j) (fun j => redrawFam_stationary hμ1 j) s
     have p1 := redraw_pyth hμ0 hμ1 i ((Matrix.of (partProd (redrawFam μ) s)).mulVec u)
     have p2 := redraw_pyth hμ0 hμ1 i u
     have hsub : (Matrix.of (partProd (redrawFam μ) s)).mulVec u -
