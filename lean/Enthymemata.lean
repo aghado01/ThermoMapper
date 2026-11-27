@@ -86,6 +86,7 @@ import Enthymemata.Spline.BreakInflection
 import Enthymemata.Spline.ClampedDesign
 import Enthymemata.Spline.ClampedZeroCount
 import Enthymemata.Spline.CountUnconstrained
+import Enthymemata.Spline.DividedDifference
 import Enthymemata.Spline.DrawCurve
 import Enthymemata.Spline.Enumeration
 import Enthymemata.Spline.FeatureCounts
