@@ -1,6 +1,6 @@
 # The knots of a spline space, truncated powers and the prior as a process: statements S126 to S129
 
-Posed 2026-11-27 at the user's direction ("Pose all four"), after two papers in `D:\aghado01\bibliotecha\compendia\batch` were read against the spline statements ([the literature notes](free-knot-spline-literature.md), "The batch of 2026-11-27"). It follows the [follow-ups brief](follow-ups-and-levin-peres-statements-brief.md).
+Posed 2026-11-26 at the user's direction ("Pose all four"), after two papers in `D:\aghado01\bibliotecha\compendia\batch` were read against the spline statements ([the literature notes](free-knot-spline-literature.md), "Batch 261127"). It follows the [follow-ups brief](follow-ups-and-levin-peres-statements-brief.md).
 
 ## Why
 

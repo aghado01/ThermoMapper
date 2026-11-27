@@ -139,7 +139,7 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
 
 ## Part 4: the two that were left
 
-Posed 2026-11-27 on the user's word ("S124a and S125d"), after the brief closed to its fallbacks. Each takes up what a stage report named as lacking; the reports of stages 13, 14 and 15 hold the detail.
+Posed 2026-11-26 on the user's word ("S124a and S125d"), after the brief closed to its fallbacks. Each takes up what a stage report named as lacking; the reports of stages 13, 14 and 15 hold the detail.
 
 **S124a and S124c, the remainder** (stage 16; Schumaker, Theorem 4.61 and its proof, `Schumaker_Ch04_…`, from line 1550). On the clamped basis of order m with simple interior knots.
 - **(a) The curve.** A block's draw Σ_{i=l}^{r} cᵢNᵢ as the explicit combination of `clampedCurve`s, whose pieces are the `bsplinePoly`s on every span.
