@@ -76,9 +76,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-27, after stage 3. S130 (with both ends cut), S131, S132 and S135 are proved; their reports are below.
+Updated 2026-11-27, after stage 4. S130 (with both ends cut) and S131 to S133 and S135 are proved; their reports are below.
 
-- **Building:** stage 4, S133.
+- **Building:** stage 5, S134.
 
 ### 2026-11-27 — Stage 1: S130 proved, (b) with both ends cut
 
@@ -213,3 +213,53 @@ The gated count is the bar count at `θ·range f` (`barCount_eq_gatedCount`).
 - From state 1, the set at level 0 is `{0}`, with mass `b`. At 0 the kernel stays with mass `1 − a`. Both are at least `min(b, 1 − a)`.
 - Invariance is S104's reversibility (`twoLaw_reversible.stationary`), passed through (d)'s invariance lemma.
 - At `a = b = ½` the law is a probability vector, so `atom_dist_le` applies with `K = 1`.
+
+### 2026-11-27 — Stage 4: S133 proved, the induction closed
+
+**Landed:** `d5081b5d`, and the commit that adds this entry.
+
+**Per statement.** `Spline/FullMultiplicity.lean` holds 19 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s133.lean`). No `sorry`, no axiom. The route the brief proposed went through as written, and the fallback was not needed.
+
+| | Status | What it states |
+|---|---|---|
+| S133 (a) | proved | Let `ξ = t_j = t_{j+m−1}`. `bspline_left_vanish`: a B-spline of index below `j` is zero from `ξ` on. `bspline_right_vanish`: one of index from `j` on is zero before `ξ`. |
+| S133 (b) | proved | `bspline_shift_congr`: a B-spline depends on its own `m + 1` knots only, at any shift of index. `clampedKnots_left`: the knots `t_{min(k, j+m−1)}` are clamped on `[lo, ξ]` with `j` functions. `clampedKnots_right`: the knots `t_{k+j}` are clamped on `[ξ, hi]` with `n − j` functions. Each needs a gap, `t_{j−1} < ξ` and `ξ < t_{j+m}` respectively. `bspline_left_eq` and `bspline_right_eq`: each side's functions are the B-splines of its own sequence. `clamped_right_eq`: on the right side this holds for the clamped basis too, at `hi`. |
+| S133 (c) | proved | `det_split_of_lower_zero`: if the functions of index below `j` vanish at the sites from `j` on, the determinant is the product of the two diagonal blocks'. `collocation_det_split`: the collocation determinant is the left knots' determinant at the first `j` sites times the right knots' at the others. It needs only sites in their supports, not that they increase. `clamped_det_split`: the same with the last support closed at `hi`; the right factor is then the right knots' clamped basis. |
+| S133 (d) | proved | `h461_clamped_full`: `h461` on clamped knots of order `m ≥ 2` at every interior multiplicity, with no premise on the multiplicities. `fullRank_iff_greedy_clamped_full`: the greedy check with no premise. With a site at `hi`: `h461_clampedBasis_full` and `fullRank_iff_greedy_clampedLR_full`. |
+| S133's witness | proved | `schoenberg_whitney_nonsingular_full`: cubic knots on `[0, 1]` with `½` of multiplicity four, two sides of four functions each. The sites are `0, ⅛, ¼, ⅜, ½, ⅝, ¾, ⅞`; the fifth support is closed at `½`, so a site sits at `½` itself. `cubicKnotsFull_not_mult`: S124b's premise fails on these knots. `schoenberg_whitney_nonsingular_full_hi`: the same basis closed at `1`, with the last site at `1`. |
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 19, as above.
+- Clean-archive verify on `d5081b5d`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**S133 (a).** Both are `bspline_eq_zero_of_not_mem`, which says a B-spline vanishes off `[t_k, t_{k+m})`.
+- *Left side:* for `k < j`, `t_{k+m} ≤ t_{j+m−1} = ξ`, so `[t_k, t_{k+m})` lies below `ξ`.
+- *Right side:* for `k ≥ j`, `t_k ≥ t_j = ξ`.
+
+**S133 (b).**
+- *Locality*, by induction on the order along the recurrence. The order-1 indicator and each weight `w_{i,m}` read only `t_i` and `t_{i+m}`. So two sequences that agree, after a shift by `j`, on `t_i, …, t_{i+m}` give the same B-spline.
+- *The left knots:* they agree with `t` up to `t_{j+m−1}` and stay at `ξ` after it.
+  - Clamping at `lo` is `t`'s.
+  - Clamping at `ξ` holds because indices from `j` to `j + m − 1` all carry `ξ`.
+  - The interior knots `t_m, …, t_{j−1}` lie below `ξ` because `t_{j−1} < ξ`.
+- *The right knots:* they are `t` shifted by `j`. They start with `m` copies of `ξ` and end at `hi`. Their interior knots lie above `ξ` because `ξ < t_{j+m}`.
+- *Where the gaps come from:* both follow from the sites. A site in support `k` forces `t_k < t_{k+m}`, so applying this at `k = j − 1` and `k = j` gives the two gaps.
+- *Multiplicity above `m`:* such a knot leaves some support empty, so it admits no sites, and there the theorem holds vacuously.
+- *The clamped basis on the right:* at `hi` both sides are the last unit vector (`clamped_at_hi'`). Elsewhere, both are B-splines.
+
+**S133 (c).**
+- *Block form:* reorder `Fin n` as `Fin j ⊕ Fin (n − j)` (`finSumFinEquiv`); this leaves the determinant unchanged (`det_submatrix_equiv_self`). Write the matrix in blocks (`fromBlocks_toBlocks`). The lower-left block is zero by hypothesis, so `det_fromBlocks_zero₂₁` gives the product.
+- *For the collocation matrix:* a site `s_i` with `i ≥ j` satisfies `s_i ≥ t_i ≥ ξ`. By (a), the left functions vanish there. The diagonal blocks are each side's own B-splines by (b).
+- *For the clamped matrix:* a site at `hi` meets the left functions as zero entries of the last unit vector, since `k < j < n − 1`. The left sites lie below `ξ < hi`, where the clamped functions are the B-splines.
+
+**S133 (d)**, by strong induction on `n`, which measures the same thing as the brief's count of knots of full multiplicity.
+- *No such knot:* S124b's premise holds, and `h461_clamped_mult` (or `h461_clampedBasis_mult`) applies.
+- *Otherwise:* split at one such knot `t_j = t_{j+m−1}` with `m ≤ j` and `j + m ≤ n`. The two sides have `j < n` and `n − j < n` functions, and (c) factors the determinant. Each factor is nonzero by the induction:
+  - The sites carry over: the left ones are a prefix, the right ones a shift. Their support conditions are `t`'s conditions read through (b).
+  - With a site at `hi`, the left factor is a B-spline matrix, closed by the B-spline form just proved. The right factor goes to the induction.
+- *The greedy forms* are S124c's argument with `h461_clamped_full` or `h461_clampedBasis_full` in place of the bounded-multiplicity theorem.
