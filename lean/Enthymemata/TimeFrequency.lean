@@ -55,5 +55,8 @@ import Enthymemata.TimeFrequency.StreamLength
 import Enthymemata.TimeFrequency.TwoChannelCovariances
 import Enthymemata.TimeFrequency.PeriodWindows
 import Enthymemata.TimeFrequency.FeatureLifts
+import Enthymemata.TimeFrequency.MixtureLawStability
+import Enthymemata.TimeFrequency.SlownessExtraction
+import Enthymemata.TimeFrequency.TokenConfusionCost
 
 /-! Phaseless audio recovery statements. -/

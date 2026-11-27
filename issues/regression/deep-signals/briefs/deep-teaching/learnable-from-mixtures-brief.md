@@ -87,3 +87,192 @@ Limits of the check. G1, G2, G4 and G5 ran on a group that is not commutative as
 **Working rules.** Those of the [speech and hearing sequence](../speech-hearing/README.md): the report is appended to this brief, lists each change from the posed form, gives each result's axiom set as printed, and ends in a **Methods** section; each module ends with a `#print axioms` line for every theorem and instance; no file under `docs/` is touched; each step ends with a fresh-eyes review; a result whose hypotheses cannot hold is reported as such, not as proved.
 
 **For a later brief.** None of these is worked. The rate E‖ĉ − c‖₁ ≤ √((n − 1)/s) for the empirical law of s samples from a law on n points, and the sample size it gives with part 1, set against Theorem 5.4 of the AmbientGAN paper. Zeger and Gersho's result that with single bit errors the best assignment of binary indexes does not depend on the error rate, as a statement about token heads that predict bits. Several filters at once, as a joint diagonalization. The auditory-streaming sense of temporal coherence, after its papers are read. Row-sparse regression on an embedding (Hou, Nie, Yi and Wu, IJCAI 2011) as a way to choose the feature axes that part 3 of the projections-and-lifts brief counts.
+
+## Report (Lean chip, 2026-11-27)
+
+**Status: proved, with one posed statement corrected and all three attempts included.** Everything the Acceptance paragraph asks for is proved without `sorry`: part 1 apart from its attempts, part 2 apart from its attempt, and part 3. The three attempts are also proved: the sup norm, M microphones, and measures.
+
+One posed statement is false as written. Part 1's noise bullet, (1 − 2ε)·κ(w)·‖p − q‖₁ ≤ ‖θ·c_w(p) − θ·c_w(q)‖₁ for 0 ≤ ε ≤ 1, fails when κ(w) < 0 and ε > 1/2: both factors on the left are then negative and the left side is positive. `noise_bound_needs_sign` is a counterexample with λ = 0, μ = 1 (κ = −2), ε = 1, ν = δ₀, p = `law2 0` and q = `law2 (1/2)`, where the left side is 2 and the right side is 1. `noise_bound` proves the bound under ε ≤ 1/2 or κ(w) ≥ 0, which is every case where it holds and includes the case κ(w) > 0 that the bullet is for. The factor bound ‖θ·f‖₁ ≥ (1 − 2ε)·‖f‖₁ holds as posed.
+
+**Modules.** Each is in the TimeFrequency barrel after FeatureLifts and ends with a `#print axioms` line for every theorem and instance.
+- `Enthymemata/TimeFrequency/MixtureLawStability.lean`, part 1 and its two attempts, 776 lines. It imports CompoundMixtureLaws, which brings MixtureLawMeasures.
+- `Enthymemata/TimeFrequency/SlownessExtraction.lean`, part 2 and its attempt, 533 lines. It imports TwoChannelCovariances, which brings `shift` through SourcesAlone and SharedKernelViews.
+- `Enthymemata/TimeFrequency/TokenConfusionCost.lean`, part 3, 309 lines. It imports only Mathlib's inner product spaces and `Real.log`.
+
+**Checks.**
+- `lake build Enthymemata.TimeFrequency` succeeds (3824 jobs) with 0 warnings, the lake-only linters included.
+- Meta-CI passes and marks all three modules `PROOF-CLOSED`.
+
+**Axioms, as printed.** All 108 theorems were printed with `#print axioms`. None uses `sorryAx` or any axiom outside the standard three, and all 108 print `[propext, Classical.choice, Quot.sound]`:
+- MixtureLawStability: `l1_def`, `l1_eq_sum_of_subset`, `l1_eq_sum`, `l1_nonneg`, `l1_zero`, `l1_add_le`, `l1_neg`, `l1_sub_comm`, `l1_le_add_add`, `l1_smul`, `l1_single`, `l1_one`, `l1_sum_le`, `l1_mul_le`, `l1_of_isLaw`, `eq_zero_of_l1_eq_zero`, `l1_pow_le`, `l1_pow_sub_pow_le`, `sum_range_split`, `mixLaw_sub`, `margin_bound`, `mixLaw_twoTalk`, `margin_twoTalk`, `compound_bound`, `eq_of_mixLaw_eq`, `eq_of_mixLaw_eq_isLaw`, `approx_matching`, `l1_noise_mul_ge`, `noise_bound`, `law2_eq_noise`, `eq_law2`, `l1_law2_mul`, `law2_half_mul`, `l1_law2_sub`, `l1_compound_law2_sub`, `margin_sharp`, `threshold_pair`, `threshold_lower`, `beyond_twin`, `noise_bound_needs_sign`, `bound_instance`, `noise_instance`, `bddAbove_abs_coeff`, `abs_le_linf`, `linf_le`, `linf_nonneg`, `linf_zero`, `linf_add_le`, `linf_neg`, `linf_le_add_add`, `linf_smul`, `linf_sum_le`, `linf_mul_le`, `linf_pow_sub_pow_le`, `margin_bound_linf`, `abs_integral_le`, `integrable_of_abs_le`, `bddAbove_testDist`, `le_testDist`, `testDist_le`, `testDist_nonneg`, `conv_self_le`, `compound_measure_bound` (63).
+- SlownessExtraction: `power_nonneg`, `power_pos`, `channels_eq`, `filter_channels`, `cov_channels`, `cov_filter`, `extract_filtered`, `extract_filtered_two`, `eigen_filtered`, `trace_det_filtered`, `output_channels`, `filter_output`, `power_comb`, `norm_ip_swap`, `output_powers`, `output_ratio`, `slowest_output`, `fastest_output`, `filter_apply`, `filter_orth`, `filter_orth_both`, `diff_apply`, `diff_eq_filter`, `ratio_diff_le`, `ratio_diff_eq_zero_iff`, `src₂_succ`, `sum_zmod4`, `sum_src₂`, `power_src₂`, `slowness_instance`, `filter_mixChannels`, `covM_mix`, `many_extract` (33).
+- TokenConfusionCost: `sum_by_cell`, `sum_intended`, `distortion_split`, `coupling_marginals`, `emitted_intended`, `norm_sq_wsum_le`, `excess_floor`, `transportCost_eq_zero_iff`, `isConfusion_swapT`, `split_instance`, `centroid_needed`, `crossEntropy_blind` (12).
+
+**Instances for the hypothesis sets.**
+- **Part 1, the bound.** `bound_instance` takes G = ZMod 2, λ = 1, μ = 1/4, p = `law2 0` and q = `law2 (1/2)`. Both are laws, the margin is 1/2, ‖p − q‖₁ = 1, the compound laws are at distance 3/4, and the bound 1/2 ≤ 3/4 holds.
+- **Part 1, noise.** `noise_instance` shows that `law2 (3/4)` = (1 − 1/4)·δ₀ + (1/4)·δ₁, with δ₁ a law and ε = 1/4 in [0, 1/2]. So `noise_bound` applies with constant 1 − 2ε = 1/2.
+- **Part 2.** `slowness_instance` takes the window ZMod 4, s₁ = (1, 1, 1, 1), s₂ = (1, −1, 1, −1), a₁ = (1, 0), a₂ = (1, 1) and T = `shift 1` − 1. It checks:
+  - the sources are nonzero and orthogonal at every lag;
+  - T s₁ and T s₂ are orthogonal, through `diff_eq_filter` and `filter_orth_both`;
+  - ρ₁ = 0 and ρ₂ = 4;
+  - D(a₁, a₂) ≠ 0;
+  - w = (1, −1) has ⟨a₂, w⟩ = 0 and its output is s₁.
+- **Part 3.** `split_instance` takes two samples 0 and 2 of weight 1/2, each its own cell, with y = (0, 2) and the swap. The centroid condition holds, the swap is a confusion, and both sides of the split are 4.
+- **Cross-entropy.** `crossEntropy_blind` is itself an instance: two confusions of the codebook 0, 1, 10 with equal diagonals.
+- **The attempts.** Their hypotheses are typeclass and norm conditions met by laws and probability measures, for example any law on ZMod 2, identity mixing, or Dirac masses on ℝ. No separate Lean instance is given for them.
+
+**Results by part.**
+
+*Part 1.*
+- `l1_mul_le` is submultiplicativity and `l1_of_isLaw` gives norm 1 for a law. `l1_pow_sub_pow_le` is the power bound.
+- `margin_bound` is the bound for any number of talkers. `compound_bound` is the two-talker case, with `mixLaw_twoTalk` and `margin_twoTalk` identifying `compound λ μ` with c_w for w = (0, λ, μ) and margin λ − 2μ.
+- `eq_of_mixLaw_eq` and `eq_of_mixLaw_eq_isLaw` give exact matching, and `approx_matching` approximate matching.
+- `l1_noise_mul_ge` is the noise factor and `noise_bound` the bound through noise, with the correction above.
+- On ZMod 2:
+  - `l1_law2_mul` is the attained constant, for every real ε, and `law2_half_mul` shows that at ε = 1/2 every difference of mass 0 is removed;
+  - `l1_law2_sub` and `l1_compound_law2_sub` are the closed forms;
+  - `margin_sharp` shows the margin is the best constant;
+  - `threshold_pair` and `threshold_lower` give the quadratic behaviour at 2μ = λ;
+  - `beyond_twin` gives two laws with one compound law beyond the threshold.
+- Attempt, the sup norm: `margin_bound_linf`, through `linf_mul_le`, ‖h·f‖_∞ ≤ ‖h‖₁·‖f‖_∞.
+- Attempt, measures: `compound_measure_bound`, through `conv_self_le`, |∫f d(μ∗μ) − ∫f d(ν∗ν)| ≤ 2·dist(μ, ν).
+
+*Part 2.*
+- `filter_channels` and `cov_filter` give the second covariance from one window.
+- `extract_filtered` and `extract_filtered_two` give C′·w = ρ_k·C·w, `eigen_filtered` shows each generalized eigenvector picks one source, and `trace_det_filtered` gives tr(C⁻¹C′) = ρ₁ + ρ₂ and det(C⁻¹C′) = ρ₁ρ₂.
+- `output_channels` gives y = ⟨w, a₁⟩·s₁ + ⟨w, a₂⟩·s₂. `output_powers` gives Σ|y|² = u₁ + u₂ and Σ|T y|² = P₁ᵀ|⟨a₁, w⟩|² + P₂ᵀ|⟨a₂, w⟩|², and `output_ratio` gives the weighted mean.
+- `slowest_output` and `fastest_output` give the two ends.
+- `filter_orth` shows filters keep orthogonality at every lag, and `filter_orth_both` gives both hypotheses for every filter.
+- `ratio_diff_le` gives 0 ≤ ρ ≤ 4, and `ratio_diff_eq_zero_iff` gives ρ = 0 exactly for constant s.
+- Attempt, M microphones: `covM_mix` gives C = `mixCov B P`. `many_extract` gives that, C′ = `mixCov B Pᵀ`, and C′·w = ρ_k·C·w.
+
+*Part 3.*
+- `distortion_split` is the split.
+- `coupling_marginals` and `emitted_intended` give the coupling and its marginals.
+- `excess_floor` is the floor, through `norm_sq_wsum_le`, and `transportCost_eq_zero_iff` gives when the excess is 0.
+- `centroid_needed` shows the centroid condition is needed: at y = (1, 2) the condition fails, the distortion is 5/2 and the right side is 3/2.
+- `crossEntropy_blind` shows cross-entropy does not see the cost: equal diagonals and cross-entropies, excesses 1/2 and 50.
+
+**Changes from the posed form.**
+1. *The noise bound.* It now takes ε ≤ 1/2 or κ(w) ≥ 0, and the counterexample is proved. This is the one correction; see Status.
+2. *ℓ¹ on any group.* ‖f‖₁ is the sum of |f(g)| over the support of f, so the norm and every bound hold on infinite G, as the existing modules allow. On a finite G it is the sum over G (`l1_eq_sum`). The sup norm is ⨆_g |f(g)|.
+3. *The mixture law.* c_w is `mixLaw m w f` = Σ_{k ≤ m} w_k·f^k, with weights w : ℕ → ℝ, and the margin is `margin m w`.
+   - The bound takes 1 ≤ m, since the margin names w₁.
+   - It needs w_k ≥ 0 only for 2 ≤ k ≤ m. The weights w₀ and w₁ may have any sign.
+4. *The unit ball in place of laws.* The bound, exact matching, approximate matching and the sup-norm attempt are stated for ‖f‖₁, ‖g‖₁ ≤ 1. Laws are included, since `l1_of_isLaw` gives them norm 1. The two-talker bound needs μ ≥ 0 and no sign on λ.
+5. *ZMod 2.*
+   - The attained noise constant holds for every real ε.
+   - `margin_sharp` relaxes μ > 0 to μ ≥ 0.
+   - `threshold_pair` drops η ≤ 1, which is needed only for `law2 η` to be a law. It adds μ ≥ 0, which the posed form leaves implicit: for μ < 0 the distance is 4|μ|η².
+6. *The sup norm attempt.* It is proved through ‖h·f‖_∞ ≤ ‖h‖₁·‖f‖_∞ for every h, not only ‖p·f‖_∞ ≤ ‖f‖_∞ for a law p.
+7. *The measure attempt.*
+   - The distance is `testDist`, the supremum of |∫f dμ − ∫f dν| over measurable f with |f| ≤ 1. It is defined for any measures and bounded for finite ones, so it covers the mixtures, which are finite of equal mass l + m.
+   - E is any additive monoid with measurable addition, which includes the E of `MixtureLawMeasures`.
+   - The weights l and m are in ℝ≥0.
+   - The second half of the split bounds ∫[∫f(x + y) dμ(y) − ∫f(x + y) dν(y)] dν(x) pointwise in x by dist(μ, ν). It does not use F′ with the order of integration exchanged, so no Fubini exchange is needed.
+8. *Part 2's objects.* `channels`, `output`, `power` and `ratio` are definitions of the module, and ρ_T(s) = `power (T s) / power s`.
+   - The weighted mean holds without y ≠ 0: both sides are 0 when u₁ + u₂ = 0.
+   - The weighted mean, the slowest output and the fastest output do not use D(a₁, a₂) ≠ 0.
+   - The fastest output also returns y = ⟨w, a₂⟩·s₂.
+9. *Filters.*
+   - A filter is `filter c` = Σ_{j ∈ ZMod n} c_j·`shift j`. Any finite sum of shifts gathers into this form.
+   - T = `shift 1` − 1 is `diff`, and `diff_eq_filter` writes it as `filter (δ₁ − δ₀)`.
+   - "Constant" is ∃ c, ∀ i, s(i) = c.
+   - Windows on ZMod n take `[NeZero n]`.
+10. *M microphones.* The mixing need not be invertible. The M-channel covariance `covM` and the mixed channels `mixChannels` are new definitions, the powers enter `mixCov` cast to ℂ, and the two covariance identities are part of the statement.
+11. *Part 3's objects.*
+    - The split needs only that the rows of T sum to 1. It does not use T ≥ 0, π ≥ 0 or Σπ = 1.
+    - The coupling, the emitted law and the transport cost are defined for any p : I → ℝ. For a source, p = `intended π C`, and `emitted_intended` gives q_j = Σ_s π_s·T(C(s), j).
+    - The floor is stated for a law p. For a source, its hypotheses follow from π ≥ 0 and Σπ = 1 by `sum_intended`.
+    - The equality case takes p ≥ 0 and T a confusion, which make γ ≥ 0.
+12. *Cross-entropy.* It is defined as −Σ_i p_i·log T(i, i), and the two values are shown equal. The instance realizes p = (1, 0, 0) as the law of a one-sample source at 0. The codebook is then a centroid codebook, so the split makes the excess the transport cost.
+
+**What this settles.**
+- When single talk outweighs the overlaps counted with their number of talkers (κ(w) > 0), a talker law whose mixture law is within δ of the observed one in ℓ¹ is within δ/κ(w) of the true one. With the observed law at δ₂ from the truth, the bound is (δ + δ₂)/κ(w).
+  - This holds for any number of simultaneous talkers.
+  - It holds on any commutative group, for signed elements of the unit ball as well as laws.
+  - It holds in the sup norm too.
+  - It holds through noise that leaves a sample alone more than half the time, at the cost of the factor 1 − 2ε.
+- The edge, for two talkers:
+  - the margin λ − 2μ cannot be improved;
+  - at 2μ = λ the law is unique, with a quadratic and no linear bound;
+  - beyond it, two laws share a compound law.
+- For two talkers with laws on a measurable additive monoid, the same margin bounds the distance sup_{|f| ≤ 1} |∫f dμ − ∫f dν|.
+- One window on two microphones and any linear filter give the second covariance. The output with the smallest ratio of filtered power to power is source 1 alone and the largest is source 2 alone, when the sources and their filtered copies are orthogonal over the window and the ratios differ.
+  - On ZMod n, sources orthogonal at every lag satisfy both orthogonality hypotheses for every filter at once.
+  - With M microphones, a vector orthogonal to all columns but the k-th is a generalized eigenvector for ρ_k.
+- For a codebook of centroids, the cost of confusing tokens is a transport cost between the intended and emitted laws. It is at least the squared move of the mean codevector, it is 0 exactly when mass moves only between equal codevectors, and cross-entropy does not see it. Without centroids the split fails.
+
+**What it leaves.**
+- How fast an empirical mixture law approaches the mixture law, which with part 1 would give a sample size.
+- An unknown turn-taking law w together with an unknown filter on the channel.
+- Talkers with different laws on one mixed channel.
+- The measure bound for more than two talkers. The power bound for convolution powers of measures was not attempted.
+- Sources that are only nearly orthogonal over a finite window, as speech is.
+- A mixing that varies with frequency.
+- With M microphones, the converse: that every generalized eigenvector picks one column when the ρ_k differ. This is the M-source analogue of `eigen_filtered` and is not formalized.
+- Codebooks that are not centroids, such as residual stages and learned decoders.
+- A model whose confusion depends on context and not only on the intended token.
+
+**Methods.**
+
+*The ℓ¹ algebra.* The norm is the Finsupp sum of |·| over the support. Re-expressing it as a sum over any superset of the support (`Finsupp.sum_of_support_subset`) gives:
+- subadditivity, over the union of supports;
+- homogeneity, ‖c·f‖₁ = |c|·‖f‖₁;
+- ‖δ_a·c‖₁ = |c|.
+
+Submultiplicativity expands f·g by `AddMonoidAlgebra.mul_def` as Σ_a Σ_b δ_{a+b}·f(a)g(b). Subadditivity over the double sum gives ‖f·g‖₁ ≤ Σ_a Σ_b |f(a)||g(b)| = ‖f‖₁‖g‖₁. No subtraction in G is used.
+
+On the unit ball, the identity f^{k+1} − g^{k+1} = f·(f^k − g^k) + (f − g)·g^k and induction give ‖f^k − g^k‖₁ ≤ k‖f − g‖₁.
+
+For the bound, write c_w(f) − c_w(g) = w₁·(f − g) + R:
+- the k = 0 term cancels;
+- R = Σ_{k=2}^{m} w_k·(f^k − g^k) has ‖R‖₁ ≤ Σ k·w_k·‖f − g‖₁;
+- ‖w₁·(f − g)‖₁ ≥ w₁‖f − g‖₁ for any sign of w₁, by |w₁| ≥ w₁;
+- the reverse triangle inequality closes the bound.
+
+Exact matching is the bound at distance 0 together with ‖f‖₁ = 0 ⇒ f = 0. Approximate matching is the bound plus the triangle inequality through r.
+
+*Noise.* θ·f = (1 − ε)·f + ε·(ν·f) with ‖ν·f‖₁ ≤ ‖f‖₁, so ‖θ·f‖₁ ≥ (1 − 2ε)‖f‖₁. Since θ·c_w(f) − θ·c_w(g) = θ·(c_w(f) − c_w(g)), the bound through noise follows by multiplying the margin bound by 1 − 2ε when that factor is nonnegative. When it is negative and κ ≥ 0, the left side is nonpositive. When both factors are negative the inequality can fail, and the ZMod 2 closed form exhibits a failure.
+
+*ZMod 2.* Every coefficient computation goes through `coeff_mul_zmod2`. The difference of two compound laws is (x − y)(λ + 2μ(x + y − 1))·(δ₀ − δ₁), which gives the closed form; every ZMod 2 statement is then an inequality in x, y, λ, μ.
+- Sharpness takes x = 0 and y = min(1, d/(4μ + 1)) with d = K − (λ − 2μ) > 0. Then λ − 2μ + 2μy < K.
+- The threshold lower bound reduces to |x − y| ≤ x + y for laws, after writing each law of ZMod 2 as `law2` of its mass at 0 (`eq_law2`).
+- The twin beyond the threshold makes the closed form vanish.
+
+*The sup norm.* ‖·‖_∞ is a `ciSup`, bounded above by the maximum of |f| over the support (`exists_max_abs`), with homogeneity from `Real.mul_iSup_of_nonneg`. Young's inequality ‖h·f‖_∞ ≤ ‖h‖₁‖f‖_∞ comes from (h·f)(x) = Σ_a h(a)f(−a + x), which is where subtraction in G enters. The power bound uses f^{k+1} − g^{k+1} = f·(f^k − g^k) + g^k·(f − g), with ℝ[G] commutative. The margin argument is then the ℓ¹ one, word for word.
+
+*Measures.* `testDist` is an `sSup`.
+- It is bounded for finite measures by `norm_integral_le_of_norm_le_const`.
+- It is nonempty through f = 0.
+- Every measurable test with |f| ≤ 1 is below it, by `le_csSup`.
+
+For the self-convolutions, `integral_conv` turns ∫f d(μ∗μ) into ∫∫f(x + y) dμ(y) dμ(x). The difference with ν splits at ∫∫f(x + y) dμ(y) dν(x).
+- The first half is a test of F(x) = ∫f(x + y) dμ(y) against μ − ν. F is measurable by `StronglyMeasurable.integral_prod_right'` and bounded by 1.
+- The second half is ∫ over ν of a function bounded pointwise by dist(μ, ν), since y ↦ f(x + y) is a test.
+
+The mixture integral splits by `integral_add_measure` and `integral_smul_nnreal_measure`, and l·|Δ₁| ≤ D + m·|Δ₂| ≤ D + 2m·dist. A supremum over tests then gives l·dist ≤ D + 2m·dist when l > 0; for l = 0 the claim is trivial.
+
+*One window.* Linearity of T moves it inside the channels, and `cov_mix_orth` applied to (T s₁, T s₂) gives C′. The four extraction statements are `extract_one`, `extract_two`, `eigen_picks` and `trace_det_ratio`, applied with P_k = Σ|s_k|² and P_kᵀ = Σ|T s_k|². Their ratio P_kᵀ/P_k is ρ_k by definition.
+
+The output's powers come from Σ|α u + β v|² = |α|²Σ|u|² + |β|²Σ|v|² for Σ u·conj v = 0. This is proved in ℂ by expanding the product with the conjugate and killing both cross sums, the second being the conjugate of the first. |⟨w, a⟩| = |⟨a, w⟩| comes from `ip_swap`.
+
+The two ends follow from ρ_T(y) − ρ₁ = (ρ₂ − ρ₁)·u₂/(u₁ + u₂) and its mirror. With u₁ + u₂ = Σ|y|² > 0, this ratio is 0 exactly when u₂ = 0, that is, when ⟨a₂, w⟩ = 0, since P₂ > 0.
+
+*Lags.* For a filter, Σ_i (T s₁)(i + l)·conj (T s₂)(i) expands to Σ_{j,j′} c_j·conj c_{j′}·Σ_i s₁(i + l + j)·conj s₂(i + j′). Reindexing i ↦ i − j′ (`Equiv.sum_comp` with `Equiv.addRight j′`) turns the inner sum into the lag-(l + j − j′) correlation, which vanishes. Lag 0 gives both orthogonality hypotheses.
+
+For the difference T = `shift 1` − 1:
+- |a − b|² ≤ 2|a|² + 2|b|², and reindexing Σ|s(i + 1)|² = Σ|s|², give ρ ≤ 4;
+- ρ = 0 forces s(i + 1) = s(i) for all i, so s(k) = s(0) for every natural k by induction, and every point of ZMod n is the cast of its value (`ZMod.natCast_zmod_val`).
+
+*The ZMod 4 instance.* Values of `![1, −1, 1, −1]` at numerals of ZMod 4 hold by `rfl`, and sums by `Fin.sum_univ_four`. The step s₂(i + 1) = −s₂(i) is shown case by case, and gives Σ|T s₂|² = 4·Σ|s₂|².
+
+*M microphones.* The covariance of Σ_k B(r, k)·s_k expands into Σ_{k,l} B(r, k)·conj B(r′, l)·⟨s_k, s_l⟩, and only k = l survives (`Finset.sum_eq_single`). Linearity gives T applied to the mixed channels as the mixture of the T s_k, and `mixCov_eigen` finishes.
+
+*Token cost.* The split expands ‖X_s − y_j‖² = ‖X_s − y_{C(s)}‖² + 2⟨X_s − y_{C(s)}, y_{C(s)} − y_j⟩ + ‖y_{C(s)} − y_j‖² (`norm_add_sq_real`) and sums over j with the row sums.
+- The cross term, regrouped by cell (`Finset.sum_fiberwise`) and with C(s) replaced by i inside cell i, is Σ_{i,j} T(i, j)·⟨Σ_{C(s)=i} π_s(X_s − y_i), y_i − y_j⟩ = 0.
+- The last term regroups to Σ_i p_i Σ_j T(i, j)‖y_i − y_j‖².
+
+The floor applies ‖Σ w_k v_k‖² ≤ Σ w_k‖v_k‖² for weights w ≥ 0 summing to 1 over pairs (i, j), with w = γ and v = y_i − y_j. That inequality is proved from the variance identity Σ w_k‖v_k − m‖² = Σ w_k‖v_k‖² − ‖m‖². The mean Σ γ(i, j)(y_i − y_j) is Σ p_i y_i − Σ q_j y_j by the two marginals. The equality case is a double sum of nonnegative terms.
+
+The instances are evaluated on Fin 2 and Fin 3 by `simp` and `norm_num`.
