@@ -90,4 +90,47 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Posed 2026-11-27. Nothing started.
+Updated 2026-11-26, after stage 1. S126 is proved; its report is below.
+
+- **Building:** stage 2, S127, the truncated-power form.
+
+### 2026-11-26 — Stage 1: S126 proved
+
+**Landed:** `bdacc9de`, and the commit that adds this entry.
+
+**Per statement.** `Spline/KnotLaw.lean` holds 12 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s126.lean`). No `sorry`, no axiom. No existing statement changes.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | stated | `IsKnotLaw m ν`: `ν` is zero off a finite set and at most `m`. `InKnotSpace f m ν`: the pieces have degree below `m`, and `AgreeMult m ν` holds at every point, the breaks playing no part. `piece_eq_of_knotLaw_zero`: where `ν b = 0` the two pieces at `b` are equal. `InSpace.inKnotSpace`: a member of `InSpace m μ` lies in the space whose knot law is `μ` on its breaks and `0` off them. |
+| (a) | proved | `InKnotSpace.mono`: if `ν ≤ ν′` everywhere, the space with `ν` lies in the space with `ν′`. |
+| (b) | proved | `truncPow ξ p`: `0` left of `ξ` and `(x − ξ)^p` from `ξ` on. For `1 ≤ k ≤ m`: `truncPow_inKnotSpace`, `(x − ξ)₊^{m−k}` lies in the space with `knotAt ξ k`, which is `k` at `ξ` and `0` elsewhere. `truncPow_not_inKnotSpace`: it lies in no space with `ν′(ξ) < k`. `isKnotLaw_knotAt`: that law is a knot law. |
+| (c) | proved | `inKnotSpace_subset_iff`, Lemma A1: for a knot law `ν` of order `m`, the space with `ν` lies in the space with `ν′` exactly when `ν ≤ ν′` everywhere. It shows the weak inequality, which is what the source's proof establishes (erratum 9). |
+| (d) | proved | `Refines t u`: `u` is reached from `t` by finitely many insertions `t_ℓ ≤ z < t_{ℓ+1}` into monotone sequences. `bspline_mem_span_of_refines`: every B-spline on `t` lies in the span of the B-splines on `u`. |
+| (e) | proved | `combo_mem_span_of_refines`, the corrected Lemma 1: any combination of a finite selection of B-splines, each on a sequence that `u` refines, lies in the span of the B-splines on `u`. |
+| Witnesses | proved | `refines_witness`: the clamped cubic knots with `½` inserted refine those with no interior knot, and the first basis lies in the span of the second. `lemma1_printed_fails`: on the clamped cubic knots with no interior knot, the basis reproduces `1` on `[0, 1)`. The first B-spline is `1` at `0` and `⅛` at `½`, so no multiple of it is the constant `1`. |
+
+**Changes from the posed form.**
+- *(c) needs only `ν ≤ m`.* The finiteness in `IsKnotLaw` is not used, and `ν′` needs nothing.
+- *The refinement relation* is stated as `Refines` by insertions. The source's "u_B refines each sequence" is read as reachability by Boehm insertions, which is how (d) uses it.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 12, as above.
+- Clean-archive verify on `bdacc9de`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**The pieces where `ν` is zero.** If `ν b = 0`, agreement covers the orders `0` to `m − 1`. The difference of the two pieces has degree below `m`, so it is its own Taylor polynomial at `b` (`knot_expansion`). Every coefficient is a jump of a derivative, and every jump is zero. So the pieces have the same values everywhere and are equal.
+
+**(b).** The truncated power is `0` on the left and `(X − ξ)^{m−k}` from `ξ` on.
+- *In the space:* the derivatives of orders `j < m − k` of `(X − ξ)^{m−k}` vanish at `ξ` (`iterate_derivative_X_sub_pow`), and agreement with `ν(ξ) = k` asks for exactly the orders `j + k < m`. Elsewhere the two pieces are equal.
+- *In no smaller space:* with `ν′(ξ) < k`, agreement would ask for the order `m − k` too. There the right piece's derivative is `(m − k)! ≠ 0` and the left's is `0`.
+
+**(c).** One direction is (a). For the other, suppose `ν(ξ) > ν′(ξ)`. Then `1 ≤ ν(ξ) ≤ m`, and `(x − ξ)₊^{m−ν(ξ)}` lies in the space with `knotAt ξ (ν ξ) ≤ ν`, so in the space with `ν` by (a). By (b) it lies in no space with `ν′`.
+
+**(d), (e).** By induction on `Refines`. One insertion writes `N_j = α_j·N̂_j + (1 − α_{j+1})·N̂_{j+1}` as functions (`knot_insertion_le`), and a span is closed under such combinations. A finite combination of members of a span lies in it (`Submodule.sum_mem`).
+
+**The witness.** The basis reproduces `1` by `sum_bspline_Ico`. The values `1` and `⅛` of the first B-spline are computed from the recurrence by `norm_num`. If `c·N₀ = 1` on `[0, 1)`, then `c = 1` from `x = 0` and `c/8 = 1` from `x = ½`.
