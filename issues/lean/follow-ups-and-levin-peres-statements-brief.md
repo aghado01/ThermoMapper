@@ -137,6 +137,28 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
 - If (d) outgrows the stage, land (a) to (c), which is Lemma 4.51 in full, and say what (d) lacks.
 - *Checked outside Lean* (`lemma451_check.py`, seed 20261129): over 2000 cases at orders 2 to 6, the corrected s_δ equals s to the right of ξ, is continuous at ξ, and meets the sandwich at (c)'s threshold to rounding; the source's form misses (4.123) at every order from 3.
 
+## Part 4: the two that were left
+
+Posed 2026-11-27 on the user's word ("S124a and S125d"), after the brief closed to its fallbacks. Each takes up what a stage report named as lacking; the reports of stages 13, 14 and 15 hold the detail.
+
+**S124a and S124c, the remainder** (stage 16; Schumaker, Theorem 4.61 and its proof, `Schumaker_Ch04_…`, from line 1550). On the clamped basis of order m with simple interior knots.
+- **(a) The curve.** A block's draw Σ_{i=l}^{r} cᵢNᵢ as the explicit combination of `clampedCurve`s, whose pieces are the `bsplinePoly`s on every span.
+- **(b) The ends take their share.** Where the block's draw is zero up to t_l with l ≥ m, the left end counts l. With 0 < l < m, the block's B-splines vanish at lo to order at least l, by induction through `derivative_bsplinePoly`. On the right the mirror holds, with n − 1 − r.
+- **(c) The count on a block.** A block draw with c_l ≠ 0 that vanishes on no span inside has at most r − l zeros between its ends. This is Theorem 4.53's n − 1 less (b).
+- **(d) The case split.** l the first nonzero coefficient, r the first index after it at which the draw vanishes on a span; `local_independence` zeroes the coefficients there; the case t_l = y_l apart.
+- **(e) Theorem 4.61 and the premise.** Sites strictly increasing, each meeting `InSupport` as it stands, give a nonsingular collocation matrix: `h461` for the clamped basis. So `fullRank_iff_greedy` holds there with no premise.
+- **Witness.** The clamped cubic basis with one interior knot and five sites, one in each support, with the determinant nonzero; beside stage 13's site outside its support.
+- Each part that closes lands as a named lemma. If one does not, say what it lacks and stop there.
+
+**S125d and S125e, with what hangs on them** (stage 17; Schumaker, Lemma 4.52 and its proof, lines 1408 to 1424).
+- **(a) The mirrored curve,** with its simple knot at ξ + δ, and its membership, as `splitCurve` has them.
+- **(b) One δ.** Below the gaps to the neighbouring breaks, S125c's threshold, and the distance from ξ to the other roots of the two pieces, so the window holds no zero of s but possibly ξ.
+- **(c) The count at ξ.** The split curve's zeros at ξ and inside the window are at least what s counts at ξ under Definition 4.47. The side follows the source: where s(ξ+) = 0 the simple knot moves to ξ − δ; where s(ξ−) = 0, to ξ + δ.
+- **(d) Localization.** The terms of `zeroCount` away from the window are unchanged.
+- **(e) `Lemma452 m` for every m ≥ 2,** by induction over the knots of full multiplicity. Then `theorem453_of_lemma452` with no premise, S112c, and S124b.
+- **If (c) is false as `zeroCount` is defined,** return the curve that shows it and the corrected premise, with `theorem453_of_lemma452` re-proved from it.
+- Each part that closes lands as a named lemma. If one does not, say what it lacks and stop there.
+
 ## Apart: S114 and S120
 
 **S114. Convergence on a measurable space** (knots in ℝ; Meyn and Tweedie, Theorem 16.2.4). Worked last, because it alone needs measures and kernels. κ a Markov kernel on a measurable space E, κⁿ its n-fold composition, ν a probability measure.
@@ -182,6 +204,8 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
   13. S124a, after stage 5. S124b after stage 14.
   14. S125, then S112c and S124b with no premise.
   15. S124a and S124c (added 2026-11-26 at the stage 13 review): Theorem 4.61 on the clamped basis at simple interior knots, then `fullRank_iff_greedy` there with no premise. Fallback: land local linear independence and the count on a block as named lemmas, and say what the case split lacks.
+  16. S124a and S124c, the remainder (Part 4).
+  17. S125d and S125e, then S112c and S124b (Part 4).
 - **Where a part is marked "if it closes"** or a stage's fallback is given, land the rest, state what the part lacks, and go on.
 - **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
 - **Placement.** Sampler statements in new modules under `Enthymemata/ReversibleJump/`, spline statements beside the modules they extend, named by what they state.
@@ -189,6 +213,7 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
 
 ## Done
 
+- Part 4: `h461` for the clamped basis at simple interior knots and `Lemma452 m` for every m ≥ 2, each proved without `sorry`, or stopped at a named lemma with what the next part lacks.
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
 - S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
