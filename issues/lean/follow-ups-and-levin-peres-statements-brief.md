@@ -214,7 +214,7 @@ Posed 2026-11-27 on the user's word ("S124a and S125d"), after the brief closed 
 ## Done
 
 - Part 4: `h461` for the clamped basis at simple interior knots and `Lemma452 m` for every m ≥ 2, each proved without `sorry`, or stopped at a named lemma with what the next part lacks.
-  - **Met 2026-11-26** (stage 16 and 17 reports): `h461_clamped`, and `fullRank_iff_greedy` there with no premise (stage 16); `lemma452` for every m ≥ 2, so Theorem 4.53 at every multiplicity with no premise (stage 17). S124b, at repeated interior knots, is left and named.
+  - **Met 2026-11-26** (stage 16 and 17 reports): `h461_clamped`, and `fullRank_iff_greedy` there with no premise (stage 16, with a site at `hi` by its closer: `h461_clampedBasis`, `fullRank_iff_greedy_clampedLR`); `lemma452` for every m ≥ 2, so Theorem 4.53 at every multiplicity with no premise (stage 17). S124b, at repeated interior knots, is left and named.
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
 - S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
@@ -222,7 +222,7 @@ Posed 2026-11-27 on the user's word ("S124a and S125d"), after the brief closed 
 - S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
   - **Met 2026-11-26** (stage 2 to 11 reports). Proved with witnesses: S107 to S111, S113, S115 to S120, S112a, and S114a to c and e; S109b's general constructor at stage 14. No counterexample arose; S117's median route and S118's two-step route both closed. Left and named: S114d, marked "if cheap". **S112b and S112c met 2026-11-26** (stage 17 report): `Lemma452` proved, and `derivCurve_zeroCount_le'` with no premise.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
-  - **Met 2026-11-26.** Seventeen stage entries and the stage 11 closer below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 17.
+  - **Met 2026-11-26.** Seventeen stage entries and the stage 11 and 16 closers below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 17.
 
 ## Working rules
 
@@ -232,7 +232,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 17. All seventeen stages and the stage 11 closer have reports below. Part 4 is done to its fallback: `h461` for the clamped basis at simple interior knots (stage 16), and `Lemma452 m` for every m ≥ 2 with Theorem 4.53 at every multiplicity (stage 17). Left, each named with what it lacks: S124b, Theorem 4.61 at repeated interior knots; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
+Updated 2026-11-26, after stage 17 and the stage 16 closer. All seventeen stages and the stage 11 and 16 closers have reports below. The clamped design with a site at `hi` is covered (the stage 16 closer). Part 4 is done to its fallback: `h461` for the clamped basis at simple interior knots (stage 16), and `Lemma452 m` for every m ≥ 2 with Theorem 4.53 at every multiplicity (stage 17). Left, each named with what it lacks: S124b, Theorem 4.61 at repeated interior knots; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
 
 - **Building:** nothing. Part 4 is done to its fallback.
 
@@ -1166,3 +1166,41 @@ The clamped-basis form rewrites the design entrywise off `hi`.
 - Each step picks one, takes `δ` from `exists_delta` with `x₀` a point where `g` is nonzero, and splits by the side rule. The new knot has multiplicity `1 < m` and `ξ` has `m − 1`, so the count drops by one.
 - *The split curve stays nonzero:* it equals `g` off the window, and `x₀` lies outside unless `x₀ = ξ`. In the right split that case uses `ξ + δ`, where the curve is `p_R(ξ + δ) ≠ 0`.
 - *At the end*, the multiplicities off the breaks are set to `1`; the count, the membership and `Σμ` do not change (`zeroCount_congr_mult`, `InSpace.congr_mult`).
+
+### 2026-11-26 — The stage 16 closer: the clamped design with a site at `hi`
+
+**Landed:** `8caad7e5`, and the commit that adds this entry.
+
+**Per statement.** `Spline/ClampedDesign.lean` holds 9 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-closer16.lean`). No `sorry`, no axiom. No existing statement changes. The setting is that of stage 16: clamped knots of order `m ≥ 2` with simple interior knots.
+
+| | Status | What it states |
+|---|---|---|
+| The predicate | stated | `InSupportLR closedL closedR ℓ u j x`: `x` is in support `j`, its left end closed where `closedL j` holds and its right end closed where `closedR j` holds. `InSupport` is the case with every right end open. For the clamped basis the right end is closed for the last function only, `(j : ℕ) = n − 1`, where `u (n − 1) = t_{n−1+m} = hi`. |
+| The greedy check, generic | proved | `fullRank_iff_greedy_LR`: `fullRank_iff_greedy` for `InSupportLR`. It needs the right ends' closedness to carry forward, `μ ≤ i → u μ = u i → closedR μ → closedR i`, in mirror to the left. Re-proved on S7's lemmas through `inSupportLR_of_det_ne_zero`, `exists_selection_of_fullRank_LR` and `fullRank_of_selection_LR`; the lemmas in `DesignRank.lean` are untouched. |
+| (a) | proved | `h461_clampedBasis`: strictly increasing sites, each in its support with the last allowed at `hi`, give a nonsingular collocation matrix `clamped t m n j (s i)`. `clamped_at_hi`: at `hi` the clamped basis is the last unit vector. |
+| (b) | proved | `fullRank_iff_greedy_clampedLR`: the clamped design on strictly increasing sites has full column rank exactly when the greedy check with `InSupportLR` succeeds, with no premise. The sites need no bound. Off `[lo, hi]` every clamped function is zero, so `hφ` holds everywhere. |
+| The witness | proved | `schoenberg_whitney_nonsingular_hi`: the clamped cubic basis with interior knot `½` and sites `0 < ¼ < ½ < ¾ < 1`, the last at `hi = 1`: the determinant is nonzero. Stage 16's witness had its last site at `7/8`. |
+
+Supporting: `null_combination_false`, `h461_clamped`'s case split on the first `n'` sites, for a combination zero from `n'` on.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 9, as above.
+- Clean-archive verify on `8caad7e5`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+#### Methods
+
+**The generic check.** The proof of S7b runs as before on the left end. On the right, suppose site `i` lies beyond its support: `u_i ≤ t_i`, and `t_i ≠ u_i` where `closedR i` holds. Then every row from `i` on vanishes on every column up to `i`. A nonzero entry at row `ν ≥ i` and column `μ ≤ i` would give `t_ν < u_μ`, which is false since `u_μ ≤ u_i ≤ t_i ≤ t_ν`. Or it would give `t_ν = u_μ` with `closedR μ`, which forces `u_μ = u_i = t_i`, so `closedR i` by the forward rule, against `t_i ≠ u_i`. So the determinant is zero (`det_eq_zero_of_right`). The rest of S7 carries over unchanged.
+
+**`clamped_at_hi`.** At `hi` the clamped function `j` is the last span's piece `P_{m,j,n−1}(hi)`:
+- for `j < n − 1`, `(X − hi)^{n−1−j}` divides that piece (stage 16's `dvd_bsplinePoly_hi`), so it is `0`;
+- for `j = n − 1`, the last span's pieces sum to `1` (`sum_bsplinePoly_last`), so it is `1`.
+
+**(a).**
+- *No site at `hi`.* All sites lie below `hi`, where the clamped basis is the B-splines, and `InSupportLR` reduces to `InSupport`. So `h461_clamped` applies.
+- *A site at `hi`.* That site's row is the last unit vector, so a null combination has `c_{n−1} = 0`. The other `n − 1` sites lie below `hi`, where their rows are B-spline rows. `null_combination_false` with `n' = n − 1` runs `h461_clamped`'s case split with `r` capped at `n − 2`. When the draw vanishes on no span from `l` on, the block is `l..n−2`. Its sites are `n − 1 − l` zeros in `(t_l, t_{n−2+m}) = (t_l, hi)`, while `block_count` allows `n − 2 − l`. The right end takes the root at `hi` of order `1` that `c_{n−1} = 0` leaves. This is the supervisor's route.
+
+**(b).** `fullRank_iff_greedy_LR` with `φ = clamped`, closed left ends where `t_j = t_{j+m−1}`, and the right end closed for the last function only:
+- *Closed right ends carry forward:* a closed right end at `μ ≤ i` means `μ = n − 1`, so `i = n − 1`.
+- *Support:* a nonzero value at `hi` is the last function's, by `clamped_at_hi`. It lies in support since `t_{n−1} < t_n = hi = t_{n−1+m}`. Elsewhere the clamped function is the B-spline, as at stage 16.
+- *`h461`:* is (a).
