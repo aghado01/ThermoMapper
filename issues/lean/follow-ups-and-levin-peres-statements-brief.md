@@ -232,7 +232,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after S124b. All seventeen stages, the stage 11 and 16 closers, and S124b have reports below. S124b is proved at interior multiplicities at most m − 1. The clamped design with a site at `hi` is covered (the stage 16 closer). Part 4 is done to its fallback: `h461` for the clamped basis at simple interior knots (stage 16), and `Lemma452 m` for every m ≥ 2 with Theorem 4.53 at every multiplicity (stage 17). Left, each named with what it lacks: S124b at interior knots of full multiplicity m; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
+Updated 2026-11-26, after S124b. All seventeen stages, the stage 11 and 16 closers, and S124b have reports below. S124b is proved at interior multiplicities at most m − 1. The clamped design with a site at `hi` is covered (the stage 16 closer). Part 4 is done to its fallback: `h461` for the clamped basis at simple interior knots (stage 16), and `Lemma452 m` for every m ≥ 2 with Theorem 4.53 at every multiplicity (stage 17). Left, each named with what it lacks: S124b at interior knots of full multiplicity m; S114d, marked "if cheap"; S123's half with S79 is S130, proved with both ends cut (open-remainder brief, stage 1); S121c, which waits on Mathlib.
 
 - **Building:** nothing. Part 4 is done to its fallback.
 

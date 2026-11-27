@@ -76,4 +76,48 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Posed 2026-11-26. Nothing started.
+Updated 2026-11-27, after stage 1. S130 is proved with both ends cut; its report is below.
+
+- **Building:** stage 2, S131 and S135.
+
+### 2026-11-27 — Stage 1: S130 proved, (b) with both ends cut
+
+**Landed:** `2dc4a130`, and the commit that adds this entry.
+
+**Per statement.** `BARS/GatedCountBound.lean` holds 6 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s130.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| (a) | proved before | `range_close` on lists and `peakRange_close` on curves, both in `PeakBarcodeStability.lean`: `|range f − range g₀| ≤ 2ε`. |
+| (b), both ends cut | proved | `significantPeakCount_eq`. For an injective list with positive range and `θ > 0`, the code's count is the number of bars with both ends cut of length at least `θ·range f`, plus `endPeakCount f θ`. That term counts the ends that are strict local maxima and pass the gate with both ends closed. `significantPeakCount_eq_of_ends`: with neither end a peak, the code's count is the cut bar count. `barCount_le_significantPeakCount`: it is never less than the cut bar count. |
+| (b), both ends closed | fails | Worked by hand, not stated in Lean; see below. |
+| (c) | proved | `significantPeakCount_ge`. For an injective `f` of positive range within `ε` of `g₀`, and `θ > 0`, the gated count of `f` is at least the number of `g₀`'s cut bars of length at least `θ·(range g₀ + 2ε) + 2ε`. |
+| (d) | proved | `gated_meanCount_ge`: on `gatedEnsemble` over a grid of distinct points, with every draw injective, of positive range and within `ε` of `g₀`, the mean count is at least (c)'s count. |
+| The witness | proved | `gated_bound_witness`. The cut bar of `(0, 10, 9)` has length `1`, above the gate `θ·(10 + 2ε) + 2ε = 0.71` at `θ = 1/20`, `ε = 1/10`. So every injective list within `1/10` of it has a gated count of at least one. |
+
+**What the closed convention lacks.** The code reads an interior peak with both ends cut (S70a, S70d). The closed convention reads the same peak with both ends closed, and the closed prominence can be larger (S70c). The two counts then part.
+- *Example:* take `(1, 5, 0, 10)` at `θ = 0.45`, range `10`, gate `4.5`. The interior peak `5` has coded prominence `5 − max(1, 0) = 4`, below the gate. Its closed prominence is `5`, since it merges with `10`'s component at level `0`.
+- *The two counts:* the code counts only the end peak `10`, so its count is `1`. The closed bar count is `2`, from the bar that never dies and the bar of length `5`.
+
+So no closed-convention identity holds, and (c) and (d) are stated with both ends cut, as the brief allows. The cut identity needs the end correction `endPeakCount`. The lower bound in (c) needs none, since that term is nonnegative.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 6, as above.
+- Clean-archive verify on `2dc4a130`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**(b).** S70d (`mem_significantPeaks`) reads the code's set as the interior peaks passing with both ends cut, together with the end peaks passing with both ends closed. Split that set by whether a vertex is an end.
+- *The interior part* is the cut-convention gated count. An interior vertex that passes a positive gate is a peak, since a non-peak has prominence zero (`prominence_eq_zero`, S68c).
+- *The ends* are `endPeakCount`.
+
+The gated count is the bar count at `θ·range f` (`barCount_eq_gatedCount`).
+
+**(c).** S79b on lists (`barCount_relative`), applied from `g₀` to `f` at the relative gate, gives `N(g₀; θ·range g₀ + 2ε(1 + θ)) ≤ N(f; θ·range f)`. Here `θ·range g₀ + 2ε(1 + θ) = θ·(range g₀ + 2ε) + 2ε`. Then (b)'s lower bound applies.
+
+**(d).** The weights are nonnegative and sum to `1`, so the weighted mean of counts each at least `K` is at least `K` (`gated_meanCount`).
+
+**The witness.** The range of a list within `1/10` of `(0, 10, 9)` is within `1/5` of `10` (`range_close`), so it is positive. The gate is `0.071·range(0, 10, 9)`, and at that gate the bar count is the gated count. Only the middle vertex passes, with cut prominence `1` (`global_max_cut`).
