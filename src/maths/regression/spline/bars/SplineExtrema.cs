@@ -12,6 +12,23 @@ namespace Maths.Regression.Spline.Bars;
 public readonly record struct PeakSpan(
     double Location, double Height, double Left, double Right, bool LeftClipped, bool RightClipped);
 
+/// <summary>How an end of the window is read by the peak readout.</summary>
+public enum WindowEnd
+{
+    /// <summary>A maximum at the end is not a peak, and a flank that runs to the end stops counting there. The default.</summary>
+    Cut,
+
+    /// <summary>A maximum at the end is a peak, and a flank that runs to the end imposes nothing.</summary>
+    Closed,
+}
+
+/// <summary>
+/// The boundary policy of the peak readout: each end of the window declared <see cref="WindowEnd.Cut"/> or
+/// <see cref="WindowEnd.Closed"/>, both cut by default. A peak's prominence is its superlevel persistence relative to the
+/// cut ends.
+/// </summary>
+public readonly record struct BoundaryPolicy(WindowEnd Left, WindowEnd Right);
+
 /// <summary>
 /// Exact critical-point analysis of a fitted spline by the closed-form candidate set (Fermat): the extrema of
 /// a piecewise polynomial lie at span boundaries or at interior derivative roots. For cubic (degree ≤ 3) spans —
@@ -34,21 +51,41 @@ public static class SplineExtrema
     }
 
     /// <summary>
-    /// The significant peaks — every local maximum whose topographic prominence is at least
+    /// The significant peaks — every local maximum whose prominence is at least
     /// <paramref name="relativeProminence"/> times the curve's total range, as (location, height), tiny
     /// wiggles filtered out. The matching-free per-draw peak set the intensity readout pools into λ(T).
     /// </summary>
     /// <remarks>
     /// <b>DOMAIN-PREMISE:</b> The prominence gate and the closed-form critical enumeration are method-intrinsic
-    /// (owned here). Whether a <i>boundary</i> maximum — included here — is a real "transition" is a domain
-    /// premise the consumer owns, not a property of the curve: a bounded sweep that rejects edge transitions
-    /// filters them downstream; BARS does not decide it.
+    /// (owned here). Whether a maximum at an end of the window is a real "transition" is the consumer's premise,
+    /// stated as <paramref name="boundary"/>: with an end <see cref="WindowEnd.Cut"/>, the default, it is not a peak;
+    /// with the end <see cref="WindowEnd.Closed"/> it is.
     /// </remarks>
     public static List<(double Location, double Height)> SignificantPeaks(
-        KnotConfig config, double[] coef, SplineBasis basis, double relativeProminence)
+        KnotConfig config, double[] coef, SplineBasis basis, double relativeProminence, BoundaryPolicy boundary = default)
     {
-        var peaks = new List<(double Location, double Height)>();
         (List<double> xs, List<double> fs) = CriticalPoints(config, coef, basis);
+        var peaks = new List<(double Location, double Height)>();
+        foreach ((int i, _) in SignificantPeakIndices(fs, relativeProminence, boundary)) peaks.Add((xs[i], fs[i]));
+        return peaks;
+    }
+
+    /// <summary>
+    /// Number of <see cref="SignificantPeaks"/> — the "how many transitions" count, tiny wiggles filtered out.
+    /// </summary>
+    public static int SignificantPeakCount(KnotConfig config, double[] coef, SplineBasis basis, double relativeProminence,
+                                           BoundaryPolicy boundary = default)
+        => SignificantPeaks(config, coef, basis, relativeProminence, boundary).Count;
+
+    /// <summary>
+    /// The significant peaks of a list of heights in location order, as (index, prominence): the strict local maxima
+    /// whose prominence is at least <paramref name="relativeProminence"/> times the list's range. An end is a candidate
+    /// only where <paramref name="boundary"/> declares it <see cref="WindowEnd.Closed"/>. A list with no range has none.
+    /// </summary>
+    internal static List<(int Index, double Prominence)> SignificantPeakIndices(
+        IReadOnlyList<double> fs, double relativeProminence, BoundaryPolicy boundary)
+    {
+        var peaks = new List<(int Index, double Prominence)>();
         int n = fs.Count;
         if (n < 2) return peaks;
 
@@ -60,24 +97,16 @@ public static class SplineExtrema
 
         for (int i = 0; i < n; i++)
         {
-            bool isMax = i == 0 ? fs[0] > fs[1]
-                       : i == n - 1 ? fs[n - 1] > fs[n - 2]
+            bool isMax = i == 0 ? boundary.Left == WindowEnd.Closed && fs[0] > fs[1]
+                       : i == n - 1 ? boundary.Right == WindowEnd.Closed && fs[n - 1] > fs[n - 2]
                        : fs[i] > fs[i - 1] && fs[i] > fs[i + 1];
             if (!isMax) continue;
 
-            double leftCol = i == 0 ? double.NegativeInfinity : ValleyFloor(fs, n, i, -1);
-            double rightCol = i == n - 1 ? double.NegativeInfinity : ValleyFloor(fs, n, i, +1);
-            double prominence = fs[i] - Math.Max(leftCol, rightCol);
-            if (prominence >= threshold) peaks.Add((xs[i], fs[i]));
+            double prominence = Prominence(fs, i, range, boundary);
+            if (prominence >= threshold) peaks.Add((i, prominence));
         }
         return peaks;
     }
-
-    /// <summary>
-    /// Number of <see cref="SignificantPeaks"/> — the "how many transitions" count, tiny wiggles filtered out.
-    /// </summary>
-    public static int SignificantPeakCount(KnotConfig config, double[] coef, SplineBasis basis, double relativeProminence)
-        => SignificantPeaks(config, coef, basis, relativeProminence).Count;
 
     /// <summary>
     /// The significant peaks with their level-crossing spans — for each peak, the interval where the curve sits
@@ -96,36 +125,21 @@ public static class SplineExtrema
     /// <i>not</i> a "recon window too narrow" signal — there is no separate recon window; the whole curve is fit
     /// over [0,1] (endpoints inclusive, clamped knots pinning the boundary values). It is a domain premise the
     /// consumer owns: either a genuine boundary/edge transition, or a temperature bracket set too narrow
-    /// <i>upstream</i> of the fit — BARS surfaces it, the consumer decides which.
+    /// <i>upstream</i> of the fit — BARS surfaces it, the consumer decides which. Which peaks there are, and their
+    /// prominences, follow <paramref name="boundary"/> as in <see cref="SignificantPeaks"/>.
     /// </remarks>
     public static List<PeakSpan> SignificantPeakSpans(
-        KnotConfig config, double[] coef, SplineBasis basis, double relativeProminence, double dropFraction)
+        KnotConfig config, double[] coef, SplineBasis basis, double relativeProminence, double dropFraction,
+        BoundaryPolicy boundary = default)
     {
         var spans = new List<PeakSpan>();
         int degree = basis.Degree;
         double[] clamped = BSpline.MakeClampedKnots(config.InteriorKnots, degree);
         (List<double> xs, List<double> fs) = CriticalPoints(config, coef, basis);
         int n = fs.Count;
-        if (n < 2) return spans;
 
-        double fmax = fs[0], fmin = fs[0];
-        for (int i = 1; i < n; i++) { if (fs[i] > fmax) fmax = fs[i]; if (fs[i] < fmin) fmin = fs[i]; }
-        double range = fmax - fmin;
-        if (range <= 0.0) return spans;
-        double threshold = relativeProminence * range;
-
-        for (int i = 0; i < n; i++)
+        foreach ((int i, double prominence) in SignificantPeakIndices(fs, relativeProminence, boundary))
         {
-            bool isMax = i == 0 ? fs[0] > fs[1]
-                       : i == n - 1 ? fs[n - 1] > fs[n - 2]
-                       : fs[i] > fs[i - 1] && fs[i] > fs[i + 1];
-            if (!isMax) continue;
-
-            double leftCol = i == 0 ? double.NegativeInfinity : ValleyFloor(fs, n, i, -1);
-            double rightCol = i == n - 1 ? double.NegativeInfinity : ValleyFloor(fs, n, i, +1);
-            double prominence = fs[i] - Math.Max(leftCol, rightCol);
-            if (prominence < threshold) continue;
-
             double level = fs[i] - dropFraction * prominence;
 
             // Left edge: first critical/break point (scanning toward 0) at or below the level; the crossing lies in
@@ -156,17 +170,34 @@ public static class SplineExtrema
         return spans;
     }
 
-    // Lowest point reached scanning in `dir` from peak i, until a strictly higher point (exclusive) or the boundary.
-    private static double ValleyFloor(List<double> fs, int n, int i, int dir)
+    // The superlevel persistence of peak i relative to the cut ends: its height less the highest floor over the sides
+    // that bind, or the range when neither does. A side binds when its flank meets strictly higher ground, or when it
+    // is not empty and its end is cut.
+    private static double Prominence(IReadOnlyList<double> fs, int i, double range, BoundaryPolicy boundary)
+    {
+        int n = fs.Count;
+        (double leftFloor, bool leftReaches) = Flank(fs, i, -1);
+        (double rightFloor, bool rightReaches) = Flank(fs, i, +1);
+        bool leftBinds = leftReaches || (i > 0 && boundary.Left == WindowEnd.Cut);
+        bool rightBinds = rightReaches || (i < n - 1 && boundary.Right == WindowEnd.Cut);
+        if (!leftBinds && !rightBinds) return range;
+        double death = Math.Max(leftBinds ? leftFloor : double.NegativeInfinity,
+                                rightBinds ? rightFloor : double.NegativeInfinity);
+        return fs[i] - death;
+    }
+
+    // The lowest point reached scanning in `dir` from peak i, up to a strictly higher point (exclusive) or the end,
+    // and whether higher ground was met.
+    private static (double Floor, bool Reaches) Flank(IReadOnlyList<double> fs, int i, int dir)
     {
         double h = fs[i];
-        double floor = double.PositiveInfinity;
-        for (int j = i + dir; j >= 0 && j < n; j += dir)
+        double floor = h;
+        for (int j = i + dir; j >= 0 && j < fs.Count; j += dir)
         {
-            if (fs[j] > h) return floor;
+            if (fs[j] > h) return (floor, true);
             if (fs[j] < floor) floor = fs[j];
         }
-        return floor;
+        return (floor, false);
     }
 
     // Critical points (boundaries + per-span derivative roots) with heights, sorted ascending by location.

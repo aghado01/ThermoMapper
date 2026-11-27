@@ -224,6 +224,7 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
     private int _startDispersion;
     private double _peakProminence;
     private double _spanDropFraction;
+    private BoundaryPolicy _peakBoundary;
 
     /// <param name="kernel">The knot proposal kernel, shared by every chain and tempering replica, so it must be
     /// immutable. To tune τ, pass <paramref name="adaptKernelTau"/>, which builds a private adaptive kernel per chain.</param>
@@ -435,11 +436,14 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
     /// </summary>
     public string Fingerprint => Fingerprinted().ToString();
 
-    // The settings above, then the noise only when there is one, so that every other run's fingerprint stands.
+    // The settings above, then the noise only when there is one and the peak boundary only when an end is closed, so
+    // that every other run's fingerprint stands.
     private RunFingerprint Fingerprinted()
     {
         RunFingerprint fingerprint = Settings();
         if (_noise is not null) fingerprint.Add("noise").Add(_noise.Fingerprint);
+        if (_peakBoundary != default)
+            fingerprint.Add("peak-boundary").Add((int)_peakBoundary.Left).Add((int)_peakBoundary.Right);
         return fingerprint;
     }
 
@@ -541,6 +545,7 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
                           int startDispersion = 4, int weightEvery = 25, double rHatTarget = 0.0, int batchSize = 0,
                           double peakProminence = 0.1, double spanDropFraction = 0.5,
                           double minEssPerChain = ChainEnsemble.MinEssPerChain,
+                          BoundaryPolicy peakBoundary = default,
                           bool checkpoint = false, EnsembleCheckpoint? resumeFrom = null)
     {
         ArgumentNullException.ThrowIfNull(x);
@@ -549,7 +554,7 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
         if (chains < 1) throw new ArgumentOutOfRangeException(nameof(chains));
         if (samples < 1) throw new ArgumentOutOfRangeException(nameof(samples));
 
-        SetContext(x, y, grid, weightEvery, startDispersion, peakProminence, spanDropFraction);
+        SetContext(x, y, grid, weightEvery, startDispersion, peakProminence, spanDropFraction, peakBoundary);
 
         (EnsembleRun summary, IReadOnlyList<IChainRun<KnotConfig>> chainRuns) =
             new ChainEnsemble().Run<KnotConfig>(this, chains, masterSeed, burn, samples, rHatTarget, batchSize, minEssPerChain,
@@ -998,7 +1003,7 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
     {
         if (_basis is not SplineBasis splineBasis) return new PeakDraw(double.NaN, double.NaN, Array.Empty<PeakSpan>());
         (double peakX, double peakF) = SplineExtrema.Argmax(draw, coef, splineBasis);
-        var spans = SplineExtrema.SignificantPeakSpans(draw, coef, splineBasis, _peakProminence, _spanDropFraction);
+        var spans = SplineExtrema.SignificantPeakSpans(draw, coef, splineBasis, _peakProminence, _spanDropFraction, _peakBoundary);
         return new PeakDraw(peakX, peakF, spans.ToArray());
     }
 
@@ -1266,7 +1271,7 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
     internal INoiseProbe Probe(double[] x, double[] y, KnotConfig knots, double[] v, double sigma2, double skew, int seed)
     {
         if (_noise is not { } noise) throw new InvalidOperationException("The probe runs a noise's chain.");
-        SetContext(x, y, [0.5], weightEvery: 1, startDispersion: 0, peakProminence: 0.1, spanDropFraction: 0.5);
+        SetContext(x, y, [0.5], weightEvery: 1, startDispersion: 0, peakProminence: 0.1, spanDropFraction: 0.5, peakBoundary: default);
         var run = new BarsChainRun(this, new Xoshiro256PlusPlus(seed), knots, 1)
         {
             ReadoutRng = new Xoshiro256PlusPlus(seed + 1),
@@ -1286,13 +1291,13 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
     /// </summary>
     internal IChain<KnotConfig> ChainOn(double[] x, double[] y, int weightEvery, int seed)
     {
-        SetContext(x, y, x, weightEvery, startDispersion: 4, peakProminence: 0.1, spanDropFraction: 0.5);
+        SetContext(x, y, x, weightEvery, startDispersion: 4, peakProminence: 0.1, spanDropFraction: 0.5, peakBoundary: default);
         return StartChain(seed, seed + 1).Chain;
     }
 
     // The data and settings a run's chains read: set at the top of Run, and by the probe and ChainOn.
     private void SetContext(double[] x, double[] y, double[] grid, int weightEvery, int startDispersion, double peakProminence,
-                            double spanDropFraction)
+                            double spanDropFraction, BoundaryPolicy peakBoundary)
     {
         _x = x;
         _knotBase = _birthBase == BirthBase.Design ? new DesignHistogramBase(x) : UniformKnotBase.Instance;
@@ -1302,6 +1307,7 @@ public sealed partial class BarsEnsemble : IEnsembleModel<KnotConfig>
         _startDispersion = startDispersion;
         _peakProminence = peakProminence;
         _spanDropFraction = spanDropFraction;
+        _peakBoundary = peakBoundary;
         _noiseModel = _noise is null ? null : ((WeightedNormalModel)_model).ReadingFrom(y);
         RequireAdmissibleZeroKnots();
     }

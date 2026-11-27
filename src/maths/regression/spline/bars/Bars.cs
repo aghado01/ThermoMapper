@@ -74,6 +74,13 @@ public abstract record BarsSamplingSettings
     /// </summary>
     public double SpanDropFraction { get; init; } = 0.5;
 
+    /// <summary>
+    /// How each end of the window is read by the peak readout: <see cref="WindowEnd.Cut"/> or
+    /// <see cref="WindowEnd.Closed"/>, both cut by default, so a maximum at an end is not a peak. A
+    /// <c>DOMAIN-PREMISE</c> — whether an edge maximum is a transition is the consumer's to say.
+    /// </summary>
+    public BoundaryPolicy PeakBoundary { get; init; }
+
     /// <summary>The support gate: every basis function needs column mass Σᵢ Bⱼ(xᵢ) at least this, one data point's worth
     /// by default; 0 turns it off. It restricts the knot prior's support, since it reads only the inputs and the knots.</summary>
     public double MinColumnMass { get; init; } = SplineTarget.DefaultMinColumnMass;
@@ -100,6 +107,6 @@ public static class Bars
         return ensemble.Run(x, y, grid,
             config.Chains, config.MasterSeed, config.BurnIn, config.MaxSamples,
             config.StartDispersion, config.WeightEvery, config.RHatTarget, config.BatchSize, config.PeakProminence,
-            config.SpanDropFraction, config.MinEssPerChain);
+            config.SpanDropFraction, config.MinEssPerChain, config.PeakBoundary);
     }
 }

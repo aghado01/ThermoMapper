@@ -36,9 +36,9 @@ public sealed class PeakDrawTests
         return (x, y);
     }
 
-    private static BarsResult Run(double[] x, double[] y, double[] grid) =>
+    private static BarsResult Run(double[] x, double[] y, double[] grid, BoundaryPolicy peakBoundary = default) =>
         new BarsEnsemble(new SplineBasis(3), new WeightedNormalModel(), new PoissonPrior(5.0), new LocalBetaKernel(50.0))
-            .Run(x, y, grid, chains: 2, masterSeed: 4, burn: 800, samples: 400);
+            .Run(x, y, grid, chains: 2, masterSeed: 4, burn: 800, samples: 400, peakBoundary: peakBoundary);
 
     private static double[] Grid(int points)
     {
@@ -117,10 +117,11 @@ public sealed class PeakDrawTests
     [Fact]
     public void ClippingFlags_SurviveInTheDraws()
     {
-        // A rising ramp peaks at the right edge: the curve never descends to the span level before 1, so the span clips
-        // there and not on the left. λ and π cannot show this; the retained spans must.
+        // A rising ramp peaks at the right edge or just inside it. With that end declared closed the peak stands, at
+        // the end itself or as a maximum whose right flank runs to the end: the curve never descends to the span level
+        // before 1, so the span clips there and not on the left. λ and π cannot show this; the retained spans must.
         (double[] x, double[] y) = Data(t => t, seed: 5);
-        BarsResult r = Run(x, y, Grid(21));
+        BarsResult r = Run(x, y, Grid(21), new BoundaryPolicy(WindowEnd.Cut, WindowEnd.Closed));
 
         int draws = 0, clippedRight = 0;
         foreach (IReadOnlyList<BarsDraw> chain in r.Draws)
@@ -132,7 +133,7 @@ public sealed class PeakDrawTests
                     {
                         clippedRight++;
                         Assert.False(s.LeftClipped);
-                        Assert.Equal(s.Location, s.Right);   // the span ends at the boundary apex
+                        Assert.Equal(1.0, s.Right);          // the span runs to the boundary
                         break;
                     }
             }
