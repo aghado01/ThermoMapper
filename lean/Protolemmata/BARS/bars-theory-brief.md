@@ -318,6 +318,7 @@ Citations are from memory; confirm editions before acquiring.
 | Liang et al. (2008); Kass and Wasserman (1995) | E2 and the unit-information prior | Liang held; Kass and Wasserman not checked |
 | Gasser and Kneip (1995); Kneip and Gasser (1992) | Prior art for a pooled intensity of feature locations | Not checked |
 | Yuan, Chen and Zhou (2013), adaptive B-spline knot selection | That a spline space determines its knots, and the inclusion under knot birth | Held as markdown in `bibliotecha/compendia/batch` (`yuan_2013_adaptive_bspline_knot_selection`). Lemma A1 PROVED as S126c (`inKnotSpace_subset_iff`, `Spline/KnotLaw.lean`); Lemma 1 is false as printed (`lemma1_printed_fails`) and its corrected reading is S126e (`combo_mem_span_of_refines`); see [the knot identification brief](../../../issues/lean/knot-identification-and-innovation-statements-brief.md) |
+| Dadi, Aziznejad and Unser (2020), matched splines and compound-Poisson innovations | The knot prior as a Poisson process, its second moments, the truncated-power form | Held as markdown in `bibliotecha/compendia/batch` (`dadi_unser_2020_matched_splines`). Proposition 2's content PROVED as S129 (`second_moment_fixed_count`, `poisson_mixture_second_moment` in `Enthymemata/BARS/PoissonKnots.lean`); its proof's claim of equality in law is false (erratum 9), stated as `compound_poisson_not_gaussian`; (8) at `L = Dᵐ` PROVED as S127 (`eval_eq_truncPow_form`) |
 
 ## Not verified
 

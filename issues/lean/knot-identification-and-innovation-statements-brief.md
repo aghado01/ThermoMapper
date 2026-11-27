@@ -90,9 +90,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 2. S126 and S127 are proved; their reports are below.
+Updated 2026-11-26, after stage 3. S126, S127 and S129 are proved; their reports are below.
 
-- **Building:** stage 3, S129, the prior's knots as Poisson points and second moments.
+- **Building:** stage 4, S128, the B-spline as a divided difference of truncated powers.
 
 ### 2026-11-26 — Stage 1: S126 proved
 
@@ -183,3 +183,49 @@ So the pieces telescope (`piece_eq_telescope`). Each jump `piece b − leftPiece
 - *Agreement:* at a point beyond `b`, it is checked from `b` itself, where `f`'s agreement applies. At `b` the two sides are one piece.
 
 **(e).** A polynomial of degree below `m` has zero `m`-th derivative and a constant `(m − 1)`-th derivative (`natDegree_iterate_derivative`). The difference of the two constants at `b` is the jump of the `(m − 1)`-th derivative there.
+
+### 2026-11-26 — Stage 3: S129 proved
+
+**Landed:** `8174d3ab`, and the commit that adds this entry.
+
+**Per statement.** `BARS/PoissonKnots.lean` holds 12 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s129.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| The setting | proved | `poissonP Λ n = e^{−Λ}·Λⁿ/n!`. `hasSum_poissonP`: these probabilities sum to `1`. `hasSum_mul_poissonP`: their mean is `Λ`. |
+| (a) Splitting | proved | `poisson_split`: `P_Λ(j + k)·C(j + k, j)·pʲ·(1 − p)ᵏ = P_{Λp}(j)·P_{Λ(1−p)}(k)`. `poisson_split_multinomial`: the same over `r` cells whose shares sum to `1`, with the multinomial coefficient. `poisson_thinning`: summed over `k`, the count in a cell of share `p` is Poisson of mean `Λ·p`. |
+| (b) Second moments at a fixed count | proved | `second_moment_fixed_count`. Take `K` amplitudes `A_k` and locations `τ_k`, all `2K` mutually independent (`iIndepFun (Sum.elim A τ)`), with `A_k ∈ L²`, `E A_k = 0`, `E A_k² = σ²`, and every location of law `ν`. For measurable `g`, `g′` bounded by `C`: `E[(Σ A_k·g(τ_k))·(Σ A_k·g′(τ_k))] = K·σ²·∫ g·g′ dν`. `second_moment_witness`: Rademacher amplitudes and locations of any probability law `ν`, as the coordinates of a product space, meet every hypothesis with `σ² = 1`, at every `K`. |
+| (c) Proposition 2's content | proved | `poisson_mixture_second_moment`: mix `K·(σ_w²/n)·(I/T)` over a Poisson count of mean `n·T`, where `I = ∫₀ᵀ g·g′` and `I/T` is (b)'s `∫ g·g′ dν` for uniform locations. The result is `σ_w²·I` at every rate `n`. `jump_covariance_order_one`: at `m = 1`, with `ρ(x) = 1` for `x ≥ 0`, `∫₀ᵀ ρ(t − s)·ρ(u − s) ds = min(t, u)` for `0 ≤ t ≤ T`, `0 ≤ u`. So the covariance is `σ_w²·min(t, u)`. |
+| (d) Erratum 9 | proved | `erratum9_ineq`: `n·(e^{−y/n} − 1) > −y` for `y > 0` and real `n > 0`. `compound_poisson_not_gaussian`: at every `ξ ≠ 0`, `exp(n·(e^{−σ²ξ²/(2n)} − 1)) > exp(−σ²ξ²/2)`, and the probability of no jump is `P_n(0) = e^{−n} > 0`. |
+
+**Changes from the posed form.**
+- *(b)'s independence* is assumed of all `2K` variables at once. The brief states it as the pairs mutually independent and each amplitude independent of its location. The two hypotheses are equivalent, but the equivalence is not proved here.
+- *(c) is the mixture in series form.* The second moment at each count comes from (b), and is not tied to a random count on one probability space; the Poisson weights carry the mixing. The uniform law's `∫ g·g′ dν = I/T` is written in, not derived.
+- *(d) compares the two characteristic functions in closed form.* The compound-Poisson characteristic function `exp(n·(φ_A − 1))` is the standard formula and is not derived in Lean. The mass at zero is stated as `P_n(0)`, the probability that no jump occurs.
+- *(d)'s `n`* is any positive real, not only `n ≥ 1`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 12, as above.
+- Clean-archive verify on `8174d3ab`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** the equivalence of the two independence hypotheses in (b), if wanted.
+
+#### Methods
+
+**(a)** is algebra:
+- `e^{−Λ} = e^{−Λp}·e^{−Λ(1−p)}`, and `C(j + k, j)·j!·k! = (j + k)!` (`Nat.add_choose_mul_factorial_mul_factorial`).
+- Over `r` cells: `e^{−Λ} = Π e^{−Λpᵢ}` since `Σ pᵢ = 1`, `Λ^{Σnᵢ}·Π pᵢ^{nᵢ} = Π (Λpᵢ)^{nᵢ}`, and the multinomial coefficient times `Π nᵢ!` is `(Σ nᵢ)!` (`Nat.multinomial_spec`).
+- *Thinning* multiplies the splitting identity by `Σ_k P_{Λ(1−p)}(k) = 1`, which is the exponential series (`NormedSpace.expSeries_div_hasSum_exp`).
+- *The mean* shifts the index: `(n + 1)·P_Λ(n + 1) = Λ·P_Λ(n)`.
+
+**(b).** Expand the product into `Σ_k Σ_l E[A_k·g(τ_k)·A_l·g′(τ_l)]`. Every term is integrable: `A_k·A_l` is integrable by Hölder at `(2, 2)` (`MemLp.integrable_mul`), and the rest is bounded.
+- *For `k ≠ l`:* `A_k` is independent of the tuple `(τ_k, A_l, τ_l)` (`iIndepFun.indepFun_finset` on disjoint index sets), so of any measurable function of it. The term is `E[A_k]·E[…] = 0` (`IndepFun.integral_fun_mul_eq_mul_integral`, which needs only measurability).
+- *For `k = l`:* `A_k²` is independent of `g(τ_k)·g′(τ_k)`, so the term is `σ²·E[g(τ_k)·g′(τ_k)] = σ²·∫ g·g′ dν` (`integral_map`).
+- Summing gives `K·σ²·∫ g·g′ dν`.
+
+*The witness* is the product measure of `K` Rademacher laws and `K` copies of `ν`, whose coordinates are mutually independent (`iIndepFun_pi`). Each coordinate has its factor as law (`measurePreserving_eval`). The Rademacher law has mean `0` and second moment `1`, and is bounded by `1` almost everywhere, hence in `L²` (`MemLp.of_bound`).
+
+**(c).** `Σ_K P_{nT}(K)·K = n·T`, so the mixture is `n·T·(σ_w²/n)·(I/T) = σ_w²·I`. At `m = 1` the integrand is the indicator of `(−∞, min(t, u)]`. Its integral over `(0, T]` is the length of `(0, min(t, u)]`.
+
+**(d).** Strictly, `e^z > 1 + z` for `z ≠ 0` (`Real.add_one_lt_exp`); at `z = −y/n`, multiply by `n`. The two exponents are then ordered, and `exp` is strictly increasing.
