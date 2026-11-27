@@ -92,7 +92,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 4. S126 to S129 are proved; their reports are below. Left: S128c, marked "if cheap".
+Updated 2026-11-26, after stage 4. S126 to S129 are proved; their reports are below. Left: S128c, marked "if cheap", since proved as S131 (open-remainder brief, stage 2); S129b holds under its posed hypotheses by S135.
 
 - **Building:** nothing. The brief's four stages are done.
 

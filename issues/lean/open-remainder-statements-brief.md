@@ -76,9 +76,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-27, after stage 1. S130 is proved with both ends cut; its report is below.
+Updated 2026-11-27, after stage 2. S130 (with both ends cut), S131 and S135 are proved; their reports are below.
 
-- **Building:** stage 2, S131 and S135.
+- **Building:** stage 3, S132.
 
 ### 2026-11-27 — Stage 1: S130 proved, (b) with both ends cut
 
@@ -121,3 +121,44 @@ The gated count is the bar count at `θ·range f` (`barCount_eq_gatedCount`).
 **(d).** The weights are nonnegative and sum to `1`, so the weighted mean of counts each at least `K` is at least `K` (`gated_meanCount`).
 
 **The witness.** The range of a list within `1/10` of `(0, 10, 9)` is within `1/5` of `10` (`range_close`), so it is positive. The gate is `0.071·range(0, 10, 9)`, and at that gate the bar count is the gated count. Only the middle vertex passes, with cut prominence `1` (`global_max_cut`).
+
+### 2026-11-27 — Stage 2: S131 and S135 proved
+
+**Landed:** `53ab3061`, and the commit that adds this entry.
+
+**Per statement.** `Spline/BSplineCoordinates.lean` and `BARS/PairIndependence.lean` hold 15 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s131-s135.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S131 (a) | proved | `divDiff_poly_eq_zero`: on distinct nodes, the divided difference of order `n ≥ 1` of a polynomial of degree below `n` is zero. `sum_bsplineWeight_poly`: `Σ_k w_k·p(t_{i+k}) = 0` for degree below `m`, with `w_k = bsplineWeight t m i k`. |
+| S131 (b) | proved | `bspline_eq_forward`: `bspline t m i x = (−1)ᵐ·Σ_k w_k·(x − t_{i+k})₊^{m−1}`, in S128b's forward convention. |
+| S131 (c) | proved | `bsplinePiece t m i j = (−1)ᵐ·Σ_{k ≤ j} w_k·(X − t_{i+k})^{m−1}`. `bspline_eq_piece`: the B-spline is this piece on `[t_{i+j}, t_{i+j+1})`. `bsplinePiece_jump`: at `t_{i+j}` the `(m − 1)`-th derivative jumps by `(−1)ᵐ·(m − 1)!·w_j`; left of `t_i` the piece is zero. `bsplineWeight_ne_zero`: every weight is nonzero. `bspline_knot_active`, the link with S126: a curve in the space with knot law `ν` whose pieces on the two sides of `t_{i+j}` are the B-spline's has `ν(t_{i+j}) ≠ 0`. So all `m + 1` knots are active. |
+| S131's witness | proved | `hat_jumps`: on `0, 1, 2` the weights are `1, −2, 1`. These are the slope's jumps, since `(−1)²·1! = 1`. |
+| S135 | proved | `iIndepFun_sumElim_of_pairs`: the pairs `(A_k, τ_k)` mutually independent and `A_k` independent of `τ_k` for each `k` give `iIndepFun (Sum.elim A τ)`, all `2K` variables. No measurability hypothesis is needed. `second_moment_fixed_count_pairs`: S129b under the hypotheses as posed. |
+| S135's witness | proved | `pairs_witness`: one pair on `ℝ × ℝ` under `rademacher ⊗ ν`, the coordinates as amplitude and location, meets both hypotheses. |
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 15, as above.
+- Clean-archive verify on `53ab3061`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** none.
+
+#### Methods
+
+**S131 (a)**, by induction on the order.
+- *Order 1:* the two terms cancel.
+- *The step:* write `p = (X − y_a)·q + p(y_a)`, with `q = p /ₘ (X − y_a)` of degree one less (`modByMonic_add_div`, `natDegree_divByMonic`).
+  - *The linear part:* Leibniz's rule (`divDiff_mul_linear`) at `x = y_a` reduces it to the divided difference of `q` on the nodes after the first, zero by the induction.
+  - *The constant part:* the recurrence (`divDiff_succ`) writes it as a difference of two zeros.
+
+**S131 (b).** S128a gives backward powers `(t_{i+k} − x)₊^{m−1}`. Each is `(−1)^{m−1}·((x − t_{i+k})^{m−1} − (x − t_{i+k})₊^{m−1})` (`pow_eq_tpowF_add`), and the polynomial part `Σ_k w_k·(x − t_{i+k})^{m−1}` vanishes by (a).
+
+**S131 (c).** On `[t_{i+j}, t_{i+j+1})` the forward power of index `k` is `(x − t_{i+k})^{m−1}` for `k ≤ j` and `0` for `k > j` (`tpowF_of_nonneg`, `tpowF_of_neg`). So the forward form is `bsplinePiece j` there.
+- *The jump:* consecutive pieces differ by `(−1)ᵐ·w_j·(X − t_{i+j})^{m−1}`, whose `(m − 1)`-th derivative is the constant `(−1)ᵐ·(m − 1)!·w_j`.
+- *Activeness:* if the knot law were zero at `t_{i+j}`, the two pieces would be equal (`piece_eq_of_knotLaw_zero`, S126). Then the jump would be zero, against a nonzero weight.
+
+**S135**, through the measure characterization of independence (`iIndepFun_iff_measure_inter_preimage_eq_mul`). Take a finite set `S` of the `2K` indices with measurable sets.
+- *Grouping:* the event is the intersection over `k` of the pair events `(A_k, τ_k)⁻¹(s_k × u_k)`, where `s_k`, `u_k` is the set attached to `A_k`, `τ_k` if it is in `S`, and `univ` otherwise.
+- *Factoring:* the pairs' independence factors the event over `k`, and independence within each pair factors each pair event.
+- *The `univ` factors* are `1`. The products split along `S = S.toLeft ⊔ S.toRight` (`prod_disjSum`, `prod_ite_mem`).
