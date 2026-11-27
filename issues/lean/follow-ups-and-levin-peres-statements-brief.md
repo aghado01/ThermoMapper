@@ -192,10 +192,11 @@ Posed 2026-11-26, after the user read stage 1's ledger ("Yes, pose the four"). T
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
 - S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
-  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S125d, Lemma 4.52's count; S125e and S124b, which wait on S125d. **S124 is not met:** Theorem 4.56 on the clamped basis is proved (stage 13); S124a and S124c are stage 15.
+  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S125d, Lemma 4.52's count; S125e and S124b, which wait on S125d. **S124 is not met:** Theorem 4.56 on the clamped basis (stage 13) and local linear independence (stage 15) are proved; S124a and S124c are left by stage 15's fallback, with the count on a block and the case split named.
 - S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
   - **Met 2026-11-26** (stage 2 to 11 reports). Proved with witnesses: S107 to S111, S113, S115 to S120, S112a, and S114a to c and e; S109b's general constructor at stage 14. No counterexample arose; S117's median route and S118's two-step route both closed. Left and named: S112b, which holds on `Lemma452` as a premise (now S125d); S112c, which waits on it; and S114d, marked "if cheap".
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
+  - **Met 2026-11-26.** Fifteen stage entries and the stage 11 closer below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 15.
 
 ## Working rules
 
@@ -205,10 +206,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 14. The ledger, S107 to S123, Theorem 4.56 on the clamped basis, and S125a to c are below. Left, each named with what it lacks: S125d, Lemma 4.52's count, and with it S125e, S112b's premise, S112c and S124b; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib. S124a and S124c are open, as stage 15.
+Updated 2026-11-26, after stage 15. All fifteen stages and the stage 11 closer have reports below. Left, each named with what it lacks: S124a and S124c (the count on a block and the case split; local linear independence is proved); S125d, Lemma 4.52's count, and with it S125e, S112b's premise, S112c and S124b; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
 
-- **Building:** stage 15, Theorem 4.61 on the clamped basis at simple interior knots.
-- **Owed:** S120 at the scan that runs, the closer from the stage 11 review.
+- **Building:** nothing. The brief's work is done to its fallbacks.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -949,3 +949,60 @@ With (d), `Lemma452 m` holds for every `m ≥ 2` (S125e). Then `theorem453_of_le
 - *The multiplicities.* `splitMult` is `1` at `−1`, `1` at `0` and `1` elsewhere, inside `[1, m − 1]` as `Lemma452` asks.
 
 **The other witnesses.** `(δ⁻¹·δ)² = 1 = p_R(0)`, while the source's constant term is `c₀·δ²/(2δ²) = ½`. The triple-knot curve's agreement condition is vacuous at order 3, and it has no break in `[−δ, 0)`.
+
+### 2026-11-26 — The stage 11 closer: S120 at the scan that runs
+
+**Landed:** `cfc89fda`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/ScanRate.lean` gains 7 theorems, 47 in all, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage11b.lean`). Clean-archive verify on `cfc89fda`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+| | Status | What it states |
+|---|---|---|
+| The scaling | proved | `acceptProb_smul`, `moveKernel_smul`: a nonzero scaling of the target leaves the acceptance and the move kernel unchanged. `prodTarget_div`, `prodScan_div`: scaling each rung's target leaves the exchanges unchanged, and so the scan. |
+| Each rung's rate | proved | `rung_rate`: a rung of S99c's scan under `ReachHyp`, with an involutive reverse, `∅` admitted, a stay `σᵢ` and `q₀ᵢ` as in S105c, contracts its functions of mean zero by `1 − q₀ᵢ·min(q₀ᵢ, σᵢ)/(|C| + 1)` in the square: S118d, then S118a at one step. |
+| (c) at the scan | proved | `ReachHyp.scan_tv_sq_le`: for `prodScanKernel π (rungKernel π w q rev) pairs`, any `ρ ≤ 1` with `ρ²` at least every rung's rate, and an admitted start: `(Σ_y |Kⁿ(x, y) − Π(y)|)² ≤ ρ²ⁿ·(1/Π(x) − 1)`, `Π` the normalized product target. |
+| (d) at the scan | proved | `ReachHyp.scan_mse_le_rate`: the same with `ρ < 1` bounds the stationary mean-square error of `t ≥ 1` draws by `(1 + ρ)/(1 − ρ)·Var_Π(h)/t`. |
+
+**Changes from the review's form.** *The rate is any `ρ` with `ρ²` at least every rung's rate*, rather than "the largest of those rates". The least such `ρ` is the square root of the largest, so this is the same statement without a square root.
+
+#### Methods
+
+S99c's scan is written on `π` and S120 on the normalized targets `π i/Σπ i`. `acceptProb` is a ratio of the target, so a nonzero factor cancels. The product of the normalized targets is a constant `Π_i (Σπ i)⁻¹` times the product of the `π i`, so the exchanges, as move kernels on the product target, are unchanged. The rung kernels are `moveKernel (π i) …`, already written on `π i`. With the scan rewritten on the normalized targets, S120c and S120d apply. The rung hypothesis comes from S118d's Poincaré constant for `K²` through `RevChain.contract_one`.
+
+### 2026-11-26 — Stage 15: local linear independence proved; S124a and S124c left by the fallback
+
+**Landed:** `ddc4a172`, and the commit that adds this entry.
+
+**Per statement.** `Spline/LocalIndependence.lean` holds 4 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage15.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| Local linear independence | proved | `local_independence`: on a nonempty span `k` and order `j ≥ 1`, if `Σ_{i<N} βᵢ·P_{j,i}` vanishes as a polynomial, with `β` zero from `N` on, then `βᵢ = 0` for every B-spline active on the span, `k + 1 − j ≤ i ≤ k`. Monotone knots, not only clamped ones. Supporting: `bsplinePoly_eq_zero_of_inactive`, the inactive pieces vanish; `sum_bsplinePoly_active`, the active pieces of order `j + 1` sum to one when `j ≤ k`. |
+| The witness | proved | `local_independence_witness`: on the clamped cubic knots, a combination vanishing on `[0, ½)` has its first four coefficients zero. |
+| The count on a block | left | See below. |
+| The case split, S124a, S124c | left | They wait on the count on a block. |
+
+**What the count on a block lacks.** For a block `l, …, r` of a draw on clamped knots with simple interior knots, Schumaker's proof needs at most `r − l` zeros in `(t_l, t_{r+m})`. Through the block draw's curve, Theorem 4.53 bounds its `zeroCount` by `n − 1`. The block's ends must take the rest:
+- *On the left with `l ≥ m`*, the curve is zero up to `t_l`, so `leftEndMult = m + (l − m) = l`. This needs the piece at `t_l` nonzero, which local linear independence gives, and the count of interior knots before `t_l`.
+- *On the left with `0 < l < m`*, the block's B-splines vanish at `lo` to order at least `l`, so `isolatedPart` holds a root of multiplicity at least `l` at `lo`. The vanishing order of a B-spline at a repeated end knot is not stated; it follows from `derivative_bsplinePoly` by induction. A site `s_l` lies strictly right of `lo`, since `l ≥ 1` makes the support open there.
+- *On the right with `r + m ≤ n − 1`*, the zero interval from `t_{r+m}` has no later nonzero piece. Its `intervalMult` is the open-ended branch `m + Σ_{c > t_{r+m}} μ c = n − 1 − r`. At the right end the mirror of the left holds.
+- *No other zero interval* lies inside, by the choice of `r`, and the sites are isolated zeros, as in stage 13.
+
+The total is then at least `(r − l + 1) + l + (n − 1 − r) = n`, against `n − 1`. The curve should be the explicit `combo` of `clampedCurve`s, whose pieces are the `bsplinePoly`s on every span. `drawCurveSmooth`'s chosen curves agree with them only on `[lo, hi]`.
+
+**What the case split lacks**, beyond the count: taking `l` the first nonzero coefficient and `r` the first index after it at which the draw vanishes on a span; then local linear independence for `c_{r+1} = ⋯ = c_{r+m−1} = 0`; and the case `t_l = y_l`. With the case split, `fullRank_iff_greedy` holds for the clamped basis at simple interior knots with no premise, by `h461`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 4, as above.
+- Clean-archive verify on `ddc4a172`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** the count on a block, as above, then the case split, S124a and S124c.
+
+#### Methods
+
+**Local linear independence**, by induction on `j`.
+- *Order 1.* The pieces are the indicators of their spans, so the sum is `β_k`.
+- *The step.* The derivative of `Σ βᵢ·P_{j+1,i}` is `j·Σ γᵢ·P_{j,i}` with `γᵢ = (βᵢ − β_{i−1})/(t_{i+j} − t_i)` (A4, `derivative_sum_bsplinePoly`). It vanishes, so the induction gives `γᵢ = 0` on the B-splines of order `j` active on the span. There `t_{i+j} − t_i ≥ t_{k+1} − t_k > 0`, so `βᵢ = β_{i−1}`.
+  - *Near the start*, `k + 1 ≤ j`: the index `0` is active, `β₀ = 0`, and the chain gives `βᵢ = 0` up to `k`.
+  - *Otherwise* the coefficients active at order `j + 1`, `k − j ≤ i ≤ k`, are all `β_{k−j}`. The combination is `β_{k−j}` times the sum of the active pieces, which is `1` (S85c on `[t_k, t_{k+1})`), the inactive pieces being zero. So `β_{k−j} = 0`.
