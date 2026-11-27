@@ -850,7 +850,7 @@ The form is continuous, so it attains its minimum `c*` there (`IsCompact.exists_
 **Gates:**
 - `lake build` by name on the three modules with the linter set: no warnings.
 - `#print axioms` on all 17, as above.
-- Clean-archive verify on `c9308d26`: build, axioms and meta-CI exit 0, no `sorryAx`.
+- Clean-archive verify on `c9308d26`: the build by module name, axioms and meta-CI exit 0, no `sorryAx`. *Corrected 2026-11-27:* that build did not cover the root `Enthymemata`, and the root did not elaborate at `c9308d26`. It had not elaborated since `e49d695d` (S120), from which `RedrawRung` (`51523194`) and `ScanRate` both declared `ReversibleJump.redraw_stationary`. Repaired at `821f0c83`, which renames ScanRate's lemma `redrawFam_stationary`.
 
 **Follow-ups:**
 - S121c, when Mathlib gives a Gaussian vector's density.
