@@ -11,7 +11,7 @@ Posed 2026-11-27 at the user's direction ("Pose all four"), after two papers in 
 
 ## Sources
 
-Paths are under `D:\aghado01\bibliotecha\compendia\batch`. Errata are marked inline and listed in `errata copy.md`, the current file; use the corrected readings.
+Paths are under `D:\aghado01\bibliotecha\compendia\splines`, where both papers were moved from `compendia\batch` after this brief was posed. Errata are marked inline in each paper and listed in `compendia\batch\errata copy.md`, which still covers them; use the corrected readings.
 
 | Source | Where | For |
 |---|---|---|
