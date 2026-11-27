@@ -18,6 +18,7 @@ import Enthymemata.BARS.CountInstability
 import Enthymemata.BARS.CubicFold
 import Enthymemata.BARS.DerivativeReading
 import Enthymemata.BARS.GatedEnsemble
+import Enthymemata.BARS.PoissonKnots
 import Enthymemata.BARS.PooledFields
 import Enthymemata.BARS.Prominence
 import Enthymemata.BARS.TieRule
