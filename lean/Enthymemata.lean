@@ -92,6 +92,7 @@ import Enthymemata.Spline.GateFamily
 import Enthymemata.Spline.KnotInsertion
 import Enthymemata.Spline.KnotInsertionRepeated
 import Enthymemata.Spline.KnotSplitting
+import Enthymemata.Spline.LocalIndependence
 import Enthymemata.Spline.PiecewisePoly
 import Enthymemata.Spline.Rolle
 import Enthymemata.Spline.SuperlevelRuns
