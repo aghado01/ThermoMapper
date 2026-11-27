@@ -19,6 +19,7 @@ import Enthymemata.BARS.CubicFold
 import Enthymemata.BARS.DerivativeReading
 import Enthymemata.BARS.GatedCountBound
 import Enthymemata.BARS.GatedEnsemble
+import Enthymemata.BARS.PairIndependence
 import Enthymemata.BARS.PoissonKnots
 import Enthymemata.BARS.PooledFields
 import Enthymemata.BARS.Prominence
@@ -81,6 +82,7 @@ import Enthymemata.ReversibleJump.UnitInfoMarginal
 import Enthymemata.Spline.AffineInvariance
 import Enthymemata.Spline.AffineSecondDerivative
 import Enthymemata.Spline.BSplineBasis
+import Enthymemata.Spline.BSplineCoordinates
 import Enthymemata.Spline.BSplineSmooth
 import Enthymemata.Spline.BasisPremise
 import Enthymemata.Spline.BreakInflection
