@@ -95,6 +95,7 @@ import Enthymemata.Spline.KnotInsertionRepeated
 import Enthymemata.Spline.KnotSplitting
 import Enthymemata.Spline.LocalIndependence
 import Enthymemata.Spline.PiecewisePoly
+import Enthymemata.Spline.RepeatedKnots
 import Enthymemata.Spline.Rolle
 import Enthymemata.Spline.SchoenbergWhitney
 import Enthymemata.Spline.SplitCount
