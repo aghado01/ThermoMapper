@@ -96,6 +96,7 @@ import Enthymemata.Spline.LocalIndependence
 import Enthymemata.Spline.PiecewisePoly
 import Enthymemata.Spline.Rolle
 import Enthymemata.Spline.SchoenbergWhitney
+import Enthymemata.Spline.SplitCount
 import Enthymemata.Spline.SuperlevelRuns
 import Enthymemata.Spline.ZeroCount
 import Enthymemata.Spline.ZeroCountBound
