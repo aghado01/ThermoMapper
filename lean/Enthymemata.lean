@@ -82,6 +82,7 @@ import Enthymemata.Spline.BSplineBasis
 import Enthymemata.Spline.BSplineSmooth
 import Enthymemata.Spline.BasisPremise
 import Enthymemata.Spline.BreakInflection
+import Enthymemata.Spline.ClampedDesign
 import Enthymemata.Spline.ClampedZeroCount
 import Enthymemata.Spline.CountUnconstrained
 import Enthymemata.Spline.DrawCurve
