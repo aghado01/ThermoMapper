@@ -95,6 +95,7 @@ import Enthymemata.Spline.DrawCurve
 import Enthymemata.Spline.Enumeration
 import Enthymemata.Spline.FeatureCounts
 import Enthymemata.Spline.Features
+import Enthymemata.Spline.FullMultiplicity
 import Enthymemata.Spline.GateFamily
 import Enthymemata.Spline.KnotInsertion
 import Enthymemata.Spline.KnotInsertionRepeated
