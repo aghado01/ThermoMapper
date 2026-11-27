@@ -1,0 +1,93 @@
+# The knots of a spline space, truncated powers and the prior as a process: statements S126 to S129
+
+Posed 2026-11-27 at the user's direction ("Pose all four"), after two papers in `D:\aghado01\bibliotecha\compendia\batch` were read against the spline statements ([the literature notes](free-knot-spline-literature.md), "The batch of 2026-11-27"). It follows the [follow-ups brief](follow-ups-and-levin-peres-statements-brief.md).
+
+## Why
+
+- **Two knot configurations are two models, and nothing says so.** The sampler's state is a knot set. That its spline space determines the knot set, with multiplicities, is Yuan, Chen and Zhou's Lemma A1. Lean has knot insertion at one knot (S95, S113) and no statement about spaces.
+- **The expansion at a knot stops at one knot.** S125a writes a curve near one break in truncated powers. The global form, and the count of a space's coordinates, are not stated.
+- **Lean's B-spline is a recurrence.** The sources define it as a divided difference of truncated powers, or as a differenced Green's function. The two are not joined.
+- **The prior on knots is a process, and has no statement.** Under the Poisson count prior with uniform locations the knots are Poisson points. Dadi, Aziznejad and Unser's innovation model gives that law, its second moments, and its relation to the smoothing prior.
+
+## Sources
+
+Paths are under `D:\aghado01\bibliotecha\compendia\batch`. Errata are marked inline and listed in `errata copy.md`, the current file; use the corrected readings.
+
+| Source | Where | For |
+|---|---|---|
+| Yuan, Chen and Zhou (2013), § 2.3: Lemma 1, Theorem 1; Appendix A, properties 1 to 5; Appendix C: Lemma A1 and the proof of Theorem 1 | `yuan_2013_adaptive_bspline_knot_selection` | S126 |
+| Dadi, Aziznejad and Unser (2020), § II.A and § II.B: compound-Poisson innovations and (4), (7); § III: (8), the B-spline β = L_d{ρ}, Proposition 2 | `dadi_unser_2020_matched_splines` | S127, S128, S129 |
+| Schumaker, Lemma 4.51's expansion and the B-spline's definition | `codices/Schumaker2007/Schumaker_Ch04_…` | S127, S128 |
+
+## The setting
+
+In Lean: `Spline/PiecewisePoly.lean` (`PiecewisePoly`, `AgreeMult`, `InSpace`), `Spline/KnotSplitting.lean` (`knot_expansion`, `valueJump`), `Spline/KnotInsertion.lean` and `KnotInsertionRepeated.lean` (`insertKnot`, `boehm`, `knot_insertion_le`, `boehm_mem_Icc`), `Spline/BSplineSmooth.lean` (`bsplinePoly`, `derivative_bsplinePoly`, `clampedCurve`), `MeasurableConvergence.lean` (`clamped_sum_one`), `ActiveSubspace/DirectionMoves.lean` (`poisson_count_ratio`).
+
+## The statements
+
+**S126. Nested spaces, and the space identifies its knots** (Yuan, Chen and Zhou: Appendix A, property 5; Lemma A1; Lemma 1 and Theorem 1 in their corrected reading). A *knot law* is a ν : ℝ → ℕ, zero off a finite set, with values at most m. A curve lies in the space of order m with knots ν when its pieces have degree below m and it agrees across every point b to orders 0, …, m − 1 − ν(b). Where ν(b) = 0 that makes the two pieces at b equal.
+- **(a) Nested.** If ν ≤ ν′ at every point, the space with ν lies in the space with ν′.
+- **(b) An exact member.** For 1 ≤ k ≤ m, the curve that is 0 left of ξ and (x − ξ)^{m−k} from ξ on lies in the space with ν(ξ) = k, and in no space with ν′(ξ) < k.
+- **(c) Lemma A1.** The space with ν lies in the space with ν′ exactly when ν ≤ ν′. The source's proof ends with a strict inequality where it shows the weak one (erratum 9).
+- **(d) On the bases.** By `knot_insertion_le`, each B-spline on a sequence is a combination, with weights in [0, 1], of two on the sequence with one knot inserted. So after finitely many insertions every B-spline on the first sequence lies in the span of those on the last.
+- **(e) The corrected Lemma 1.** A finite selection of B-splines, each on a sequence that the common refinement u_B refines: every combination of them lies in the span of the B-splines on u_B. That is all Theorem 1's proof uses. *Witness that Lemma 1 fails as printed:* on the clamped cubic knots with no interior knot, the first basis function is (1 − x)³ on [0, 1), and no multiple of it is the constant 1, which every clamped basis reproduces (`clamped_sum_one`).
+- *Why it matters.* (c) is the statement that the sampler's states index distinct models. (a) and (d) are the birth move's inclusion.
+
+**S127. The truncated-power form** (Dadi, Aziznejad and Unser, (8) at L = Dᵐ; Schumaker's expansion in Lemma 4.51). A curve f in the space of order m ≥ 1 with multiplicities μ, breaks b₁ < ⋯ < b_K, leftmost piece p.
+- **(a) The form.** f(x) = p(x) + Σ_{b ≤ x} Σ_{i=m−μ(b)}^{m−1} c_{b,i}·(x − b)ⁱ/i!, with c_{b,i} the jump of the i-th derivative at b. At simple knots there is one term per break, c_b·(x − b)^{m−1}/(m − 1)!. *The route:* `knot_expansion` at each break, from the left.
+- **(b) The converse.** Every such sum, with p of degree below m, is the evaluation of a curve in that space.
+- **(c) Coordinates.** If the sum vanishes at every x then p = 0 and every c is zero. So the space on K simple knots has the m + K coordinates (p, c), which is Theorem 4.53's bound plus one.
+- **(d) A knot with no jump goes.** If every c_{b,i} at b is zero, f lies in the space without b. With S126b, the truncated power is the exact member.
+- **(e) The reading as an innovation.** The (m − 1)-th derivative of the pieces is a step function that jumps by c_b at b, and the m-th derivative of every piece is zero. That is Dᵐf = Σ c_b·δ_b in the only form that needs no distributions.
+- **Witness.** One knot at order 2: p = 0 and c = 1 give (x − b)₊.
+
+**S128. The B-spline as a divided difference of truncated powers** (Schumaker's definition; Dadi, Aziznejad and Unser's β = L_d{ρ} at L = Dᵐ).
+- **(a) The identity.** For knots t_i < ⋯ < t_{i+m} and m ≥ 1: `bspline t m i x` = (t_{i+m} − t_i)·Σ_{k=0}^{m} (t_{i+k} − x)₊^{m−1}/∏_{l≠k} (t_{i+k} − t_{i+l}), with (y − x)₊⁰ read as 1 for y > x and 0 otherwise, the half-open convention.
+- **(b) On a grid.** With t_k = k·h: `bspline` = Σ_{k=0}^{m} (−1)ᵏ·C(m, k)·(x − k·h)₊^{m−1}/((m − 1)!·h^{m−1}), with (x − kh)₊⁰ read as 1 for x ≥ kh. This is the m-th difference of the Green's function of Dᵐ, the paper's β up to the factor h^{m−1}.
+- **(c) With S127,** if cheap: the truncated-power coordinates of a B-spline are these weights.
+- **Witness.** The hat function at m = 2 on 0, 1, 2.
+- If the general identity outgrows the stage, land (b), and (a) at orders up to 4, and say what the induction lacks.
+
+**S129. The prior's knots as Poisson points, and second moments** (Dadi, Aziznejad and Unser, § II.A, § III.A, Propositions 1 and 2, with erratum 9). Write P_Λ(n) = e^{−Λ}·Λⁿ/n!.
+- **(a) Splitting.** P_Λ(j + k)·C(j + k, j)·pʲ·(1 − p)ᵏ = P_{Λp}(j)·P_{Λ(1−p)}(k), and the same over r cells with the multinomial coefficient. So a Poisson number of points, each placed independently, has independent Poisson counts in disjoint cells. Under the Poisson count prior with uniform knots, the count in a part of the window of relative length p is Poisson with mean Λ·p.
+- **(b) Second moments at a fixed count.** K pairs (A_k, τ_k), mutually independent, each amplitude independent of its location, with E A_k = 0 and E A_k² = σ², the locations of one law. For bounded measurable g and g′: E[(Σ_k A_k·g(τ_k))·(Σ_k A_k·g′(τ_k))] = K·σ²·E[g(τ)·g′(τ)].
+- **(c) Proposition 2's content.** Mixing (b) over a Poisson count of mean n·T, with σ² = σ_w²/n and uniform locations on [0, T]: the second moment is σ_w²·∫₀ᵀ g·g′, the same at every n. If cheap, at g = ρ(t − ·) and g′ = ρ(u − ·) with ρ the truncated power: the covariance of the jump process at t and u, written out at m = 1 as σ_w²·min(t, u).
+- **(d) Erratum 9 as a statement.** For y > 0 and n ≥ 1, n·(e^{−y/n} − 1) > −y. So the compound-Poisson variable of rate n with Gaussian amplitudes of variance σ²/n does not have the Gaussian's characteristic function at any ξ ≠ 0; and it has mass at least e^{−n} at zero. The laws agree in two moments and not in law.
+- *What it says.* The free-knot prior with independent jumps has the smoothing prior's covariance at every rate, and is not that prior.
+- *Assumed.* The support gate restricts the prior to the gate's family; (a) is for the prior before the gate. BARS's coefficient prior is the unit-information prior on B-spline coefficients, not independent jumps: (b) to (d) are about the innovation model, which shares the knot law and not the coefficient law.
+
+*Checked outside Lean* (`spline_papers_check.py`, seed 20261130, and `s127_recheck.py`). S128a against the recurrence at orders 1 to 5 on random distinct knots, to 10⁻¹¹, and S128b to 5·10⁻¹⁴. S127a on 400 combinations of B-splines with well-separated simple knots, the jumps read from S128's weights, to 4·10⁻¹³. S129a in both forms to 6·10⁻¹⁷. S129b by full enumeration of discrete laws at K up to 3, to 10⁻¹⁵. S129d over 400 pairs.
+
+## Assumed, and not posed
+
+- **Fourier transforms.** Yuan, Chen and Zhou's (A.2) and its erratum, and the paper's frequency responses, need integrals of exponentials that no statement here asks for.
+- **Operators other than Dᵐ.** The matched splines of a general rational operator are Schumaker's L-splines; not posed.
+- **The limit in law** of the compound-Poisson processes as the rate grows. S129 stops at second moments.
+- **The Lasso and the pruning rule** of the first paper, with its errata 5 and 6: methods, not statements about splines.
+
+## Scope and order
+
+- **Stages,** each ending in its commits, a report entry here, and one terse message to the supervising session naming both.
+  1. S126.
+  2. S127.
+  3. S129.
+  4. S128.
+- **Where a fallback is written,** land the rest, state what the part lacks, and go on. A part that turns out false is returned with its counterexample and the corrected form.
+- **A witness for every statement,** and `#print axioms` for every closed result. Read each hypothesis set for satisfiability.
+- **Placement.** Spline statements beside the modules they extend under `Enthymemata/Spline/`; S129 in a new module under `Enthymemata/ReversibleJump/` or `Enthymemata/BARS/`, named by what it states.
+- **Left alone:** `src/`, `tests/`, `docs/`, the Lemma modules, and the statements of existing modules.
+
+## Done
+
+- S126 to S129 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+- A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list and reading list are updated where a statement closes or adds an item.
+
+## Working rules
+
+Those of the [free-knot spline statements brief](free-knot-spline-statements-brief.md#working-rules).
+
+## Report
+
+### In progress
+
+Posed 2026-11-27. Nothing started.
