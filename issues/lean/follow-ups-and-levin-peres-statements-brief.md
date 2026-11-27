@@ -214,15 +214,15 @@ Posed 2026-11-27 on the user's word ("S124a and S125d"), after the brief closed 
 ## Done
 
 - Part 4: `h461` for the clamped basis at simple interior knots and `Lemma452 m` for every m ≥ 2, each proved without `sorry`, or stopped at a named lemma with what the next part lacks.
-  - **`h461` met 2026-11-26** (stage 16 report): `h461_clamped`, and `fullRank_iff_greedy` there with no premise. `Lemma452 m` is stage 17.
+  - **Met 2026-11-26** (stage 16 and 17 reports): `h461_clamped`, and `fullRank_iff_greedy` there with no premise (stage 16); `lemma452` for every m ≥ 2, so Theorem 4.53 at every multiplicity with no premise (stage 17). S124b, at repeated interior knots, is left and named.
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
 - S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
-  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S125d, Lemma 4.52's count; S125e and S124b, which wait on S125d. **S124a and S124c met 2026-11-26** (stage 16 report): Theorem 4.61 on the clamped basis at simple interior knots, and `fullRank_iff_greedy` there with no premise. S124b waits on S125d.
+  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S124b, Theorem 4.61 at repeated interior knots (stage 17 report). **S124a and S124c met 2026-11-26** (stage 16 report): Theorem 4.61 on the clamped basis at simple interior knots, and `fullRank_iff_greedy` there with no premise. **S125d and S125e met 2026-11-26** (stage 17 report): Lemma 4.52 for every m ≥ 2, and Theorem 4.53 at every multiplicity with no premise.
 - S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
-  - **Met 2026-11-26** (stage 2 to 11 reports). Proved with witnesses: S107 to S111, S113, S115 to S120, S112a, and S114a to c and e; S109b's general constructor at stage 14. No counterexample arose; S117's median route and S118's two-step route both closed. Left and named: S112b, which holds on `Lemma452` as a premise (now S125d); S112c, which waits on it; and S114d, marked "if cheap".
+  - **Met 2026-11-26** (stage 2 to 11 reports). Proved with witnesses: S107 to S111, S113, S115 to S120, S112a, and S114a to c and e; S109b's general constructor at stage 14. No counterexample arose; S117's median route and S118's two-step route both closed. Left and named: S114d, marked "if cheap". **S112b and S112c met 2026-11-26** (stage 17 report): `Lemma452` proved, and `derivCurve_zeroCount_le'` with no premise.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
-  - **Met 2026-11-26.** Sixteen stage entries and the stage 11 closer below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 16.
+  - **Met 2026-11-26.** Seventeen stage entries and the stage 11 closer below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 17.
 
 ## Working rules
 
@@ -232,9 +232,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 16. All sixteen stages and the stage 11 closer have reports below. S124a and S124c are proved (stage 16). Left, each named with what it lacks: S125d, Lemma 4.52's count, and with it S125e, S112b's premise, S112c and S124b; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
+Updated 2026-11-26, after stage 17. All seventeen stages and the stage 11 closer have reports below. Part 4 is done to its fallback: `h461` for the clamped basis at simple interior knots (stage 16), and `Lemma452 m` for every m ≥ 2 with Theorem 4.53 at every multiplicity (stage 17). Left, each named with what it lacks: S124b, Theorem 4.61 at repeated interior knots; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
 
-- **Building:** stage 17, S125d and S125e: the mirrored curve, one δ, the count at ξ, localization, then `Lemma452 m` for every m ≥ 2.
+- **Building:** nothing. Part 4 is done to its fallback.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -1104,3 +1104,65 @@ The total is `#Z + l + (n − 1 − r) ≤ n − 1`, so `#Z ≤ r − l`. The en
 - `h461` from `h461_clamped`.
 
 The clamped-basis form rewrites the design entrywise off `hi`.
+
+### 2026-11-26 — Stage 17: Lemma 4.52 proved for every m ≥ 2, so Theorem 4.53 holds at every multiplicity; S125d, S125e and S112c closed; S124b left
+
+**Landed:** `5c1678ce`, and the commit that adds this entry.
+
+**Per statement.** `Spline/SplitCount.lean` holds 51 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage17.lean`). No `sorry`, no axiom.
+
+| | Status | What it states |
+|---|---|---|
+| S125d (a), the mirrored curve | proved | `splitCurveR`: `g` with its piece on `[ξ, ξ + δ)` replaced by `splitPieceR = p_R − c₀·((ξ + δ − x)/δ)^{m−1}`, with a break at `ξ + δ`. `splitCurveR_inSpace`: if `g` lies in the space and has no break in `(ξ, ξ + δ]`, the mirrored curve lies in the space with multiplicity `1` at `ξ + δ`, `m − 1` at `ξ` and `μ` elsewhere (`splitMultR`). `splitCurveR_sum_mult`: `Σμ` is kept. |
+| S125d (b), one δ | proved | `WindowFree g ξ δ`: `0 < δ`, and every point of the zero support other than `ξ` lies farther than `δ` from `ξ`. That point set covers the breaks and the roots of every nonzero piece. `exists_delta`: a window-free `δ` that is also below the distance to a given `x₀ ≠ ξ` and below `|c₀|/(|p_L′(ξ)| + |p_R′(ξ)| + 1)` when the jump `c₀` is nonzero. At such `δ` the split piece's slope at `ξ` has the sign of `c₀` (`mul_pos_of_dominant`). |
+| S125d (c), the count at ξ | proved | `zeroCount_le_splitCurve`, where `p_L(ξ) ≠ 0`, and `zeroCount_le_splitCurveR`, where `p_L(ξ) = 0`: at a window-free `δ`, `zeroCount m μ` of `g` is at most that of the split curve with `splitMult` or `splitMultR`. This is the source's side rule. Where `s(ξ+) = 0` and `s(ξ−) ≠ 0` the simple knot goes to `ξ − δ`; where `s(ξ−) = 0`, to `ξ + δ`. When neither value is zero it goes to `ξ − δ`; when both are, the jump is zero and either side serves. (c) holds as `zeroCount` is defined. No counterexample arose and the premise stands as posed. |
+| S125d (d), localization | proved | `zeroCount_le_of_local`, for two curves that agree, in their pieces and the pieces just left, off a closed window `K`. Suppose `K` holds no point of the first curve's zero support but `ξ`, and that three comparisons hold: the window's points count at least what the first curve counts at `ξ`; every zero interval of the first starts one of the second that counts at least as much; the left end counts at least as much. Then the second counts at least as many zeros. Supporting lemmas: `intervalMult_eq_of_right` and `intervalMult_eq_of_upto`, where intervals agree to the right of their start or up to their end; `leftEndMult_le_of`; `sum_filter_insert_split`, the multiplicity sums across the split. |
+| S125e | proved | `split_one_knot`: one knot of full multiplicity split, with nonzero kept, `Σμ` kept and no zeros lost. `lemma452 : Lemma452 m` for every `m ≥ 2`, by induction on the number of knots of full multiplicity. `theorem453`: `theorem453_of_lemma452` with no premise, Theorem 4.53 for every `μ` with values in `[1, m]`. `zeroCount_le_of_inSpace`: the bound for every nonzero member of any space, where `μ` need only lie in `[1, m]` at the breaks, as `InSpace` has it. Supporting: `zeroCount_congr_mult` and `InSpace.congr_mult`, since the count and the membership read `μ` only at the breaks. |
+| S112c | proved | `derivCurve_zeroCount_le'`: `derivCurve_zeroCount_le` with its `Theorem453` premise dropped. It was the one result still resting on `Theorem453` at repeated knots, by the barcode brief's stage 9 report. The cubic results already had premise-free forms. |
+| The witness | proved | `theorem453_witness`: Theorem 4.53 at `jumpTwo`, whose double knot is outside the simple-knot form's reach: at most `2 + 2 − 1 = 3` zeros. |
+| S124b | left | See below. |
+
+**What S124b lacks.** S124b is Theorem 4.61 on the clamped basis at repeated interior knots. Theorem 4.53 at every multiplicity is now in hand (`zeroCount_le_of_inSpace`). Stage 16's construction, however, assumes simple interior knots throughout. Four pieces are needed:
+- *The draw in the space with the knot multiplicities.* At a break of multiplicity `μ_b ≤ m − 1` the clamped curves agree to order `m − 1 − μ_b`. `clampedCurve_agreeOrder` gives one order for all breaks, which reaches only the smallest such order. So `AgreeMult` needs a version for each break. `Σμ = n − m` then makes Theorem 4.53's bound `n − 1`, as at simple knots.
+- *Empty spans.* `span_nonempty`, `spanIdx_eq` and the piece lemmas hold on the nonempty spans only. The case split's `r` must range over the nonempty spans.
+- *The ends with multiplicities.* On the left, `leftEndMult = m + Σ_{c < t_l} μ c` still counts `l`. On the right, the open-ended interval from `t_{r+m}` counts the knots strictly beyond its value. When later knots share that value, this is less than `n − 1 − r`, so the choice of `r` must follow Schumaker's proof at repeated knots.
+- *The supports' closed ends.* An interior knot of multiplicity `m − 1` closes no support. Only the first support is closed, as in `closed_eq_zero`, but its proof uses simple knots.
+
+**Changes from the posed form.**
+- *(c) needs no sandwich.* Two facts carry the count at `ξ`:
+  - where the jump is nonzero, the split piece's slope at `ξ` has the jump's sign, which gives a simple root where the piece vanishes at `ξ`;
+  - at a jump through zero, the endpoint values on the window give a root by the intermediate value theorem.
+
+  S125c's sandwich is not used.
+- *(b)'s window* is the distance from `ξ` to the rest of the zero support, which holds every break and every root of every nonzero piece. It is not only the roots of `p_L` and `p_R`.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 51, as above.
+- Clean-archive verify on `5c1678ce`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** S124b, as above.
+
+#### Methods
+
+**The count at ξ, split to the left** (`p_L(ξ) ≠ 0`). Write `q` for the split piece, `c₀ = p_R(ξ) − p_L(ξ)`, and `r_L`, `r_R` for the root multiplicities at `ξ`. Since `p_L(ξ) ≠ 0`, `r_L = 0` and `cof(p_L, ξ) = p_L(ξ)`. `g`'s term at `ξ` is `isolatedMult(p_L, p_R)` when both pieces are nonzero.
+- *`p_R(ξ) = 0`, `p_R ≠ 0`.* `c₀ = −p_L(ξ) ≠ 0`, `q(ξ) = 0`, and `q′(ξ) = p_L′(ξ) + c₀(m − 1)/δ`, which `δ` makes of the sign of `c₀`. So `q` has a simple root at `ξ` with cofactor `q′(ξ)` (`simple_root`). The split curve's term at `ξ` is `ruleMult(max(1, r_R), −q′(ξ)·cof(p_R))`, and `g`'s is `ruleMult(max(0, r_R), p_L(ξ)·cof(p_R))`. Here `r_R ≥ 1`, and `−q′(ξ)·p_L(ξ) = c₀·q′(ξ) > 0`, so the sign tests agree and the terms are equal.
+- *`p_R(ξ) ≠ 0`.* `g`'s term is `ruleMult(0, p_L(ξ)·p_R(ξ))`: `1` at a jump through zero, `0` otherwise. At a jump through zero, `p_L` has no root on `[ξ − δ, ξ]` by window-freeness, so `p_L(ξ − δ)` has the sign of `p_L(ξ)`. Then `q(ξ − δ) = p_L(ξ − δ)` and `q(ξ) = p_R(ξ)` have opposite signs, and `q` has a root strictly inside the window. That root is no break, so it is an isolated zero of weight at least `1`.
+
+**The count at ξ, split to the right** (`p_L(ξ) = 0`). Here `c₀ = p_R(ξ)`, the mirrored piece `q` has `q(ξ) = p_L(ξ) = 0`, and `q′(ξ) = p_R′(ξ) + c₀(m − 1)/δ`.
+- *`p_R(ξ) ≠ 0`.* `q` has a simple root with cofactor of the sign of `p_R(ξ) = cof(p_R, ξ)`. Both terms are `ruleMult(r_L, (−1)^{r_L}·cof(p_L)·(·))` with the same sign, since `r_L ≥ 1` absorbs the `max`.
+- *`p_R(ξ) = 0`.* The jump is zero, `q = p_R`, and nothing changes at `ξ`.
+
+**Why the side rule matters**, worked by hand, not stated in Lean. Take order 2 with `p_L = a(x − ξ)`, `p_R(ξ) = c₀` and `a·c₀ < 0`. Then `s` touches zero at `ξ` without changing sign, and Definition 4.45 counts `2`. Splitting to the left gives `q = a(x − ξ) + c₀(x − ξ + δ)/δ`. Its values are `−aδ` at `ξ − δ` and `c₀` at `ξ`, of the same sign, so the window holds no zero and two are lost. The split to the right keeps the root at `ξ`.
+
+**Localization.** Off the window the two curves have the same pieces and the same pieces just left (`leftPiece_eq_of_agree`). So:
+- *The isolated part:* the terms at the points of `g`'s zero support other than `ξ` agree. These and the window's points are disjoint, and any finite set's terms sum to at most the isolated part (`sum_le_isolatedPart`).
+- *A zero interval starting at a break `p` of `g`:*
+  - *The left split.* Since `p_L ≠ 0`, an interval from `p < ξ` ends at a nonzero break before the window, by `leftPiece_eq_zero_of_run`, and agrees up to its end. Intervals from `p > ξ` agree to the right. At `p = ξ`, the piece just left becomes `q`, whose side sign `−q′(ξ)` matches `p_L(ξ)`.
+  - *The right split.* An interval from `p < ξ` either ends before `ξ`, or ends at `ξ` where the cofactors of `q` and `p_R` agree in sign, or runs through the window. It runs through only when `p_R = 0`, so `q = 0`; then the window's knots `ξ` at `m − 1` and `ξ + δ` at `1` replace `ξ` at `m`, and the sum is kept (`sum_filter_insert_split`). At `p = ξ` with `p_R = 0`, the new knot `ξ + δ` joins the interval, adding `1` to its sum, and `ruleMult` grows (`ruleMult_le_of_lt`).
+- *The left end:* split by whether its first nonzero break lies before `ξ`, at `ξ`, or after it, by the same three cases.
+
+**Lemma 4.52.** By induction on the number of breaks with `μ = m`:
+- Each step picks one, takes `δ` from `exists_delta` with `x₀` a point where `g` is nonzero, and splits by the side rule. The new knot has multiplicity `1 < m` and `ξ` has `m − 1`, so the count drops by one.
+- *The split curve stays nonzero:* it equals `g` off the window, and `x₀` lies outside unless `x₀ = ξ`. In the right split that case uses `ξ + δ`, where the curve is `p_R(ξ + δ) ≠ 0`.
+- *At the end*, the multiplicities off the breaks are set to `1`; the count, the membership and `Σμ` do not change (`zeroCount_congr_mult`, `InSpace.congr_mult`).
