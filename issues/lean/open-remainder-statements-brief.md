@@ -66,6 +66,7 @@ Five parts were left open by design, each with a reason on record. Four of them 
 ## Done
 
 - S130 to S135 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
+  - **Met 2026-11-27** (stage 1 to 5 reports). S130 to S135 are proved with witnesses. S130b holds with both ends cut; the closed convention's failure is worked out in the stage 1 report. S133 went by the proposed split with no fallback, and S134 needed no named hypotheses. No part is left open.
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The two earlier briefs' "left" lines are updated where a part closes.
 
 ## Working rules
@@ -76,9 +77,7 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-27, after stage 4. S130 (with both ends cut) and S131 to S133 and S135 are proved; their reports are below.
-
-- **Building:** stage 5, S134.
+Updated 2026-11-27, after stage 5. All five stages are done: S130 (with both ends cut) and S131 to S135 are proved, each with its witness; their reports are below. Nothing is building.
 
 ### 2026-11-27 — Stage 1: S130 proved, (b) with both ends cut
 
@@ -263,3 +262,65 @@ The gated count is the bar count at `θ·range f` (`barCount_eq_gatedCount`).
   - The sites carry over: the left ones are a prefix, the right ones a shift. Their support conditions are `t`'s conditions read through (b).
   - With a site at `hi`, the left factor is a B-spline matrix, closed by the B-spline form just proved. The right factor goes to the induction.
 - *The greedy forms* are S124c's argument with `h461_clamped_full` or `h461_clampedBasis_full` in place of the bounded-multiplicity theorem.
+
+### 2026-11-27 — Stage 5: S134 proved, with no named hypotheses
+
+**Landed:** `d9c7c733`, and the commit that adds this entry.
+
+**Per statement.** `ReversibleJump/UnitInfoDensity.lean` holds 23 theorems and two definitions, `sqrtCov` and `unitInfoDensity`. All 23 rest on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-s134.lean`). No `sorry`, no axiom. Mathlib states neither (b) nor (c) as a lemma, but both follow from what it holds. So the fallback's named hypotheses were not needed. The statements take `σ² > 0` and `m > −1`, which covers the brief's `m > 0`.
+
+| | Status | What it states |
+|---|---|---|
+| S134 (a) | proved | `sqrtFactor_sq`: `(I + c·H)² = I + m·H` for `c = √(m + 1) − 1` and `m ≥ −1`. `sqrtFactor_det`: `det(I + c·H) = (√(m + 1))ᵖ`. With `A = sqrtCov Z σ² m = σ·(I + c·H)`: `sqrtCov_mul_transpose` gives `A·Aᵀ = σ²·(I + m·H)`, and `sqrtCov_det` gives `det A = σⁿ·(√(m + 1))ᵖ`. `sqrtCov_transpose`: `A` is symmetric. |
+| S134 (b) | proved | `pi_gaussianReal_eq_withDensity`: `n` independent standard normals have density `Π_i φ(x_i)` against Lebesgue measure. `pi_gaussianReal_density`: that density is `(2π)^{−n/2}·exp(−x·x/2)`. |
+| S134 (c) | proved | `map_mulVec_withDensity`: if `det A ≠ 0` and `q` is measurable, then under `x ↦ A·x` Lebesgue measure with density `q` goes to Lebesgue measure with density `q(A⁻¹y)/\|det A\|`. |
+| S134 (d) | proved | `gaussian_law_eq`: two random vectors in `ℝ^ι`, on any probability spaces, have one law if both laws are Gaussian with one mean and one matrix of coordinate covariances. `variance_dual`: `Var[L∘X] = Σ_k Σ_l L(e_k)·L(e_l)·cov(X_k, X_l)`. The stage applies (d) to `A·η` and S121a's `y`. |
+| S134 (e) | proved | `density_of_unitInfo_cov`: a centred Gaussian vector of covariance `σ²·(I + m·H)` has density `unitInfoDensity`, which is `(2πσ²)^{−n/2}·(m + 1)^{−p/2}·exp(−a/(2σ²))` with `a = yᵀy − (m/(m + 1))·bᵀG⁻¹b`. `unitInfo_density`: under S121a's hypotheses, `y = Zβ + ε` has that density. |
+| (e)'s supporting lemmas | proved | `sqrtCov_quadratic`: `(A⁻¹y)·(A⁻¹y) = a/σ²`. `isGaussian_pi_gaussianReal`, `integral_pi_gaussianReal`, `covariance_pi_gaussianReal`: the standard vector is a centred Gaussian vector of covariance `I`. `mulVec_pi_gaussianReal`: `A·η` is a centred Gaussian vector of covariance `A·Aᵀ`. Also `prod_gaussianPDFReal` and `covariance_sum_mul_sum`. |
+| (e)'s hypotheses | satisfiable | `sqrtCov_gaussian`: `A·η` meets all three hypotheses of `density_of_unitInfo_cov`, for every `Z` with `G` invertible, `σ² ≥ 0` and `m ≥ −1`. |
+| S134's witness | proved | `unitInfoDensity_witness`: at `Z = (1, 1)ᵀ` the density is `(2πσ²)^{−1}·(m + 1)^{−1/2}·exp(−(y₀² + y₁² − (m/(m + 1))·(y₀ + y₁)²/2)/(2σ²))`. `unitInfo_density_witness`: the law of `A·η` at this `Z` is Lebesgue measure with that density. |
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 23, as above.
+- Clean-archive verify on `821f0c83`, which holds `d9c7c733` and the rename below: root build (4023 jobs), axioms and meta-CI exit 0, no `sorryAx`. This verify builds the root `Enthymemata`, not only the module. The verifies of stages 1 to 4 built their modules by name and did not cover the root.
+
+**The root build, repaired** (the stage 3 follow-up, decided by the supervising session):
+- `821f0c83` renames ScanRate's `redraw_stationary` to `redrawFam_stationary`, with its one use. RedrawRung's lemma, the earlier, keeps the name.
+- The root had not elaborated since `e49d695d` (S120). From that commit on, `RedrawRung` (`51523194`) and `ScanRate` both declared `ReversibleJump.redraw_stationary`.
+- The root's only other output is two existing `sorry` warnings, at `CumulativeField/Local.lean:52` and `Stability.lean:85`. They are outside this brief.
+
+**Follow-ups:**
+- `UnitInfoMarginal.lean`'s module docstring still says that S121c is left. That module was left alone, as an existing one.
+
+#### Methods
+
+**S134 (a).**
+- *The square:* `H² = H`, so `(I + c·H)² = I + (2c + c²)·H`. Since `c + 1 = √(m + 1)`, `2c + c² = (c + 1)² − 1 = m` (`Real.sq_sqrt`).
+- *The determinant:* S121b's `det(I + m·H) = (m + 1)ᵖ` with `c` in place of `m` gives `(c + 1)ᵖ`.
+- *The product:* `H` is symmetric (`hatMat_symm`), so `A` is too, and `A·Aᵀ = A² = σ²·(I + m·H)`.
+
+**S134 (b).** Lebesgue measure on `ℝ^ι` is the product of the coordinate measures. So `Measure.pi_eq` reduces the identity to boxes `Π_i s_i`.
+- *On a box,* the density's integral is that of `Π_i 1_{s_i}φ(x_i)`. That product is integrable because each factor is (`Integrable.fintype_prod`).
+- *Factoring:* its Bochner integral factors (`integral_fintype_prod_eq_prod`), and each factor is `gaussianReal(s_i)` (`gaussianReal_apply_eq_integral`).
+- *Lebesgue and Bochner integrals* agree through `ofReal` for a nonnegative integrable function (`ofReal_integral_eq_lintegral_ofReal`).
+
+**S134 (c).**
+- *The scaling:* Lebesgue measure pushed through `x ↦ Ax` is `|det A|⁻¹` times itself (`map_linearMap_addHaar_pi_eq_smul_addHaar`).
+- *The density:* rewrite `∫_B q(A⁻¹y)/|det A| dy` as an integral against the pushed measure, scaled back (`lintegral_map`, `lintegral_smul_measure`). The result is `∫_{A⁻¹B} q(x) dx`, the image measure of `B`.
+
+**S134 (d).**
+- *Determination:* finite measures with one characteristic function on the dual are equal (`Measure.ext_of_charFunDual`). For a Gaussian law, that function is `exp(i·E[L∘X] − Var[L∘X]/2)` (`HasGaussianLaw.charFunDual_map_eq`).
+- *The mean* passes through `L` (`integral_comp_comm`).
+- *The variance:* write `L x = Σ_k L(e_k)·x_k` (`pi_eq_sum_univ'`). The variance is then the double sum of covariances (`variance_fun_sum`, `covariance_const_mul_left/right`). The coordinates are square-integrable because they are Gaussian (`HasGaussianLaw.eval`, `memLp_two`).
+- So the mean and the covariances fix the characteristic function, and with it the law.
+
+**S134 (e).**
+- *The standard vector `η`:*
+  - *Gaussian:* its image in Euclidean space is `stdGaussian` (`map_pi_eq_stdGaussian`), which is Gaussian, so `η` is too (`isGaussian_map_equiv_iff`).
+  - *Covariance `I`:* `stdGaussian` is `multivariateGaussian 0 I`, whose coordinate covariances are `I` (`covariance_eval_multivariateGaussian`). They pull back through the measurable equivalence (`covariance_map_equiv`).
+  - *Centred:* the mean, coordinate by coordinate, is the standard normal's (`eval_integral`, `integral_eval`).
+- *`A·η`:* a continuous linear image of a Gaussian vector is Gaussian (`HasGaussianLaw.map_fun`). Its mean is `A` times `η`'s. Its covariances are bilinear in the rows of `A` (`covariance_fun_sum_left/right`), so they are `(A·Aᵀ)_{ij} = σ²·(I + m·H)_{ij}` by (a).
+- *The law:* by (d), `y` and `A·η` have one law. By (b) and (c), that law has density `|det A|⁻¹·Π_i φ((A⁻¹y)_i) = |det A|⁻¹·(2π)^{−n/2}·exp(−(A⁻¹y)·(A⁻¹y)/2)`.
+- *The quadratic form:* `(A⁻¹y)·(A⁻¹y) = yᵀ(A·Aᵀ)⁻¹y`. By S121b's inverse, `(σ²·(I + m·H))⁻¹ = σ⁻²·(I − (m/(m + 1))·H)`, so the form is `a/σ²` (`unitInfo_quadratic`).
+- *The constant:* with `det A = σⁿ·(√(m + 1))ᵖ`, the density is the posed one.
