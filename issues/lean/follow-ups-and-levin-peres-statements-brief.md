@@ -214,14 +214,15 @@ Posed 2026-11-27 on the user's word ("S124a and S125d"), after the brief closed 
 ## Done
 
 - Part 4: `h461` for the clamped basis at simple interior knots and `Lemma452 m` for every m ≥ 2, each proved without `sorry`, or stopped at a named lemma with what the next part lacks.
+  - **`h461` met 2026-11-26** (stage 16 report): `h461_clamped`, and `fullRank_iff_greedy` there with no premise. `Lemma452 m` is stage 17.
 - The ledger is in the report.
   - **Met 2026-11-26** (stage 1 report).
 - S121 to S125 proved without `sorry`, each with its witness, or a part left open and named with what it lacks.
-  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S125d, Lemma 4.52's count; S125e and S124b, which wait on S125d. **S124 is not met:** Theorem 4.56 on the clamped basis (stage 13) and local linear independence (stage 15) are proved; S124a and S124c are left by stage 15's fallback, with the count on a block and the case split named.
+  - **Met 2026-11-26 to the fallbacks for S121 to S123 and S125** (stage 12 and 14 reports). Proved with witnesses: S121a and b, S122, S123, and S125a to c, which is Lemma 4.51 in full in its corrected reading; `Lemma452`'s conclusion witnessed at order 2. Left and named: S121c, since Mathlib has no Gaussian-vector density; S123's half with S79; S125d, Lemma 4.52's count; S125e and S124b, which wait on S125d. **S124a and S124c met 2026-11-26** (stage 16 report): Theorem 4.61 on the clamped basis at simple interior knots, and `fullRank_iff_greedy` there with no premise. S124b waits on S125d.
 - S107 to S120 proved without `sorry`, each with its witness, or a part returned with a counterexample and the corrected form proved. Any part left open is named with what it lacks.
   - **Met 2026-11-26** (stage 2 to 11 reports). Proved with witnesses: S107 to S111, S113, S115 to S120, S112a, and S114a to c and e; S109b's general constructor at stage 14. No counterexample arose; S117's median route and S118's two-step route both closed. Left and named: S112b, which holds on `Lemma452` as a premise (now S125d); S112c, which waits on it; and S114d, marked "if cheap".
 - A report appended here, one entry per stage, each ending in a **Methods** section, with an **In progress** entry kept current while work is open. The theory brief's cited list is updated where a statement closes an item.
-  - **Met 2026-11-26.** Fifteen stage entries and the stage 11 closer below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 15.
+  - **Met 2026-11-26.** Sixteen stage entries and the stage 11 closer below. The theory brief's cited list and its A8, B1.6, C4 and S90 rows were updated at stages 2 to 16.
 
 ## Working rules
 
@@ -231,9 +232,9 @@ Those of the [free-knot spline statements brief](free-knot-spline-statements-bri
 
 ### In progress
 
-Updated 2026-11-26, after stage 15. All fifteen stages and the stage 11 closer have reports below. Left, each named with what it lacks: S124a and S124c (the count on a block and the case split; local linear independence is proved); S125d, Lemma 4.52's count, and with it S125e, S112b's premise, S112c and S124b; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
+Updated 2026-11-26, after stage 16. All sixteen stages and the stage 11 closer have reports below. S124a and S124c are proved (stage 16). Left, each named with what it lacks: S125d, Lemma 4.52's count, and with it S125e, S112b's premise, S112c and S124b; S114d and S123's half with S79, both marked "if cheap"; S121c, which waits on Mathlib.
 
-- **Building:** nothing. The brief's work is done to its fallbacks.
+- **Building:** stage 17, S125d and S125e: the mirrored curve, one δ, the count at ξ, localization, then `Lemma452 m` for every m ≥ 2.
 
 ### 2026-11-26 — Stage 1: the follow-up ledger
 
@@ -1031,3 +1032,75 @@ The total is then at least `(r − l + 1) + l + (n − 1 − r) = n`, against `n
 - *The step.* The derivative of `Σ βᵢ·P_{j+1,i}` is `j·Σ γᵢ·P_{j,i}` with `γᵢ = (βᵢ − β_{i−1})/(t_{i+j} − t_i)` (A4, `derivative_sum_bsplinePoly`). It vanishes, so the induction gives `γᵢ = 0` on the B-splines of order `j` active on the span. There `t_{i+j} − t_i ≥ t_{k+1} − t_k > 0`, so `βᵢ = β_{i−1}`.
   - *Near the start*, `k + 1 ≤ j`: the index `0` is active, `β₀ = 0`, and the chain gives `βᵢ = 0` up to `k`.
   - *Otherwise* the coefficients active at order `j + 1`, `k − j ≤ i ≤ k`, are all `β_{k−j}`. The combination is `β_{k−j}` times the sum of the active pieces, which is `1` (S85c on `[t_k, t_{k+1})`), the inactive pieces being zero. So `β_{k−j} = 0`.
+
+### 2026-11-26 — Stage 16: Theorem 4.61 on the clamped basis proved; S124a and S124c closed
+
+**Landed:** `e9b32233`, and the commit that adds this entry.
+
+**Per statement.** `Spline/SchoenbergWhitney.lean` holds 28 theorems, all on `propext`, `Classical.choice` and `Quot.sound` (`artifacts/follow-ups/axioms-stage16.lean`). No `sorry`, no axiom. The setting is clamped knots of order `m ≥ 2` with simple interior knots, `t_j < t_{j+1}` for `m ≤ j ≤ n − 2`.
+
+| | Status | What it states |
+|---|---|---|
+| (a) The curve | proved | `clampedDraw t m n β`, the `combo` of the `clampedCurve`s with weights `βᵢ`. `clampedDraw_piece`: its piece on a span `k`, `m − 1 ≤ k ≤ n − 1`, is `drawPiece β k = Σ βᵢ·P_{m,i,k}`. The variants `_low` and `_high` give the pieces left of `t_m` and from `hi` on. `clampedDraw_breaks`: the breaks are the interior knots. `clampedDraw_inSpace`: the draw lies in the space with multiplicity 1 at every break. `clampedDraw_eval`: on `[lo, hi]` the draw is `Σ βᵢ·clamped_i`. |
+| (b) The ends | proved | `dvd_bsplinePoly_lo`: on the first span, `(X − lo)^{i+j−m}` divides `P_{j,i,m−1}`. `dvd_bsplinePoly_hi`: on the last span, `(X − hi)^{n−1−i}` divides `P_{j,i,n−1}`. Hence `le_rootMultiplicity_lo`: a draw with `βᵢ = 0` below `l` has a root of order at least `l` at `lo`, where its first piece is nonzero. `le_rootMultiplicity_hi`: zero above `r` gives order at least `n − 1 − r` at `hi`. |
+| (c) The count on a block | proved | `block_count`: a draw with `βᵢ = 0` outside `l..r`, whose pieces on the spans from `l` to `r + m − 1` are nonzero, has at most `r − l` zeros in `(t_l, t_{r+m})`. |
+| (d), (e) Theorem 4.61 | proved | `h461_clamped`, the premise `h461` for the clamped basis. Sites strictly increasing, each meeting `InSupport` as it stands, give a nonsingular collocation matrix of the B-splines. The left end of support `j` is closed when `t_j = t_{j+m−1}`. |
+| S124c | proved | `fullRank_iff_greedy_clamped`: for the B-splines on strictly increasing sites, full column rank holds exactly when the greedy check succeeds, with no premise. `fullRank_iff_greedy_clampedBasis`: the same for the clamped basis on sites other than `hi`. |
+| The witness | proved | `schoenberg_whitney_nonsingular`: the clamped cubic basis with interior knot `½` and sites `0 < ¼ < ½ < ¾ < 7/8`, one in each support. The first site sits at the closed end `0`. The determinant is nonzero. It stands beside stage 13's `schoenberg_whitney_witness`, where a site outside its support gives a zero determinant. |
+| S124b | waits | On S125d, at stage 17. |
+
+Supporting lemmas:
+- spans: `span_nonempty`, `spanIdx_eq`, `knots_strict`, `exists_span_left`;
+- draw pieces: `drawPiece_eq_zero_out`, `clampedDraw_leftPiece`, `PiecewisePoly.leftPiece_eq_of_gap`, `PiecewisePoly.sum_weight_le_isolatedPart`;
+- the closed left end: `bspline_ne_zero_left`, `bspline_at_lo`, `bspline_zero_at_lo`, `closed_eq_zero`.
+
+**The clamped basis at `hi`.** `fullRank_iff_greedy` asks that each basis function be nonzero only inside its support as `InSupport` has it. The clamped basis's last function is `1` at `hi`, where `InSupport` is open. So the theorem is stated for the B-splines, which equal the clamped basis below `hi`. This loses nothing for `h461`: sites that are strictly increasing and meet `InSupport` all lie below `hi`. The one case not covered is the greedy check for a clamped design with a site at `hi`. It would need the last support closed on the right, and stage 13's review kept `InSupport` as it is.
+
+**Gates:**
+- `lake build` by name with the linter set: no warnings.
+- `#print axioms` on all 28, as above.
+- Clean-archive verify on `e9b32233`: build, axioms and meta-CI exit 0, no `sorryAx`.
+
+**Follow-ups:** S124b, at stage 17 with S125d.
+
+#### Methods
+
+**The curve.** `clampedCurve i` is the `PiecewisePoly` with breaks at the interior knots and piece `P_{m,i,k}` on span `k`. The draw is their `combo`:
+- its piece is the weighted sum of their pieces, span by span;
+- its breaks are the union of theirs;
+- it lies in the space because each curve agrees to order `m − 2` at simple knots (`agreeOrder_combo`).
+
+Simple interior knots make every span from `m − 1` to `n − 1` nonempty (`span_nonempty`), so `spanIdx` reads the span off any point in it (`spanIdx_eq`). On `[lo, hi]` the draw evaluates to the combination of the clamped basis. Its left piece at a point `z` in `(t_k, t_{k+1}]` is `drawPiece β k` (`clampedDraw_leftPiece`).
+
+**The ends**, by induction on the order `j` through the recurrence `P_{j+1,i} = ω_{i,j}·P_{j,i} + (1 − ω_{i+1,j})·P_{j,i+1}` (`bsplinePoly_succ_succ`), not through the derivative as Part 4 suggested.
+- *On the first span*, `t_i = lo` for `i ≤ m − 1`, so the weight `ω_{i,j}` carries a factor `X − lo`. Each step adds one to the exponent of the first term. The second term inherits `(X − lo)^{i+1+j−m}` from the induction.
+- *The base*, order 1: the piece is `1` at `i = m − 1`, where the exponent is `0`, and zero elsewhere. Inactive indices give zero pieces (`bsplinePoly_eq_zero_of_inactive`).
+- *On the last span* the mirror holds, with `t_{i+j} = hi` and the factor `X − hi` in `1 − ω_{i+1,j}`.
+
+A draw with `βᵢ = 0` for `i < l` has first piece `Σ_{i ≥ l} βᵢ·P_{m,i,m−1}`, divisible by `(X − lo)^l`. Where that piece is nonzero, its root multiplicity at `lo` is at least `l`.
+
+**The count on a block.** Let `γ` be zero outside `l..r`, with nonzero pieces on the spans from `l` to `r + m − 1`, and let `Z` be zeros in `(t_l, t_{r+m})`. Theorem 4.53 at simple knots (`theorem453_simple_of_rolle`) bounds the draw's `zeroCount m 1` by `n − 1`, the space's dimension being `m` plus `n − m` interior knots, less one. Into that count go:
+- *The sites:* each `z ∈ Z` is an isolated zero. Both pieces at `z` are nonzero, since `z` lies inside the block's spans, so it weighs at least `1` in `isolatedPart` (`sum_weight_le_isolatedPart`).
+- *The left end, `0 < l < m`:* `lo < t_l`, so `lo` is not in `Z`. The first piece is nonzero with a root of order `l` at `lo`, and `lo` adds `l` to `isolatedPart`.
+- *The left end, `l ≥ m`:* the draw's pieces vanish left of `t_l` (`drawPiece_eq_zero_out`). The piece at `lowPoint` is zero, the first nonzero break is `t_l`, and `leftEndMult = m + (l − m) = l`.
+- *The right end, `r + m ≥ n`, `r < n − 1`:* the last piece has a root of order `n − 1 − r` at `hi`, again in `isolatedPart`.
+- *The right end, `r + m ≤ n − 1`:* the break `t_{r+m}` has a nonzero left piece and a zero piece. Its `intervalMult` takes the open-ended branch `m + Σ_{c > t_{r+m}} 1 = n − 1 − r`.
+
+The total is `#Z + l + (n − 1 − r) ≤ n − 1`, so `#Z ≤ r − l`. The ending splits on the two end cases and closes each by `omega`.
+
+**The case split.** Suppose the determinant is zero. Then there is `c ≠ 0` with `Mc = 0` (`Matrix.exists_mulVec_eq_zero_iff`); read `c` on `ℕ` as `β`.
+- *`l`*, the first index with `β_l ≠ 0`. Its site lies strictly right of `t_l`. Otherwise its support is closed at `t_l`, which forces `l = 0` (`closed_eq_zero`). Then the site is `lo`, where only `N₀` is nonzero and equals `1`, so the site's row gives `β₀ = 0`.
+- *`r`*, the first `j ≥ l` with `j + m ≤ n − 1` and the draw zero on span `j + m`, or else `j = n − 1`. In the first case `local_independence` on span `r + m` gives `βᵢ = 0` for `r < i ≤ r + m`.
+- *The block* `γ`, `β` cut to `i ≤ r`. Its pieces on spans up to `r + m − 1` equal the draw's. They are nonzero on spans from `l` to `l + m − 1` by `local_independence`, since `β_l ≠ 0` is active there. Beyond that they are nonzero by the minimality of `r`.
+- *The sites* `l..r` are `r − l + 1` distinct zeros of `γ`'s draw in `(t_l, t_{r+m})`: each row of `Mc = 0` is the draw at its site, and on the block's sites `γ` and `β` give the same sum.
+
+`block_count` allows at most `r − l` zeros, a contradiction.
+
+**`fullRank_iff_greedy` with no premise.** Apply it with:
+- `φ j = N_j`, `ℓ j = t_j`, `u j = t_{j+m}`, and `closed j` meaning `t_j = t_{j+m−1}`;
+- monotone ends from the knots;
+- the closed-end condition from monotonicity;
+- support of the nonzero values from `bspline_nonneg_support` and `bspline_ne_zero_left`;
+- `h461` from `h461_clamped`.
+
+The clamped-basis form rewrites the design entrywise off `hi`.
