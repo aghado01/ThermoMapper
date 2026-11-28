@@ -58,5 +58,6 @@ import Enthymemata.TimeFrequency.FeatureLifts
 import Enthymemata.TimeFrequency.MixtureLawStability
 import Enthymemata.TimeFrequency.SlownessExtraction
 import Enthymemata.TimeFrequency.TokenConfusionCost
+import Enthymemata.TimeFrequency.MixtureLawSpectral
 
 /-! Phaseless audio recovery statements. -/
