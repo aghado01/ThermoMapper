@@ -56,7 +56,11 @@ calling process inherited a stale environment snapshot.
    are omitted from the ledger.
 
 Flags: `-Validate` makes ledger notices fail (strict mode); `-NoBuild` skips
-the compile gate (CI runs it after lean-action has already built).
+the compile gate (CI runs it after lean-action has already built);
+`-AuditAxioms` queries the Lean kernel's exported axiom table across every
+compiled declaration in `Lemmas`, `Theorems`, and `Enthymemata` and fails if
+any verified or `PROOF-CLOSED` module depends (directly or transitively) on
+any axiom outside `{propext, Classical.choice, Quot.sound}`.
 
 ## Import discipline
 

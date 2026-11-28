@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 meta-ci.ps1 — taxonomy gate for the Lean rigor harness.
 
@@ -30,43 +30,45 @@ Invariants enforced:
 Exit 1 on any invariant violation or red build. With -Validate, ledger
 notices (unstated / proof-closed) also fail — taxonomy drift is an error
 in strict mode. -NoBuild skips the compile gate (for use after lean-action
-has already built, e.g. in CI).
+has already built, e.g. in CI). -AuditAxioms queries the Lean kernel's
+exported axiom table across all compiled Lemmas, Theorems, and Enthymemata
+declarations and fails if any verified or PROOF-CLOSED module depends
+(directly or transitively) on anything outside {propext, Classical.choice,
+Quot.sound}.
 #>
 param(
     [switch]$Validate,
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [switch]$AuditAxioms
 )
 
 $ErrorActionPreference = 'Stop'
 $leanRoot = Split-Path -Parent $PSScriptRoot
 
-if (-not $NoBuild) {
+function Resolve-LakeExecutable {
     $portableRootPath = "$env:PORTABLE_ROOT".Trim().Replace('/', '\')
-    $lakeExecutable = $null
-
     if (-not [string]::IsNullOrWhiteSpace($portableRootPath)) {
         $portableElanHome = Join-Path $portableRootPath 'elan'
         $portableLake = Join-Path $portableElanHome 'bin\lake.exe'
         if (Test-Path -LiteralPath $portableLake -PathType Leaf) {
-            $lakeExecutable = $portableLake
             if ([string]::IsNullOrWhiteSpace($env:ELAN_HOME)) {
                 $env:ELAN_HOME = $portableElanHome
             }
+            return $portableLake
         }
     }
 
-    if ($null -eq $lakeExecutable) {
-        $lakeCommand = Get-Command lake -CommandType Application -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-        if ($null -ne $lakeCommand) {
-            $lakeExecutable = $lakeCommand.Source
-        }
+    $lakeCommand = Get-Command lake -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($null -ne $lakeCommand) {
+        return $lakeCommand.Source
     }
 
-    if ($null -eq $lakeExecutable) {
-        throw 'Lake is not available on PATH or under PORTABLE_ROOT\elan\bin.'
-    }
+    throw 'Lake is not available on PATH or under PORTABLE_ROOT\elan\bin.'
+}
 
+if (-not $NoBuild) {
+    $lakeExecutable = Resolve-LakeExecutable
     Push-Location -LiteralPath $leanRoot
     try {
         & $lakeExecutable build
@@ -81,10 +83,159 @@ if (-not $NoBuild) {
 $violations = @()
 $notices    = @()
 
+# --- Lean comment stripper (preserves 1-based line numbers) -----------------
+# Strips `-- ...` line comments and nested `/- ... -/` block/doc comments while
+# respecting `"..."` strings and `«...»` escaped identifiers so docstring prose
+# (e.g. a wrapped line starting with "axiom ...") cannot trigger false matches.
+if (-not ('LeanSourceScanner' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
+
+public static class LeanSourceScanner
+{
+    public static int[] MatchLineNumbers(string[] lines, string pattern, bool caseSensitive)
+    {
+        var opts = RegexOptions.CultureInvariant | (caseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase);
+        var rx = new Regex(pattern, opts);
+        var hits = new List<int>();
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (rx.IsMatch(lines[i])) hits.Add(i + 1);
+        }
+        return hits.ToArray();
+    }
+
+    public static string StripComments(string source)
+    {
+        if (string.IsNullOrEmpty(source)) return string.Empty;
+        var sb = new StringBuilder(source.Length);
+        int i = 0;
+        int n = source.Length;
+        int blockDepth = 0;
+        bool inLineComment = false;
+        bool inString = false;
+        bool inGuillemet = false;
+
+        while (i < n)
+        {
+            char c = source[i];
+
+            if (inLineComment)
+            {
+                if (c == '\n')
+                {
+                    inLineComment = false;
+                    sb.Append('\n');
+                }
+                i++;
+                continue;
+            }
+
+            if (blockDepth > 0)
+            {
+                if (c == '/' && i + 1 < n && source[i + 1] == '-')
+                {
+                    blockDepth++;
+                    i += 2;
+                    continue;
+                }
+                if (c == '-' && i + 1 < n && source[i + 1] == '/')
+                {
+                    blockDepth--;
+                    sb.Append(' ');
+                    i += 2;
+                    continue;
+                }
+                if (c == '\n') sb.Append('\n');
+                i++;
+                continue;
+            }
+
+            if (inString)
+            {
+                sb.Append(c);
+                if (c == '\\' && i + 1 < n)
+                {
+                    sb.Append(source[i + 1]);
+                    i += 2;
+                    continue;
+                }
+                if (c == '"') inString = false;
+                i++;
+                continue;
+            }
+
+            if (inGuillemet)
+            {
+                sb.Append(c);
+                if (c == '\u00BB') inGuillemet = false;
+                i++;
+                continue;
+            }
+
+            if (c == '"')
+            {
+                inString = true;
+                sb.Append(c);
+                i++;
+                continue;
+            }
+
+            if (c == '\u00AB')
+            {
+                inGuillemet = true;
+                sb.Append(c);
+                i++;
+                continue;
+            }
+
+            if (c == '-' && i + 1 < n && source[i + 1] == '-')
+            {
+                inLineComment = true;
+                i += 2;
+                continue;
+            }
+
+            if (c == '/' && i + 1 < n && source[i + 1] == '-')
+            {
+                blockDepth = 1;
+                sb.Append(' ');
+                i += 2;
+                continue;
+            }
+
+            sb.Append(c);
+            i++;
+        }
+
+        return sb.ToString();
+    }
+}
+'@
+}
+
+$codeLinesCache = @{}
+function Get-LeanCodeLines([string]$file) {
+    if (-not $codeLinesCache.ContainsKey($file)) {
+        $raw = Get-Content -LiteralPath $file -Raw
+        $stripped = [LeanSourceScanner]::StripComments($raw)
+        $codeLinesCache[$file] = @($stripped -split "`r?`n")
+    }
+    return $codeLinesCache[$file]
+}
+
+function Find-LineMatches([string[]]$lines, [string]$pattern, [switch]$CaseSensitive) {
+    foreach ($ln in [LeanSourceScanner]::MatchLineNumbers($lines, $pattern, [bool]$CaseSensitive)) {
+        [pscustomobject]@{ LineNumber = $ln; Line = $lines[$ln - 1] }
+    }
+}
+
 # --- Invariant 2: aggregate import closures cover every active Lean file ----
 function Get-LeanImports([string]$file) {
     @(
-        Get-Content -LiteralPath $file | ForEach-Object {
+        Get-LeanCodeLines $file | ForEach-Object {
             if ($_ -match '^\s*import\s+(\S+)') { $Matches[1] }
         }
     )
@@ -133,31 +284,33 @@ foreach ($tier in @('Lemmas', 'Theorems', 'Enthymemata')) {
         Get-Item -LiteralPath (Join-Path $leanRoot "$tier.lean")
     )
     foreach ($f in $activeFiles) {
-        foreach ($m in @(Select-String -LiteralPath $f.FullName -Pattern '^\s*import\s+Mathlib(?:\s|$)')) {
+        $codeLines = Get-LeanCodeLines $f.FullName
+        foreach ($m in @(Find-LineMatches $codeLines '^\s*import\s+Mathlib(?:\s|$)')) {
             $violations += "$tier uses the Mathlib umbrella: $($f.Name):$($m.LineNumber)"
         }
     }
 }
 
 # --- Invariant 4: verified stages don't apologize ---------------------------
-# An `axiom` declaration, with its attributes and modifiers on the same line. Matched
-# case-sensitively, as Lean reads the keyword, so docstring prose such as "AXIOM :" passes.
-$axiomPattern = '^\s*(@\[[^\]]*\]\s*)?((private|protected|noncomputable)\s+)*axiom\b'
+# An `axiom` declaration, with its attributes and modifiers on the same line,
+# matched on comment-stripped source so docstring prose cannot false-positive.
+$axiomPattern = '^\s*(@\[[^\]]*\]\s*)?((private|protected|noncomputable|unsafe)\s+)*axiom\b'
 foreach ($tier in @('Lemmas', 'Theorems')) {
     $verifiedFiles = @(Get-ChildItem -LiteralPath (Join-Path $leanRoot $tier) -Filter *.lean -Recurse) +
                      @(Get-Item -LiteralPath (Join-Path $leanRoot "$tier.lean"))
     foreach ($f in $verifiedFiles) {
+        $codeLines = Get-LeanCodeLines $f.FullName
         foreach ($m in @(Select-String -LiteralPath $f.FullName -Pattern '\bsorry\b')) {
             $violations += "$tier tier apologizes: $($f.Name):$($m.LineNumber)"
         }
-        foreach ($m in @(Select-String -LiteralPath $f.FullName -Pattern $axiomPattern -CaseSensitive)) {
+        foreach ($m in @(Find-LineMatches $codeLines $axiomPattern -CaseSensitive)) {
             $violations += "$tier tier postulates an axiom: $($f.Name):$($m.LineNumber)"
         }
-        foreach ($m in @(Select-String -LiteralPath $f.FullName -Pattern '^\s*import\s+Enthymemata')) {
+        foreach ($m in @(Find-LineMatches $codeLines '^\s*import\s+Enthymemata')) {
             $violations += "$tier tier imports Enthymemata: $($f.Name):$($m.LineNumber)"
         }
         if ($tier -eq 'Lemmas') {
-            foreach ($m in @(Select-String -LiteralPath $f.FullName -Pattern '^\s*import\s+Theorems')) {
+            foreach ($m in @(Find-LineMatches $codeLines '^\s*import\s+Theorems')) {
                 $violations += "Lemmas tier imports upward from Theorems: $($f.Name):$($m.LineNumber)"
             }
         }
@@ -165,21 +318,24 @@ foreach ($tier in @('Lemmas', 'Theorems')) {
 }
 
 # --- Invariant 5: enthymema ledger ------------------------------------------
-$declPattern = '^\s*(noncomputable\s+)?(private\s+)?(theorem|lemma|def|abbrev|instance|structure|inductive|axiom|opaque)\b'
-$ledger = foreach ($f in Get-ChildItem -LiteralPath (Join-Path $leanRoot 'Enthymemata') -Filter *.lean -Recurse) {
-    $sorries = @(Select-String -LiteralPath $f.FullName -Pattern '\bsorry\b').Count
-    $axioms  = @(Select-String -LiteralPath $f.FullName -Pattern $axiomPattern -CaseSensitive).Count
-    $decls   = @(Select-String -LiteralPath $f.FullName -Pattern $declPattern).Count
-    $imports = @(Select-String -LiteralPath $f.FullName -Pattern '^\s*import\s+\S+').Count
+$declPattern = '^\s*(@\[[^\]]*\]\s*)?((private|protected|noncomputable|unsafe)\s+)*(theorem|lemma|def|abbrev|instance|structure|inductive|axiom|opaque)\b'
+$enthRoot = Join-Path $leanRoot 'Enthymemata'
+$ledger = foreach ($f in Get-ChildItem -LiteralPath $enthRoot -Filter *.lean -Recurse) {
+    $codeLines = Get-LeanCodeLines $f.FullName
+    $sorries = @(Find-LineMatches $codeLines '\bsorry\b').Count
+    $axioms  = @(Find-LineMatches $codeLines $axiomPattern -CaseSensitive).Count
+    $decls   = @(Find-LineMatches $codeLines $declPattern -CaseSensitive).Count
+    $imports = @(Find-LineMatches $codeLines '^\s*import\s+\S+').Count
     $siblingModuleDirectory = Join-Path $f.DirectoryName $f.BaseName
     $isBarrel = $decls -eq 0 -and $imports -gt 0 -and
                 (Test-Path -LiteralPath $siblingModuleDirectory -PathType Container)
     if ($isBarrel) { continue }
+    $relFile = ([IO.Path]::GetRelativePath($enthRoot, $f.FullName)) -replace '\\', '/'
     $owed    = @(if ($sorries -gt 0) { "$sorries" }) + @(if ($axioms -gt 0) { "axioms: $axioms" })
     $state   = if ($decls -eq 0) { 'unstated' }
                elseif ($owed.Count -eq 0) { 'PROOF-CLOSED' }
                else { "apologizing($($owed -join ', '))" }
-    [pscustomobject]@{ File = $f.Name; Decls = $decls; Sorries = $sorries; Axioms = $axioms; State = $state }
+    [pscustomobject]@{ File = $relFile; Decls = $decls; Sorries = $sorries; Axioms = $axioms; State = $state }
 }
 
 $ledger | Format-Table -AutoSize | Out-String -Width 120 | Write-Host
@@ -190,6 +346,103 @@ foreach ($row in $ledger) {
     }
     elseif ($row.State -eq 'unstated') {
         $notices += "$($row.File) has no statements yet — still a protolemma in costume."
+    }
+}
+
+# --- Optional Invariant 6: Lean kernel axiom audit --------------------------
+if ($AuditAxioms) {
+    $lakeExecutable = Resolve-LakeExecutable
+    $apologizingModules = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($row in $ledger) {
+        if ($row.State -like 'apologizing*') {
+            $modSuffix = ($row.File -replace '\.lean$', '') -replace '[\\/]', '.'
+            [void]$apologizingModules.Add("Enthymemata.$modSuffix")
+        }
+    }
+
+    $auditLean = @'
+import Lean.Util.CollectAxioms
+import Lemmas
+import Theorems
+import Enthymemata
+
+open Lean
+
+private def standardAxioms : Array Name :=
+  #[``propext, ``Classical.choice, ``Quot.sound]
+
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let header := env.header
+  let mut lemDecls := 0
+  let mut enthDecls := 0
+  let mut badByMod : Std.HashMap Name (Array (Name × Array Name)) := {}
+  for idx in [:header.moduleNames.size] do
+    let modName := header.moduleNames[idx]!
+    let root := modName.getRoot
+    if root == `Lemmas || root == `Theorems || root == `Enthymemata then
+      let modData := header.moduleData[idx]!
+      for cName in modData.constNames do
+        let some cinfo := env.find? cName | continue
+        if cinfo.isUnsafe then
+          badByMod := badByMod.alter modName fun cur => some ((cur.getD #[]).push (cName, #[`unsafe]))
+          continue
+        match cinfo with
+        | .thmInfo _ | .defnInfo _ | .axiomInfo _ | .opaqueInfo _ =>
+          if root == `Enthymemata then enthDecls := enthDecls + 1 else lemDecls := lemDecls + 1
+          let axs ← Lean.collectAxioms cName
+          let nonStd := axs.filter (fun a => !standardAxioms.contains a)
+          if !nonStd.isEmpty then
+            badByMod := badByMod.alter modName fun cur => some ((cur.getD #[]).push (cName, nonStd))
+        | _ => pure ()
+  IO.println s!"AUDIT_SUMMARY {lemDecls} {enthDecls} {badByMod.size}"
+  let sorted := badByMod.toArray.qsort (fun a b => a.1.toString < b.1.toString)
+  for (modName, items) in sorted do
+    let mut axSet : NameSet := {}
+    for (_, axs) in items do
+      for a in axs do axSet := axSet.insert a
+    let axList := (axSet.toArray.map (·.toString)).qsort (· < ·)
+    IO.println s!"AUDIT_BAD {modName} {items.size} {String.intercalate "," axList.toList}"
+'@
+
+    Write-Host 'meta-ci: running Lean kernel axiom audit...' -ForegroundColor Cyan
+    Push-Location -LiteralPath $leanRoot
+    try {
+        $auditOut = @($auditLean | & $lakeExecutable env lean --stdin 2>&1)
+        $auditExit = $LASTEXITCODE
+    }
+    finally { Pop-Location }
+
+    if ($auditExit -ne 0) {
+        foreach ($line in $auditOut) { Write-Host $line -ForegroundColor Red }
+        $violations += "Kernel axiom audit failed (exit $auditExit) — ensure 'lake build' is up to date."
+    }
+    else {
+        $sawSummary = $false
+        foreach ($line in $auditOut) {
+            $text = $line.ToString()
+            if ($text -match '^AUDIT_SUMMARY\s+(\d+)\s+(\d+)\s+(\d+)$') {
+                $sawSummary = $true
+                Write-Host "axiom-audit: checked $($Matches[1]) Lemmas/Theorems decls and $($Matches[2]) Enthymemata decls; $($Matches[3]) modules use non-standard axioms." -ForegroundColor Cyan
+            }
+            elseif ($text -match '^AUDIT_BAD\s+(\S+)\s+(\d+)\s+(.+)$') {
+                $modName = $Matches[1]
+                $declCount = $Matches[2]
+                $axList = $Matches[3]
+                if ($modName -like 'Lemmas*' -or $modName -like 'Theorems*') {
+                    $violations += "Kernel axiom audit: verified module $modName has $declCount decls using non-standard axioms [$axList]"
+                }
+                elseif (-not $apologizingModules.Contains($modName)) {
+                    $violations += "Kernel axiom audit: non-apologizing Enthymema $modName has $declCount decls using non-standard axioms [$axList]"
+                }
+                else {
+                    Write-Host "  apologizing: $modName ($declCount decls) -> [$axList]" -ForegroundColor DarkYellow
+                }
+            }
+        }
+        if (-not $sawSummary) {
+            $violations += 'Kernel axiom audit produced no AUDIT_SUMMARY line.'
+        }
     }
 }
 
