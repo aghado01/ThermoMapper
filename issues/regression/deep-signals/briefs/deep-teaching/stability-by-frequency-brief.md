@@ -1,6 +1,6 @@
 # Stability by frequency: the talker law from mixtures, in a distance that samples converge in
 
-Posed 2026-11-27 at the user's request (asked "Pose candidate A, the frequency-wise stability bound with its sample rate, as a brief?", the user answered "Yes, pose it"). Not queued.
+Posed 2026-11-27 at the user's request (asked "Pose candidate A, the frequency-wise stability bound with its sample rate, as a brief?", the user answered "Yes, pose it"). Queued for the Lean chip on 2026-11-28 at the user's request (asked "Queue the stability-by-frequency brief for the Lean chip?", the user answered "Yes, queue it").
 
 **Question.** [Learnable from mixtures](learnable-from-mixtures-brief.md) proved that a talker law whose mixture law is within δ of the observed one is within δ over the margin of the truth, in total variation. For amplitudes on a continuum that bound cannot be used with data: the total variation between a law without atoms and any empirical measure of it stays at its largest value however many samples are drawn. In which distance does the bound hold and do samples converge, and how many samples does it take? The decision it bears on: whether training a single-talker model by matching the law of rendered mixtures to recorded ones has a sample-size guarantee, and which loss carries it.
 
