@@ -1,0 +1,423 @@
+{
+  "schema": 2,
+  "id": "D04",
+  "path": "C:\\Users\\azrie\\Downloads\\whats the difference between persistent laplacian.md",
+  "bytes": 21034,
+  "sha256": "1913dcc3e399caddb84653b7b616730fb7780e8a2287ff392ea05cf836c5e28d",
+  "mtimeMs": 1795689582445.8984,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 178
+    },
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "whats the difference between persistent laplacian and magnetic laplacian",
+      "digest": "1db2",
+      "line": 3,
+      "headingStart": 178,
+      "bodyStart": 253,
+      "subtreeEnd": 4610
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Persistent Laplacian",
+      "digest": "cd22",
+      "line": 7,
+      "headingStart": 540,
+      "bodyStart": 564,
+      "subtreeEnd": 1836
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Magnetic Laplacian",
+      "digest": "c179",
+      "line": 16,
+      "headingStart": 1836,
+      "bodyStart": 1858,
+      "subtreeEnd": 2912
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Side by side",
+      "digest": "a3d7",
+      "line": 23,
+      "headingStart": 2912,
+      "bodyStart": 2928,
+      "subtreeEnd": 3379
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Combining them",
+      "digest": "04a8",
+      "line": 33,
+      "headingStart": 3379,
+      "bodyStart": 3397,
+      "subtreeEnd": 4610
+    },
+    {
+      "hid": "H06",
+      "level": 1,
+      "title": "if i applied a magnetic laplacian operator to the support of a superparamagnetic clustering graph, would that be like applying a magnetic field to the potts system?",
+      "digest": "9f64",
+      "line": 64,
+      "headingStart": 4610,
+      "bodyStart": 4777,
+      "subtreeEnd": 7125
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Two different \"magnetic\" couplings",
+      "digest": "d9c2",
+      "line": 68,
+      "headingStart": 5041,
+      "bodyStart": 5079,
+      "subtreeEnd": 5680
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "The closer spin-model analogue",
+      "digest": "35da",
+      "line": 74,
+      "headingStart": 5680,
+      "bodyStart": 5714,
+      "subtreeEnd": 6234
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "What it would do to SPC",
+      "digest": "1101",
+      "line": 78,
+      "headingStart": 6234,
+      "bodyStart": 6261,
+      "subtreeEnd": 7125
+    },
+    {
+      "hid": "H10",
+      "level": 1,
+      "title": "i was just playing around with the idea of combining conductance (persistent laplacian) with thermal analysis and clustering on my mutual KNN graph . i guess persistent laplacian is kind of an \"electric\" laplacian?",
+      "digest": "9764",
+      "line": 88,
+      "headingStart": 7125,
+      "bodyStart": 7342,
+      "subtreeEnd": 10052
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Where \"electric\" fits",
+      "digest": "14d8",
+      "line": 92,
+      "headingStart": 7552,
+      "bodyStart": 7577,
+      "subtreeEnd": 8625
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "Where \"magnetic\" shows up",
+      "digest": "a4d5",
+      "line": 100,
+      "headingStart": 8625,
+      "bodyStart": 8654,
+      "subtreeEnd": 9145
+    },
+    {
+      "hid": "H13",
+      "level": 2,
+      "title": "Thermal analysis",
+      "digest": "fc29",
+      "line": 104,
+      "headingStart": 9145,
+      "bodyStart": 9165,
+      "subtreeEnd": 10052
+    },
+    {
+      "hid": "H14",
+      "level": 1,
+      "title": "has anyone done a gaussian thermodynamic clustering technique akin to SPC? would there be a SW equivalent for a gaussian case?",
+      "digest": "57e9",
+      "line": 112,
+      "headingStart": 10052,
+      "bodyStart": 10181,
+      "subtreeEnd": 14717
+    },
+    {
+      "hid": "H15",
+      "level": 2,
+      "title": "What exists",
+      "digest": "2750",
+      "line": 116,
+      "headingStart": 10453,
+      "bodyStart": 10468,
+      "subtreeEnd": 11673
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "Why SW isn't needed",
+      "digest": "3b63",
+      "line": 124,
+      "headingStart": 11673,
+      "bodyStart": 11696,
+      "subtreeEnd": 12081
+    },
+    {
+      "hid": "H17",
+      "level": 2,
+      "title": "The catch: no temperature",
+      "digest": "0eda",
+      "line": 128,
+      "headingStart": 12081,
+      "bodyStart": 12110,
+      "subtreeEnd": 12805
+    },
+    {
+      "hid": "H18",
+      "level": 2,
+      "title": "If you want a stochastic version",
+      "digest": "6bc4",
+      "line": 135,
+      "headingStart": 12805,
+      "bodyStart": 12841,
+      "subtreeEnd": 14717
+    },
+    {
+      "hid": "H19",
+      "level": 1,
+      "title": "well it would be interesting to do a 2 dimensional grid search over ϕ4 diffusion time and T temperature to get a sort of 2D surface to resolve cases where either dimension might fail to do so",
+      "digest": "8f24",
+      "line": 178,
+      "headingStart": 14717,
+      "bodyStart": 14912,
+      "subtreeEnd": 17374
+    },
+    {
+      "hid": "H20",
+      "level": 2,
+      "title": "Define the two axes",
+      "digest": "dde1",
+      "line": 182,
+      "headingStart": 15101,
+      "bodyStart": 15124,
+      "subtreeEnd": 15809
+    },
+    {
+      "hid": "H21",
+      "level": 2,
+      "title": "What to record at each grid point",
+      "digest": "2aa5",
+      "line": 190,
+      "headingStart": 15809,
+      "bodyStart": 15846,
+      "subtreeEnd": 16211
+    },
+    {
+      "hid": "H22",
+      "level": 2,
+      "title": "Where each axis fails",
+      "digest": "844b",
+      "line": 197,
+      "headingStart": 16211,
+      "bodyStart": 16236,
+      "subtreeEnd": 16812
+    },
+    {
+      "hid": "H23",
+      "level": 2,
+      "title": "Practical cautions",
+      "digest": "271d",
+      "line": 204,
+      "headingStart": 16812,
+      "bodyStart": 16834,
+      "subtreeEnd": 17374
+    },
+    {
+      "hid": "H24",
+      "level": 1,
+      "title": "@GitHub well i already have a start on magnetic laplacian, a graph compiler with several bells and whistles, as well as a fairly beefy bayesian regression engine with BASS and BARS. I'm already using BARS with SPC to fit the thermal functionals F(T) over uniform grids in order to predict the shape of the curves with relatively few temperatures. i could extend this approach with BASS or ABMRS to fit spline surfaces on the grid",
+      "digest": "b463",
+      "line": 212,
+      "headingStart": 17374,
+      "bodyStart": 17806,
+      "subtreeEnd": 21034
+    },
+    {
+      "hid": "H25",
+      "level": 2,
+      "title": "What carries over from the 1D survey",
+      "digest": "13a6",
+      "line": 216,
+      "headingStart": 18132,
+      "bodyStart": 18172,
+      "subtreeEnd": 19080
+    },
+    {
+      "hid": "H26",
+      "level": 2,
+      "title": "Design issues I'd settle first",
+      "digest": "f2ef",
+      "line": 224,
+      "headingStart": 19080,
+      "bodyStart": 19114,
+      "subtreeEnd": 20357
+    },
+    {
+      "hid": "H27",
+      "level": 2,
+      "title": "Magnetic Laplacian side",
+      "digest": "d678",
+      "line": 232,
+      "headingStart": 20357,
+      "bodyStart": 20384,
+      "subtreeEnd": 21034
+    }
+  ],
+  "counts": [
+    6,
+    21,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 1215,
+    "ratio": 0.05776362080441191
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 62,
+      "start": 4605,
+      "end": 4609,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 86,
+      "start": 7120,
+      "end": 7124,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 110,
+      "start": 10047,
+      "end": 10051,
+      "label": "---"
+    },
+    {
+      "sid": "S04",
+      "line": 176,
+      "start": 14712,
+      "end": 14716,
+      "label": "---"
+    },
+    {
+      "sid": "S05",
+      "line": 210,
+      "start": 17369,
+      "end": 17373,
+      "label": "---"
+    }
+  ],
+  "maxLine": 529,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 0,
+      "end": 176,
+      "bytes": 176
+    },
+    {
+      "kind": "html",
+      "start": 3856,
+      "end": 3883,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 3908,
+      "end": 3915,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 3917,
+      "end": 3937,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 3940,
+      "end": 3946,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 13578,
+      "end": 13605,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 13665,
+      "end": 13672,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 13674,
+      "end": 13694,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 13697,
+      "end": 13703,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 20916,
+      "end": 20943,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 20949,
+      "end": 20956,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 20958,
+      "end": 20978,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 20981,
+      "end": 20987,
+      "bytes": 6
+    }
+  ]
+}

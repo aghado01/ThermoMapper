@@ -1,0 +1,151 @@
+{
+  "schema": 2,
+  "id": "D0113",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\partition-landscapes-discussion.md",
+  "bytes": 26229,
+  "sha256": "4114759b1d203f5b2076ac321239bbd27ed2c40b963fe1deeccc0b219db94777",
+  "mtimeMs": 1795492212385.8918,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Which clusterings occupy different peaks of an SPC landscape?",
+      "digest": "c891",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 64,
+      "subtreeEnd": 26229
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Houdayer and the geometry of disagreement",
+      "digest": "ae86",
+      "line": 5,
+      "headingStart": 426,
+      "bodyStart": 471,
+      "subtreeEnd": 2727
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "From a landscape to a partition",
+      "digest": "649d",
+      "line": 12,
+      "headingStart": 2727,
+      "bodyStart": 2762,
+      "subtreeEnd": 4671
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Barbu and Zhu give local proposals and whole-region scores different jobs",
+      "digest": "c26e",
+      "line": 20,
+      "headingStart": 4671,
+      "bodyStart": 4748,
+      "subtreeEnd": 8718
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "A candidate second axis from whole-region evidence",
+      "digest": "89ef",
+      "line": 28,
+      "headingStart": 6945,
+      "bodyStart": 7000,
+      "subtreeEnd": 8718
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Curved observations and distribution-valued vertices",
+      "digest": "2151",
+      "line": 40,
+      "headingStart": 8718,
+      "bodyStart": 8774,
+      "subtreeEnd": 11838
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "A resolution axis within each observation",
+      "digest": "2e66",
+      "line": 46,
+      "headingStart": 10235,
+      "bodyStart": 10281,
+      "subtreeEnd": 11838
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "Spectral addresses and the shapes of thermal clusters",
+      "digest": "888d",
+      "line": 52,
+      "headingStart": 11838,
+      "bodyStart": 11895,
+      "subtreeEnd": 16679
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "What should an automatic cross-temperature partition select?",
+      "digest": "6948",
+      "line": 73,
+      "headingStart": 16679,
+      "bodyStart": 16743,
+      "subtreeEnd": 20311
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Adjacent readings",
+      "digest": "e25e",
+      "line": 91,
+      "headingStart": 20311,
+      "bodyStart": 20332,
+      "subtreeEnd": 21396
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "What published comparisons actually varied",
+      "digest": "402e",
+      "line": 96,
+      "headingStart": 21396,
+      "bodyStart": 21442,
+      "subtreeEnd": 26229
+    }
+  ],
+  "counts": [
+    1,
+    8,
+    2,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 64,
+    "ratio": 0.002440047275915971
+  },
+  "breaks": [],
+  "maxLine": 1280,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 10082,
+      "end": 10109,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 17204,
+      "end": 17231,
+      "bytes": 27
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "schema": 2,
+  "id": "D0110",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\opus-gvdv-ideas.md",
+  "bytes": 12372,
+  "sha256": "1309b8fc944bdef33eeafbd5742eacc025a14cb25ca6f159d5e878efda5de857",
+  "mtimeMs": 1794524116614.6455,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 522
+    },
+    {
+      "hid": "H01",
+      "level": 2,
+      "title": "SPC's own partition law",
+      "digest": "10a7",
+      "line": 5,
+      "headingStart": 522,
+      "bodyStart": 549,
+      "subtreeEnd": 2465
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "What the framing buys without changing the sampler",
+      "digest": "36ee",
+      "line": 27,
+      "headingStart": 2465,
+      "bodyStart": 2519,
+      "subtreeEnd": 3965
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Adding a likelihood",
+      "digest": "8803",
+      "line": 38,
+      "headingStart": 3965,
+      "bodyStart": 3988,
+      "subtreeEnd": 5635
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Two other Chapter 14 pieces",
+      "digest": "beac",
+      "line": 49,
+      "headingStart": 5635,
+      "bodyStart": 5666,
+      "subtreeEnd": 6136
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "My call",
+      "digest": "419a",
+      "line": 54,
+      "headingStart": 6136,
+      "bodyStart": 6147,
+      "subtreeEnd": 7409
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "1. The T axis: trajectory engines",
+      "digest": "2601",
+      "line": 64,
+      "headingStart": 7409,
+      "bodyStart": 7446,
+      "subtreeEnd": 8073
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "2. The decision layer: losses instead of thresholds",
+      "digest": "8462",
+      "line": 71,
+      "headingStart": 8073,
+      "bodyStart": 8128,
+      "subtreeEnd": 9930
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "3. The prior class: robust Bayes over the window",
+      "digest": "4636",
+      "line": 86,
+      "headingStart": 9930,
+      "bodyStart": 9982,
+      "subtreeEnd": 10437
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Pushing back",
+      "digest": "f84c",
+      "line": 92,
+      "headingStart": 10437,
+      "bodyStart": 10453,
+      "subtreeEnd": 11319
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "What I'd build, in order",
+      "digest": "eb41",
+      "line": 99,
+      "headingStart": 11319,
+      "bodyStart": 11347,
+      "subtreeEnd": 12372
+    }
+  ],
+  "counts": [
+    0,
+    10,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 0,
+    "ratio": 0
+  },
+  "breaks": [],
+  "maxLine": 453,
+  "noise": []
+}

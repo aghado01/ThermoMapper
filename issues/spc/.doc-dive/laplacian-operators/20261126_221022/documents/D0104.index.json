@@ -1,0 +1,168 @@
+{
+  "schema": 2,
+  "id": "D0104",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\astra-spectral-graph-ideas.md",
+  "bytes": 32229,
+  "sha256": "2fa1c5b02579d6bb3a58bb21eb20e21b60085c3db5dd1b6c60bdfde2f03110f3",
+  "mtimeMs": 1795579644592.8706,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "so this paper is kind of interesting D:\\aghado01\\bibliotecha\\compendia\\clustering\\houdayer_2001\\houdayer_2001_cluster_mc_2d_spin_glasses.md . I want to understand it better in relation to SPC. Obviously its different, but i wonder if there's a 2D variant of SPC that could be developed inspired by this",
+      "digest": "917c",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 306,
+      "subtreeEnd": 7450
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "What Houdayer’s clusters actually are",
+      "digest": "b3c2",
+      "line": 5,
+      "headingStart": 637,
+      "bodyStart": 681,
+      "subtreeEnd": 2498
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "A 2D SPC variant that reads boundary geometry",
+      "digest": "55ae",
+      "line": 13,
+      "headingStart": 2498,
+      "bodyStart": 2548,
+      "subtreeEnd": 5222
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "An exact Potts version of the move",
+      "digest": "b26f",
+      "line": 33,
+      "headingStart": 5222,
+      "bodyStart": 5261,
+      "subtreeEnd": 7450
+    },
+    {
+      "hid": "H05",
+      "level": 1,
+      "title": "would the functional of temperature, like susceptibility, be a 1d curve here or would some kind of surface crop up here conceptually",
+      "digest": "8ac9",
+      "line": 45,
+      "headingStart": 7450,
+      "bodyStart": 7586,
+      "subtreeEnd": 10321
+    },
+    {
+      "hid": "H06",
+      "level": 1,
+      "title": "i guess what im getting at is if there is a 2D surface that can be explored via the SW simulations such that we might identify peaks in 2D instead of 1D such that we could resolve different features of the system and do the clustering at different locations on F(x,y) where x would probably be susceptibility and y something related to the new second dimension somehow. we can always also incorporate new quantities, i have several things built already but its not like i can't add new features or enhancements",
+      "digest": "d970",
+      "line": 69,
+      "headingStart": 10321,
+      "bodyStart": 10835,
+      "subtreeEnd": 32229
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "A surface you can cluster from",
+      "digest": "895c",
+      "line": 73,
+      "headingStart": 11201,
+      "bodyStart": 11237,
+      "subtreeEnd": 14080
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "If you want the peaks themselves to be susceptibility peaks",
+      "digest": "a1b6",
+      "line": 93,
+      "headingStart": 14080,
+      "bodyStart": 14145,
+      "subtreeEnd": 15370
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "What the spectral cut showed on Iris",
+      "digest": "d1dd",
+      "line": 104,
+      "headingStart": 15370,
+      "bodyStart": 15412,
+      "subtreeEnd": 18045
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "How this connects the other papers",
+      "digest": "a615",
+      "line": 122,
+      "headingStart": 18045,
+      "bodyStart": 18085,
+      "subtreeEnd": 22963
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "What that buys you on Iris",
+      "digest": "a512",
+      "line": 138,
+      "headingStart": 22963,
+      "bodyStart": 22995,
+      "subtreeEnd": 26673
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "The hierarchy BWD actually reported",
+      "digest": "aecf",
+      "line": 159,
+      "headingStart": 26673,
+      "bodyStart": 26714,
+      "subtreeEnd": 27492
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "What happened to red soil in your saved sweep",
+      "digest": "bc6d",
+      "line": 163,
+      "headingStart": 27492,
+      "bodyStart": 27543,
+      "subtreeEnd": 30284
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "Where the hierarchy remains unresolved",
+      "digest": "4450",
+      "line": 177,
+      "headingStart": 30284,
+      "bodyStart": 30328,
+      "subtreeEnd": 32229
+    }
+  ],
+  "counts": [
+    3,
+    3,
+    8,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 956,
+    "ratio": 0.029662726116230723
+  },
+  "breaks": [],
+  "maxLine": 1018,
+  "noise": []
+}

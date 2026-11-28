@@ -1,0 +1,988 @@
+{
+  "schema": 2,
+  "id": "D0108",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\gemini-pkwang-cleanup.md",
+  "bytes": 47570,
+  "sha256": "4e5f7504a18e49c0a9520d94423c41d247110d8f5641ed2e916e6a4f8803ca0d",
+  "mtimeMs": 1794524116611.5127,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 13310
+    },
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "i think i still need to generalize theta as well as figure out the symmetrization, which could be min/max or geometric mean or something like that",
+      "digest": "1b9f",
+      "line": 274,
+      "headingStart": 13310,
+      "bodyStart": 13459,
+      "subtreeEnd": 19153
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "1. Generalizing $\\theta$: The Collapse into a 1D Cut Coordinate $\\tau$",
+      "digest": "d140",
+      "line": 282,
+      "headingStart": 13821,
+      "bodyStart": 13896,
+      "subtreeEnd": 15330
+    },
+    {
+      "hid": "H03",
+      "level": 4,
+      "title": "Key Consequences:",
+      "digest": "9470",
+      "line": 302,
+      "headingStart": 14499,
+      "bodyStart": 14522,
+      "subtreeEnd": 15330
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "2. Symmetrization: Where and How to Combine Directed Fields",
+      "digest": "b2e5",
+      "line": 313,
+      "headingStart": 15330,
+      "bodyStart": 15394,
+      "subtreeEnd": 18028
+    },
+    {
+      "hid": "H05",
+      "level": 4,
+      "title": "A. Min and Max Commute with the Exponential Map",
+      "digest": "e6e8",
+      "line": 321,
+      "headingStart": 15746,
+      "bodyStart": 15799,
+      "subtreeEnd": 16394
+    },
+    {
+      "hid": "H06",
+      "level": 4,
+      "title": "B. The Mean: Geometric Survival vs. Temperature-Dependent Drift",
+      "digest": "16f5",
+      "line": 331,
+      "headingStart": 16394,
+      "bodyStart": 16463,
+      "subtreeEnd": 17151
+    },
+    {
+      "hid": "H07",
+      "level": 4,
+      "title": "The Clean Alternative: Geometric Mean of Survival (Arithmetic Mean of $H$)",
+      "digest": "01a7",
+      "line": 346,
+      "headingStart": 17151,
+      "bodyStart": 17231,
+      "subtreeEnd": 17665
+    },
+    {
+      "hid": "H08",
+      "level": 4,
+      "title": "The Diagnostic Sandwich:",
+      "digest": "3539",
+      "line": 355,
+      "headingStart": 17665,
+      "bodyStart": 17695,
+      "subtreeEnd": 18028
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "3. How to Structure the Code While You Iterate",
+      "digest": "78e9",
+      "line": 363,
+      "headingStart": 18028,
+      "bodyStart": 18079,
+      "subtreeEnd": 19153
+    },
+    {
+      "hid": "H10",
+      "level": 1,
+      "title": "if i do it this way, do i get a clusterer that can just run without user needing to worry about choosing things?",
+      "digest": "9c04",
+      "line": 384,
+      "headingStart": 19153,
+      "bodyStart": 19268,
+      "subtreeEnd": 23269
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "1. The Zero-Parameter Pipeline: Step-by-Step",
+      "digest": "5d1a",
+      "line": 398,
+      "headingStart": 19770,
+      "bodyStart": 19819,
+      "subtreeEnd": 20724
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "2. Why Every Previous \"Knob\" Disappears",
+      "digest": "276d",
+      "line": 426,
+      "headingStart": 20724,
+      "bodyStart": 20768,
+      "subtreeEnd": 21712
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "3. How Automatic Extraction (EOM) Resolves the Tree",
+      "digest": "88c8",
+      "line": 437,
+      "headingStart": 21712,
+      "bodyStart": 21768,
+      "subtreeEnd": 22423
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "4. What the User Experience Looks Like",
+      "digest": "d9d2",
+      "line": 449,
+      "headingStart": 22423,
+      "bodyStart": 22466,
+      "subtreeEnd": 22826
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "Summary",
+      "digest": "8e76",
+      "line": 464,
+      "headingStart": 22826,
+      "bodyStart": 22838,
+      "subtreeEnd": 23269
+    },
+    {
+      "hid": "H16",
+      "level": 1,
+      "title": "ive actually got metric/distance plans for SPC. i haven't sorted out some nuances with coupling kernels and bandwidths, which are kind of a mess right now in the graph engine. but the intention with thermomapper has always been a generalized SPC graph if i can help it. but depending on curvature, gaussian might not apply and these things interact. but i really want to do clustering with spc on data projected or native to curved spaces like hyperboloid or simplex or others",
+      "digest": "2a6d",
+      "line": 470,
+      "headingStart": 23269,
+      "bodyStart": 23748,
+      "subtreeEnd": 30341
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "1. Why Curvature Breaks the Standard Gaussian Assumption",
+      "digest": "2c5b",
+      "line": 489,
+      "headingStart": 24630,
+      "bodyStart": 24691,
+      "subtreeEnd": 26503
+    },
+    {
+      "hid": "H18",
+      "level": 4,
+      "title": "A. Hyperbolic Space ($\\mathbb{H}^d$ — Hyperboloid / Lorentz, Poincaré Ball)",
+      "digest": "0e26",
+      "line": 495,
+      "headingStart": 24969,
+      "bodyStart": 25053,
+      "subtreeEnd": 25785
+    },
+    {
+      "hid": "H19",
+      "level": 4,
+      "title": "B. The Probability Simplex ($\\Delta^{d-1}$ — Fisher–Rao / Bhattacharyya / Hellinger)",
+      "digest": "b24a",
+      "line": 500,
+      "headingStart": 25785,
+      "bodyStart": 25879,
+      "subtreeEnd": 26503
+    },
+    {
+      "hid": "H20",
+      "level": 3,
+      "title": "2. Why the Graph Engine Feels Like a \"Mess\" Right Now",
+      "digest": "5e24",
+      "line": 508,
+      "headingStart": 26503,
+      "bodyStart": 26561,
+      "subtreeEnd": 27841
+    },
+    {
+      "hid": "H21",
+      "level": 3,
+      "title": "3. The Clean Separation for Manifold-Aware SPC",
+      "digest": "0555",
+      "line": 523,
+      "headingStart": 27841,
+      "bodyStart": 27892,
+      "subtreeEnd": 28973
+    },
+    {
+      "hid": "H22",
+      "level": 3,
+      "title": "Stage 4 is the Secret Weapon:",
+      "digest": "61d3",
+      "line": 549,
+      "headingStart": 28973,
+      "bodyStart": 29007,
+      "subtreeEnd": 29440
+    },
+    {
+      "hid": "H23",
+      "level": 3,
+      "title": "The Big Picture",
+      "digest": "130b",
+      "line": 555,
+      "headingStart": 29440,
+      "bodyStart": 29460,
+      "subtreeEnd": 30341
+    },
+    {
+      "hid": "H24",
+      "level": 1,
+      "title": "how does the guage work for the pkwang and for the SPC paths currently?",
+      "digest": "e1d5",
+      "line": 569,
+      "headingStart": 30341,
+      "bodyStart": 30415,
+      "subtreeEnd": 37129
+    },
+    {
+      "hid": "H25",
+      "level": 3,
+      "title": "1. The SPC Path: Two Distinct Gauge Regimes",
+      "digest": "f4f7",
+      "line": 590,
+      "headingStart": 31128,
+      "bodyStart": 31176,
+      "subtreeEnd": 33619
+    },
+    {
+      "hid": "H26",
+      "level": 4,
+      "title": "A. The BWD $1/\\widehat{K}$ Normalized Gauge (`MeanEdgeDistance`)",
+      "digest": "3c97",
+      "line": 598,
+      "headingStart": 31776,
+      "bodyStart": 31846,
+      "subtreeEnd": 32820
+    },
+    {
+      "hid": "H27",
+      "level": 4,
+      "title": "B. The Un-normalized Gauge (`MadConsistencyFactor`, etc.)",
+      "digest": "67fe",
+      "line": 607,
+      "headingStart": 32820,
+      "bodyStart": 32883,
+      "subtreeEnd": 33619
+    },
+    {
+      "hid": "H28",
+      "level": 3,
+      "title": "2. The PKWang / CumulativeField Path: \"q-Free and Gauge-Free\"",
+      "digest": "a137",
+      "line": 616,
+      "headingStart": 33619,
+      "bodyStart": 33685,
+      "subtreeEnd": 35482
+    },
+    {
+      "hid": "H29",
+      "level": 4,
+      "title": "A. Why It Does Not Use a Potts Gauge",
+      "digest": "6381",
+      "line": 620,
+      "headingStart": 33973,
+      "bodyStart": 34015,
+      "subtreeEnd": 34615
+    },
+    {
+      "hid": "H30",
+      "level": 4,
+      "title": "B. The Native Ladder Bracket",
+      "digest": "81ae",
+      "line": 628,
+      "headingStart": 34615,
+      "bodyStart": 34649,
+      "subtreeEnd": 34977
+    },
+    {
+      "hid": "H31",
+      "level": 4,
+      "title": "C. The $\\theta$-Gauge Equivalence",
+      "digest": "369a",
+      "line": 633,
+      "headingStart": 34977,
+      "bodyStart": 35016,
+      "subtreeEnd": 35482
+    },
+    {
+      "hid": "H32",
+      "level": 3,
+      "title": "3. In Downstream Resolvers (Landscapes & Thermal EOM)",
+      "digest": "2e79",
+      "line": 640,
+      "headingStart": 35482,
+      "bodyStart": 35540,
+      "subtreeEnd": 36234
+    },
+    {
+      "hid": "H33",
+      "level": 3,
+      "title": "Summary Comparison",
+      "digest": "8cdc",
+      "line": 650,
+      "headingStart": 36234,
+      "bodyStart": 36257,
+      "subtreeEnd": 37129
+    },
+    {
+      "hid": "H34",
+      "level": 1,
+      "title": "does the unnormalized path B have any value? i think where i was going with that was wanting to be able to adjust the width of the temperature range, worried that some more exotic systems with curved geometry and whatnot might clip off on the high end or the low end or something",
+      "digest": "0223",
+      "line": 660,
+      "headingStart": 37129,
+      "bodyStart": 37411,
+      "subtreeEnd": 42574
+    },
+    {
+      "hid": "H35",
+      "level": 3,
+      "title": "1. The Verdict on Path B: Dimensionally Flawed",
+      "digest": "b572",
+      "line": 668,
+      "headingStart": 37774,
+      "bodyStart": 37825,
+      "subtreeEnd": 39258
+    },
+    {
+      "hid": "H36",
+      "level": 3,
+      "title": "2. What Actually Causes Clipping in Curved Geometries?",
+      "digest": "34e8",
+      "line": 691,
+      "headingStart": 39258,
+      "bodyStart": 39317,
+      "subtreeEnd": 41062
+    },
+    {
+      "hid": "H37",
+      "level": 4,
+      "title": "Shift vs. Width in $\\ln T$ Space",
+      "digest": "b56e",
+      "line": 695,
+      "headingStart": 39413,
+      "bodyStart": 39451,
+      "subtreeEnd": 40144
+    },
+    {
+      "hid": "H38",
+      "level": 4,
+      "title": "Why Euclidean Data is Narrow, but Hyperbolic Data is Wide:",
+      "digest": "f74c",
+      "line": 704,
+      "headingStart": 40144,
+      "bodyStart": 40208,
+      "subtreeEnd": 41062
+    },
+    {
+      "hid": "H39",
+      "level": 3,
+      "title": "3. The Clean Solution: Gauge-Fixed Center, Dispersion-Aware Width",
+      "digest": "2e8d",
+      "line": 713,
+      "headingStart": 41062,
+      "bodyStart": 41132,
+      "subtreeEnd": 41686
+    },
+    {
+      "hid": "H40",
+      "level": 3,
+      "title": "Why this is strictly superior:",
+      "digest": "660a",
+      "line": 727,
+      "headingStart": 41686,
+      "bodyStart": 41721,
+      "subtreeEnd": 42275
+    },
+    {
+      "hid": "H41",
+      "level": 3,
+      "title": "Summary",
+      "digest": "8e76",
+      "line": 732,
+      "headingStart": 42275,
+      "bodyStart": 42287,
+      "subtreeEnd": 42574
+    },
+    {
+      "hid": "H42",
+      "level": 1,
+      "title": "Searched for \"T_fs\"",
+      "digest": "292c",
+      "line": 735,
+      "headingStart": 42574,
+      "bodyStart": 42596,
+      "subtreeEnd": 47570
+    },
+    {
+      "hid": "H43",
+      "level": 3,
+      "title": "1. Where BWD’s $[0.05, 4.0]$ Originally Came From",
+      "digest": "756e",
+      "line": 744,
+      "headingStart": 42991,
+      "bodyStart": 43047,
+      "subtreeEnd": 44325
+    },
+    {
+      "hid": "H44",
+      "level": 3,
+      "title": "2. The General Closed-Form Formula",
+      "digest": "993e",
+      "line": 759,
+      "headingStart": 44325,
+      "bodyStart": 44364,
+      "subtreeEnd": 45849
+    },
+    {
+      "hid": "H45",
+      "level": 4,
+      "title": "How It Behaves:",
+      "digest": "ec45",
+      "line": 769,
+      "headingStart": 44895,
+      "bodyStart": 44916,
+      "subtreeEnd": 45849
+    },
+    {
+      "hid": "H46",
+      "level": 3,
+      "title": "3. The Runtime Procedure: BARS Boundary Adequacy",
+      "digest": "7c72",
+      "line": 781,
+      "headingStart": 45849,
+      "bodyStart": 45902,
+      "subtreeEnd": 47080
+    },
+    {
+      "hid": "H47",
+      "level": 3,
+      "title": "Summary",
+      "digest": "8e76",
+      "line": 807,
+      "headingStart": 47080,
+      "bodyStart": 47092,
+      "subtreeEnd": 47570
+    }
+  ],
+  "counts": [
+    6,
+    0,
+    26,
+    15,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 1121,
+    "ratio": 0.02356527223039731
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 280,
+      "start": 13816,
+      "end": 13820,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 311,
+      "start": 15325,
+      "end": 15329,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 361,
+      "start": 18023,
+      "end": 18027,
+      "label": "---"
+    },
+    {
+      "sid": "S04",
+      "line": 396,
+      "start": 19765,
+      "end": 19769,
+      "label": "---"
+    },
+    {
+      "sid": "S05",
+      "line": 424,
+      "start": 20719,
+      "end": 20723,
+      "label": "---"
+    },
+    {
+      "sid": "S06",
+      "line": 435,
+      "start": 21707,
+      "end": 21711,
+      "label": "---"
+    },
+    {
+      "sid": "S07",
+      "line": 447,
+      "start": 22418,
+      "end": 22422,
+      "label": "---"
+    },
+    {
+      "sid": "S08",
+      "line": 487,
+      "start": 24625,
+      "end": 24629,
+      "label": "---"
+    },
+    {
+      "sid": "S09",
+      "line": 506,
+      "start": 26498,
+      "end": 26502,
+      "label": "---"
+    },
+    {
+      "sid": "S10",
+      "line": 521,
+      "start": 27836,
+      "end": 27840,
+      "label": "---"
+    },
+    {
+      "sid": "S11",
+      "line": 553,
+      "start": 29435,
+      "end": 29439,
+      "label": "---"
+    },
+    {
+      "sid": "S12",
+      "line": 588,
+      "start": 31123,
+      "end": 31127,
+      "label": "---"
+    },
+    {
+      "sid": "S13",
+      "line": 614,
+      "start": 33614,
+      "end": 33618,
+      "label": "---"
+    },
+    {
+      "sid": "S14",
+      "line": 638,
+      "start": 35477,
+      "end": 35481,
+      "label": "---"
+    },
+    {
+      "sid": "S15",
+      "line": 648,
+      "start": 36229,
+      "end": 36233,
+      "label": "---"
+    },
+    {
+      "sid": "S16",
+      "line": 666,
+      "start": 37769,
+      "end": 37773,
+      "label": "---"
+    },
+    {
+      "sid": "S17",
+      "line": 689,
+      "start": 39253,
+      "end": 39257,
+      "label": "---"
+    },
+    {
+      "sid": "S18",
+      "line": 711,
+      "start": 41057,
+      "end": 41061,
+      "label": "---"
+    },
+    {
+      "sid": "S19",
+      "line": 742,
+      "start": 42986,
+      "end": 42990,
+      "label": "---"
+    },
+    {
+      "sid": "S20",
+      "line": 757,
+      "start": 44320,
+      "end": 44324,
+      "label": "---"
+    },
+    {
+      "sid": "S21",
+      "line": 779,
+      "start": 45844,
+      "end": 45848,
+      "label": "---"
+    },
+    {
+      "sid": "S22",
+      "line": 805,
+      "start": 47075,
+      "end": 47079,
+      "label": "---"
+    }
+  ],
+  "maxLine": 478,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 2022,
+      "end": 2098,
+      "bytes": 76
+    },
+    {
+      "kind": "html",
+      "start": 3880,
+      "end": 3913,
+      "bytes": 33
+    },
+    {
+      "kind": "html",
+      "start": 3916,
+      "end": 3931,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 3936,
+      "end": 3951,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 3978,
+      "end": 3994,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 3999,
+      "end": 4013,
+      "bytes": 14
+    },
+    {
+      "kind": "html",
+      "start": 4040,
+      "end": 4055,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 4060,
+      "end": 4087,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 4092,
+      "end": 4120,
+      "bytes": 28
+    },
+    {
+      "kind": "html",
+      "start": 4123,
+      "end": 4139,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 4142,
+      "end": 4153,
+      "bytes": 11
+    },
+    {
+      "kind": "html",
+      "start": 4158,
+      "end": 4278,
+      "bytes": 120
+    },
+    {
+      "kind": "html",
+      "start": 4281,
+      "end": 4293,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 4296,
+      "end": 4307,
+      "bytes": 11
+    },
+    {
+      "kind": "html",
+      "start": 4312,
+      "end": 4396,
+      "bytes": 84
+    },
+    {
+      "kind": "html",
+      "start": 4401,
+      "end": 4477,
+      "bytes": 76
+    },
+    {
+      "kind": "html",
+      "start": 4482,
+      "end": 4562,
+      "bytes": 80
+    },
+    {
+      "kind": "html",
+      "start": 4567,
+      "end": 4645,
+      "bytes": 78
+    },
+    {
+      "kind": "html",
+      "start": 4650,
+      "end": 4710,
+      "bytes": 60
+    },
+    {
+      "kind": "html",
+      "start": 4715,
+      "end": 4785,
+      "bytes": 70
+    },
+    {
+      "kind": "html",
+      "start": 4788,
+      "end": 4800,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 4801,
+      "end": 4811,
+      "bytes": 10
+    },
+    {
+      "kind": "html",
+      "start": 4900,
+      "end": 4933,
+      "bytes": 33
+    },
+    {
+      "kind": "html",
+      "start": 4936,
+      "end": 4951,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 4956,
+      "end": 4971,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 5004,
+      "end": 5020,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 5025,
+      "end": 5039,
+      "bytes": 14
+    },
+    {
+      "kind": "html",
+      "start": 5072,
+      "end": 5087,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 5092,
+      "end": 5107,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 5111,
+      "end": 5127,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 5132,
+      "end": 5159,
+      "bytes": 27
+    },
+    {
+      "kind": "html",
+      "start": 5164,
+      "end": 5192,
+      "bytes": 28
+    },
+    {
+      "kind": "html",
+      "start": 5195,
+      "end": 5211,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 5214,
+      "end": 5225,
+      "bytes": 11
+    },
+    {
+      "kind": "html",
+      "start": 5230,
+      "end": 5301,
+      "bytes": 71
+    },
+    {
+      "kind": "html",
+      "start": 5306,
+      "end": 5358,
+      "bytes": 52
+    },
+    {
+      "kind": "html",
+      "start": 5363,
+      "end": 5433,
+      "bytes": 70
+    },
+    {
+      "kind": "html",
+      "start": 5440,
+      "end": 5455,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 5458,
+      "end": 5474,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 5481,
+      "end": 5496,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 5560,
+      "end": 5576,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 5581,
+      "end": 5600,
+      "bytes": 19
+    },
+    {
+      "kind": "html",
+      "start": 5603,
+      "end": 5615,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 5618,
+      "end": 5629,
+      "bytes": 11
+    },
+    {
+      "kind": "html",
+      "start": 5634,
+      "end": 5747,
+      "bytes": 113
+    },
+    {
+      "kind": "html",
+      "start": 5750,
+      "end": 5762,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 5765,
+      "end": 5776,
+      "bytes": 11
+    },
+    {
+      "kind": "html",
+      "start": 5781,
+      "end": 5889,
+      "bytes": 108
+    },
+    {
+      "kind": "html",
+      "start": 5894,
+      "end": 5990,
+      "bytes": 96
+    },
+    {
+      "kind": "html",
+      "start": 5995,
+      "end": 6093,
+      "bytes": 98
+    },
+    {
+      "kind": "html",
+      "start": 6098,
+      "end": 6186,
+      "bytes": 88
+    },
+    {
+      "kind": "html",
+      "start": 6189,
+      "end": 6201,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 6202,
+      "end": 6212,
+      "bytes": 10
+    },
+    {
+      "kind": "html",
+      "start": 6572,
+      "end": 6668,
+      "bytes": 96
+    }
+  ]
+}

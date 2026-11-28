@@ -1,0 +1,255 @@
+{
+  "schema": 2,
+  "id": "D0107",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\carbon-spectral-graph-notes.md",
+  "bytes": 22711,
+  "sha256": "8d9e638b105f6d23b8e47ccc00356e54df09ab5054d1c80d0c1912d34bd213d9",
+  "mtimeMs": 1795564573640.946,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 650
+    },
+    {
+      "hid": "H01",
+      "level": 3,
+      "title": "1. What is strongest and immediately worth building",
+      "digest": "2883",
+      "line": 7,
+      "headingStart": 650,
+      "bodyStart": 707,
+      "subtreeEnd": 5362
+    },
+    {
+      "hid": "H02",
+      "level": 4,
+      "title": "A. Branch-local `(within, across)` curves & draw-level 2D landscapes",
+      "digest": "780b",
+      "line": 9,
+      "headingStart": 709,
+      "bodyStart": 784,
+      "subtreeEnd": 1998
+    },
+    {
+      "hid": "H03",
+      "level": 4,
+      "title": "B. Effective conductance (persistent 0-Laplacian) as a branch-specific BARS signal",
+      "digest": "2008",
+      "line": 13,
+      "headingStart": 1998,
+      "bodyStart": 2087,
+      "subtreeEnd": 3626
+    },
+    {
+      "hid": "H04",
+      "level": 4,
+      "title": "C. Replacing silent $\\theta = 0.5$ cliffs with minimax merge thresholds + `ConditionedFiltration`",
+      "digest": "88e8",
+      "line": 17,
+      "headingStart": 3626,
+      "bodyStart": 3730,
+      "subtreeEnd": 5362
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2. Where to push back or modify the design",
+      "digest": "ebc6",
+      "line": 25,
+      "headingStart": 5362,
+      "bodyStart": 5410,
+      "subtreeEnd": 8994
+    },
+    {
+      "hid": "H06",
+      "level": 4,
+      "title": "A. Roque et al.’s recursive *median* Fiedler tree is misaligned with unbalanced SPC clusters",
+      "digest": "16d3",
+      "line": 27,
+      "headingStart": 5412,
+      "bodyStart": 5513,
+      "subtreeEnd": 7451
+    },
+    {
+      "hid": "H07",
+      "level": 4,
+      "title": "B. Cross-temperature partition assembly ([line 84](file:///d:/aghado01/ThermoMapper/issues/spc/astra-spectral-graph-ideas.md#L84)) needs an explicit packing objective",
+      "digest": "54ae",
+      "line": 33,
+      "headingStart": 7451,
+      "bodyStart": 7624,
+      "subtreeEnd": 8994
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "3. What I would defer (keep diagnostic-only)",
+      "digest": "cf47",
+      "line": 40,
+      "headingStart": 8994,
+      "bodyStart": 9044,
+      "subtreeEnd": 10675
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "Suggested implementation order in ThermoMapper",
+      "digest": "2d61",
+      "line": 48,
+      "headingStart": 10675,
+      "bodyStart": 10727,
+      "subtreeEnd": 11542
+    },
+    {
+      "hid": "H10",
+      "level": 1,
+      "title": "i dont understand why \"red tape\" is ambiguous for an alphabet. isn't the literal adhesive vs the figurative sense disambiguated in context, by a model that has learned semantics and context effects?",
+      "digest": "ca35",
+      "line": 54,
+      "headingStart": 11542,
+      "bodyStart": 11745,
+      "subtreeEnd": 13885
+    },
+    {
+      "hid": "H11",
+      "level": 1,
+      "title": "[astra-rethink-notes.md](file;file:///d%3A/aghado01/prime-lm/issues/discussion/astra-rethink-notes.md) maybe getting interesting?",
+      "digest": "22f3",
+      "line": 67,
+      "headingStart": 13885,
+      "bodyStart": 14018,
+      "subtreeEnd": 20855
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "1. \"Swap 2\" has an exact $O(n)$, FlashAttention-compatible mechanism (Value Transport)",
+      "digest": "c363",
+      "line": 78,
+      "headingStart": 14591,
+      "bodyStart": 14683,
+      "subtreeEnd": 16835
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "2. `unlockable` reveals the true job of your tokenizer: **transparent chunking**",
+      "digest": "1f10",
+      "line": 98,
+      "headingStart": 16835,
+      "bodyStart": 16921,
+      "subtreeEnd": 18119
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "3. The Adelic link in line 101—and one honest sanity check",
+      "digest": "fd1d",
+      "line": 110,
+      "headingStart": 18119,
+      "bodyStart": 18185,
+      "subtreeEnd": 19717
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "Where this leaves the whole design",
+      "digest": "6ca5",
+      "line": 122,
+      "headingStart": 19717,
+      "bodyStart": 19757,
+      "subtreeEnd": 20855
+    },
+    {
+      "hid": "H16",
+      "level": 1,
+      "title": "so \"twisted operators\" are tensor products?",
+      "digest": "5664",
+      "line": 131,
+      "headingStart": 20855,
+      "bodyStart": 20902,
+      "subtreeEnd": 22711
+    }
+  ],
+  "counts": [
+    3,
+    0,
+    8,
+    5,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 383,
+    "ratio": 0.016864074677469067
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 5,
+      "start": 643,
+      "end": 648,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 23,
+      "start": 5355,
+      "end": 5360,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 38,
+      "start": 8987,
+      "end": 8992,
+      "label": "---"
+    },
+    {
+      "sid": "S04",
+      "line": 46,
+      "start": 10668,
+      "end": 10673,
+      "label": "---"
+    },
+    {
+      "sid": "S05",
+      "line": 76,
+      "start": 14584,
+      "end": 14589,
+      "label": "---"
+    },
+    {
+      "sid": "S06",
+      "line": 96,
+      "start": 16828,
+      "end": 16833,
+      "label": "---"
+    },
+    {
+      "sid": "S07",
+      "line": 108,
+      "start": 18112,
+      "end": 18117,
+      "label": "---"
+    },
+    {
+      "sid": "S08",
+      "line": 120,
+      "start": 19710,
+      "end": 19715,
+      "label": "---"
+    }
+  ],
+  "maxLine": 828,
+  "noise": []
+}

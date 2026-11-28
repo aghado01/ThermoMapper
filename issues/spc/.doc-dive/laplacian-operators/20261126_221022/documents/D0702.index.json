@@ -1,0 +1,148 @@
+{
+  "schema": 2,
+  "id": "D0702",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\settings-probe\\results\\settings-tables.md",
+  "bytes": 24701,
+  "sha256": "40d4e4ec776a4e7f888790d5d4f861e491787b5014d33b07669f31775d4658f1",
+  "mtimeMs": 1794524116613.5017,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 3,
+      "title": "Graphs",
+      "digest": "49df",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 11,
+      "subtreeEnd": 4473
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "auto",
+      "digest": "9292",
+      "line": 48,
+      "headingStart": 4473,
+      "bodyStart": 4482,
+      "subtreeEnd": 6289
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "Bridge",
+      "digest": "3892",
+      "line": 60,
+      "headingStart": 6289,
+      "bodyStart": 6300,
+      "subtreeEnd": 6978
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "iris-k5-gauss",
+      "digest": "cdc1",
+      "line": 68,
+      "headingStart": 6978,
+      "bodyStart": 6996,
+      "subtreeEnd": 9245
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "iris-k10-gauss",
+      "digest": "cb89",
+      "line": 86,
+      "headingStart": 9245,
+      "bodyStart": 9264,
+      "subtreeEnd": 11161
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "iris-k10-cauchy",
+      "digest": "66c8",
+      "line": 104,
+      "headingStart": 11161,
+      "bodyStart": 11181,
+      "subtreeEnd": 13811
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "landsat-k5-gauss",
+      "digest": "476c",
+      "line": 128,
+      "headingStart": 13811,
+      "bodyStart": 13832,
+      "subtreeEnd": 15780
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "landsat-k10-gauss",
+      "digest": "7a18",
+      "line": 146,
+      "headingStart": 15780,
+      "bodyStart": 15802,
+      "subtreeEnd": 17660
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "toy",
+      "digest": "0f53",
+      "line": 164,
+      "headingStart": 17660,
+      "bodyStart": 17668,
+      "subtreeEnd": 19162
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "blatt",
+      "digest": "af0e",
+      "line": 182,
+      "headingStart": 19162,
+      "bodyStart": 19172,
+      "subtreeEnd": 23441
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "theta",
+      "digest": "973e",
+      "line": 206,
+      "headingStart": 23441,
+      "bodyStart": 23451,
+      "subtreeEnd": 24317
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "species bands by theta",
+      "digest": "cb8b",
+      "line": 216,
+      "headingStart": 24317,
+      "bodyStart": 24344,
+      "subtreeEnd": 24701
+    }
+  ],
+  "counts": [
+    0,
+    0,
+    12,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 0,
+    "ratio": 0
+  },
+  "breaks": [],
+  "maxLine": 261,
+  "noise": []
+}

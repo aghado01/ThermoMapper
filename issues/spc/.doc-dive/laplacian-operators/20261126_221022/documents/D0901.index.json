@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "id": "D0901",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\span-lens\\results\\span-tables.md",
+  "bytes": 8918,
+  "sha256": "ac8e98466e2b83dfe796706bee2a3fac96ef3a87d6c7e86dd525c9007a2ff87d",
+  "mtimeMs": 1794524116613.5017,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "BODY",
+      "digest": "30e7",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 8918
+    }
+  ],
+  "counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 0,
+    "ratio": 0
+  },
+  "breaks": [],
+  "maxLine": 208,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 0,
+      "end": 15,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 5168,
+      "end": 5185,
+      "bytes": 17
+    },
+    {
+      "kind": "html",
+      "start": 6309,
+      "end": 6325,
+      "bytes": 16
+    },
+    {
+      "kind": "html",
+      "start": 7110,
+      "end": 7122,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 7587,
+      "end": 7601,
+      "bytes": 14
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "schema": 2,
+  "id": "D0116",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\sweep-analysis-and-archival-brief.md",
+  "bytes": 19853,
+  "sha256": "b791aae9c51c6894aeb2c0a04266a37a633c68d9cebe497e43fad63d52a3cca8",
+  "mtimeMs": 1795541668254.5183,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Declarative SPC sweep analysis and archival",
+      "digest": "f0f9",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 46,
+      "subtreeEnd": 19853
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "What the caller declares",
+      "digest": "8e0d",
+      "line": 5,
+      "headingStart": 512,
+      "bodyStart": 540,
+      "subtreeEnd": 2523
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "From a completed task to a reusable sweep",
+      "digest": "82f3",
+      "line": 38,
+      "headingStart": 2523,
+      "bodyStart": 2568,
+      "subtreeEnd": 5046
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Implementation sequence",
+      "digest": "9349",
+      "line": 50,
+      "headingStart": 5046,
+      "bodyStart": 5073,
+      "subtreeEnd": 10875
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "Statistical and archival details",
+      "digest": "adad",
+      "line": 60,
+      "headingStart": 8788,
+      "bodyStart": 8825,
+      "subtreeEnd": 10875
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Qualification on the saved Iris run",
+      "digest": "c0d1",
+      "line": 67,
+      "headingStart": 10875,
+      "bodyStart": 10914,
+      "subtreeEnd": 12673
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Slice 1 report",
+      "digest": "8552",
+      "line": 76,
+      "headingStart": 12673,
+      "bodyStart": 12691,
+      "subtreeEnd": 14264
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "Slices 2 and 3 report",
+      "digest": "6403",
+      "line": 84,
+      "headingStart": 14264,
+      "bodyStart": 14289,
+      "subtreeEnd": 17089
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Slice 4 report",
+      "digest": "f433",
+      "line": 94,
+      "headingStart": 17089,
+      "bodyStart": 17107,
+      "subtreeEnd": 19853
+    }
+  ],
+  "counts": [
+    1,
+    7,
+    1,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 46,
+    "ratio": 0.002317030171762454
+  },
+  "breaks": [],
+  "maxLine": 871,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 2187,
+      "end": 2198,
+      "bytes": 11
+    }
+  ]
+}

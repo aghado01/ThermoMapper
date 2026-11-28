@@ -1,0 +1,98 @@
+{
+  "schema": 2,
+  "id": "D0801",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\span-lens\\README.md",
+  "bytes": 11405,
+  "sha256": "d7631c1e878a98b58b666d1773e5f120389598015967daf2bdb3b4f23f030116",
+  "mtimeMs": 1793791292536.752,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "A lens spanning the graph, read per stage (2026-11-02)",
+      "digest": "a0d4",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 57,
+      "subtreeEnd": 11405
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Written before any sweep ran",
+      "digest": "3230",
+      "line": 5,
+      "headingStart": 315,
+      "bodyStart": 347,
+      "subtreeEnd": 7389
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Amended after the sweep started, before any result was read",
+      "digest": "2f61",
+      "line": 50,
+      "headingStart": 7389,
+      "bodyStart": 7452,
+      "subtreeEnd": 8268
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Results (primer §13.21, C64)",
+      "digest": "d76e",
+      "line": 56,
+      "headingStart": 8268,
+      "bodyStart": 8301,
+      "subtreeEnd": 9147
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Past what's written above",
+      "digest": "3a66",
+      "line": 69,
+      "headingStart": 9147,
+      "bodyStart": 9176,
+      "subtreeEnd": 10013
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Built (2026-11-04, commit 6fa4298)",
+      "digest": "a007",
+      "line": 80,
+      "headingStart": 10013,
+      "bodyStart": 10051,
+      "subtreeEnd": 10671
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Files",
+      "digest": "abc7",
+      "line": 86,
+      "headingStart": 10671,
+      "bodyStart": 10680,
+      "subtreeEnd": 11405
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 57,
+    "ratio": 0.004997807978956598
+  },
+  "breaks": [],
+  "maxLine": 622,
+  "noise": []
+}

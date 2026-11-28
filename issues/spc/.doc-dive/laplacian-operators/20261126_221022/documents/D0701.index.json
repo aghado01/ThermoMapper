@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0701",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\settings-probe\\results\\b4-block.md",
+  "bytes": 1846,
+  "sha256": "52879b6f8120d776ed00eb99e66c5df21720a1e94e77a73970a19beb24f7b675",
+  "mtimeMs": 1793645323862.12,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "BODY",
+      "digest": "30e7",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 1846
+    }
+  ],
+  "counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 0,
+    "ratio": 0
+  },
+  "breaks": [],
+  "maxLine": 472,
+  "noise": []
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D1001",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\seed-fold\\README.md",
+  "bytes": 3400,
+  "sha256": "b8ffb8ece6ee88fff20b00a4e7f3817c4b6a9bc32daf8dcdfc6a778a2dc9bc18",
+  "mtimeMs": 1793606499130.827,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "The SPC seed fold takes T's bits (2026-11-01)",
+      "digest": "88d8",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 48,
+      "subtreeEnd": 3400
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 48,
+    "ratio": 0.01411764705882353
+  },
+  "breaks": [],
+  "maxLine": 450,
+  "noise": []
+}

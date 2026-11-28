@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0202",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\sw-retention-chip.md",
+  "bytes": 888,
+  "sha256": "146f67bbea13dd9eb6a71c6ba8ecd9bd90fd078217d07091fd4ea697e7fe6935",
+  "mtimeMs": 1793340556251.1765,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "SW retention chip: hand-over note (2026-10-29)",
+      "digest": "69b4",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 49,
+      "subtreeEnd": 888
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 49,
+    "ratio": 0.05518018018018018
+  },
+  "breaks": [],
+  "maxLine": 242,
+  "noise": []
+}

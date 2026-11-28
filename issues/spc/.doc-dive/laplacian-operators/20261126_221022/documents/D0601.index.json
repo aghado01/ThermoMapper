@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "id": "D0601",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\settings-probe\\README.md",
+  "bytes": 3837,
+  "sha256": "44458a1620a24817f58d376e7b4338a1eb9c6ea6cda0e5966b0e58ed3fd44828",
+  "mtimeMs": 1793645331382.9653,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "LineagePersistence across the remaining graph settings (2026-11-02)",
+      "digest": "bc86",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 70,
+      "subtreeEnd": 3837
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Written before any sweep ran",
+      "digest": "3230",
+      "line": 10,
+      "headingStart": 807,
+      "bodyStart": 839,
+      "subtreeEnd": 3837
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 70,
+    "ratio": 0.018243419338024498
+  },
+  "breaks": [],
+  "maxLine": 367,
+  "noise": []
+}

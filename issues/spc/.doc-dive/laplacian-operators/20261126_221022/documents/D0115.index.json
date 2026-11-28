@@ -1,0 +1,121 @@
+{
+  "schema": 2,
+  "id": "D0115",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\sw-retention-chip-brief.md",
+  "bytes": 18945,
+  "sha256": "30057067b34e213d485f1e5940fa5b0e898158153402f78881d8a7b25cba14a8",
+  "mtimeMs": 1793340587296.553,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "SW retention, the SPC-side items (chip brief)",
+      "digest": "f94e",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 48,
+      "subtreeEnd": 18945
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Working rules (the shared checkout)",
+      "digest": "8eaf",
+      "line": 22,
+      "headingStart": 2588,
+      "bodyStart": 2627,
+      "subtreeEnd": 4621
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "What to build",
+      "digest": "28de",
+      "line": 40,
+      "headingStart": 4621,
+      "bodyStart": 4638,
+      "subtreeEnd": 8242
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Checks",
+      "digest": "de07",
+      "line": 67,
+      "headingStart": 8242,
+      "bodyStart": 8252,
+      "subtreeEnd": 8869
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Review before reporting",
+      "digest": "8d09",
+      "line": 76,
+      "headingStart": 8869,
+      "bodyStart": 8896,
+      "subtreeEnd": 9320
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Report",
+      "digest": "b6ce",
+      "line": 84,
+      "headingStart": 9320,
+      "bodyStart": 9330,
+      "subtreeEnd": 9680
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Reports",
+      "digest": "dacc",
+      "line": 94,
+      "headingStart": 9680,
+      "bodyStart": 9691,
+      "subtreeEnd": 18945
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "2026-10-29: all six tasks landed",
+      "digest": "78be",
+      "line": 96,
+      "headingStart": 9692,
+      "bodyStart": 9729,
+      "subtreeEnd": 18945
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    1,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 48,
+    "ratio": 0.002533650039588282
+  },
+  "breaks": [],
+  "maxLine": 542,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 3901,
+      "end": 3908,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 4026,
+      "end": 4049,
+      "bytes": 23
+    }
+  ]
+}

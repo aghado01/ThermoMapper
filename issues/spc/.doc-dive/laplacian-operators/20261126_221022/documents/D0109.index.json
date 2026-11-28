@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0109",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\opus-SMC-notes.md",
+  "bytes": 3400,
+  "sha256": "6f39394a5ec75454ee2edfe81505368814e2ef9992dafe722debbffe128a3f5b",
+  "mtimeMs": 1794524116614.6455,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "BODY",
+      "digest": "30e7",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 3400
+    }
+  ],
+  "counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 0,
+    "ratio": 0
+  },
+  "breaks": [],
+  "maxLine": 469,
+  "noise": []
+}

@@ -1,0 +1,515 @@
+{
+  "schema": 2,
+  "id": "D0101",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\PBCT and SPC Synthesis.md",
+  "bytes": 57019,
+  "sha256": "8f885609f6b1fd6e3949a4750403cbc958f3047a1332789adf104e463bfa8b52",
+  "mtimeMs": 1794018232956.301,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "**PBCT and SPC Synthesis**",
+      "digest": "3c4e",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 29,
+      "subtreeEnd": 57019
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "**1\\. The Mathematical Isomorphism: PBCT as a *T*→0 Greedy Quench**",
+      "digest": "e2ea",
+      "line": 11,
+      "headingStart": 1179,
+      "bodyStart": 1253,
+      "subtreeEnd": 4155
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "**2\\. Calling BS: Two Traps Where a Naive Synthesis Fails**",
+      "digest": "8ca4",
+      "line": 32,
+      "headingStart": 4155,
+      "bodyStart": 4219,
+      "subtreeEnd": 5820
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "**3\\. Three Rigorous Architectures for Synthesis**",
+      "digest": "2a0f",
+      "line": 40,
+      "headingStart": 5820,
+      "bodyStart": 5875,
+      "subtreeEnd": 10437
+    },
+    {
+      "hid": "H05",
+      "level": 4,
+      "title": "**A. SPC as the Global Proposal Path \\+ PBCT Marginal Likelihood as the Plateau Selector**",
+      "digest": "f46e",
+      "line": 42,
+      "headingStart": 5876,
+      "bodyStart": 5972,
+      "subtreeEnd": 7841
+    },
+    {
+      "hid": "H06",
+      "level": 4,
+      "title": "**B. Bottom-Up \"Causal State\" Percolation (Fixing Top-Down Myopia)**",
+      "digest": "03af",
+      "line": 58,
+      "headingStart": 7841,
+      "bodyStart": 7915,
+      "subtreeEnd": 9434
+    },
+    {
+      "hid": "H07",
+      "level": 4,
+      "title": "**C. Swendsen-Wang Cuts (Barbu–Zhu) for Full Posterior Tree Sampling**",
+      "digest": "257d",
+      "line": 71,
+      "headingStart": 9434,
+      "bodyStart": 9512,
+      "subtreeEnd": 10437
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "**Interactive Exploration: Thermodynamic Sweep vs. PBCT Marginal Likelihood**",
+      "digest": "d60f",
+      "line": 79,
+      "headingStart": 10437,
+      "bodyStart": 10519,
+      "subtreeEnd": 13098
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "**1\\. Exact Fisher-Rao \\+ Dirichlet-Multinomial Coupling Matrix**",
+      "digest": "30aa",
+      "line": 97,
+      "headingStart": 13098,
+      "bodyStart": 13167,
+      "subtreeEnd": 17307
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "**A. Connecting Fisher-Rao Geodesics to the Dirichlet-Multinomial Bayes Factor**",
+      "digest": "a77e",
+      "line": 103,
+      "headingStart": 13713,
+      "bodyStart": 13798,
+      "subtreeEnd": 15171
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "**B. Solving the Zero-Count Percolation Trap via Debiased Precision Gating**",
+      "digest": "e26e",
+      "line": 123,
+      "headingStart": 15171,
+      "bodyStart": 15252,
+      "subtreeEnd": 17307
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "**2\\. Bottom-Up Causal State SPC Suffix Algorithm**",
+      "digest": "61fb",
+      "line": 147,
+      "headingStart": 17307,
+      "bodyStart": 17362,
+      "subtreeEnd": 20849
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "**Step 1: Active Suffix Extraction & Leave-One-Out Vertical Conditioning**",
+      "digest": "de3e",
+      "line": 153,
+      "headingStart": 17786,
+      "bodyStart": 17865,
+      "subtreeEnd": 18725
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "**Step 2: Three-Layer Anisotropic Coupling Graph G\\=(E≤*D*​,A)**",
+      "digest": "a4c3",
+      "line": 165,
+      "headingStart": 18725,
+      "bodyStart": 18798,
+      "subtreeEnd": 19811
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "**Step 3: Bottom-Up Renormalization Pass (*d*\\=*D* down to 1)**",
+      "digest": "6e97",
+      "line": 173,
+      "headingStart": 19811,
+      "bodyStart": 19881,
+      "subtreeEnd": 20849
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "**3\\. Exact Swendsen-Wang Cut (Barbu–Zhu) Acceptance Ratio for PBCT**",
+      "digest": "799d",
+      "line": 183,
+      "headingStart": 20849,
+      "bodyStart": 20924,
+      "subtreeEnd": 24847
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "**A. The SWC Proposal Mechanism at Temperature *T***",
+      "digest": "7a4e",
+      "line": 191,
+      "headingStart": 21642,
+      "bodyStart": 21699,
+      "subtreeEnd": 22559
+    },
+    {
+      "hid": "H18",
+      "level": 3,
+      "title": "**B. Exact Cancellation of Internal Bonds & The Acceptance Ratio**",
+      "digest": "7591",
+      "line": 199,
+      "headingStart": 22559,
+      "bodyStart": 22630,
+      "subtreeEnd": 24847
+    },
+    {
+      "hid": "H19",
+      "level": 2,
+      "title": "**4\\. Learning Across Temperatures: Multi-Scale Anti-Chain & Persistence Inference**",
+      "digest": "8a0d",
+      "line": 219,
+      "headingStart": 24847,
+      "bodyStart": 24935,
+      "subtreeEnd": 31467
+    },
+    {
+      "hid": "H20",
+      "level": 3,
+      "title": "**Why Single-*T* Susceptibility Cuts Are Fundamentally Broken**",
+      "digest": "d31f",
+      "line": 223,
+      "headingStart": 25149,
+      "bodyStart": 25217,
+      "subtreeEnd": 26121
+    },
+    {
+      "hid": "H21",
+      "level": 3,
+      "title": "**Framework 1: The Multi-Temperature Grain Hierarchy & Optimal Anti-Chain DP (Best for PBCT \\+ SPC)**",
+      "digest": "74bb",
+      "line": 234,
+      "headingStart": 26121,
+      "bodyStart": 26227,
+      "subtreeEnd": 29237
+    },
+    {
+      "hid": "H22",
+      "level": 3,
+      "title": "**Framework 2: Thermodynamic Integration of the Thermal Co-Association Curve *Guv*​(*T*)**",
+      "digest": "1c31",
+      "line": 250,
+      "headingStart": 29237,
+      "bodyStart": 29334,
+      "subtreeEnd": 30677
+    },
+    {
+      "hid": "H23",
+      "level": 3,
+      "title": "**Framework 3: Bayesian Model Averaging Over Temperature *T***",
+      "digest": "b9fd",
+      "line": 262,
+      "headingStart": 30677,
+      "bodyStart": 30744,
+      "subtreeEnd": 31467
+    },
+    {
+      "hid": "H24",
+      "level": 2,
+      "title": "**Interactive Exploration: Multi-Temperature Anti-Chain DP vs. Single-*T* Cuts**",
+      "digest": "2676",
+      "line": 274,
+      "headingStart": 31467,
+      "bodyStart": 31551,
+      "subtreeEnd": 34231
+    },
+    {
+      "hid": "H25",
+      "level": 3,
+      "title": "**How This Connects to Your Even-Grid Spline / Functional Architecture**",
+      "digest": "7216",
+      "line": 283,
+      "headingStart": 32328,
+      "bodyStart": 32405,
+      "subtreeEnd": 34231
+    },
+    {
+      "hid": "H26",
+      "level": 2,
+      "title": "**Part 1: Exact O(∣E∣log∣E∣)=O(*M*log*M*) Grain Hierarchy Construction**",
+      "digest": "4333",
+      "line": 297,
+      "headingStart": 34231,
+      "bodyStart": 34315,
+      "subtreeEnd": 44664
+    },
+    {
+      "hid": "H27",
+      "level": 3,
+      "title": "**1\\. Why Naive Multi-Temperature Clustering is O(*RM*2)—and How to Collapse It**",
+      "digest": "a0db",
+      "line": 299,
+      "headingStart": 34316,
+      "bodyStart": 34404,
+      "subtreeEnd": 36806
+    },
+    {
+      "hid": "H28",
+      "level": 3,
+      "title": "**2\\. Exact Definition of Thermal Persistence *τ*pers​(*C*) on the Tree**",
+      "digest": "10f5",
+      "line": 316,
+      "headingStart": 36806,
+      "bodyStart": 36887,
+      "subtreeEnd": 39349
+    },
+    {
+      "hid": "H29",
+      "level": 3,
+      "title": "**3\\. Zero-Allocation O(*M*log*M*) Algorithm (Span\\<T\\> / Array-Backed)**",
+      "digest": "c43c",
+      "line": 332,
+      "headingStart": 39349,
+      "bodyStart": 39427,
+      "subtreeEnd": 44664
+    },
+    {
+      "hid": "H30",
+      "level": 2,
+      "title": "**Part 2: Formulating the Unsupervised Manifold Score Ψ(*C*) Without Multinomial Counts**",
+      "digest": "4f3f",
+      "line": 464,
+      "headingStart": 44664,
+      "bodyStart": 44758,
+      "subtreeEnd": 53280
+    },
+    {
+      "hid": "H31",
+      "level": 3,
+      "title": "**Formulation 1: Pure Thermodynamic Excess Persistence (Zero-Parameter / EOM Analogue)**",
+      "digest": "b541",
+      "line": 476,
+      "headingStart": 45606,
+      "bodyStart": 45699,
+      "subtreeEnd": 47752
+    },
+    {
+      "hid": "H32",
+      "level": 3,
+      "title": "**Formulation 2: Riemannian Pseudo-Gaussian / Wrapped Normal Marginal Likelihood (Continuous Conjugate Analogue of PBCT)**",
+      "digest": "5c9d",
+      "line": 496,
+      "headingStart": 47752,
+      "bodyStart": 47879,
+      "subtreeEnd": 51545
+    },
+    {
+      "hid": "H33",
+      "level": 3,
+      "title": "**Formulation 3: Unified Thermo-Riemannian Score (Combining Manifold Dispersion \\+ Thermal Persistence)**",
+      "digest": "98e1",
+      "line": 521,
+      "headingStart": 51545,
+      "bodyStart": 51655,
+      "subtreeEnd": 53280
+    },
+    {
+      "hid": "H34",
+      "level": 2,
+      "title": "**Complete Bottom-Up Anti-Chain DP Implementation in C\\#**",
+      "digest": "d995",
+      "line": 533,
+      "headingStart": 53280,
+      "bodyStart": 53342,
+      "subtreeEnd": 57019
+    },
+    {
+      "hid": "H35",
+      "level": 3,
+      "title": "**Summary of Computational Complexity**",
+      "digest": "e725",
+      "line": 602,
+      "headingStart": 56337,
+      "bodyStart": 56381,
+      "subtreeEnd": 57019
+    }
+  ],
+  "counts": [
+    1,
+    8,
+    23,
+    3,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 29,
+    "ratio": 0.0005086023956926639
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 89,
+      "start": 11564,
+      "end": 11568,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 291,
+      "start": 33441,
+      "end": 33445,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 612,
+      "start": 57014,
+      "end": 57018,
+      "label": "---"
+    }
+  ],
+  "maxLine": 885,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 39404,
+      "end": 39408,
+      "bytes": 4
+    },
+    {
+      "kind": "html",
+      "start": 40507,
+      "end": 40517,
+      "bytes": 10
+    },
+    {
+      "kind": "html",
+      "start": 40725,
+      "end": 40736,
+      "bytes": 11
+    },
+    {
+      "kind": "html",
+      "start": 40832,
+      "end": 40847,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 40938,
+      "end": 40947,
+      "bytes": 9
+    },
+    {
+      "kind": "html",
+      "start": 41019,
+      "end": 41031,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 41100,
+      "end": 41106,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 41182,
+      "end": 41188,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 44448,
+      "end": 44454,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 53715,
+      "end": 53725,
+      "bytes": 10
+    },
+    {
+      "kind": "html",
+      "start": 53931,
+      "end": 53942,
+      "bytes": 11
+    },
+    {
+      "kind": "html",
+      "start": 54033,
+      "end": 54045,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 54102,
+      "end": 54111,
+      "bytes": 9
+    },
+    {
+      "kind": "html",
+      "start": 54185,
+      "end": 54194,
+      "bytes": 9
+    },
+    {
+      "kind": "html",
+      "start": 54262,
+      "end": 54269,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 54363,
+      "end": 54369,
+      "bytes": 6
+    },
+    {
+      "kind": "html",
+      "start": 55818,
+      "end": 55830,
+      "bytes": 12
+    },
+    {
+      "kind": "html",
+      "start": 55865,
+      "end": 55872,
+      "bytes": 7
+    },
+    {
+      "kind": "html",
+      "start": 55903,
+      "end": 55909,
+      "bytes": 6
+    }
+  ]
+}

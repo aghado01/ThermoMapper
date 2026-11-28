@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0501",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\auto-bracket\\results\\auto-table33.md",
+  "bytes": 5716,
+  "sha256": "5c67a29cfa5b1d3c40a0680ba10fb35ad71bc95a28e6d94f4455197f39a52a26",
+  "mtimeMs": 1794524116612.5034,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "BODY",
+      "digest": "30e7",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 5716
+    }
+  ],
+  "counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 0,
+    "ratio": 0
+  },
+  "breaks": [],
+  "maxLine": 224,
+  "noise": []
+}

@@ -1,0 +1,208 @@
+{
+  "schema": 2,
+  "id": "D0106",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\bayesian-clustering-design.md",
+  "bytes": 70868,
+  "sha256": "cf04d551d5d37c4de17a3aab95332fcdfc3a73a47b5fbd71c6b80d72110f92b3",
+  "mtimeMs": 1793682625457.673,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Bayesian clustering ideas for SPC: design note",
+      "digest": "4124",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 49,
+      "subtreeEnd": 70868
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "The user's direction",
+      "digest": "29bb",
+      "line": 9,
+      "headingStart": 905,
+      "bodyStart": 929,
+      "subtreeEnd": 1333
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Status",
+      "digest": "920e",
+      "line": 15,
+      "headingStart": 1333,
+      "bodyStart": 1343,
+      "subtreeEnd": 3130
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Results on closure, the loss and the window",
+      "digest": "9f51",
+      "line": 30,
+      "headingStart": 3130,
+      "bodyStart": 3177,
+      "subtreeEnd": 9023
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "The Persistent Homology thread's overlaps (forwarded by the user, 2026-11-01)",
+      "digest": "d829",
+      "line": 78,
+      "headingStart": 9023,
+      "bodyStart": 9104,
+      "subtreeEnd": 10497
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Built",
+      "digest": "cfe0",
+      "line": 86,
+      "headingStart": 10497,
+      "bodyStart": 10506,
+      "subtreeEnd": 12888
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Measurement of the closure gap",
+      "digest": "f61d",
+      "line": 103,
+      "headingStart": 12888,
+      "bodyStart": 12922,
+      "subtreeEnd": 15477
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "What the measurement found",
+      "digest": "b7e4",
+      "line": 138,
+      "headingStart": 15477,
+      "bodyStart": 15507,
+      "subtreeEnd": 23436
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Probe of Landsat's case",
+      "digest": "d161",
+      "line": 207,
+      "headingStart": 23436,
+      "bodyStart": 23463,
+      "subtreeEnd": 39266
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "Results of the probe",
+      "digest": "4be6",
+      "line": 245,
+      "headingStart": 28012,
+      "bodyStart": 28037,
+      "subtreeEnd": 39266
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Closure at a higher θ",
+      "digest": "5462",
+      "line": 318,
+      "headingStart": 39266,
+      "bodyStart": 39292,
+      "subtreeEnd": 53075
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "Results of the θ test",
+      "digest": "4539",
+      "line": 345,
+      "headingStart": 43756,
+      "bodyStart": 43783,
+      "subtreeEnd": 53075
+    },
+    {
+      "hid": "H13",
+      "level": 2,
+      "title": "A closure that won't cross a thin cut",
+      "digest": "6866",
+      "line": 423,
+      "headingStart": 53075,
+      "bodyStart": 53116,
+      "subtreeEnd": 67447
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "Results of the thin-cut test",
+      "digest": "2a6a",
+      "line": 460,
+      "headingStart": 58721,
+      "bodyStart": 58754,
+      "subtreeEnd": 67447
+    },
+    {
+      "hid": "H15",
+      "level": 2,
+      "title": "Proposed order",
+      "digest": "ff6f",
+      "line": 524,
+      "headingStart": 67447,
+      "bodyStart": 67465,
+      "subtreeEnd": 68357
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "What bears on stopping, for the user to forward",
+      "digest": "5be9",
+      "line": 535,
+      "headingStart": 68357,
+      "bodyStart": 68408,
+      "subtreeEnd": 70343
+    },
+    {
+      "hid": "H17",
+      "level": 2,
+      "title": "Naming",
+      "digest": "a64c",
+      "line": 542,
+      "headingStart": 70343,
+      "bodyStart": 70353,
+      "subtreeEnd": 70608
+    },
+    {
+      "hid": "H18",
+      "level": 2,
+      "title": "Citations",
+      "digest": "636d",
+      "line": 546,
+      "headingStart": 70608,
+      "bodyStart": 70621,
+      "subtreeEnd": 70868
+    }
+  ],
+  "counts": [
+    1,
+    14,
+    3,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 49,
+    "ratio": 0.000691426313709996
+  },
+  "breaks": [],
+  "maxLine": 825,
+  "noise": []
+}

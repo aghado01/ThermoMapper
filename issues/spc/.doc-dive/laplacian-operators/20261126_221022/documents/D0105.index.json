@@ -1,0 +1,78 @@
+{
+  "schema": 2,
+  "id": "D0105",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\astra-sw-cuts-bandwidths.md",
+  "bytes": 14101,
+  "sha256": "edf8f9657635d54531d7430824f6bee75498fb48a0623538de87ef45280b3151",
+  "mtimeMs": 1795579365169.7285,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "i want to hold on to these ideas and your aforementioned suggestions, but i want to examine a few more adjacent paper for conceptual exploration , for example this one, which introduces a different sampler and clustering approach D:\\aghado01\\bibliotecha\\compendia\\clustering\\barbu_zhu_2005\\barbu_zhu_2005_generalizing_swendsen_wang.md",
+      "digest": "2af6",
+      "line": 2,
+      "headingStart": 2,
+      "bodyStart": 340,
+      "subtreeEnd": 6315
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "What Barbu and Zhu change",
+      "digest": "9b22",
+      "line": 8,
+      "headingStart": 946,
+      "bodyStart": 976,
+      "subtreeEnd": 3079
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "A second axis with an exact interpretation",
+      "digest": "7a65",
+      "line": 16,
+      "headingStart": 3079,
+      "bodyStart": 3126,
+      "subtreeEnd": 6315
+    },
+    {
+      "hid": "H04",
+      "level": 1,
+      "title": "right, the temperature in proposal bond probabilities is like the temperature in my bayesian regression engine implementation for BARS, BASS etc. im not sure if it shows up in the `samplers` themselves ,or in the engines that use them",
+      "digest": "e0ce",
+      "line": 38,
+      "headingStart": 6315,
+      "bodyStart": 6553,
+      "subtreeEnd": 8786
+    },
+    {
+      "hid": "H05",
+      "level": 1,
+      "title": "yea, something that i've suspected though is that q might matter more when you are considering datasets in the wild and more generally. but in my own SPC, i also have different notions of distance metric as well as the coupling kernel itself, e.g. cauchy, laplace, gaussian, a mixture of the 3, with different ways of looking at bandwidth as well. but its not entirely well posed in the sense that i haven't systematically explored it all so im interested to see studies that play with some of the knobs i introduced on my own",
+      "digest": "882a",
+      "line": 49,
+      "headingStart": 8786,
+      "bodyStart": 9316,
+      "subtreeEnd": 14101
+    }
+  ],
+  "counts": [
+    3,
+    2,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 1106,
+    "ratio": 0.07843415360612722
+  },
+  "breaks": [],
+  "maxLine": 901,
+  "noise": []
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 2,
+  "id": "D0112",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\partition-indexing-report.md",
+  "bytes": 10568,
+  "sha256": "7ff96c715ead008581a7225847d3c9f10c3dc01f3a04cfa01ffd82ca2339d5f1",
+  "mtimeMs": 1795595264114.9197,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Exact membership retrieval and frozen vertex addresses",
+      "digest": "d522",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 57,
+      "subtreeEnd": 10568
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Querying an archive",
+      "digest": "0927",
+      "line": 9,
+      "headingStart": 1815,
+      "bodyStart": 1838,
+      "subtreeEnd": 3621
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Replay",
+      "digest": "c8da",
+      "line": 37,
+      "headingStart": 3621,
+      "bodyStart": 3631,
+      "subtreeEnd": 5719
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Tracking a branch as the system warms",
+      "digest": "953c",
+      "line": 54,
+      "headingStart": 5719,
+      "bodyStart": 5760,
+      "subtreeEnd": 8168
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Iris and Landsat qualification",
+      "digest": "425a",
+      "line": 64,
+      "headingStart": 8168,
+      "bodyStart": 8202,
+      "subtreeEnd": 10568
+    }
+  ],
+  "counts": [
+    1,
+    4,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 57,
+    "ratio": 0.005393641180923543
+  },
+  "breaks": [],
+  "maxLine": 737,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 1873,
+      "end": 1895,
+      "bytes": 22
+    },
+    {
+      "kind": "html",
+      "start": 7622,
+      "end": 7625,
+      "bytes": 3
+    }
+  ]
+}

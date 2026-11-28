@@ -1,0 +1,195 @@
+{
+  "schema": 2,
+  "id": "D0111",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\opus-spin-glass-threads.md",
+  "bytes": 21930,
+  "sha256": "a241e219c9732dca291df0e9f141177cec7ac4f14fe1927d0050b0e3ead4003b",
+  "mtimeMs": 1794195314579.2212,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Spin-glass threads: frustration, overlaps, ultrametricity, and the regression bridge",
+      "digest": "839d",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 87,
+      "subtreeEnd": 21011
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Sources read",
+      "digest": "6c04",
+      "line": 7,
+      "headingStart": 310,
+      "bodyStart": 326,
+      "subtreeEnd": 1825
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Thread 1: ultrametricity as a faithfulness test for any dendrogram",
+      "digest": "ea8e",
+      "line": 24,
+      "headingStart": 1825,
+      "bodyStart": 1895,
+      "subtreeEnd": 3361
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Thread 2: link overlap = edge-level partition comparison",
+      "digest": "56d4",
+      "line": 47,
+      "headingStart": 3361,
+      "bodyStart": 3421,
+      "subtreeEnd": 4609
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Thread 3: clustering the states, not the data",
+      "digest": "c5a7",
+      "line": 66,
+      "headingStart": 4609,
+      "bodyStart": 4658,
+      "subtreeEnd": 5117
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Thread 4: thermodynamic clustering with frustration",
+      "digest": "cd65",
+      "line": 75,
+      "headingStart": 5117,
+      "bodyStart": 5172,
+      "subtreeEnd": 9876
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Thread 5: the regression bridge (exact, not analogy)",
+      "digest": "af7a",
+      "line": 150,
+      "headingStart": 9876,
+      "bodyStart": 9932,
+      "subtreeEnd": 14243
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "Thread 6: acquisition under a simulation budget (Leclercq)",
+      "digest": "85e1",
+      "line": 214,
+      "headingStart": 14243,
+      "bodyStart": 14305,
+      "subtreeEnd": 14666
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Thread 7: SPC as a general-Bayes update over partitions (Bissiri et al.)",
+      "digest": "4793",
+      "line": 222,
+      "headingStart": 14666,
+      "bodyStart": 14742,
+      "subtreeEnd": 17728
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Candidate work (unbriefed)",
+      "digest": "8318",
+      "line": 267,
+      "headingStart": 17728,
+      "bodyStart": 17758,
+      "subtreeEnd": 19410
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Reading leads (verify before citing)",
+      "digest": "71fd",
+      "line": 294,
+      "headingStart": 19410,
+      "bodyStart": 19450,
+      "subtreeEnd": 21011
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "In D:/aghado01/codex-scientiae/supellex-private/PDFs/SPC",
+      "digest": "0461",
+      "line": 296,
+      "headingStart": 19451,
+      "bodyStart": 19512,
+      "subtreeEnd": 20770
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "In codex-scientiae/supellex-private/staging",
+      "digest": "18ad",
+      "line": 319,
+      "headingStart": 20770,
+      "bodyStart": 20820,
+      "subtreeEnd": 20906
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "Not Acquired",
+      "digest": "0c7b",
+      "line": 322,
+      "headingStart": 20906,
+      "bodyStart": 20926,
+      "subtreeEnd": 21011
+    },
+    {
+      "hid": "H15",
+      "level": 1,
+      "title": "Notes",
+      "digest": "8a75",
+      "line": 327,
+      "headingStart": 21011,
+      "bodyStart": 21020,
+      "subtreeEnd": 21022
+    },
+    {
+      "hid": "H16",
+      "level": 1,
+      "title": "Belief updating",
+      "digest": "cb53",
+      "line": 330,
+      "headingStart": 21022,
+      "bodyStart": 21042,
+      "subtreeEnd": 21930
+    }
+  ],
+  "counts": [
+    3,
+    10,
+    3,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 116,
+    "ratio": 0.005289557683538532
+  },
+  "breaks": [],
+  "maxLine": 254,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 10315,
+      "end": 10323,
+      "bytes": 8
+    }
+  ]
+}

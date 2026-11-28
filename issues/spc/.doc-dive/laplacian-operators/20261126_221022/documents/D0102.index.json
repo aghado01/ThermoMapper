@@ -1,0 +1,128 @@
+{
+  "schema": 2,
+  "id": "D0102",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\astra-spc-ph-regression.md",
+  "bytes": 19500,
+  "sha256": "554a193a33895210fa5845018935f776e57b1220c47a9932e6ddd4e021ac1dc1",
+  "mtimeMs": 1795579662872.618,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 917
+    },
+    {
+      "hid": "H01",
+      "level": 3,
+      "title": "Persistent homology gives the split a boundary in 2D",
+      "digest": "70a9",
+      "line": 6,
+      "headingStart": 917,
+      "bodyStart": 975,
+      "subtreeEnd": 2789
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "Zigzag persistence lets the measured graphs disagree",
+      "digest": "88de",
+      "line": 16,
+      "headingStart": 2789,
+      "bodyStart": 2847,
+      "subtreeEnd": 4361
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "A backbone lets you condition on what you already know",
+      "digest": "ad86",
+      "line": 22,
+      "headingStart": 4361,
+      "bodyStart": 4421,
+      "subtreeEnd": 5444
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "A persistent Laplacian measures weakening before disconnection",
+      "digest": "5762",
+      "line": 28,
+      "headingStart": 5444,
+      "bodyStart": 5512,
+      "subtreeEnd": 7244
+    },
+    {
+      "hid": "H05",
+      "level": 1,
+      "title": "I just got this feedback D:\\aghado01\\ThermoMapper\\issues\\spc\\carbon-spectral-graph-notes.md",
+      "digest": "e7aa",
+      "line": 36,
+      "headingStart": 7244,
+      "bodyStart": 7339,
+      "subtreeEnd": 12773
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "Core contraction revealed an actual Landsat bridge",
+      "digest": "5166",
+      "line": 40,
+      "headingStart": 7743,
+      "bodyStart": 7799,
+      "subtreeEnd": 10081
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "What I’d carry forward",
+      "digest": "1cad",
+      "line": 57,
+      "headingStart": 10081,
+      "bodyStart": 10111,
+      "subtreeEnd": 12773
+    },
+    {
+      "hid": "H08",
+      "level": 1,
+      "title": "well fitting BARS to a curve can be used to get a smooth estimate of it, maybe that's what carbon was alluding to. this use of BARS is actually how i was originally introduced in my spike sorting work",
+      "digest": "f6c7",
+      "line": 66,
+      "headingStart": 12773,
+      "bodyStart": 12977,
+      "subtreeEnd": 15268
+    },
+    {
+      "hid": "H09",
+      "level": 1,
+      "title": "also worth considering here my other work under regression, with BASS family as well as the imminent introduction of multivariate ABMRS",
+      "digest": "8b0b",
+      "line": 76,
+      "headingStart": 15268,
+      "bodyStart": 15407,
+      "subtreeEnd": 19500
+    }
+  ],
+  "counts": [
+    3,
+    0,
+    6,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 438,
+    "ratio": 0.02246153846153846
+  },
+  "breaks": [],
+  "maxLine": 971,
+  "noise": []
+}

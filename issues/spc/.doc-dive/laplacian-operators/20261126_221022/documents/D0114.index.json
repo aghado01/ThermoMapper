@@ -1,0 +1,175 @@
+{
+  "schema": 2,
+  "id": "D0114",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\sw-retention-brief.md",
+  "bytes": 16976,
+  "sha256": "3630387ae305e0d52ea7b3522b337b18e6ba0056794ce70391eb927540de7c48",
+  "mtimeMs": 1793372435205.0247,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "SW retention brief",
+      "digest": "3171",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 21,
+      "subtreeEnd": 16976
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Where things stand",
+      "digest": "0f00",
+      "line": 17,
+      "headingStart": 2085,
+      "bodyStart": 2107,
+      "subtreeEnd": 3795
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Items",
+      "digest": "fb8e",
+      "line": 29,
+      "headingStart": 3795,
+      "bodyStart": 3804,
+      "subtreeEnd": 13158
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "S1. Per-sweep scalar series",
+      "digest": "701e",
+      "line": 31,
+      "headingStart": 3805,
+      "bodyStart": 3837,
+      "subtreeEnd": 6575
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "S2. Higher moments",
+      "digest": "615f",
+      "line": 49,
+      "headingStart": 6575,
+      "bodyStart": 6598,
+      "subtreeEnd": 7898
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "S3. The largest cluster per sweep",
+      "digest": "afcc",
+      "line": 56,
+      "headingStart": 7898,
+      "bodyStart": 7936,
+      "subtreeEnd": 8161
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "S4. The burn-in trace",
+      "digest": "7e30",
+      "line": 61,
+      "headingStart": 8161,
+      "bodyStart": 8187,
+      "subtreeEnd": 8352
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "S5. Per-sweep partitions, an option with thinning",
+      "digest": "8e53",
+      "line": 66,
+      "headingStart": 8352,
+      "bodyStart": 8406,
+      "subtreeEnd": 11506
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "S6. Replica spread in `SweepCurves`",
+      "digest": "3de6",
+      "line": 83,
+      "headingStart": 11506,
+      "bodyStart": 11546,
+      "subtreeEnd": 11831
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "S7. An exact cluster-size histogram",
+      "digest": "58cb",
+      "line": 88,
+      "headingStart": 11831,
+      "bodyStart": 11871,
+      "subtreeEnd": 13158
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Sequencing",
+      "digest": "7eb7",
+      "line": 103,
+      "headingStart": 13158,
+      "bodyStart": 13172,
+      "subtreeEnd": 13944
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "Checks worth having",
+      "digest": "65de",
+      "line": 115,
+      "headingStart": 13944,
+      "bodyStart": 13967,
+      "subtreeEnd": 14867
+    },
+    {
+      "hid": "H13",
+      "level": 2,
+      "title": "Open questions",
+      "digest": "5e0a",
+      "line": 125,
+      "headingStart": 14867,
+      "bodyStart": 14885,
+      "subtreeEnd": 16794
+    },
+    {
+      "hid": "H14",
+      "level": 2,
+      "title": "Report",
+      "digest": "b6ce",
+      "line": 135,
+      "headingStart": 16794,
+      "bodyStart": 16804,
+      "subtreeEnd": 16976
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    7,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 21,
+    "ratio": 0.0012370405278039585
+  },
+  "breaks": [],
+  "maxLine": 625,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 9957,
+      "end": 9964,
+      "bytes": 7
+    }
+  ]
+}

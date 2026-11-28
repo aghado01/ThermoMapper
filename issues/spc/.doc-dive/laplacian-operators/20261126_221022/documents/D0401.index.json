@@ -1,0 +1,88 @@
+{
+  "schema": 2,
+  "id": "D0401",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\auto-bracket\\README.md",
+  "bytes": 6264,
+  "sha256": "cdd51ba7518d19ee91cc7c801252468bf1a953304611763e377a1e7e7d47b7e0",
+  "mtimeMs": 1793657407014.6553,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "`auto`'s bracket under narrow bandwidths (2026-11-02)",
+      "digest": "9103",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 56,
+      "subtreeEnd": 6264
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Written before any sweep ran",
+      "digest": "3230",
+      "line": 5,
+      "headingStart": 270,
+      "bodyStart": 302,
+      "subtreeEnd": 4305
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Results (primer §13.19, C60)",
+      "digest": "5a9f",
+      "line": 42,
+      "headingStart": 4305,
+      "bodyStart": 4338,
+      "subtreeEnd": 5121
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Corrections to what's written above",
+      "digest": "98a1",
+      "line": 51,
+      "headingStart": 5121,
+      "bodyStart": 5160,
+      "subtreeEnd": 5551
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Past what's written above",
+      "digest": "3a66",
+      "line": 55,
+      "headingStart": 5551,
+      "bodyStart": 5580,
+      "subtreeEnd": 5790
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Files",
+      "digest": "abc7",
+      "line": 60,
+      "headingStart": 5790,
+      "bodyStart": 5799,
+      "subtreeEnd": 6264
+    }
+  ],
+  "counts": [
+    1,
+    5,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 56,
+    "ratio": 0.008939974457215836
+  },
+  "breaks": [],
+  "maxLine": 490,
+  "noise": []
+}

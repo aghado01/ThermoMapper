@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "id": "D0201",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\README.md",
+  "bytes": 676,
+  "sha256": "07a49fd3d7375da2d051b5ae0b1fda9a41e1bc2cd636ca04f352998ffc285e63",
+  "mtimeMs": 1794377005132.0903,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Hand-over notes (imported 2026-11-10)",
+      "digest": "5c41",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 40,
+      "subtreeEnd": 676
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 40,
+    "ratio": 0.05917159763313609
+  },
+  "breaks": [],
+  "maxLine": 442,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 201,
+      "end": 220,
+      "bytes": 19
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "id": "D0103",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\astra-spectral-graph-edges.md",
+  "bytes": 11192,
+  "sha256": "d6324a80bf7a83d96cc344f9c9c190ea7809d10389b203916ea39a0b74893bb6",
+  "mtimeMs": 1795730942001.2368,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 3348
+    },
+    {
+      "hid": "H01",
+      "level": 3,
+      "title": "How an edge would get admitted",
+      "digest": "426c",
+      "line": 16,
+      "headingStart": 3348,
+      "bodyStart": 3384,
+      "subtreeEnd": 4881
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "Where it fits in this codebase",
+      "digest": "1ca0",
+      "line": 24,
+      "headingStart": 4881,
+      "bodyStart": 4917,
+      "subtreeEnd": 11192
+    }
+  ],
+  "counts": [
+    0,
+    0,
+    2,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 0,
+    "ratio": 0
+  },
+  "breaks": [],
+  "maxLine": 859,
+  "noise": []
+}

@@ -1,0 +1,65 @@
+{
+  "schema": 2,
+  "id": "D0301",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\spc\\handover-notes\\lineage-persistence\\README.md",
+  "bytes": 2764,
+  "sha256": "7ba0e2f7738a93280bb72a0b2601f71d11ad55322574011b148cf5b0534fc4d9",
+  "mtimeMs": 1793605141458.57,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "LineagePersistence: measurements and harness (2026-11-01)",
+      "digest": "e4ac",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 60,
+      "subtreeEnd": 2764
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Recheck on the revised compiler (`recheck/`)",
+      "digest": "737e",
+      "line": 22,
+      "headingStart": 1621,
+      "bodyStart": 1669,
+      "subtreeEnd": 2373
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "The graph settings and the build",
+      "digest": "fd4f",
+      "line": 29,
+      "headingStart": 2373,
+      "bodyStart": 2409,
+      "subtreeEnd": 2764
+    }
+  ],
+  "counts": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 60,
+    "ratio": 0.02170767004341534
+  },
+  "breaks": [],
+  "maxLine": 231,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 1477,
+      "end": 1486,
+      "bytes": 9
+    }
+  ]
+}
