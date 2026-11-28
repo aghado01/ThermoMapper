@@ -1,0 +1,115 @@
+{
+  "schema": 2,
+  "id": "D0061",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\vovk_ch02_conformal_prediction_converted.md",
+  "bytes": 92662,
+  "sha256": "42f4b505500dcd40ed88fceaabe410b5e5e27e23a5f98f32f0b7cefa7ddb4b16",
+  "mtimeMs": 1795548482915.8845,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 2: Conformal Prediction",
+      "digest": "af2e",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 35,
+      "subtreeEnd": 92662
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "1.7 Bibliographical remarks",
+      "digest": "7f06",
+      "line": 9,
+      "headingStart": 1048,
+      "bodyStart": 1081,
+      "subtreeEnd": 2936
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "2.1 Confidence predictors",
+      "digest": "5b75",
+      "line": 25,
+      "headingStart": 2936,
+      "bodyStart": 2967,
+      "subtreeEnd": 18798
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "2.2 Conformal predictors",
+      "digest": "bd22",
+      "line": 193,
+      "headingStart": 18798,
+      "bodyStart": 18828,
+      "subtreeEnd": 35589
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2.3 Ridge regression confidence machine",
+      "digest": "a60b",
+      "line": 365,
+      "headingStart": 35589,
+      "bodyStart": 35634,
+      "subtreeEnd": 68973
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "2.5 Conformal transducers",
+      "digest": "eebd",
+      "line": 743,
+      "headingStart": 68973,
+      "bodyStart": 69004,
+      "subtreeEnd": 79910
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "2.6 Proofs",
+      "digest": "fd23",
+      "line": 860,
+      "headingStart": 79910,
+      "bodyStart": 79926,
+      "subtreeEnd": 84482
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "2.7 Bibliographical and historical remarks",
+      "digest": "0871",
+      "line": 888,
+      "headingStart": 84482,
+      "bodyStart": 84530,
+      "subtreeEnd": 92662
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    7,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 35,
+    "ratio": 0.000377716863439166
+  },
+  "breaks": [],
+  "maxLine": 2191,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 47291,
+      "end": 56701,
+      "bytes": 9410
+    }
+  ]
+}

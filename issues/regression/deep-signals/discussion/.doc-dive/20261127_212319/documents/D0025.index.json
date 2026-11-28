@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0025",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\peyre_cuturi_references.md",
+  "bytes": 82296,
+  "sha256": "9c4d8056d8b4db1019e958f238f2a98c0932b6f5f92b804b72c8cddf32e6f41e",
+  "mtimeMs": 1795736311748.3784,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "References",
+      "digest": "6982",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 14,
+      "subtreeEnd": 82296
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 14,
+    "ratio": 0.00017011762418586566
+  },
+  "breaks": [],
+  "maxLine": 445,
+  "noise": []
+}

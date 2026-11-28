@@ -1,0 +1,85 @@
+{
+  "schema": 2,
+  "id": "D0048",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch20_infinitesimal_displacement_convexity.md",
+  "bytes": 31872,
+  "sha256": "16163d89247abb0de6fd0e9c54269bfdb680d1421fa47d6d37a9a0cf98ca568c",
+  "mtimeMs": 1795811846313.6118,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 20: Infinitesimal Displacement Convexity",
+      "digest": "a99f",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 51,
+      "subtreeEnd": 31872
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Time-derivative of the energy",
+      "digest": "fd70",
+      "line": 7,
+      "headingStart": 493,
+      "bodyStart": 526,
+      "subtreeEnd": 10886
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Dimension-free inequalities",
+      "digest": "3396",
+      "line": 99,
+      "headingStart": 10886,
+      "bodyStart": 10917,
+      "subtreeEnd": 18773
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Dimension-dependent inequalities",
+      "digest": "8900",
+      "line": 175,
+      "headingStart": 18773,
+      "bodyStart": 18809,
+      "subtreeEnd": 28647
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 277,
+      "headingStart": 28647,
+      "bodyStart": 28672,
+      "subtreeEnd": 31872
+    }
+  ],
+  "counts": [
+    1,
+    4,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 51,
+    "ratio": 0.0016001506024096385
+  },
+  "breaks": [],
+  "maxLine": 1382,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 21158,
+      "end": 24502,
+      "bytes": 3344
+    }
+  ]
+}

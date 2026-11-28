@@ -1,0 +1,151 @@
+{
+  "schema": 2,
+  "id": "D0012",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch12_multiparameter_persistence_distances.md",
+  "bytes": 59451,
+  "sha256": "a8bac26f15b1fdcac6338a04f1cc32b9f6940b01fbbb068fba80a0c47e586aba",
+  "mtimeMs": 1795806929921.3445,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 12: Multiparameter Persistence and Distances",
+      "digest": "a424",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 55,
+      "subtreeEnd": 59451
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "12.1 Persistence modules from categorical viewpoint",
+      "digest": "d1a1",
+      "line": 25,
+      "headingStart": 5748,
+      "bodyStart": 5804,
+      "subtreeEnd": 11301
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "12.2 Interleaving distance",
+      "digest": "a1b8",
+      "line": 71,
+      "headingStart": 11301,
+      "bodyStart": 11332,
+      "subtreeEnd": 13445
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "12.3 Matching distance",
+      "digest": "714a",
+      "line": 93,
+      "headingStart": 13445,
+      "bodyStart": 13472,
+      "subtreeEnd": 14945
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "12.3.1 Computing matching distance",
+      "digest": "a0cc",
+      "line": 109,
+      "headingStart": 14945,
+      "bodyStart": 14984,
+      "subtreeEnd": 23164
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "12.4 Bottleneck distance",
+      "digest": "3c36",
+      "line": 225,
+      "headingStart": 23164,
+      "bodyStart": 23193,
+      "subtreeEnd": 24528
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "12.4.1 Interval decomposable modules",
+      "digest": "8580",
+      "line": 241,
+      "headingStart": 24528,
+      "bodyStart": 24569,
+      "subtreeEnd": 30079
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "12.4.2 Bottleneck distance for 2-parameter interval decomposable modules",
+      "digest": "6a70",
+      "line": 287,
+      "headingStart": 30079,
+      "bodyStart": 30156,
+      "subtreeEnd": 46108
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "12.4.3 Algorithm to compute $d_{I}$ for intervals",
+      "digest": "95f7",
+      "line": 399,
+      "headingStart": 46108,
+      "bodyStart": 46162,
+      "subtreeEnd": 51322
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "12.5 Notes and Exercises",
+      "digest": "8fb7",
+      "line": 454,
+      "headingStart": 51322,
+      "bodyStart": 51351,
+      "subtreeEnd": 56897
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Exercises",
+      "digest": "988f",
+      "line": 474,
+      "headingStart": 56897,
+      "bodyStart": 56910,
+      "subtreeEnd": 59451
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    9,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 55,
+    "ratio": 0.0009251316209988057
+  },
+  "breaks": [],
+  "maxLine": 1868,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 14595,
+      "end": 15652,
+      "bytes": 1057
+    },
+    {
+      "kind": "html",
+      "start": 26141,
+      "end": 26297,
+      "bytes": 156
+    }
+  ]
+}

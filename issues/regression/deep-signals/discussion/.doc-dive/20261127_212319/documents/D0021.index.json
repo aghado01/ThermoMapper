@@ -1,0 +1,111 @@
+{
+  "schema": 2,
+  "id": "D0021",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\peyre_cuturi_ch07_dynamic_formulations.md",
+  "bytes": 30532,
+  "sha256": "bf87fc401b11a135351362921c6ff851d8fac40afd57b42fc720cfd16a711b8c",
+  "mtimeMs": 1795736284444.361,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 7: Dynamic Formulations",
+      "digest": "86cd",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 35,
+      "subtreeEnd": 30532
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "7.1 Continuous Formulation",
+      "digest": "0a5e",
+      "line": 9,
+      "headingStart": 993,
+      "bodyStart": 1025,
+      "subtreeEnd": 7180
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "7.2 Discretization on Uniform Staggered Grids",
+      "digest": "4db8",
+      "line": 76,
+      "headingStart": 7180,
+      "bodyStart": 7231,
+      "subtreeEnd": 11559
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "7.3 Proximal Solvers",
+      "digest": "4a0d",
+      "line": 111,
+      "headingStart": 11559,
+      "bodyStart": 11585,
+      "subtreeEnd": 18428
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "7.4 Dynamical Unbalanced OT",
+      "digest": "defe",
+      "line": 154,
+      "headingStart": 18428,
+      "bodyStart": 18461,
+      "subtreeEnd": 22627
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "7.5 More General Mobility Functionals",
+      "digest": "cd1e",
+      "line": 189,
+      "headingStart": 22627,
+      "bodyStart": 22670,
+      "subtreeEnd": 24476
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "7.6 Dynamic Formulation over the Paths Space",
+      "digest": "7c10",
+      "line": 208,
+      "headingStart": 24476,
+      "bodyStart": 24526,
+      "subtreeEnd": 30532
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 35,
+    "ratio": 0.0011463382680466396
+  },
+  "breaks": [],
+  "maxLine": 1077,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 7008,
+      "end": 8314,
+      "bytes": 1306
+    },
+    {
+      "kind": "html",
+      "start": 23178,
+      "end": 24023,
+      "bytes": 845
+    }
+  ]
+}

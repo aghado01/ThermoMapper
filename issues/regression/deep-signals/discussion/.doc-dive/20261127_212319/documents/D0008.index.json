@@ -1,0 +1,157 @@
+{
+  "schema": 2,
+  "id": "D0008",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch08_topological_analysis_of_graphs.md",
+  "bytes": 59838,
+  "sha256": "fd1d2e3518589450b1d7a797f51d1a9406ab8c3b1af2a0073f967cba79d91603",
+  "mtimeMs": 1795806929862.9734,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 8: Topological Analysis of Graphs",
+      "digest": "4b6c",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 44,
+      "subtreeEnd": 59838
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "8.1 Topological summaries for graphs",
+      "digest": "d8b0",
+      "line": 15,
+      "headingStart": 2299,
+      "bodyStart": 2340,
+      "subtreeEnd": 2892
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "8.1.1 Combinatorial graphs",
+      "digest": "4744",
+      "line": 19,
+      "headingStart": 2892,
+      "bodyStart": 2923,
+      "subtreeEnd": 5853
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "8.1.2 Graphs viewed as metric spaces",
+      "digest": "b89c",
+      "line": 39,
+      "headingStart": 5853,
+      "bodyStart": 5894,
+      "subtreeEnd": 14842
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "8.2 Graph comparison",
+      "digest": "2337",
+      "line": 97,
+      "headingStart": 14842,
+      "bodyStart": 14867,
+      "subtreeEnd": 19273
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "8.3 Topological invariants for directed graphs",
+      "digest": "ad1a",
+      "line": 125,
+      "headingStart": 19273,
+      "bodyStart": 19324,
+      "subtreeEnd": 19983
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "8.3.1 Simplicial complexes for directed graphs",
+      "digest": "f656",
+      "line": 129,
+      "headingStart": 19983,
+      "bodyStart": 20034,
+      "subtreeEnd": 25215
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "8.3.2 Path homology for directed graphs",
+      "digest": "ef09",
+      "line": 167,
+      "headingStart": 25215,
+      "bodyStart": 25259,
+      "subtreeEnd": 33951
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "8.3.3 Computation of (persistent) path homology",
+      "digest": "6d16",
+      "line": 219,
+      "headingStart": 33951,
+      "bodyStart": 34003,
+      "subtreeEnd": 53111
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "8.4 Notes and Exercises",
+      "digest": "a377",
+      "line": 323,
+      "headingStart": 53111,
+      "bodyStart": 53139,
+      "subtreeEnd": 55836
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Exercise",
+      "digest": "9bc3",
+      "line": 333,
+      "headingStart": 55836,
+      "bodyStart": 55848,
+      "subtreeEnd": 59838
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    9,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 44,
+    "ratio": 0.0007353186938066112
+  },
+  "breaks": [],
+  "maxLine": 1431,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 7423,
+      "end": 11753,
+      "bytes": 4330
+    },
+    {
+      "kind": "html",
+      "start": 35232,
+      "end": 40488,
+      "bytes": 5256
+    },
+    {
+      "kind": "html",
+      "start": 56343,
+      "end": 56606,
+      "bytes": 263
+    }
+  ]
+}

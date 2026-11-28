@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "id": "D0033",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch05_cyclical_monotonicity_kantorovich_duality.md",
+  "bytes": 86796,
+  "sha256": "028b9338afde2d87a53e3504c323869d9fc3d7f171f918aa4932969ad55f3a25",
+  "mtimeMs": 1795811369765.1145,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 5: Cyclical Monotonicity and Kantorovich Duality",
+      "digest": "325a",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 59,
+      "subtreeEnd": 86796
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 773,
+      "headingStart": 74317,
+      "bodyStart": 74342,
+      "subtreeEnd": 86796
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 59,
+    "ratio": 0.0006797548274114014
+  },
+  "breaks": [],
+  "maxLine": 2793,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 1916,
+      "end": 19378,
+      "bytes": 17462
+    },
+    {
+      "kind": "html",
+      "start": 26794,
+      "end": 26937,
+      "bytes": 143
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "id": "D0031",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch03_founding_fathers_of_optimal_transport.md",
+  "bytes": 13774,
+  "sha256": "a85865cb27c51b35b458a2ae39216bc6d3d64cb5e8e68c4411daca3038caf377",
+  "mtimeMs": 1795811369739.009,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 3: The Founding Fathers of Optimal Transport",
+      "digest": "7fc9",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 55,
+      "subtreeEnd": 13774
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 49,
+      "headingStart": 10665,
+      "bodyStart": 10690,
+      "subtreeEnd": 13774
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 55,
+    "ratio": 0.003993030347030638
+  },
+  "breaks": [],
+  "maxLine": 1077,
+  "noise": []
+}

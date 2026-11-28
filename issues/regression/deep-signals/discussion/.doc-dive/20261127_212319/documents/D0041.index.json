@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "id": "D0041",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch13_qualitative_picture.md",
+  "bytes": 38567,
+  "sha256": "6c6211a0ab6277ede6ddda47a4f0ac6dac474c031697f26f18bb5c4991afa650",
+  "mtimeMs": 1795811370003.8784,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 13: Qualitative Picture",
+      "digest": "5422",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 34,
+      "subtreeEnd": 38567
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Standard approximation procedures",
+      "digest": "4198",
+      "line": 91,
+      "headingStart": 7282,
+      "bodyStart": 7319,
+      "subtreeEnd": 14692
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Equations of displacement interpolation",
+      "digest": "33ed",
+      "line": 125,
+      "headingStart": 14692,
+      "bodyStart": 14735,
+      "subtreeEnd": 17012
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Quadratic cost function",
+      "digest": "f919",
+      "line": 145,
+      "headingStart": 17012,
+      "bodyStart": 17039,
+      "subtreeEnd": 21319
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "The structure of $P_{2}(M)$",
+      "digest": "ffa8",
+      "line": 189,
+      "headingStart": 21319,
+      "bodyStart": 21350,
+      "subtreeEnd": 34922
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 305,
+      "headingStart": 34922,
+      "bodyStart": 34947,
+      "subtreeEnd": 38567
+    }
+  ],
+  "counts": [
+    1,
+    5,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 34,
+    "ratio": 0.000881582700235953
+  },
+  "breaks": [],
+  "maxLine": 1883,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 25722,
+      "end": 37226,
+      "bytes": 11504
+    }
+  ]
+}

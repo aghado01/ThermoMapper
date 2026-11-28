@@ -1,0 +1,91 @@
+{
+  "schema": 2,
+  "id": "D0052",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch24_gradient_flows_2_qualitative_properties.md",
+  "bytes": 37250,
+  "sha256": "b835c6395ebe2fdb9025e538dfda540f49f16b983da31047000050246365d8f2",
+  "mtimeMs": 1795811370347.767,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 24: Gradient Flows II: Qualitative Properties",
+      "digest": "ce61",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 56,
+      "subtreeEnd": 37250
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Calculation rules",
+      "digest": "7bfa",
+      "line": 27,
+      "headingStart": 1503,
+      "bodyStart": 1524,
+      "subtreeEnd": 10417
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Large-time behavior",
+      "digest": "698f",
+      "line": 105,
+      "headingStart": 10417,
+      "bodyStart": 10440,
+      "subtreeEnd": 18831
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Short-time behavior",
+      "digest": "ed52",
+      "line": 215,
+      "headingStart": 18831,
+      "bodyStart": 18854,
+      "subtreeEnd": 25083
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 293,
+      "headingStart": 25083,
+      "bodyStart": 25108,
+      "subtreeEnd": 37250
+    }
+  ],
+  "counts": [
+    1,
+    4,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 56,
+    "ratio": 0.0015033557046979867
+  },
+  "breaks": [],
+  "maxLine": 1060,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 24294,
+      "end": 28858,
+      "bytes": 4564
+    },
+    {
+      "kind": "html",
+      "start": 32984,
+      "end": 33947,
+      "bytes": 963
+    }
+  ]
+}

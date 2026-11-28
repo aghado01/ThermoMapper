@@ -1,0 +1,138 @@
+{
+  "schema": 2,
+  "id": "D0007",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch07_reeb_graphs.md",
+  "bytes": 63056,
+  "sha256": "79284e167b79328b5e39203007169aa2d1700c8d520b2e1365b7fb80e4f3e0a4",
+  "mtimeMs": 1795807235531.1838,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 7: Reeb Graphs",
+      "digest": "cdd5",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 25,
+      "subtreeEnd": 63056
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "7.1 Reeb graph: Definitions and properties",
+      "digest": "c1b8",
+      "line": 11,
+      "headingStart": 2776,
+      "bodyStart": 2823,
+      "subtreeEnd": 10992
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "7.2 Algorithms in the PL-setting",
+      "digest": "bc3f",
+      "line": 51,
+      "headingStart": 10992,
+      "bodyStart": 11029,
+      "subtreeEnd": 13371
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "7.2.1 An O(m log m) time algorithm via dynamic graph connectivity",
+      "digest": "8b0b",
+      "line": 65,
+      "headingStart": 13371,
+      "bodyStart": 13441,
+      "subtreeEnd": 22160
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "7.2.2 A randomized algorithm with O(m log m) expected time",
+      "digest": "980b",
+      "line": 168,
+      "headingStart": 22160,
+      "bodyStart": 22223,
+      "subtreeEnd": 28567
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "7.2.3 Homology groups of Reeb graphs",
+      "digest": "29ac",
+      "line": 208,
+      "headingStart": 28567,
+      "bodyStart": 28608,
+      "subtreeEnd": 39411
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "7.3 Distances for Reeb graphs",
+      "digest": "acea",
+      "line": 270,
+      "headingStart": 39411,
+      "bodyStart": 39445,
+      "subtreeEnd": 40970
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "7.3.1 Interleaving distance",
+      "digest": "de19",
+      "line": 276,
+      "headingStart": 40970,
+      "bodyStart": 41002,
+      "subtreeEnd": 47637
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "7.3.2 Functional distortion distance",
+      "digest": "2c59",
+      "line": 316,
+      "headingStart": 47637,
+      "bodyStart": 47678,
+      "subtreeEnd": 53645
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "7.4 Notes and Exercises",
+      "digest": "41ef",
+      "line": 368,
+      "headingStart": 53645,
+      "bodyStart": 53673,
+      "subtreeEnd": 57499
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Exercise",
+      "digest": "9bc3",
+      "line": 378,
+      "headingStart": 57499,
+      "bodyStart": 57511,
+      "subtreeEnd": 63056
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    9,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 25,
+    "ratio": 0.0003964729764019284
+  },
+  "breaks": [],
+  "maxLine": 1820,
+  "noise": []
+}

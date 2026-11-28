@@ -1,0 +1,167 @@
+{
+  "schema": 2,
+  "id": "D0001",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch01_basics.md",
+  "bytes": 60041,
+  "sha256": "446a438c45f5f2dcdbf7f41bd5c98e29ace550d1b4365dd12fedf45b947b8679",
+  "mtimeMs": 1795806929774.4622,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 1: Basics",
+      "digest": "0b98",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 20,
+      "subtreeEnd": 60041
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "1.1 Topological space",
+      "digest": "83ed",
+      "line": 7,
+      "headingStart": 1582,
+      "bodyStart": 1608,
+      "subtreeEnd": 10848
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "1.2 Metric space topology",
+      "digest": "eea1",
+      "line": 89,
+      "headingStart": 10848,
+      "bodyStart": 10878,
+      "subtreeEnd": 20156
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "1.3 Maps, homeomorphisms, and homotopies",
+      "digest": "59a1",
+      "line": 157,
+      "headingStart": 20156,
+      "bodyStart": 20201,
+      "subtreeEnd": 32968
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "1.4 Manifolds",
+      "digest": "2dfd",
+      "line": 235,
+      "headingStart": 32968,
+      "bodyStart": 32986,
+      "subtreeEnd": 37398
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "1.4.1 Smooth manifolds",
+      "digest": "9aa4",
+      "line": 261,
+      "headingStart": 37398,
+      "bodyStart": 37425,
+      "subtreeEnd": 40339
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "1.5 Functions on smooth manifolds",
+      "digest": "a4ab",
+      "line": 275,
+      "headingStart": 40339,
+      "bodyStart": 40377,
+      "subtreeEnd": 41709
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "1.5.1 Gradients and critical points",
+      "digest": "038a",
+      "line": 283,
+      "headingStart": 41709,
+      "bodyStart": 41749,
+      "subtreeEnd": 47903
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "1.5.2 Morse functions and Morse Lemma",
+      "digest": "72ad",
+      "line": 325,
+      "headingStart": 47903,
+      "bodyStart": 47945,
+      "subtreeEnd": 51791
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "1.5.3 Connection to topology",
+      "digest": "7368",
+      "line": 353,
+      "headingStart": 51791,
+      "bodyStart": 51824,
+      "subtreeEnd": 56771
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "1.6 Notes and Exercises",
+      "digest": "b176",
+      "line": 391,
+      "headingStart": 56771,
+      "bodyStart": 56799,
+      "subtreeEnd": 57086
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "Exercises",
+      "digest": "988f",
+      "line": 395,
+      "headingStart": 57086,
+      "bodyStart": 57099,
+      "subtreeEnd": 60041
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    10,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 20,
+    "ratio": 0.0003331057110974168
+  },
+  "breaks": [],
+  "maxLine": 1074,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 11787,
+      "end": 13158,
+      "bytes": 1371
+    },
+    {
+      "kind": "html",
+      "start": 15613,
+      "end": 39017,
+      "bytes": 23404
+    },
+    {
+      "kind": "html",
+      "start": 53391,
+      "end": 54249,
+      "bytes": 858
+    }
+  ]
+}

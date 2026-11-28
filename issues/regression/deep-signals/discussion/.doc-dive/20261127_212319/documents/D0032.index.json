@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "id": "D0032",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch04_basic_properties.md",
+  "bytes": 14317,
+  "sha256": "739b9cc26d6e714384ff4a63be8bf7d518f451640bc9b112b22bce2a663987d2",
+  "mtimeMs": 1795811369745.7375,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 4: Basic Properties",
+      "digest": "f680",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 30,
+      "subtreeEnd": 14317
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Part I: Qualitative description of optimal transport",
+      "digest": "a695",
+      "line": 3,
+      "headingStart": 31,
+      "bodyStart": 87,
+      "subtreeEnd": 13540
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 119,
+      "headingStart": 13540,
+      "bodyStart": 13565,
+      "subtreeEnd": 14317
+    }
+  ],
+  "counts": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 30,
+    "ratio": 0.002095411049800936
+  },
+  "breaks": [],
+  "maxLine": 684,
+  "noise": []
+}

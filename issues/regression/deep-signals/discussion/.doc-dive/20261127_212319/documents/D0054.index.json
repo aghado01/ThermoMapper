@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "id": "D0054",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch26_analytic_and_synthetic_points_of_view.md",
+  "bytes": 12964,
+  "sha256": "40a563739a1a738caa18cde2893f79eee14da52f658656222a955cce35910651",
+  "mtimeMs": 1795811370373.8965,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 26: Analytic and Synthetic Points of View",
+      "digest": "b846",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 52,
+      "subtreeEnd": 12964
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Part III: Synthetic treatment of Ricci curvature",
+      "digest": "fe86",
+      "line": 3,
+      "headingStart": 53,
+      "bodyStart": 105,
+      "subtreeEnd": 12018
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 67,
+      "headingStart": 12018,
+      "bodyStart": 12043,
+      "subtreeEnd": 12964
+    }
+  ],
+  "counts": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 52,
+    "ratio": 0.004011107682813947
+  },
+  "breaks": [],
+  "maxLine": 875,
+  "noise": []
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 2,
+  "id": "D0035",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch07_displacement_interpolation.md",
+  "bytes": 121169,
+  "sha256": "3bd6efb239a7e8164681335a22510c146a2e0ffc48b04b5dd77cb7bb6a12407c",
+  "mtimeMs": 1795811369876.4082,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 7: Displacement Interpolation",
+      "digest": "81cb",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 40,
+      "subtreeEnd": 121169
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 831,
+      "headingStart": 110971,
+      "bodyStart": 110996,
+      "subtreeEnd": 121169
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 40,
+    "ratio": 0.0003301174392790235
+  },
+  "breaks": [],
+  "maxLine": 1476,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 4346,
+      "end": 6842,
+      "bytes": 2496
+    },
+    {
+      "kind": "html",
+      "start": 15249,
+      "end": 20701,
+      "bytes": 5452
+    },
+    {
+      "kind": "html",
+      "start": 22784,
+      "end": 34249,
+      "bytes": 11465
+    },
+    {
+      "kind": "html",
+      "start": 50740,
+      "end": 53493,
+      "bytes": 2753
+    },
+    {
+      "kind": "html",
+      "start": 55532,
+      "end": 64627,
+      "bytes": 9095
+    },
+    {
+      "kind": "html",
+      "start": 78862,
+      "end": 79301,
+      "bytes": 439
+    },
+    {
+      "kind": "html",
+      "start": 79329,
+      "end": 103654,
+      "bytes": 24325
+    }
+  ]
+}

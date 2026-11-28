@@ -1,0 +1,201 @@
+{
+  "schema": 2,
+  "id": "D0009",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch09_cover_nerve_and_mapper.md",
+  "bytes": 95702,
+  "sha256": "973ed1b6d83593786b9480d2b02ed2292c34c202c1943b2dc679b9190a8c18f4",
+  "mtimeMs": 1795806929876.7568,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 9: Cover, Nerve, and Mapper",
+      "digest": "1ebe",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 38,
+      "subtreeEnd": 95702
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "9.1 Covers and nerves",
+      "digest": "5161",
+      "line": 17,
+      "headingStart": 4316,
+      "bodyStart": 4342,
+      "subtreeEnd": 27879
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "9.2 Analysis of persistent $H_{1}$-classes",
+      "digest": "dd43",
+      "line": 189,
+      "headingStart": 27879,
+      "bodyStart": 27926,
+      "subtreeEnd": 37037
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "9.3 Mapper and multiscale mapper",
+      "digest": "7ae5",
+      "line": 232,
+      "headingStart": 37037,
+      "bodyStart": 37074,
+      "subtreeEnd": 43476
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "9.3.1 Multiscale Mapper",
+      "digest": "14bb",
+      "line": 262,
+      "headingStart": 43476,
+      "bodyStart": 43504,
+      "subtreeEnd": 49827
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "9.3.2 Persistence of $H_{1}$-classes in mapper and multiscale mapper",
+      "digest": "fd11",
+      "line": 310,
+      "headingStart": 49827,
+      "bodyStart": 49900,
+      "subtreeEnd": 54464
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "9.4 Stability",
+      "digest": "b041",
+      "line": 337,
+      "headingStart": 54464,
+      "bodyStart": 54482,
+      "subtreeEnd": 54968
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "9.4.1 Interleaving of cover towers and multiscale mappers",
+      "digest": "f508",
+      "line": 341,
+      "headingStart": 54968,
+      "bodyStart": 55030,
+      "subtreeEnd": 60716
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "9.4.2 $(c,s)$-good covers",
+      "digest": "910c",
+      "line": 379,
+      "headingStart": 60716,
+      "bodyStart": 60746,
+      "subtreeEnd": 70446
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "9.4.3 Relation to intrinsic Čech filtration",
+      "digest": "9817",
+      "line": 438,
+      "headingStart": 70446,
+      "bodyStart": 70495,
+      "subtreeEnd": 74341
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "9.5 Exact Computation for PL-functions on simplicial domains",
+      "digest": "2683",
+      "line": 463,
+      "headingStart": 74341,
+      "bodyStart": 74406,
+      "subtreeEnd": 82527
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "9.6 Approximating multiscale mapper for general maps",
+      "digest": "07c4",
+      "line": 509,
+      "headingStart": 82527,
+      "bodyStart": 82584,
+      "subtreeEnd": 85281
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "9.6.1 Combinatorial mapper and multiscale mapper",
+      "digest": "f453",
+      "line": 521,
+      "headingStart": 85281,
+      "bodyStart": 85334,
+      "subtreeEnd": 87909
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "9.6.2 Advantage of combinatorial multiscale mapper",
+      "digest": "5858",
+      "line": 541,
+      "headingStart": 87909,
+      "bodyStart": 87964,
+      "subtreeEnd": 89854
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "9.7 Notes and Exercises",
+      "digest": "3530",
+      "line": 551,
+      "headingStart": 89854,
+      "bodyStart": 89882,
+      "subtreeEnd": 92439
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "Exercises",
+      "digest": "988f",
+      "line": 559,
+      "headingStart": 92439,
+      "bodyStart": 92452,
+      "subtreeEnd": 95702
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    14,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 38,
+    "ratio": 0.00039706589203987377
+  },
+  "breaks": [],
+  "maxLine": 2114,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 48475,
+      "end": 53252,
+      "bytes": 4777
+    },
+    {
+      "kind": "html",
+      "start": 72707,
+      "end": 81046,
+      "bytes": 8339
+    }
+  ]
+}

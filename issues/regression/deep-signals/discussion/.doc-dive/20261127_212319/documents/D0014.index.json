@@ -1,0 +1,155 @@
+{
+  "schema": 2,
+  "id": "D0014",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\errata.md",
+  "bytes": 32142,
+  "sha256": "1ae6a513b7a1af857070920f2042309f8228c3bf8e7d238ba68e622a6cdff125",
+  "mtimeMs": 1795736311749.4988,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Source Errata: Peyré & Cuturi",
+      "digest": "ad64",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 34,
+      "subtreeEnd": 32142
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "`peyre_cuturi_ch01_introduction.md` (3 items)",
+      "digest": "0bff",
+      "line": 7,
+      "headingStart": 278,
+      "bodyStart": 328,
+      "subtreeEnd": 547
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "`peyre_cuturi_ch02_theoretical_foundations.md` (14 items)",
+      "digest": "cc3c",
+      "line": 15,
+      "headingStart": 547,
+      "bodyStart": 609,
+      "subtreeEnd": 4879
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "`peyre_cuturi_ch03_algorithmic_foundations.md` (10 items)",
+      "digest": "b089",
+      "line": 34,
+      "headingStart": 4879,
+      "bodyStart": 4941,
+      "subtreeEnd": 7699
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "`peyre_cuturi_ch04_entropic_regularization.md` (13 items)",
+      "digest": "213c",
+      "line": 49,
+      "headingStart": 7699,
+      "bodyStart": 7761,
+      "subtreeEnd": 11838
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "`peyre_cuturi_ch05_semidiscrete_optimal_transport.md` (7 items)",
+      "digest": "f9c5",
+      "line": 67,
+      "headingStart": 11838,
+      "bodyStart": 11906,
+      "subtreeEnd": 13813
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "`peyre_cuturi_ch06_w1_optimal_transport.md` (4 items)",
+      "digest": "6f51",
+      "line": 79,
+      "headingStart": 13813,
+      "bodyStart": 13871,
+      "subtreeEnd": 14821
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "`peyre_cuturi_ch07_dynamic_formulations.md` (6 items)",
+      "digest": "19f0",
+      "line": 88,
+      "headingStart": 14821,
+      "bodyStart": 14879,
+      "subtreeEnd": 16665
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "`peyre_cuturi_ch08_statistical_divergences.md` (15 items)",
+      "digest": "e48d",
+      "line": 99,
+      "headingStart": 16665,
+      "bodyStart": 16727,
+      "subtreeEnd": 21010
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "`peyre_cuturi_ch09_variational_wasserstein_problems.md` (15 items)",
+      "digest": "3bbb",
+      "line": 119,
+      "headingStart": 21010,
+      "bodyStart": 21081,
+      "subtreeEnd": 25544
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "`peyre_cuturi_ch10_extensions_of_optimal_transport.md` (12 items)",
+      "digest": "a70d",
+      "line": 139,
+      "headingStart": 25544,
+      "bodyStart": 25614,
+      "subtreeEnd": 29425
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "`peyre_cuturi_references.md` (8 items)",
+      "digest": "e085",
+      "line": 156,
+      "headingStart": 29425,
+      "bodyStart": 29468,
+      "subtreeEnd": 32142
+    }
+  ],
+  "counts": [
+    1,
+    11,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 34,
+    "ratio": 0.0010578059859374027
+  },
+  "breaks": [],
+  "maxLine": 468,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 17949,
+      "end": 18089,
+      "bytes": 140
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema": 2,
+  "id": "D0036",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch08_monge_mather_shortening_principle.md",
+  "bytes": 86990,
+  "sha256": "a0c89effdfdb2e91206277f8b6849371f01fc17cba408aa0710ebdb3d62cee92",
+  "mtimeMs": 1795811369889.3481,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 8: The Monge-Mather Shortening Principle",
+      "digest": "74a0",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 51,
+      "subtreeEnd": 86990
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Quadratic cost function",
+      "digest": "f919",
+      "line": 13,
+      "headingStart": 1346,
+      "bodyStart": 1373,
+      "subtreeEnd": 36492
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Complement: Ruling out focalization by shortening",
+      "digest": "b9b3",
+      "line": 343,
+      "headingStart": 36492,
+      "bodyStart": 36545,
+      "subtreeEnd": 42924
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Introduction to Mather's theory",
+      "digest": "5cf1",
+      "line": 381,
+      "headingStart": 42924,
+      "bodyStart": 42959,
+      "subtreeEnd": 68327
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Possible extensions of Mather's estimates",
+      "digest": "a42f",
+      "line": 609,
+      "headingStart": 68327,
+      "bodyStart": 68372,
+      "subtreeEnd": 72923
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Appendix: Lipschitz estimates for power cost functions",
+      "digest": "7d13",
+      "line": 653,
+      "headingStart": 72923,
+      "bodyStart": 72981,
+      "subtreeEnd": 80490
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 731,
+      "headingStart": 80490,
+      "bodyStart": 80515,
+      "subtreeEnd": 86990
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 51,
+    "ratio": 0.0005862742844005058
+  },
+  "breaks": [],
+  "maxLine": 1441,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 15626,
+      "end": 16952,
+      "bytes": 1326
+    },
+    {
+      "kind": "html",
+      "start": 20589,
+      "end": 22081,
+      "bytes": 1492
+    },
+    {
+      "kind": "html",
+      "start": 38222,
+      "end": 40471,
+      "bytes": 2249
+    },
+    {
+      "kind": "html",
+      "start": 44317,
+      "end": 48405,
+      "bytes": 4088
+    },
+    {
+      "kind": "html",
+      "start": 48576,
+      "end": 56833,
+      "bytes": 8257
+    }
+  ]
+}

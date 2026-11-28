@@ -1,0 +1,145 @@
+{
+  "schema": 2,
+  "id": "D0038",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch10_solution_monge_problem_2_local.md",
+  "bytes": 119821,
+  "sha256": "ea05f0bff3b841946956cc890f5c4e7fe6ba0d0a5694e23eb8414ae669e698f0",
+  "mtimeMs": 1795811369924.9014,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 10: Solution of the Monge Problem, II (Local Approach)",
+      "digest": "a8ee",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 65,
+      "subtreeEnd": 119821
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "A heuristic argument",
+      "digest": "b147",
+      "line": 5,
+      "headingStart": 887,
+      "bodyStart": 911,
+      "subtreeEnd": 5177
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Differentiability and approximate differentiability",
+      "digest": "c852",
+      "line": 43,
+      "headingStart": 5177,
+      "bodyStart": 5232,
+      "subtreeEnd": 10137
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Regularity in a non-smooth world",
+      "digest": "7f1d",
+      "line": 105,
+      "headingStart": 10137,
+      "bodyStart": 10173,
+      "subtreeEnd": 24793
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Semi-convexity and semi-concavity",
+      "digest": "8fbf",
+      "line": 257,
+      "headingStart": 24793,
+      "bodyStart": 24830,
+      "subtreeEnd": 37610
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Assumptions on the cost function",
+      "digest": "fceb",
+      "line": 383,
+      "headingStart": 37610,
+      "bodyStart": 37646,
+      "subtreeEnd": 48514
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Differentiability of c-convex functions",
+      "digest": "2677",
+      "line": 481,
+      "headingStart": 48514,
+      "bodyStart": 48557,
+      "subtreeEnd": 57600
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "Applications to the Monge problem",
+      "digest": "e323",
+      "line": 571,
+      "headingStart": 57600,
+      "bodyStart": 57637,
+      "subtreeEnd": 64999
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Removing the conditions at infinity",
+      "digest": "74f5",
+      "line": 633,
+      "headingStart": 64999,
+      "bodyStart": 65038,
+      "subtreeEnd": 72806
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Removing the assumption of finite cost",
+      "digest": "a418",
+      "line": 717,
+      "headingStart": 72806,
+      "bodyStart": 72848,
+      "subtreeEnd": 111690
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 1119,
+      "headingStart": 111690,
+      "bodyStart": 111715,
+      "subtreeEnd": 119821
+    }
+  ],
+  "counts": [
+    1,
+    10,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 65,
+    "ratio": 0.0005424758598242378
+  },
+  "breaks": [],
+  "maxLine": 1866,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 16511,
+      "end": 31756,
+      "bytes": 15245
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "id": "D0034",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch06_wasserstein_distances.md",
+  "bytes": 31536,
+  "sha256": "e1d1506a0950340649f9f2b4be7d01fa21e3ab1b84523a50afa7de1f1f955ed3",
+  "mtimeMs": 1795811369787.4417,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 6: The Wasserstein Distances",
+      "digest": "ae3e",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 39,
+      "subtreeEnd": 31536
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 351,
+      "headingStart": 27623,
+      "bodyStart": 27648,
+      "subtreeEnd": 31536
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 39,
+    "ratio": 0.0012366818873668188
+  },
+  "breaks": [],
+  "maxLine": 848,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 13256,
+      "end": 14811,
+      "bytes": 1555
+    }
+  ]
+}

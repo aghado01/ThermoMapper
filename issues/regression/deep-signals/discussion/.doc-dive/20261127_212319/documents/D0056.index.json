@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "id": "D0056",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch28_stability_of_optimal_transport.md",
+  "bytes": 49322,
+  "sha256": "3d7a2e5189a3145007b89aa232cc5cd756379d26fd44a3bf5cc33291bf447ba5",
+  "mtimeMs": 1795811370415.4585,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 28: Stability of Optimal Transport",
+      "digest": "7dd8",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 45,
+      "subtreeEnd": 49322
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Optimal transport in a nonsmooth setting",
+      "digest": "250d",
+      "line": 5,
+      "headingStart": 803,
+      "bodyStart": 847,
+      "subtreeEnd": 3524
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Kinetic energy and speed",
+      "digest": "c4b2",
+      "line": 27,
+      "headingStart": 3524,
+      "bodyStart": 3552,
+      "subtreeEnd": 9778
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Convergence of the Wasserstein space",
+      "digest": "fcad",
+      "line": 81,
+      "headingStart": 9778,
+      "bodyStart": 9818,
+      "subtreeEnd": 15794
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Compactness of dynamical transference plans and related objects",
+      "digest": "e268",
+      "line": 151,
+      "headingStart": 15794,
+      "bodyStart": 15861,
+      "subtreeEnd": 42982
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Noncompact spaces",
+      "digest": "dd10",
+      "line": 427,
+      "headingStart": 42982,
+      "bodyStart": 43003,
+      "subtreeEnd": 46852
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 461,
+      "headingStart": 46852,
+      "bodyStart": 46877,
+      "subtreeEnd": 49322
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 45,
+    "ratio": 0.0009123717610802481
+  },
+  "breaks": [],
+  "maxLine": 1317,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 20536,
+      "end": 25975,
+      "bytes": 5439
+    }
+  ]
+}

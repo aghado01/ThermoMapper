@@ -1,0 +1,119 @@
+{
+  "schema": 2,
+  "id": "D0049",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch21_isoperimetric_type_inequalities.md",
+  "bytes": 36819,
+  "sha256": "ffc906eed1f89c5d0e40d5c07f80ef9310733c4922c69e397801c4cc3fa2069f",
+  "mtimeMs": 1795811370239.312,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 21: Isoperimetric-Type Inequalities",
+      "digest": "5f32",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 46,
+      "subtreeEnd": 36819
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Logarithmic Sobolev inequalities",
+      "digest": "4614",
+      "line": 7,
+      "headingStart": 1615,
+      "bodyStart": 1651,
+      "subtreeEnd": 7588
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Sobolev inequalities",
+      "digest": "5c75",
+      "line": 67,
+      "headingStart": 7588,
+      "bodyStart": 7612,
+      "subtreeEnd": 20635
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Isoperimetric inequalities",
+      "digest": "5773",
+      "line": 205,
+      "headingStart": 20635,
+      "bodyStart": 20665,
+      "subtreeEnd": 22873
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Poincaré inequalities",
+      "digest": "4241",
+      "line": 227,
+      "headingStart": 22873,
+      "bodyStart": 22899,
+      "subtreeEnd": 27125
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 277,
+      "headingStart": 27125,
+      "bodyStart": 27150,
+      "subtreeEnd": 36819
+    }
+  ],
+  "counts": [
+    1,
+    5,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 46,
+    "ratio": 0.0012493549526059915
+  },
+  "breaks": [],
+  "maxLine": 1258,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 8091,
+      "end": 8262,
+      "bytes": 171
+    },
+    {
+      "kind": "html",
+      "start": 8972,
+      "end": 9643,
+      "bytes": 671
+    },
+    {
+      "kind": "html",
+      "start": 9650,
+      "end": 11569,
+      "bytes": 1919
+    },
+    {
+      "kind": "html",
+      "start": 11575,
+      "end": 15417,
+      "bytes": 3842
+    },
+    {
+      "kind": "html",
+      "start": 18599,
+      "end": 20011,
+      "bytes": 1412
+    }
+  ]
+}

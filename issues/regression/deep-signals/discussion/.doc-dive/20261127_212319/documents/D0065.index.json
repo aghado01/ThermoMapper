@@ -1,0 +1,121 @@
+{
+  "schema": 2,
+  "id": "D0065",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\vovk_ch08_online_compression_modeling_i_conformal_prediction_converted.md",
+  "bytes": 95082,
+  "sha256": "c5b8218d5126ac61ad8351d092358872eeb5ef90ce696d170c750cde25e49a4f",
+  "mtimeMs": 1795546112348.3445,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 8: On-Line Compression Modeling I: Conformal Prediction",
+      "digest": "c8b2",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 67,
+      "subtreeEnd": 95082
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "8.1 On-line compression models",
+      "digest": "e2f9",
+      "line": 15,
+      "headingStart": 2369,
+      "bodyStart": 2405,
+      "subtreeEnd": 9462
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "8.2 Conformal transducers and validity of OCM",
+      "digest": "8285",
+      "line": 83,
+      "headingStart": 9462,
+      "bodyStart": 9513,
+      "subtreeEnd": 17572
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "8.3 Repetitive structures",
+      "digest": "765f",
+      "line": 129,
+      "headingStart": 17572,
+      "bodyStart": 17603,
+      "subtreeEnd": 21387
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "8.4 Exchangeability model and its modifications",
+      "digest": "9b08",
+      "line": 177,
+      "headingStart": 21387,
+      "bodyStart": 21440,
+      "subtreeEnd": 31270
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "8.5 Gaussian model",
+      "digest": "8144",
+      "line": 265,
+      "headingStart": 31270,
+      "bodyStart": 31294,
+      "subtreeEnd": 46791
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "8.6 Markov model",
+      "digest": "33ce",
+      "line": 407,
+      "headingStart": 46791,
+      "bodyStart": 46813,
+      "subtreeEnd": 66552
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "8.8 Bibliographical remarks and addenda",
+      "digest": "f4f5",
+      "line": 635,
+      "headingStart": 66552,
+      "bodyStart": 66597,
+      "subtreeEnd": 95082
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    7,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 67,
+    "ratio": 0.0007046549294293347
+  },
+  "breaks": [],
+  "maxLine": 1295,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 26722,
+      "end": 33732,
+      "bytes": 7010
+    },
+    {
+      "kind": "html",
+      "start": 62388,
+      "end": 63174,
+      "bytes": 786
+    }
+  ]
+}

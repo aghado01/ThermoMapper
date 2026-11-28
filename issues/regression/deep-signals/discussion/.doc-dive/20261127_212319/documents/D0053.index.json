@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "id": "D0053",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch25_gradient_flows_3_functional_inequalities.md",
+  "bytes": 20689,
+  "sha256": "3ff4d841dbcac6367f4cc1cb5ec63cf5ad916a9fc4d46b231a0b5f686c81255e",
+  "mtimeMs": 1795811370361.1836,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 25: Gradient Flows III: Functional Inequalities",
+      "digest": "736d",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 58,
+      "subtreeEnd": 20689
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Logarithmic Sobolev inequalities revisited",
+      "digest": "5883",
+      "line": 23,
+      "headingStart": 4222,
+      "bodyStart": 4268,
+      "subtreeEnd": 5695
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Sobolev inequalities revisited",
+      "digest": "0841",
+      "line": 55,
+      "headingStart": 5695,
+      "bodyStart": 5729,
+      "subtreeEnd": 8356
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "From log Sobolev to Talagrand, revisited",
+      "digest": "d617",
+      "line": 103,
+      "headingStart": 8356,
+      "bodyStart": 8400,
+      "subtreeEnd": 10973
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Appendix: Comparison of proofs",
+      "digest": "c84c",
+      "line": 147,
+      "headingStart": 10973,
+      "bodyStart": 11007,
+      "subtreeEnd": 15214
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 206,
+      "headingStart": 15214,
+      "bodyStart": 15239,
+      "subtreeEnd": 20689
+    }
+  ],
+  "counts": [
+    1,
+    5,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 58,
+    "ratio": 0.002803422108366765
+  },
+  "breaks": [],
+  "maxLine": 1229,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 2542,
+      "end": 4495,
+      "bytes": 1953
+    }
+  ]
+}

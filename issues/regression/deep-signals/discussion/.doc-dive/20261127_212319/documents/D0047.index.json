@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "id": "D0047",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch19_density_control_and_local_regularity.md",
+  "bytes": 41889,
+  "sha256": "95cd65b34203f63cb91168159f1fa7d4b7377fcc764c5e93d3decf952eb19630",
+  "mtimeMs": 1795811370214.2708,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 19: Density Control and Local Regularity",
+      "digest": "9839",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 51,
+      "subtreeEnd": 41889
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Pointwise estimates on the interpolant density",
+      "digest": "bb06",
+      "line": 31,
+      "headingStart": 4399,
+      "bodyStart": 4449,
+      "subtreeEnd": 20559
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Democratic condition",
+      "digest": "0596",
+      "line": 189,
+      "headingStart": 20559,
+      "bodyStart": 20583,
+      "subtreeEnd": 25693
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Local Poincaré inequality",
+      "digest": "0761",
+      "line": 233,
+      "headingStart": 25693,
+      "bodyStart": 25723,
+      "subtreeEnd": 29303
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Back to Brunn-Minkowski and Prékopa-Leindler inequalities",
+      "digest": "73dd",
+      "line": 281,
+      "headingStart": 29303,
+      "bodyStart": 29365,
+      "subtreeEnd": 36539
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 359,
+      "headingStart": 36539,
+      "bodyStart": 36564,
+      "subtreeEnd": 41889
+    }
+  ],
+  "counts": [
+    1,
+    5,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 51,
+    "ratio": 0.0012175034018477404
+  },
+  "breaks": [],
+  "maxLine": 965,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 33195,
+      "end": 33296,
+      "bytes": 101
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "schema": 2,
+  "id": "D0011",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch11_multiparameter_persistence_decomposition.md",
+  "bytes": 112768,
+  "sha256": "bd0006a30f0381d31fd294fde82f05c7aea8f7056736bc06fbc87a1c221de18b",
+  "mtimeMs": 1795807213148.5356,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 11: Multiparameter Persistence and Decomposition",
+      "digest": "abe1",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 59,
+      "subtreeEnd": 112768
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "11.1 Multiparameter persistence modules",
+      "digest": "a4bc",
+      "line": 37,
+      "headingStart": 9219,
+      "bodyStart": 9263,
+      "subtreeEnd": 9671
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "11.1.1 Persistence modules as graded modules",
+      "digest": "b65b",
+      "line": 41,
+      "headingStart": 9671,
+      "bodyStart": 9720,
+      "subtreeEnd": 17812
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "11.2 Presentations of persistence modules",
+      "digest": "b993",
+      "line": 95,
+      "headingStart": 17812,
+      "bodyStart": 17858,
+      "subtreeEnd": 20354
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "11.2.1 Presentation and its decomposition",
+      "digest": "6726",
+      "line": 115,
+      "headingStart": 20354,
+      "bodyStart": 20400,
+      "subtreeEnd": 27238
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "11.3 Presentation matrix: diagonalization and simplification",
+      "digest": "2286",
+      "line": 165,
+      "headingStart": 27238,
+      "bodyStart": 27303,
+      "subtreeEnd": 31761
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "11.3.1 Simplification",
+      "digest": "0941",
+      "line": 183,
+      "headingStart": 31761,
+      "bodyStart": 31787,
+      "subtreeEnd": 41654
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "11.4 Total diagonalization algorithm",
+      "digest": "a050",
+      "line": 249,
+      "headingStart": 41654,
+      "bodyStart": 41695,
+      "subtreeEnd": 66457
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "11.4.1 Running TotDiagonalize on the working example in Figure 11.5",
+      "digest": "eabb",
+      "line": 432,
+      "headingStart": 66457,
+      "bodyStart": 66529,
+      "subtreeEnd": 74493
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "11.5 Computing presentations",
+      "digest": "4fe4",
+      "line": 493,
+      "headingStart": 74493,
+      "bodyStart": 74526,
+      "subtreeEnd": 75240
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "11.5.1 Graded chain, cycle, and boundary modules",
+      "digest": "de6f",
+      "line": 497,
+      "headingStart": 75240,
+      "bodyStart": 75293,
+      "subtreeEnd": 82534
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "11.5.2 Multiparameter filtration, zero-dimensional homology",
+      "digest": "a0ec",
+      "line": 541,
+      "headingStart": 82534,
+      "bodyStart": 82598,
+      "subtreeEnd": 83635
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "11.5.3 2-parameter filtration, multi-dimensional homology",
+      "digest": "0ee7",
+      "line": 553,
+      "headingStart": 83635,
+      "bodyStart": 83697,
+      "subtreeEnd": 86760
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "11.5.4 $d>2$-parameter filtration, multi-dimensional homology",
+      "digest": "a41c",
+      "line": 574,
+      "headingStart": 86760,
+      "bodyStart": 86826,
+      "subtreeEnd": 88771
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "11.5.5 Time complexity",
+      "digest": "f918",
+      "line": 585,
+      "headingStart": 88771,
+      "bodyStart": 88798,
+      "subtreeEnd": 90817
+    },
+    {
+      "hid": "H16",
+      "level": 3,
+      "title": "11.6 Invariants",
+      "digest": "ff85",
+      "line": 595,
+      "headingStart": 90817,
+      "bodyStart": 90837,
+      "subtreeEnd": 91847
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "11.6.1 Rank invariants",
+      "digest": "bb2b",
+      "line": 599,
+      "headingStart": 91847,
+      "bodyStart": 91874,
+      "subtreeEnd": 96347
+    },
+    {
+      "hid": "H18",
+      "level": 3,
+      "title": "11.6.2 Graded Betti numbers and blockcodes",
+      "digest": "e98a",
+      "line": 635,
+      "headingStart": 96347,
+      "bodyStart": 96394,
+      "subtreeEnd": 105642
+    },
+    {
+      "hid": "H19",
+      "level": 3,
+      "title": "11.7 Notes and Exercises",
+      "digest": "0a2a",
+      "line": 721,
+      "headingStart": 105642,
+      "bodyStart": 105671,
+      "subtreeEnd": 110030
+    },
+    {
+      "hid": "H20",
+      "level": 2,
+      "title": "Exercises",
+      "digest": "988f",
+      "line": 735,
+      "headingStart": 110030,
+      "bodyStart": 110043,
+      "subtreeEnd": 112768
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    18,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 59,
+    "ratio": 0.0005231980703745743
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 419,
+      "start": 64400,
+      "end": 64404,
+      "label": "---"
+    }
+  ],
+  "maxLine": 2057,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 17788,
+      "end": 17808,
+      "bytes": 20
+    },
+    {
+      "kind": "html",
+      "start": 18469,
+      "end": 18484,
+      "bytes": 15
+    },
+    {
+      "kind": "html",
+      "start": 18573,
+      "end": 18602,
+      "bytes": 29
+    },
+    {
+      "kind": "html",
+      "start": 18635,
+      "end": 18675,
+      "bytes": 40
+    },
+    {
+      "kind": "html",
+      "start": 33044,
+      "end": 33066,
+      "bytes": 22
+    },
+    {
+      "kind": "html",
+      "start": 33079,
+      "end": 33098,
+      "bytes": 19
+    },
+    {
+      "kind": "html",
+      "start": 33767,
+      "end": 33796,
+      "bytes": 29
+    },
+    {
+      "kind": "html",
+      "start": 34413,
+      "end": 34435,
+      "bytes": 22
+    },
+    {
+      "kind": "html",
+      "start": 34448,
+      "end": 34467,
+      "bytes": 19
+    },
+    {
+      "kind": "html",
+      "start": 40768,
+      "end": 40811,
+      "bytes": 43
+    },
+    {
+      "kind": "html",
+      "start": 40824,
+      "end": 40867,
+      "bytes": 43
+    },
+    {
+      "kind": "html",
+      "start": 43485,
+      "end": 62028,
+      "bytes": 18543
+    },
+    {
+      "kind": "html",
+      "start": 62058,
+      "end": 82625,
+      "bytes": 20567
+    },
+    {
+      "kind": "html",
+      "start": 87939,
+      "end": 88084,
+      "bytes": 145
+    }
+  ]
+}

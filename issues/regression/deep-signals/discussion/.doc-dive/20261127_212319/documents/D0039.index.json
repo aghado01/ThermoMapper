@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "id": "D0039",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch11_jacobian_equation.md",
+  "bytes": 15620,
+  "sha256": "c5fcbb21c39f208f3049baf6eea0242d22764db1904a515661d5cee9b21d81ac",
+  "mtimeMs": 1795811369943.3794,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 11: The Jacobian Equation",
+      "digest": "9735",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 36,
+      "subtreeEnd": 15620
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 95,
+      "headingStart": 12414,
+      "bodyStart": 12439,
+      "subtreeEnd": 15620
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 36,
+    "ratio": 0.0023047375160051217
+  },
+  "breaks": [],
+  "maxLine": 1091,
+  "noise": []
+}

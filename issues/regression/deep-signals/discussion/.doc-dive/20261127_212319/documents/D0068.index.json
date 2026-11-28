@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0068",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\vovk_references_converted.md",
+  "bytes": 43379,
+  "sha256": "44b5bf16c690588fa7b5c64f2b0bcbaa27b6bcbf54e5987efb3d6a74892e265c",
+  "mtimeMs": 1795546112351.676,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "References",
+      "digest": "6982",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 14,
+      "subtreeEnd": 43379
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 14,
+    "ratio": 0.00032273680813296756
+  },
+  "breaks": [],
+  "maxLine": 309,
+  "noise": []
+}

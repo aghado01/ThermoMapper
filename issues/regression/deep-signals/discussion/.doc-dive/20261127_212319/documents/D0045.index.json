@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "id": "D0045",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch17_displacement_convexity_2.md",
+  "bytes": 66428,
+  "sha256": "ba373a1bf5ba3da9a69f694f26fdf0ab5224a0cf2ae6f877b2f57058f3361f20",
+  "mtimeMs": 1795811370164.1494,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 17: Displacement Convexity II",
+      "digest": "61c5",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 40,
+      "subtreeEnd": 66428
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Displacement convexity classes",
+      "digest": "e08e",
+      "line": 5,
+      "headingStart": 663,
+      "bodyStart": 697,
+      "subtreeEnd": 9532
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Domain of the functionals $U_{\\nu}$",
+      "digest": "cde5",
+      "line": 101,
+      "headingStart": 9532,
+      "bodyStart": 9571,
+      "subtreeEnd": 16510
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Displacement convexity from curvature bounds, revisited",
+      "digest": "0e56",
+      "line": 163,
+      "headingStart": 16510,
+      "bodyStart": 16569,
+      "subtreeEnd": 36242
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Ricci curvature bounds from distorted displacement convexity",
+      "digest": "2f2e",
+      "line": 351,
+      "headingStart": 36242,
+      "bodyStart": 36306,
+      "subtreeEnd": 57517
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 555,
+      "headingStart": 57517,
+      "bodyStart": 57542,
+      "subtreeEnd": 66428
+    }
+  ],
+  "counts": [
+    1,
+    5,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 40,
+    "ratio": 0.0006021557174685373
+  },
+  "breaks": [],
+  "maxLine": 1048,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 31733,
+      "end": 35796,
+      "bytes": 4063
+    }
+  ]
+}

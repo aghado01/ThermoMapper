@@ -1,0 +1,165 @@
+{
+  "schema": 2,
+  "id": "D0055",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch27_convergence_of_metric_measure_spaces.md",
+  "bytes": 71582,
+  "sha256": "6ceb6b4b88a988474218457c6e2b4e88994ffa7a07c96f6a21f7b4514eb51ab5",
+  "mtimeMs": 1795811370387.2595,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 27: Convergence of Metric-Measure Spaces",
+      "digest": "5d32",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 51,
+      "subtreeEnd": 71582
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Hausdorff topology",
+      "digest": "502e",
+      "line": 7,
+      "headingStart": 665,
+      "bodyStart": 687,
+      "subtreeEnd": 5910
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "The Gromov-Hausdorff distance",
+      "digest": "4cac",
+      "line": 61,
+      "headingStart": 5910,
+      "bodyStart": 5943,
+      "subtreeEnd": 10062
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Representation by semi-distances",
+      "digest": "f0ed",
+      "line": 83,
+      "headingStart": 10062,
+      "bodyStart": 10098,
+      "subtreeEnd": 17075
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Representation by approximate isometries",
+      "digest": "0331",
+      "line": 139,
+      "headingStart": 17075,
+      "bodyStart": 17119,
+      "subtreeEnd": 23182
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "The Gromov-Hausdorff space",
+      "digest": "228f",
+      "line": 193,
+      "headingStart": 23182,
+      "bodyStart": 23212,
+      "subtreeEnd": 28277
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Gromov-Hausdorff topology and nets",
+      "digest": "ea80",
+      "line": 235,
+      "headingStart": 28277,
+      "bodyStart": 28315,
+      "subtreeEnd": 30498
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "Noncompact spaces",
+      "digest": "dd10",
+      "line": 251,
+      "headingStart": 30498,
+      "bodyStart": 30519,
+      "subtreeEnd": 41666
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Functional analysis on Gromov-Hausdorff converging sequences",
+      "digest": "c02c",
+      "line": 299,
+      "headingStart": 41666,
+      "bodyStart": 41730,
+      "subtreeEnd": 46388
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Adding the measure",
+      "digest": "2a05",
+      "line": 333,
+      "headingStart": 46388,
+      "bodyStart": 46410,
+      "subtreeEnd": 54174
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Doubling",
+      "digest": "f8a4",
+      "line": 391,
+      "headingStart": 54174,
+      "bodyStart": 54186,
+      "subtreeEnd": 61505
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "Measured Gromov-Hausdorff topology",
+      "digest": "0ad3",
+      "line": 451,
+      "headingStart": 61505,
+      "bodyStart": 61543,
+      "subtreeEnd": 66175
+    },
+    {
+      "hid": "H13",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 479,
+      "headingStart": 66175,
+      "bodyStart": 66200,
+      "subtreeEnd": 71582
+    }
+  ],
+  "counts": [
+    1,
+    12,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 51,
+    "ratio": 0.0007124696152664078
+  },
+  "breaks": [],
+  "maxLine": 1420,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 64469,
+      "end": 65346,
+      "bytes": 877
+    }
+  ]
+}

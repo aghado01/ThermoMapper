@@ -1,0 +1,251 @@
+{
+  "schema": 2,
+  "id": "D0059",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\errata.md",
+  "bytes": 7349,
+  "sha256": "f9e509107f5f66f733f1a672abe23ef07d5a7723e53c45efd0f93b9dd902f47f",
+  "mtimeMs": 1795546179938.954,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Vovk, Gammerman & Shafer (2005, 1st ed.) — Source Errata Candidates",
+      "digest": "0942",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 72,
+      "subtreeEnd": 7349
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Chapter 2 — Conformal Prediction",
+      "digest": "be17",
+      "line": 9,
+      "headingStart": 734,
+      "bodyStart": 772,
+      "subtreeEnd": 1913
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "E-Ch2-1 (`N001`) — Dummy index $\\mathrm{err}_n$ instead of $\\mathrm{err}_i$ in Eq. (2.9)",
+      "digest": "4d83",
+      "line": 11,
+      "headingStart": 773,
+      "bodyStart": 868,
+      "subtreeEnd": 1313
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "E-Ch2-2 (`N009`) — Reversed inequality $\\eta_n \\leq \\xi_n$ in conservative transducer definition",
+      "digest": "a466",
+      "line": 17,
+      "headingStart": 1313,
+      "bodyStart": 1416,
+      "subtreeEnd": 1913
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Chapter 3 — Classification with Conformal Predictors",
+      "digest": "d2ac",
+      "line": 25,
+      "headingStart": 1913,
+      "bodyStart": 1971,
+      "subtreeEnd": 3558
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "E-Ch3-1 (`N015`) — Impossible \"strictly increasing\" integer sequence $K_n = o(\\sqrt{n/\\ln n})$",
+      "digest": "6798",
+      "line": 27,
+      "headingStart": 1972,
+      "bodyStart": 2073,
+      "subtreeEnd": 2594
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "E-Ch3-2 (`N016`) — Bag length $w_n$ vs $l$ examples in Eq. (3.14)",
+      "digest": "d44c",
+      "line": 33,
+      "headingStart": 2594,
+      "bodyStart": 2666,
+      "subtreeEnd": 3097
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "E-Ch3-3 (`N017`) — Missing ellipsis in Eq. (3.26)",
+      "digest": "8c4d",
+      "line": 39,
+      "headingStart": 3097,
+      "bodyStart": 3153,
+      "subtreeEnd": 3558
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Chapter 7 — Beyond Exchangeability",
+      "digest": "6f1a",
+      "line": 47,
+      "headingStart": 3558,
+      "bodyStart": 3598,
+      "subtreeEnd": 4486
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "E-Ch7-1 (`N022`) — Dummy index $\\nu_n^k$ instead of $\\nu_i^k$ in $N_n^k$",
+      "digest": "ee6c",
+      "line": 49,
+      "headingStart": 3599,
+      "bodyStart": 3678,
+      "subtreeEnd": 3936
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "E-Ch7-2 (`N023`) — Cumulative $\\mathrm{Err}_i$ instead of $\\mathrm{err}_i$ in $\\mathrm{Err}_n^k$",
+      "digest": "edb2",
+      "line": 55,
+      "headingStart": 3936,
+      "bodyStart": 4039,
+      "subtreeEnd": 4486
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "Chapter 9 — Online Compression Modeling II: Venn Prediction",
+      "digest": "6cd9",
+      "line": 63,
+      "headingStart": 4486,
+      "bodyStart": 4551,
+      "subtreeEnd": 5105
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "E-Ch9-1 (`N033`) — Reversed specificity order $\\preceq$ vs §8.4",
+      "digest": "34dd",
+      "line": 65,
+      "headingStart": 4552,
+      "bodyStart": 4623,
+      "subtreeEnd": 5105
+    },
+    {
+      "hid": "H14",
+      "level": 2,
+      "title": "Chapter 10 — Perspectives and Contrasts",
+      "digest": "9d51",
+      "line": 73,
+      "headingStart": 5105,
+      "bodyStart": 5150,
+      "subtreeEnd": 5922
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "E-Ch10-1 (`N035`) — Inverted probability $\\epsilon$ vs $1-\\epsilon$ and indicator $\\mathrm{err}_n^{\\epsilon}$",
+      "digest": "5fe5",
+      "line": 75,
+      "headingStart": 5151,
+      "bodyStart": 5267,
+      "subtreeEnd": 5922
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "Appendix A — Probability Theory",
+      "digest": "ae8f",
+      "line": 83,
+      "headingStart": 5922,
+      "bodyStart": 5959,
+      "subtreeEnd": 7349
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "E-AppA-1 (`N036`) — Prior vs posterior weights in mixture conditional expectation",
+      "digest": "9737",
+      "line": 85,
+      "headingStart": 5960,
+      "bodyStart": 6048,
+      "subtreeEnd": 6679
+    },
+    {
+      "hid": "H18",
+      "level": 3,
+      "title": "E-AppA-2 (`N037`) — Missing quadratic-variation link in Martingale LIL",
+      "digest": "7762",
+      "line": 91,
+      "headingStart": 6679,
+      "bodyStart": 6756,
+      "subtreeEnd": 7349
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    11,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 72,
+    "ratio": 0.009797251326711116
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 7,
+      "start": 729,
+      "end": 733,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 23,
+      "start": 1908,
+      "end": 1912,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 45,
+      "start": 3553,
+      "end": 3557,
+      "label": "---"
+    },
+    {
+      "sid": "S04",
+      "line": 61,
+      "start": 4481,
+      "end": 4485,
+      "label": "---"
+    },
+    {
+      "sid": "S05",
+      "line": 71,
+      "start": 5100,
+      "end": 5104,
+      "label": "---"
+    },
+    {
+      "sid": "S06",
+      "line": 81,
+      "start": 5917,
+      "end": 5921,
+      "label": "---"
+    }
+  ],
+  "maxLine": 567,
+  "noise": []
+}

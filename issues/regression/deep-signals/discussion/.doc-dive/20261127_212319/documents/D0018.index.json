@@ -1,0 +1,98 @@
+{
+  "schema": 2,
+  "id": "D0018",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\peyre_cuturi_ch04_entropic_regularization.md",
+  "bytes": 82671,
+  "sha256": "39b9df6382db05d011cf7306b0d567be26109cb73046a0b393b6deab4d5b9fc2",
+  "mtimeMs": 1795736284439.3042,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 4: Entropic Regularization of Optimal Transport",
+      "digest": "c7d6",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 59,
+      "subtreeEnd": 82671
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "4.1 Entropic Regularization",
+      "digest": "ab4a",
+      "line": 5,
+      "headingStart": 1151,
+      "bodyStart": 1184,
+      "subtreeEnd": 15676
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "4.2 Sinkhorn's Algorithm and Its Convergence",
+      "digest": "e6d5",
+      "line": 107,
+      "headingStart": 15676,
+      "bodyStart": 15726,
+      "subtreeEnd": 46843
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "4.3 Speeding Up Sinkhorn's Iterations",
+      "digest": "7cc6",
+      "line": 268,
+      "headingStart": 46843,
+      "bodyStart": 46886,
+      "subtreeEnd": 58082
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "4.4 Stability and Log-Domain Computations",
+      "digest": "c896",
+      "line": 334,
+      "headingStart": 58082,
+      "bodyStart": 58129,
+      "subtreeEnd": 70053
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "4.5 Regularized Approximations of the Optimal Transport Cost",
+      "digest": "0ba8",
+      "line": 427,
+      "headingStart": 70053,
+      "bodyStart": 70119,
+      "subtreeEnd": 77902
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "4.6 Generalized Sinkhorn",
+      "digest": "61bf",
+      "line": 496,
+      "headingStart": 77902,
+      "bodyStart": 77932,
+      "subtreeEnd": 82671
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 59,
+    "ratio": 0.000713672267179543
+  },
+  "breaks": [],
+  "maxLine": 1977,
+  "noise": []
+}

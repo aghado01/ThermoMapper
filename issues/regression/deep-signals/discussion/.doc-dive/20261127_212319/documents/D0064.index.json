@@ -1,0 +1,78 @@
+{
+  "schema": 2,
+  "id": "D0064",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\vovk_ch07_beyond_exchangeability_converted.md",
+  "bytes": 39930,
+  "sha256": "faa5b7acb9d13a587e505b51c8f245d06c0608399f773fe1cc75fcc066e91da7",
+  "mtimeMs": 1795548807154.6482,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 7: Beyond Exchangeability",
+      "digest": "6d88",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 37,
+      "subtreeEnd": 39930
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "7.1 Testing exchangeability",
+      "digest": "7709",
+      "line": 13,
+      "headingStart": 1376,
+      "bodyStart": 1409,
+      "subtreeEnd": 19063
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "7.2 Low-dimensional dynamic models",
+      "digest": "da7e",
+      "line": 145,
+      "headingStart": 19063,
+      "bodyStart": 19103,
+      "subtreeEnd": 27698
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "7.3 Islands of randomness",
+      "digest": "c4fa",
+      "line": 241,
+      "headingStart": 27698,
+      "bodyStart": 27729,
+      "subtreeEnd": 39138
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "7.5 Bibliographical remarks",
+      "digest": "4ed4",
+      "line": 363,
+      "headingStart": 39138,
+      "bodyStart": 39171,
+      "subtreeEnd": 39930
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    4,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 37,
+    "ratio": 0.0009266215877786125
+  },
+  "breaks": [],
+  "maxLine": 1091,
+  "noise": []
+}

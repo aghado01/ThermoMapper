@@ -1,0 +1,207 @@
+{
+  "schema": 2,
+  "id": "D0042",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch14_ricci_curvature.md",
+  "bytes": 127233,
+  "sha256": "3fb5b89e0f71d9e6a37e8552306deb6cf34d7fc873ceb38493c786c9c2bc162c",
+  "mtimeMs": 1795811370083.8037,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 14: Ricci Curvature",
+      "digest": "672a",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 30,
+      "subtreeEnd": 127233
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Part II: Optimal transport and Riemannian geometry",
+      "digest": "2707",
+      "line": 3,
+      "headingStart": 31,
+      "bodyStart": 85,
+      "subtreeEnd": 11088
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Preliminary: second-order differentiation",
+      "digest": "df32",
+      "line": 57,
+      "headingStart": 11088,
+      "bodyStart": 11133,
+      "subtreeEnd": 19768
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "The Jacobian determinant of the exponential map",
+      "digest": "9053",
+      "line": 127,
+      "headingStart": 19768,
+      "bodyStart": 19819,
+      "subtreeEnd": 32426
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Taking out the direction of motion",
+      "digest": "c518",
+      "line": 263,
+      "headingStart": 32426,
+      "bodyStart": 32464,
+      "subtreeEnd": 35761
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Positivity of the Jacobian",
+      "digest": "5f23",
+      "line": 301,
+      "headingStart": 35761,
+      "bodyStart": 35791,
+      "subtreeEnd": 37734
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Bochner's formula",
+      "digest": "badc",
+      "line": 317,
+      "headingStart": 37734,
+      "bodyStart": 37755,
+      "subtreeEnd": 46522
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "Analytic and geometric consequences of Ricci curvature bounds",
+      "digest": "fb80",
+      "line": 413,
+      "headingStart": 46522,
+      "bodyStart": 46587,
+      "subtreeEnd": 51579
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Change of reference measure and effective dimension",
+      "digest": "96c2",
+      "line": 467,
+      "headingStart": 51579,
+      "bodyStart": 51634,
+      "subtreeEnd": 59876
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Generalized Bochner formula and $\\varGamma_{2}$ formalism",
+      "digest": "94a9",
+      "line": 575,
+      "headingStart": 59876,
+      "bodyStart": 59937,
+      "subtreeEnd": 63327
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Curvature-Dimension bounds",
+      "digest": "a205",
+      "line": 627,
+      "headingStart": 63327,
+      "bodyStart": 63357,
+      "subtreeEnd": 70470
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "From differential to integral curvature-Dimension bounds",
+      "digest": "b879",
+      "line": 705,
+      "headingStart": 70470,
+      "bodyStart": 70530,
+      "subtreeEnd": 79712
+    },
+    {
+      "hid": "H13",
+      "level": 2,
+      "title": "Distortion coefficients",
+      "digest": "8309",
+      "line": 805,
+      "headingStart": 79712,
+      "bodyStart": 79739,
+      "subtreeEnd": 96037
+    },
+    {
+      "hid": "H14",
+      "level": 2,
+      "title": "First Appendix: Second differentiability of convex functions",
+      "digest": "a6a4",
+      "line": 961,
+      "headingStart": 96037,
+      "bodyStart": 96101,
+      "subtreeEnd": 115317
+    },
+    {
+      "hid": "H15",
+      "level": 2,
+      "title": "Second Appendix: Very elementary comparison arguments",
+      "digest": "d147",
+      "line": 1129,
+      "headingStart": 115317,
+      "bodyStart": 115374,
+      "subtreeEnd": 121446
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 1185,
+      "headingStart": 121446,
+      "bodyStart": 121471,
+      "subtreeEnd": 127233
+    }
+  ],
+  "counts": [
+    1,
+    15,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 30,
+    "ratio": 0.00023578788521845748
+  },
+  "breaks": [],
+  "maxLine": 1134,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 67393,
+      "end": 71766,
+      "bytes": 4373
+    },
+    {
+      "kind": "html",
+      "start": 85112,
+      "end": 86046,
+      "bytes": 934
+    },
+    {
+      "kind": "html",
+      "start": 88619,
+      "end": 95535,
+      "bytes": 6916
+    }
+  ]
+}

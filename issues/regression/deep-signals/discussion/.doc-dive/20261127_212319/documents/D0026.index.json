@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0026",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_00_introduction.md",
+  "bytes": 667,
+  "sha256": "4cae5c63b475c30a8f2ae46b3e37f76b766e37e49eed3ac6ea035eabeddbfa4d",
+  "mtimeMs": 1795811369651.3442,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Introduction",
+      "digest": "b605",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 15,
+      "subtreeEnd": 667
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 15,
+    "ratio": 0.022488755622188907
+  },
+  "breaks": [],
+  "maxLine": 345,
+  "noise": []
+}

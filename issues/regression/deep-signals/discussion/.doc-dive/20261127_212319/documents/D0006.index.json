@@ -1,0 +1,168 @@
+{
+  "schema": 2,
+  "id": "D0006",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch06_topological_analysis_of_point_clouds.md",
+  "bytes": 82539,
+  "sha256": "de7618a2b8b0226397d6a9ab4b7fbc992e5ca2b0b233fa0c8282b4879ea0c26f",
+  "mtimeMs": 1795806929844.534,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 6: Topological Analysis of Point Clouds",
+      "digest": "ece3",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 50,
+      "subtreeEnd": 82539
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "6.1 Persistence for Rips and Čech filtrations",
+      "digest": "b129",
+      "line": 15,
+      "headingStart": 3494,
+      "bodyStart": 3545,
+      "subtreeEnd": 12228
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "6.2 Approximation via data sparsification",
+      "digest": "efae",
+      "line": 86,
+      "headingStart": 12228,
+      "bodyStart": 12274,
+      "subtreeEnd": 13836
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "6.2.1 Data sparsification for Rips filtration via reweighting",
+      "digest": "7c26",
+      "line": 100,
+      "headingStart": 13836,
+      "bodyStart": 13902,
+      "subtreeEnd": 35105
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "6.2.2 Approximation via simplicial tower",
+      "digest": "d94e",
+      "line": 242,
+      "headingStart": 35105,
+      "bodyStart": 35150,
+      "subtreeEnd": 40345
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "6.3 Homology inference from PCDs",
+      "digest": "cc5c",
+      "line": 282,
+      "headingStart": 40345,
+      "bodyStart": 40382,
+      "subtreeEnd": 43395
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "6.3.1 Distance field and feature sizes",
+      "digest": "0f93",
+      "line": 302,
+      "headingStart": 43395,
+      "bodyStart": 43438,
+      "subtreeEnd": 48491
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "6.3.2 Data on manifold",
+      "digest": "20da",
+      "line": 346,
+      "headingStart": 48491,
+      "bodyStart": 48518,
+      "subtreeEnd": 54086
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "6.3.3 Data on a compact set",
+      "digest": "6cdb",
+      "line": 398,
+      "headingStart": 54086,
+      "bodyStart": 54118,
+      "subtreeEnd": 59212
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "6.4 Homology inference for scalar fields",
+      "digest": "2b73",
+      "line": 428,
+      "headingStart": 59212,
+      "bodyStart": 59257,
+      "subtreeEnd": 59770
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "6.4.1 Problem setup",
+      "digest": "bf7a",
+      "line": 432,
+      "headingStart": 59770,
+      "bodyStart": 59794,
+      "subtreeEnd": 68164
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "6.4.2 Inference guarantees",
+      "digest": "f72b",
+      "line": 470,
+      "headingStart": 68164,
+      "bodyStart": 68195,
+      "subtreeEnd": 75465
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "6.5 Notes and Exercises",
+      "digest": "3006",
+      "line": 520,
+      "headingStart": 75465,
+      "bodyStart": 75493,
+      "subtreeEnd": 79547
+    },
+    {
+      "hid": "H14",
+      "level": 2,
+      "title": "Exercise",
+      "digest": "9bc3",
+      "line": 532,
+      "headingStart": 79547,
+      "bodyStart": 79559,
+      "subtreeEnd": 82539
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    12,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 50,
+    "ratio": 0.0006057742400562158
+  },
+  "breaks": [],
+  "maxLine": 1601,
+  "noise": []
+}

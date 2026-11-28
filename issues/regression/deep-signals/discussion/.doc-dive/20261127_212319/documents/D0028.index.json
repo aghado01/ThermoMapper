@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "id": "D0028",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_32_references.md",
+  "bytes": 69293,
+  "sha256": "777a19614d438f518899a993d665017719944309f7c89021ca9ec90ef1cc4315",
+  "mtimeMs": 1795811369681.9602,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "References",
+      "digest": "6982",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 13,
+      "subtreeEnd": 69293
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "List of Short Statements",
+      "digest": "0d3e",
+      "line": 1115,
+      "headingStart": 57171,
+      "bodyStart": 57199,
+      "subtreeEnd": 67584
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "List of Figures",
+      "digest": "4894",
+      "line": 1153,
+      "headingStart": 67584,
+      "bodyStart": 67603,
+      "subtreeEnd": 69293
+    }
+  ],
+  "counts": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 13,
+    "ratio": 0.00018760913800816822
+  },
+  "breaks": [],
+  "maxLine": 1672,
+  "noise": []
+}

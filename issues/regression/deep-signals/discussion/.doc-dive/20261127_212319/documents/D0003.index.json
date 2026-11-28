@@ -1,0 +1,269 @@
+{
+  "schema": 2,
+  "id": "D0003",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch03_topological_persistence.md",
+  "bytes": 134289,
+  "sha256": "ba11801692d011a3b8296fb5d3d54d9ca376fd051e0a55003cbc3a1d0d2d498b",
+  "mtimeMs": 1795806929805.7366,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 3: Topological Persistence",
+      "digest": "c0be",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 37,
+      "subtreeEnd": 134289
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "3.1 Filtrations and persistence",
+      "digest": "544a",
+      "line": 21,
+      "headingStart": 4595,
+      "bodyStart": 4631,
+      "subtreeEnd": 4779
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "3.1.1 Space filtration",
+      "digest": "9e4b",
+      "line": 25,
+      "headingStart": 4779,
+      "bodyStart": 4806,
+      "subtreeEnd": 8743
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "3.1.2 Simplicial filtrations and persistence",
+      "digest": "1001",
+      "line": 57,
+      "headingStart": 8743,
+      "bodyStart": 8792,
+      "subtreeEnd": 18777
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "3.2 Persistence",
+      "digest": "a77a",
+      "line": 135,
+      "headingStart": 18777,
+      "bodyStart": 18797,
+      "subtreeEnd": 23288
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "3.2.1 Persistence diagram",
+      "digest": "9fff",
+      "line": 167,
+      "headingStart": 23288,
+      "bodyStart": 23318,
+      "subtreeEnd": 40432
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "3.3 Persistence algorithm",
+      "digest": "510a",
+      "line": 311,
+      "headingStart": 40432,
+      "bodyStart": 40462,
+      "subtreeEnd": 49093
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "3.3.1 Matrix reduction algorithm",
+      "digest": "c100",
+      "line": 395,
+      "headingStart": 49093,
+      "bodyStart": 49130,
+      "subtreeEnd": 65520
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "3.3.2 Efficient implementation",
+      "digest": "0f2d",
+      "line": 507,
+      "headingStart": 65520,
+      "bodyStart": 65555,
+      "subtreeEnd": 74207
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "3.4 Persistence modules",
+      "digest": "9cfe",
+      "line": 579,
+      "headingStart": 74207,
+      "bodyStart": 74235,
+      "subtreeEnd": 89826
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "3.5 Persistence for PL-functions",
+      "digest": "153f",
+      "line": 697,
+      "headingStart": 89826,
+      "bodyStart": 89863,
+      "subtreeEnd": 91152
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "3.5.1 PL-functions and critical points",
+      "digest": "029b",
+      "line": 703,
+      "headingStart": 91152,
+      "bodyStart": 91195,
+      "subtreeEnd": 104616
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "3.5.2 Lower star filtration and its persistent homology",
+      "digest": "fc1a",
+      "line": 779,
+      "headingStart": 104616,
+      "bodyStart": 104676,
+      "subtreeEnd": 115100
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "3.5.3 Persistence algorithm for 0-th persistent homology",
+      "digest": "770e",
+      "line": 851,
+      "headingStart": 115100,
+      "bodyStart": 115161,
+      "subtreeEnd": 124369
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "3.6 Notes and Exercises",
+      "digest": "3db4",
+      "line": 947,
+      "headingStart": 124369,
+      "bodyStart": 124397,
+      "subtreeEnd": 128473
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "Exercises",
+      "digest": "988f",
+      "line": 959,
+      "headingStart": 128473,
+      "bodyStart": 128486,
+      "subtreeEnd": 134289
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    14,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 37,
+    "ratio": 0.00027552517332022725
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 277,
+      "start": 39607,
+      "end": 39611,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 281,
+      "start": 39708,
+      "end": 39712,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 309,
+      "start": 40427,
+      "end": 40431,
+      "label": "---"
+    },
+    {
+      "sid": "S04",
+      "line": 349,
+      "start": 46884,
+      "end": 46888,
+      "label": "---"
+    },
+    {
+      "sid": "S05",
+      "line": 353,
+      "start": 46985,
+      "end": 46989,
+      "label": "---"
+    },
+    {
+      "sid": "S06",
+      "line": 527,
+      "start": 68823,
+      "end": 68827,
+      "label": "---"
+    },
+    {
+      "sid": "S07",
+      "line": 887,
+      "start": 120711,
+      "end": 120715,
+      "label": "---"
+    }
+  ],
+  "maxLine": 1743,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 24140,
+      "end": 29538,
+      "bytes": 5398
+    },
+    {
+      "kind": "html",
+      "start": 40136,
+      "end": 46528,
+      "bytes": 6392
+    },
+    {
+      "kind": "html",
+      "start": 55191,
+      "end": 73058,
+      "bytes": 17867
+    },
+    {
+      "kind": "html",
+      "start": 73292,
+      "end": 92619,
+      "bytes": 19327
+    },
+    {
+      "kind": "html",
+      "start": 98392,
+      "end": 111910,
+      "bytes": 13518
+    }
+  ]
+}

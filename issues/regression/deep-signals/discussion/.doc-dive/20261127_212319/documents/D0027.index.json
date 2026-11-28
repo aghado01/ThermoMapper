@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0027",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_31_conclusions_and_open_problems.md",
+  "bytes": 20142,
+  "sha256": "62a974d6b89f70d710f89a33cca66c2cf3a8f63a125613b00e6b69cd91e31cfc",
+  "mtimeMs": 1795811369660.693,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Conclusions and Open Problems",
+      "digest": "7594",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 32,
+      "subtreeEnd": 20142
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 32,
+    "ratio": 0.0015887200873796047
+  },
+  "breaks": [],
+  "maxLine": 1583,
+  "noise": []
+}

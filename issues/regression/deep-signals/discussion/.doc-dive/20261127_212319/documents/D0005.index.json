@@ -1,0 +1,163 @@
+{
+  "schema": 2,
+  "id": "D0005",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch05_generators_and_optimality.md",
+  "bytes": 77097,
+  "sha256": "aeb10dc8564953e10ce29935f722c9fc00a1ce9a11c4cbcaa5a81f2de1e7858d",
+  "mtimeMs": 1795807213036.8293,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 5: Generators and Optimality",
+      "digest": "f623",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 39,
+      "subtreeEnd": 77097
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "5.1 Optimal generators/basis",
+      "digest": "c096",
+      "line": 23,
+      "headingStart": 4030,
+      "bodyStart": 4063,
+      "subtreeEnd": 23570
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "5.2 Localization",
+      "digest": "0890",
+      "line": 160,
+      "headingStart": 23570,
+      "bodyStart": 23591,
+      "subtreeEnd": 27420
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "5.2.1 Linear program",
+      "digest": "e247",
+      "line": 182,
+      "headingStart": 27420,
+      "bodyStart": 27445,
+      "subtreeEnd": 31290
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "5.2.2 Total unimodularity",
+      "digest": "ff8f",
+      "line": 214,
+      "headingStart": 31290,
+      "bodyStart": 31320,
+      "subtreeEnd": 34492
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "5.2.3 Relative torsion",
+      "digest": "efbc",
+      "line": 246,
+      "headingStart": 34492,
+      "bodyStart": 34519,
+      "subtreeEnd": 40925
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "5.3 Persistent cycles",
+      "digest": "9dcf",
+      "line": 284,
+      "headingStart": 40925,
+      "bodyStart": 40951,
+      "subtreeEnd": 59461
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "5.3.2 Algorithm correctness",
+      "digest": "91af",
+      "line": 418,
+      "headingStart": 59461,
+      "bodyStart": 59493,
+      "subtreeEnd": 70768
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "5.4 Notes and Exercises",
+      "digest": "5277",
+      "line": 474,
+      "headingStart": 70768,
+      "bodyStart": 70796,
+      "subtreeEnd": 73630
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Exercises",
+      "digest": "988f",
+      "line": 486,
+      "headingStart": 73630,
+      "bodyStart": 73643,
+      "subtreeEnd": 77097
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    8,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 39,
+    "ratio": 0.0005058562589984046
+  },
+  "breaks": [
+    {
+      "sid": "S01",
+      "line": 105,
+      "start": 13459,
+      "end": 13463,
+      "label": "---"
+    },
+    {
+      "sid": "S02",
+      "line": 346,
+      "start": 54708,
+      "end": 54712,
+      "label": "---"
+    },
+    {
+      "sid": "S03",
+      "line": 350,
+      "start": 54770,
+      "end": 54774,
+      "label": "---"
+    }
+  ],
+  "maxLine": 2024,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 5185,
+      "end": 37387,
+      "bytes": 32202
+    },
+    {
+      "kind": "html",
+      "start": 53288,
+      "end": 55781,
+      "bytes": 2493
+    }
+  ]
+}

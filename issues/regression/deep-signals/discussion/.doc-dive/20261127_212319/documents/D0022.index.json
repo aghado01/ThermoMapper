@@ -1,0 +1,133 @@
+{
+  "schema": 2,
+  "id": "D0022",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\peyre_cuturi_ch08_statistical_divergences.md",
+  "bytes": 55066,
+  "sha256": "403f41b187f4180b51d1599a4f206a2bffaa08618b466b3f16ecc33b2caef096",
+  "mtimeMs": 1795736284446.64,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 8: Statistical Divergences",
+      "digest": "2c10",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 38,
+      "subtreeEnd": 55066
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "8.2 Integral Probability Metrics",
+      "digest": "7ac0",
+      "line": 159,
+      "headingStart": 18004,
+      "bodyStart": 18042,
+      "subtreeEnd": 20959
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "8.2.2 Dual RKHS Norms and Maximum Mean Discrepancies",
+      "digest": "b360",
+      "line": 205,
+      "headingStart": 20959,
+      "bodyStart": 21017,
+      "subtreeEnd": 32331
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "8.3 Wasserstein Spaces Are Not Hilbertian",
+      "digest": "fbb2",
+      "line": 306,
+      "headingStart": 32331,
+      "bodyStart": 32378,
+      "subtreeEnd": 38573
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "8.3.1 Embeddings and Distortion",
+      "digest": "888e",
+      "line": 344,
+      "headingStart": 38573,
+      "bodyStart": 38610,
+      "subtreeEnd": 40620
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "8.3.2 Negative/Positive Definite Variants of Optimal Transport",
+      "digest": "082c",
+      "line": 354,
+      "headingStart": 40620,
+      "bodyStart": 40688,
+      "subtreeEnd": 41936
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "8.4.1 Empirical Estimators for OT and MMD",
+      "digest": "7548",
+      "line": 362,
+      "headingStart": 41936,
+      "bodyStart": 41983,
+      "subtreeEnd": 51375
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "8.5 Entropic Regularization: Between OT and MMD",
+      "digest": "690a",
+      "line": 434,
+      "headingStart": 51375,
+      "bodyStart": 51428,
+      "subtreeEnd": 55066
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    7,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 38,
+    "ratio": 0.0006900809937166309
+  },
+  "breaks": [],
+  "maxLine": 1788,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 16086,
+      "end": 16103,
+      "bytes": 17
+    },
+    {
+      "kind": "html",
+      "start": 16185,
+      "end": 16325,
+      "bytes": 140
+    },
+    {
+      "kind": "html",
+      "start": 30247,
+      "end": 30280,
+      "bytes": 33
+    },
+    {
+      "kind": "html",
+      "start": 39016,
+      "end": 44024,
+      "bytes": 5008
+    }
+  ]
+}

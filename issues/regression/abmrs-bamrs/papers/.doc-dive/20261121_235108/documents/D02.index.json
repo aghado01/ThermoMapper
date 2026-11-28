@@ -1,0 +1,288 @@
+{
+  "schema": 2,
+  "id": "D02",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\regression\\abmrs-bamrs\\papers\\HYK2024.md",
+  "bytes": 43379,
+  "sha256": "eac96700fbde75b16361c7149b612a45eeec69386de1e869d8c3f6c967f9fa96",
+  "mtimeMs": 1794524116562.5146,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Adaptive Bayesian Multivariate Spline Knot Inference with Prior Specifications on Model Complexity",
+      "digest": "7892",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 101,
+      "subtreeEnd": 43379
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Contents",
+      "digest": "437a",
+      "line": 3,
+      "headingStart": 102,
+      "bodyStart": 114,
+      "subtreeEnd": 2109
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Abstract",
+      "digest": "d21b",
+      "line": 31,
+      "headingStart": 2109,
+      "bodyStart": 2121,
+      "subtreeEnd": 3252
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "1 Introduction",
+      "digest": "c923",
+      "line": 35,
+      "headingStart": 3252,
+      "bodyStart": 3270,
+      "subtreeEnd": 9180
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "2 Extended Bayesian adaptive regression spline",
+      "digest": "2ebe",
+      "line": 51,
+      "headingStart": 9180,
+      "bodyStart": 9230,
+      "subtreeEnd": 18801
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "2.1 Tensor product spline regression model",
+      "digest": "cbf0",
+      "line": 63,
+      "headingStart": 9895,
+      "bodyStart": 9942,
+      "subtreeEnd": 12513
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "2.2 Prior & posterior",
+      "digest": "fdb0",
+      "line": 78,
+      "headingStart": 12513,
+      "bodyStart": 12539,
+      "subtreeEnd": 16718
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "2.3 Extended Bayesian information criterion",
+      "digest": "dce3",
+      "line": 117,
+      "headingStart": 16718,
+      "bodyStart": 16766,
+      "subtreeEnd": 18801
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "3 Reversible jump Markov chain Monte Carlo",
+      "digest": "f985",
+      "line": 138,
+      "headingStart": 18801,
+      "bodyStart": 18847,
+      "subtreeEnd": 23014
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "Algorithm 1: Extended Bayesian adaptive regression spline algorithm via RJMCMC",
+      "digest": "ee71",
+      "line": 169,
+      "headingStart": 22088,
+      "bodyStart": 22171,
+      "subtreeEnd": 23014
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "4 Experiment",
+      "digest": "9c5e",
+      "line": 187,
+      "headingStart": 23014,
+      "bodyStart": 23030,
+      "subtreeEnd": 32669
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "Table 1: Absolute errors for knot location estimation of three methods in $k = 1, 2$",
+      "digest": "b0d9",
+      "line": 195,
+      "headingStart": 23916,
+      "bodyStart": 24005,
+      "subtreeEnd": 24585
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "4.1 Knot inference",
+      "digest": "55fd",
+      "line": 206,
+      "headingStart": 24585,
+      "bodyStart": 24608,
+      "subtreeEnd": 26490
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "Table 2: Absolute errors for knot location estimation of three methods in $k = 4$",
+      "digest": "f437",
+      "line": 218,
+      "headingStart": 26490,
+      "bodyStart": 26576,
+      "subtreeEnd": 27261
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "4.2 Manifold denoising",
+      "digest": "ba99",
+      "line": 229,
+      "headingStart": 27261,
+      "bodyStart": 27288,
+      "subtreeEnd": 30804
+    },
+    {
+      "hid": "H16",
+      "level": 3,
+      "title": "Table 3: Summary of GMSD with respect to five methods in three manifolds",
+      "digest": "a3a7",
+      "line": 253,
+      "headingStart": 30804,
+      "bodyStart": 30881,
+      "subtreeEnd": 32669
+    },
+    {
+      "hid": "H17",
+      "level": 2,
+      "title": "5 Conclusion",
+      "digest": "366b",
+      "line": 280,
+      "headingStart": 32669,
+      "bodyStart": 32685,
+      "subtreeEnd": 33627
+    },
+    {
+      "hid": "H18",
+      "level": 2,
+      "title": "6 Code and technical appendices",
+      "digest": "25f1",
+      "line": 286,
+      "headingStart": 33627,
+      "bodyStart": 33662,
+      "subtreeEnd": 34004
+    },
+    {
+      "hid": "H19",
+      "level": 2,
+      "title": "Appendix A: Proofs",
+      "digest": "f8cc",
+      "line": 290,
+      "headingStart": 34004,
+      "bodyStart": 34026,
+      "subtreeEnd": 35564
+    },
+    {
+      "hid": "H20",
+      "level": 3,
+      "title": "Proof of Lemma 1",
+      "digest": "17eb",
+      "line": 292,
+      "headingStart": 34027,
+      "bodyStart": 34048,
+      "subtreeEnd": 35120
+    },
+    {
+      "hid": "H21",
+      "level": 3,
+      "title": "Proof of Lemma 3",
+      "digest": "2644",
+      "line": 317,
+      "headingStart": 35120,
+      "bodyStart": 35141,
+      "subtreeEnd": 35564
+    },
+    {
+      "hid": "H22",
+      "level": 2,
+      "title": "Appendix B: Additional Simulations",
+      "digest": "112a",
+      "line": 327,
+      "headingStart": 35564,
+      "bodyStart": 35602,
+      "subtreeEnd": 43379
+    },
+    {
+      "hid": "H23",
+      "level": 3,
+      "title": "Curve Spline Regression",
+      "digest": "3ce0",
+      "line": 331,
+      "headingStart": 36042,
+      "bodyStart": 36070,
+      "subtreeEnd": 38424
+    },
+    {
+      "hid": "H24",
+      "level": 3,
+      "title": "B.2 Surface Spline Regression",
+      "digest": "4ba0",
+      "line": 343,
+      "headingStart": 38424,
+      "bodyStart": 38458,
+      "subtreeEnd": 40076
+    },
+    {
+      "hid": "H25",
+      "level": 3,
+      "title": "Table 4: MSE on test data of five methods in Cases 1.1–1.4",
+      "digest": "efb5",
+      "line": 349,
+      "headingStart": 40076,
+      "bodyStart": 40141,
+      "subtreeEnd": 41196
+    },
+    {
+      "hid": "H26",
+      "level": 3,
+      "title": "Table 5: MSE on test data of five methods in Cases 2.1–2.4",
+      "digest": "6645",
+      "line": 364,
+      "headingStart": 41196,
+      "bodyStart": 41261,
+      "subtreeEnd": 43379
+    }
+  ],
+  "counts": [
+    1,
+    10,
+    15,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 101,
+    "ratio": 0.0023283155443878374
+  },
+  "breaks": [],
+  "maxLine": 1227,
+  "noise": []
+}

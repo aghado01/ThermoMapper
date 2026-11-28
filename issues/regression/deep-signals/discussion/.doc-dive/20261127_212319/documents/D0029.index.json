@@ -1,0 +1,55 @@
+{
+  "schema": 2,
+  "id": "D0029",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch01_couplings_and_changes_of_variables.md",
+  "bytes": 33041,
+  "sha256": "a50362b8edaff18b3a5f57e20864e52ec3890c220bac23bab2bfd8cf68467b76",
+  "mtimeMs": 1795811369713.9192,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 1: Couplings and Changes of Variables",
+      "digest": "b308",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 48,
+      "subtreeEnd": 33041
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 309,
+      "headingStart": 26014,
+      "bodyStart": 26039,
+      "subtreeEnd": 33041
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 48,
+    "ratio": 0.001452740534487455
+  },
+  "breaks": [],
+  "maxLine": 1263,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 20774,
+      "end": 24618,
+      "bytes": 3844
+    }
+  ]
+}

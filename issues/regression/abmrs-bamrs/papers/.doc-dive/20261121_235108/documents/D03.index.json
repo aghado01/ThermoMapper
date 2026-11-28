@@ -1,0 +1,598 @@
+{
+  "schema": 2,
+  "id": "D03",
+  "path": "D:\\aghado01\\ThermoMapper\\issues\\regression\\abmrs-bamrs\\papers\\fongholmeswalker2023.md",
+  "bytes": 119819,
+  "sha256": "39bede4a891656f43f150500c975047e082f24a93015ac7b87ddab7dc10e9282",
+  "mtimeMs": 1795307784814.2932,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H00",
+      "level": 0,
+      "title": "PREAMBLE",
+      "digest": "5531",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 0,
+      "subtreeEnd": 19
+    },
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Martingale posterior distributions",
+      "digest": "2cdd",
+      "line": 3,
+      "headingStart": 19,
+      "bodyStart": 57,
+      "subtreeEnd": 119819
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Abstract",
+      "digest": "d21b",
+      "line": 111,
+      "headingStart": 1933,
+      "bodyStart": 1946,
+      "subtreeEnd": 3526
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "1 Introduction",
+      "digest": "c923",
+      "line": 123,
+      "headingStart": 3526,
+      "bodyStart": 3545,
+      "subtreeEnd": 12288
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "2 A predictive framework for inference",
+      "digest": "cb51",
+      "line": 157,
+      "headingStart": 12288,
+      "bodyStart": 12331,
+      "subtreeEnd": 38553
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2.1 Doob’s theorem and Bayesian uncertainty",
+      "digest": "7c4d",
+      "line": 159,
+      "headingStart": 12333,
+      "bodyStart": 12384,
+      "subtreeEnd": 19754
+    },
+    {
+      "hid": "H06",
+      "level": 4,
+      "title": "Doob, 1949",
+      "digest": "ca65",
+      "line": 181,
+      "headingStart": 15607,
+      "bodyStart": 15624,
+      "subtreeEnd": 19754
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "2.2 The methodological approach",
+      "digest": "f4bc",
+      "line": 215,
+      "headingStart": 19754,
+      "bodyStart": 19791,
+      "subtreeEnd": 25947
+    },
+    {
+      "hid": "H08",
+      "level": 4,
+      "title": "2.2.1 Sampling the missing data",
+      "digest": "3b5a",
+      "line": 219,
+      "headingStart": 20895,
+      "bodyStart": 20933,
+      "subtreeEnd": 22330
+    },
+    {
+      "hid": "H09",
+      "level": 4,
+      "title": "2.2.2 Recovering the quantity of interest",
+      "digest": "c094",
+      "line": 229,
+      "headingStart": 22330,
+      "bodyStart": 22378,
+      "subtreeEnd": 25947
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "2.3 The martingale posterior",
+      "digest": "e9c9",
+      "line": 245,
+      "headingStart": 25947,
+      "bodyStart": 25981,
+      "subtreeEnd": 29120
+    },
+    {
+      "hid": "H11",
+      "level": 4,
+      "title": "Martingale posterior",
+      "digest": "827b",
+      "line": 253,
+      "headingStart": 26820,
+      "bodyStart": 26847,
+      "subtreeEnd": 27671
+    },
+    {
+      "hid": "H12",
+      "level": 4,
+      "title": "Finite martingale posterior",
+      "digest": "20a2",
+      "line": 267,
+      "headingStart": 27671,
+      "bodyStart": 27705,
+      "subtreeEnd": 29120
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "2.4 The Bayesian bootstrap",
+      "digest": "737f",
+      "line": 277,
+      "headingStart": 29120,
+      "bodyStart": 29152,
+      "subtreeEnd": 33972
+    },
+    {
+      "hid": "H14",
+      "level": 4,
+      "title": "2.4.1 The empirical predictive",
+      "digest": "80a7",
+      "line": 285,
+      "headingStart": 30452,
+      "bodyStart": 30489,
+      "subtreeEnd": 32337
+    },
+    {
+      "hid": "H15",
+      "level": 4,
+      "title": "2.4.2 Comparison to the frequentist bootstrap",
+      "digest": "4eb4",
+      "line": 301,
+      "headingStart": 32337,
+      "bodyStart": 32389,
+      "subtreeEnd": 33972
+    },
+    {
+      "hid": "H16",
+      "level": 3,
+      "title": "2.5 Related work",
+      "digest": "37aa",
+      "line": 307,
+      "headingStart": 33972,
+      "bodyStart": 33994,
+      "subtreeEnd": 38553
+    },
+    {
+      "hid": "H17",
+      "level": 2,
+      "title": "3 Predictive resampling for martingale posteriors",
+      "digest": "7841",
+      "line": 315,
+      "headingStart": 38553,
+      "bodyStart": 38607,
+      "subtreeEnd": 50293
+    },
+    {
+      "hid": "H18",
+      "level": 3,
+      "title": "3.1 A practical algorithm for uncertainty",
+      "digest": "6031",
+      "line": 329,
+      "headingStart": 40903,
+      "bodyStart": 40950,
+      "subtreeEnd": 43912
+    },
+    {
+      "hid": "H19",
+      "level": 3,
+      "title": "3.2 Predictive coherence and conditionally identically distributed sequences",
+      "digest": "17a4",
+      "line": 339,
+      "headingStart": 43912,
+      "bodyStart": 43994,
+      "subtreeEnd": 50293
+    },
+    {
+      "hid": "H20",
+      "level": 4,
+      "title": "Existence",
+      "digest": "ca53",
+      "line": 345,
+      "headingStart": 45846,
+      "bodyStart": 45862,
+      "subtreeEnd": 46056
+    },
+    {
+      "hid": "H21",
+      "level": 4,
+      "title": "Unbiasedness",
+      "digest": "6aed",
+      "line": 351,
+      "headingStart": 46056,
+      "bodyStart": 46075,
+      "subtreeEnd": 50293
+    },
+    {
+      "hid": "H22",
+      "level": 2,
+      "title": "4 Recursive predictives with bivariate copulas",
+      "digest": "a53a",
+      "line": 379,
+      "headingStart": 50293,
+      "bodyStart": 50344,
+      "subtreeEnd": 84347
+    },
+    {
+      "hid": "H23",
+      "level": 3,
+      "title": "4.1 Bivariate copula update",
+      "digest": "af20",
+      "line": 389,
+      "headingStart": 52484,
+      "bodyStart": 52517,
+      "subtreeEnd": 57360
+    },
+    {
+      "hid": "H24",
+      "level": 4,
+      "title": "Sklar (1959)",
+      "digest": "4f19",
+      "line": 401,
+      "headingStart": 54049,
+      "bodyStart": 54068,
+      "subtreeEnd": 57360
+    },
+    {
+      "hid": "H25",
+      "level": 3,
+      "title": "4.2 Univariate case",
+      "digest": "1913",
+      "line": 435,
+      "headingStart": 57360,
+      "bodyStart": 57385,
+      "subtreeEnd": 63681
+    },
+    {
+      "hid": "H26",
+      "level": 3,
+      "title": "4.3 Multivariate case",
+      "digest": "e4ff",
+      "line": 475,
+      "headingStart": 63681,
+      "bodyStart": 63708,
+      "subtreeEnd": 70175
+    },
+    {
+      "hid": "H27",
+      "level": 4,
+      "title": "4.3.1 Factorized kernel",
+      "digest": "9481",
+      "line": 481,
+      "headingStart": 65574,
+      "bodyStart": 65604,
+      "subtreeEnd": 70175
+    },
+    {
+      "hid": "H28",
+      "level": 3,
+      "title": "4.4 Regression",
+      "digest": "30b9",
+      "line": 523,
+      "headingStart": 70175,
+      "bodyStart": 70195,
+      "subtreeEnd": 79832
+    },
+    {
+      "hid": "H29",
+      "level": 4,
+      "title": "4.4.1 Joint method",
+      "digest": "8e90",
+      "line": 527,
+      "headingStart": 71678,
+      "bodyStart": 71703,
+      "subtreeEnd": 72570
+    },
+    {
+      "hid": "H30",
+      "level": 4,
+      "title": "4.4.2 Conditional method",
+      "digest": "e648",
+      "line": 543,
+      "headingStart": 72570,
+      "bodyStart": 72601,
+      "subtreeEnd": 77463
+    },
+    {
+      "hid": "H31",
+      "level": 4,
+      "title": "4.4.3 Classification",
+      "digest": "e9ed",
+      "line": 569,
+      "headingStart": 77463,
+      "bodyStart": 77490,
+      "subtreeEnd": 79832
+    },
+    {
+      "hid": "H32",
+      "level": 3,
+      "title": "4.5 Practical considerations",
+      "digest": "fd00",
+      "line": 577,
+      "headingStart": 79832,
+      "bodyStart": 79866,
+      "subtreeEnd": 84347
+    },
+    {
+      "hid": "H33",
+      "level": 4,
+      "title": "4.5.1 Initial density",
+      "digest": "9a9a",
+      "line": 581,
+      "headingStart": 80600,
+      "bodyStart": 80628,
+      "subtreeEnd": 81356
+    },
+    {
+      "hid": "H34",
+      "level": 4,
+      "title": "4.5.2 Hyperparameters",
+      "digest": "c9aa",
+      "line": 585,
+      "headingStart": 81356,
+      "bodyStart": 81384,
+      "subtreeEnd": 82466
+    },
+    {
+      "hid": "H35",
+      "level": 4,
+      "title": "4.5.3 Permutations",
+      "digest": "c8c4",
+      "line": 589,
+      "headingStart": 82466,
+      "bodyStart": 82491,
+      "subtreeEnd": 83536
+    },
+    {
+      "hid": "H36",
+      "level": 4,
+      "title": "4.5.4 Computational complexity",
+      "digest": "2ea5",
+      "line": 593,
+      "headingStart": 83536,
+      "bodyStart": 83573,
+      "subtreeEnd": 84347
+    },
+    {
+      "hid": "H37",
+      "level": 2,
+      "title": "5 Illustrations",
+      "digest": "74f5",
+      "line": 597,
+      "headingStart": 84347,
+      "bodyStart": 84367,
+      "subtreeEnd": 102938
+    },
+    {
+      "hid": "H38",
+      "level": 3,
+      "title": "5.1 Density estimation",
+      "digest": "4da5",
+      "line": 603,
+      "headingStart": 87531,
+      "bodyStart": 87559,
+      "subtreeEnd": 96805
+    },
+    {
+      "hid": "H39",
+      "level": 4,
+      "title": "5.1.1 Univariate Gaussian mixture model",
+      "digest": "9090",
+      "line": 605,
+      "headingStart": 87561,
+      "bodyStart": 87607,
+      "subtreeEnd": 89852
+    },
+    {
+      "hid": "H40",
+      "level": 4,
+      "title": "5.1.2 Univariate galaxy dataset",
+      "digest": "d194",
+      "line": 619,
+      "headingStart": 89852,
+      "bodyStart": 89890,
+      "subtreeEnd": 91546
+    },
+    {
+      "hid": "H41",
+      "level": 4,
+      "title": "5.1.3 Bivariate air quality dataset",
+      "digest": "7a42",
+      "line": 625,
+      "headingStart": 91546,
+      "bodyStart": 91588,
+      "subtreeEnd": 93698
+    },
+    {
+      "hid": "H42",
+      "level": 4,
+      "title": "5.1.4 Multivariate UCI datasets",
+      "digest": "6608",
+      "line": 633,
+      "headingStart": 93698,
+      "bodyStart": 93736,
+      "subtreeEnd": 96805
+    },
+    {
+      "hid": "H43",
+      "level": 3,
+      "title": "5.2 Regression and classification",
+      "digest": "5878",
+      "line": 643,
+      "headingStart": 96805,
+      "bodyStart": 96844,
+      "subtreeEnd": 102938
+    },
+    {
+      "hid": "H44",
+      "level": 4,
+      "title": "5.2.1 Regression in LIDAR dataset",
+      "digest": "78e2",
+      "line": 645,
+      "headingStart": 96846,
+      "bodyStart": 96886,
+      "subtreeEnd": 100731
+    },
+    {
+      "hid": "H45",
+      "level": 4,
+      "title": "5.2.2 Multivariate covariates in UCI datasets",
+      "digest": "3fb4",
+      "line": 655,
+      "headingStart": 100731,
+      "bodyStart": 100783,
+      "subtreeEnd": 102938
+    },
+    {
+      "hid": "H46",
+      "level": 2,
+      "title": "6 Theory",
+      "digest": "7400",
+      "line": 663,
+      "headingStart": 102938,
+      "bodyStart": 102951,
+      "subtreeEnd": 114635
+    },
+    {
+      "hid": "H47",
+      "level": 3,
+      "title": "6.1 Martingale posteriors for copula density estimation",
+      "digest": "e85d",
+      "line": 667,
+      "headingStart": 104031,
+      "bodyStart": 104092,
+      "subtreeEnd": 108144
+    },
+    {
+      "hid": "H48",
+      "level": 4,
+      "title": "Berti et al. (2004, Theorem 2.5)",
+      "digest": "3cdc",
+      "line": 671,
+      "headingStart": 104735,
+      "bodyStart": 104774,
+      "subtreeEnd": 105290
+    },
+    {
+      "hid": "H49",
+      "level": 4,
+      "title": "Berti et al., 2004, Lemmas 2.1, 2.4",
+      "digest": "4acd",
+      "line": 685,
+      "headingStart": 105290,
+      "bodyStart": 105332,
+      "subtreeEnd": 108144
+    },
+    {
+      "hid": "H50",
+      "level": 3,
+      "title": "6.2 Martingale posteriors for conditional copula regression",
+      "digest": "fe9b",
+      "line": 722,
+      "headingStart": 108144,
+      "bodyStart": 108209,
+      "subtreeEnd": 109650
+    },
+    {
+      "hid": "H51",
+      "level": 3,
+      "title": "6.3 Frequentist consistency of copula density estimation",
+      "digest": "7178",
+      "line": 742,
+      "headingStart": 109650,
+      "bodyStart": 109712,
+      "subtreeEnd": 114635
+    },
+    {
+      "hid": "H52",
+      "level": 2,
+      "title": "7 Discussion",
+      "digest": "5b59",
+      "line": 758,
+      "headingStart": 114635,
+      "bodyStart": 114652,
+      "subtreeEnd": 117738
+    },
+    {
+      "hid": "H53",
+      "level": 2,
+      "title": "Acknowledgments",
+      "digest": "4be0",
+      "line": 766,
+      "headingStart": 117738,
+      "bodyStart": 117758,
+      "subtreeEnd": 118036
+    },
+    {
+      "hid": "H54",
+      "level": 2,
+      "title": "Supplementary material",
+      "digest": "6693",
+      "line": 770,
+      "headingStart": 118036,
+      "bodyStart": 118063,
+      "subtreeEnd": 118714
+    },
+    {
+      "hid": "H55",
+      "level": 2,
+      "title": "Funding",
+      "digest": "e93d",
+      "line": 774,
+      "headingStart": 118714,
+      "bodyStart": 118726,
+      "subtreeEnd": 119034
+    },
+    {
+      "hid": "H56",
+      "level": 2,
+      "title": "Data availability",
+      "digest": "188a",
+      "line": 778,
+      "headingStart": 119034,
+      "bodyStart": 119056,
+      "subtreeEnd": 119819
+    }
+  ],
+  "counts": [
+    1,
+    12,
+    17,
+    26,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 38,
+    "ratio": 0.00031714502708251615
+  },
+  "breaks": [],
+  "maxLine": 2334,
+  "noise": []
+}

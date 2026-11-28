@@ -1,0 +1,145 @@
+{
+  "schema": 2,
+  "id": "D0050",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch22_concentration_inequalities.md",
+  "bytes": 88467,
+  "sha256": "5570c1a50c2e579e07c6933d951ed4364be62b11d074f99dfc995d8b08de8ac8",
+  "mtimeMs": 1795811370289.4355,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 22: Concentration Inequalities",
+      "digest": "99d2",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 41,
+      "subtreeEnd": 88467
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Optimal transport and concentration",
+      "digest": "f367",
+      "line": 31,
+      "headingStart": 2600,
+      "bodyStart": 2639,
+      "subtreeEnd": 16150
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Gaussian concentration",
+      "digest": "d796",
+      "line": 175,
+      "headingStart": 16150,
+      "bodyStart": 16176,
+      "subtreeEnd": 29101
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Talagrand inequalities from Ricci curvature bounds",
+      "digest": "0022",
+      "line": 393,
+      "headingStart": 29101,
+      "bodyStart": 29155,
+      "subtreeEnd": 30914
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Relation with log Sobolev and Poincaré inequalities",
+      "digest": "cbef",
+      "line": 405,
+      "headingStart": 30914,
+      "bodyStart": 30970,
+      "subtreeEnd": 43305
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Poincaré inequalities and quadratic-linear transport cost",
+      "digest": "022e",
+      "line": 583,
+      "headingStart": 43305,
+      "bodyStart": 43367,
+      "subtreeEnd": 68106
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Dimension-dependent inequalities",
+      "digest": "8900",
+      "line": 879,
+      "headingStart": 68106,
+      "bodyStart": 68142,
+      "subtreeEnd": 74984
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 945,
+      "headingStart": 74984,
+      "bodyStart": 75009,
+      "subtreeEnd": 88467
+    }
+  ],
+  "counts": [
+    1,
+    7,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 41,
+    "ratio": 0.0004634496478913041
+  },
+  "breaks": [],
+  "maxLine": 1411,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 21105,
+      "end": 32138,
+      "bytes": 11033
+    },
+    {
+      "kind": "html",
+      "start": 52101,
+      "end": 53064,
+      "bytes": 963
+    },
+    {
+      "kind": "html",
+      "start": 57331,
+      "end": 58089,
+      "bytes": 758
+    },
+    {
+      "kind": "html",
+      "start": 63522,
+      "end": 63661,
+      "bytes": 139
+    },
+    {
+      "kind": "html",
+      "start": 63831,
+      "end": 63922,
+      "bytes": 91
+    },
+    {
+      "kind": "html",
+      "start": 64001,
+      "end": 64414,
+      "bytes": 413
+    }
+  ]
+}

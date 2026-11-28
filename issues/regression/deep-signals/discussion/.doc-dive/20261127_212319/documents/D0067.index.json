@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "id": "D0067",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\vovk_ch10_perspectives_and_contrasts_converted.md",
+  "bytes": 91254,
+  "sha256": "98578391db750caf8fc1b4bbbe5173bb5e00b1f8484c9e2a8d00cac1233ad93e",
+  "mtimeMs": 1795546211437.2832,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 10: Perspectives and Contrasts",
+      "digest": "fb69",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 42,
+      "subtreeEnd": 91254
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "10.1 Inductive learning",
+      "digest": "f0af",
+      "line": 21,
+      "headingStart": 4799,
+      "bodyStart": 4828,
+      "subtreeEnd": 37738
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "10.2 Transductive learning",
+      "digest": "45a3",
+      "line": 257,
+      "headingStart": 37738,
+      "bodyStart": 37770,
+      "subtreeEnd": 69917
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "10.3 Bayesian learning",
+      "digest": "c7a9",
+      "line": 506,
+      "headingStart": 69917,
+      "bodyStart": 69945,
+      "subtreeEnd": 83147
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "10.4 Proofs",
+      "digest": "431b",
+      "line": 612,
+      "headingStart": 83147,
+      "bodyStart": 83164,
+      "subtreeEnd": 87631
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "10.5 Bibliographical remarks",
+      "digest": "aa4e",
+      "line": 670,
+      "headingStart": 87631,
+      "bodyStart": 87665,
+      "subtreeEnd": 91254
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    5,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 42,
+    "ratio": 0.00046025379709382604
+  },
+  "breaks": [],
+  "maxLine": 2200,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 15990,
+      "end": 16497,
+      "bytes": 507
+    }
+  ]
+}

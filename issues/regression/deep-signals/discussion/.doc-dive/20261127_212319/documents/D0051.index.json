@@ -1,0 +1,135 @@
+{
+  "schema": 2,
+  "id": "D0051",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch23_gradient_flows_1_definition_convergence.md",
+  "bytes": 61080,
+  "sha256": "274ea12c84d3cf636c76e349cdb0df6089d986b9a0673dc43fa702e5d832f669",
+  "mtimeMs": 1795811370303.9453,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 23: Gradient Flows I: Definition and Convergence",
+      "digest": "6a2d",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 59,
+      "subtreeEnd": 61080
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Gradient flows in Wasserstein space",
+      "digest": "5508",
+      "line": 29,
+      "headingStart": 2345,
+      "bodyStart": 2384,
+      "subtreeEnd": 3702
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Reformulations of gradient flows",
+      "digest": "c37b",
+      "line": 41,
+      "headingStart": 3702,
+      "bodyStart": 3738,
+      "subtreeEnd": 10247
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Gradient flows in metric spaces",
+      "digest": "eb13",
+      "line": 113,
+      "headingStart": 10247,
+      "bodyStart": 10282,
+      "subtreeEnd": 15067
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Derivative of the Wasserstein distance",
+      "digest": "62ff",
+      "line": 171,
+      "headingStart": 15067,
+      "bodyStart": 15109,
+      "subtreeEnd": 28081
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Subdifferential of energy functionals",
+      "digest": "cb38",
+      "line": 321,
+      "headingStart": 28081,
+      "bodyStart": 28122,
+      "subtreeEnd": 35524
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Diffusion equations as gradient flows",
+      "digest": "e803",
+      "line": 411,
+      "headingStart": 35524,
+      "bodyStart": 35565,
+      "subtreeEnd": 41571
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "General theory and time-discretization",
+      "digest": "a70c",
+      "line": 471,
+      "headingStart": 41571,
+      "bodyStart": 41613,
+      "subtreeEnd": 44378
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Appendix: A lemma about doubling variables",
+      "digest": "ebcd",
+      "line": 503,
+      "headingStart": 44378,
+      "bodyStart": 44424,
+      "subtreeEnd": 48634
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 565,
+      "headingStart": 48634,
+      "bodyStart": 48659,
+      "subtreeEnd": 61080
+    }
+  ],
+  "counts": [
+    1,
+    9,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 59,
+    "ratio": 0.0009659462999345121
+  },
+  "breaks": [],
+  "maxLine": 1240,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 617,
+      "end": 1492,
+      "bytes": 875
+    }
+  ]
+}

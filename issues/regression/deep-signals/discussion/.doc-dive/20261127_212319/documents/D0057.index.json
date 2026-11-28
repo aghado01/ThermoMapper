@@ -1,0 +1,123 @@
+{
+  "schema": 2,
+  "id": "D0057",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch29_weak_ricci_curvature_bounds_1.md",
+  "bytes": 70706,
+  "sha256": "05cfe9ebd836c9e7d58db2a7073e1a7554dfc26e11d582eb5ba7b6e06742d1d1",
+  "mtimeMs": 1795811370457.5627,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 29: Weak Ricci Curvature Bounds I: Definition and Stability",
+      "digest": "c23a",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 70,
+      "subtreeEnd": 70706
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Synthetic definition of the curvature-dimension bound",
+      "digest": "b07d",
+      "line": 113,
+      "headingStart": 13080,
+      "bodyStart": 13137,
+      "subtreeEnd": 28071
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Some properties of the integral functionals $U_{\\nu}$ and $U_{\\pi,\\nu}^{\\beta}$",
+      "digest": "212a",
+      "line": 221,
+      "headingStart": 28071,
+      "bodyStart": 28154,
+      "subtreeEnd": 37755
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Stability of Ricci bounds",
+      "digest": "0586",
+      "line": 303,
+      "headingStart": 37755,
+      "bodyStart": 37784,
+      "subtreeEnd": 53158
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "An application in Riemannian geometry",
+      "digest": "2258",
+      "line": 437,
+      "headingStart": 53158,
+      "bodyStart": 53199,
+      "subtreeEnd": 54530
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "The space of $\\mathrm{CD}(K,N)$ spaces",
+      "digest": "815b",
+      "line": 447,
+      "headingStart": 54530,
+      "bodyStart": 54572,
+      "subtreeEnd": 58541
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 467,
+      "headingStart": 58541,
+      "bodyStart": 58566,
+      "subtreeEnd": 70706
+    }
+  ],
+  "counts": [
+    1,
+    6,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 70,
+    "ratio": 0.000990014991655588
+  },
+  "breaks": [],
+  "maxLine": 1213,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 21762,
+      "end": 24217,
+      "bytes": 2455
+    },
+    {
+      "kind": "html",
+      "start": 30987,
+      "end": 36600,
+      "bytes": 5613
+    },
+    {
+      "kind": "html",
+      "start": 50793,
+      "end": 51614,
+      "bytes": 821
+    },
+    {
+      "kind": "html",
+      "start": 57409,
+      "end": 64394,
+      "bytes": 6985
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "id": "D0043",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch15_otto_calculus.md",
+  "bytes": 23639,
+  "sha256": "7a2a69fcdfb22ff73958de38635b34151d040b323855c1aac0e6a0958d8e0f3d",
+  "mtimeMs": 1795811370113.6604,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 15: Otto Calculus",
+      "digest": "e2a7",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 28,
+      "subtreeEnd": 23639
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 253,
+      "headingStart": 19387,
+      "bodyStart": 19412,
+      "subtreeEnd": 23639
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 28,
+    "ratio": 0.0011844832691738228
+  },
+  "breaks": [],
+  "maxLine": 733,
+  "noise": []
+}

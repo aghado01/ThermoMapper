@@ -1,0 +1,85 @@
+{
+  "schema": 2,
+  "id": "D0046",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch18_volume_control.md",
+  "bytes": 18438,
+  "sha256": "71fa4f42dd70f42b707c70703b2672eed8893201433f3dbe498ea92cbda79951",
+  "mtimeMs": 1795811370191.5994,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 18: Volume Control",
+      "digest": "f321",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 29,
+      "subtreeEnd": 18438
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Distorted Brunn-Minkowski inequality",
+      "digest": "ea2f",
+      "line": 35,
+      "headingStart": 3130,
+      "bodyStart": 3170,
+      "subtreeEnd": 10987
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Bishop-Gromov inequality",
+      "digest": "cde9",
+      "line": 109,
+      "headingStart": 10987,
+      "bodyStart": 11015,
+      "subtreeEnd": 14829
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Doubling property",
+      "digest": "2221",
+      "line": 161,
+      "headingStart": 14829,
+      "bodyStart": 14850,
+      "subtreeEnd": 16054
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 183,
+      "headingStart": 16054,
+      "bodyStart": 16079,
+      "subtreeEnd": 18438
+    }
+  ],
+  "counts": [
+    1,
+    4,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 29,
+    "ratio": 0.0015728387026792494
+  },
+  "breaks": [],
+  "maxLine": 1028,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 11964,
+      "end": 12086,
+      "bytes": 122
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "schema": 2,
+  "id": "D0017",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\peyre_cuturi_ch03_algorithmic_foundations.md",
+  "bytes": 62654,
+  "sha256": "9eb841a3c2bca09d9a05f99fe71616eee2ee38584205f56572771d64a05cf5cc",
+  "mtimeMs": 1795736284436.293,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 3: Algorithmic Foundations",
+      "digest": "49c3",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 38,
+      "subtreeEnd": 62654
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "3.1 The Kantorovich Linear Programs",
+      "digest": "550a",
+      "line": 15,
+      "headingStart": 2245,
+      "bodyStart": 2286,
+      "subtreeEnd": 5421
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "3.1 The Kantorovich Linear Programs 39",
+      "digest": "c435",
+      "line": 47,
+      "headingStart": 5421,
+      "bodyStart": 5465,
+      "subtreeEnd": 9230
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "3.2 C-Transforms",
+      "digest": "7bd4",
+      "line": 78,
+      "headingStart": 9230,
+      "bodyStart": 9252,
+      "subtreeEnd": 12360
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "3.3 Complementary Slackness 41",
+      "digest": "ed0b",
+      "line": 114,
+      "headingStart": 12360,
+      "bodyStart": 12396,
+      "subtreeEnd": 13747
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "3.3 Complementary Slackness",
+      "digest": "f35f",
+      "line": 128,
+      "headingStart": 13747,
+      "bodyStart": 13780,
+      "subtreeEnd": 17373
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "3.4 Vertices of the Transportation Polytope",
+      "digest": "29ed",
+      "line": 165,
+      "headingStart": 17373,
+      "bodyStart": 17422,
+      "subtreeEnd": 18398
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "3.4.1 Tree Structure of the Support of All Vertices of U(a, b)",
+      "digest": "22fa",
+      "line": 172,
+      "headingStart": 18398,
+      "bodyStart": 18466,
+      "subtreeEnd": 19727
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "3.4 Vertices of the Transportation Polytope 43",
+      "digest": "e0ae",
+      "line": 178,
+      "headingStart": 19727,
+      "bodyStart": 19779,
+      "subtreeEnd": 23664
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "3.4.2 The North-West Corner Rule",
+      "digest": "8945",
+      "line": 203,
+      "headingStart": 23664,
+      "bodyStart": 23702,
+      "subtreeEnd": 26135
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "3.5 A Heuristic Description of the Network Simplex 45",
+      "digest": "641b",
+      "line": 220,
+      "headingStart": 26135,
+      "bodyStart": 26194,
+      "subtreeEnd": 27648
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "3.5 A Heuristic Description of the Network Simplex",
+      "digest": "30a6",
+      "line": 234,
+      "headingStart": 27648,
+      "bodyStart": 27704,
+      "subtreeEnd": 28650
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "3.5.1 Obtaining a Dual Pair Complementary to P",
+      "digest": "29aa",
+      "line": 238,
+      "headingStart": 28650,
+      "bodyStart": 28702,
+      "subtreeEnd": 31886
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "3.5 A Heuristic Description of the Network Simplex 47",
+      "digest": "25db",
+      "line": 260,
+      "headingStart": 31886,
+      "bodyStart": 31945,
+      "subtreeEnd": 32672
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "3.5.2 Network Simplex Update",
+      "digest": "dfa2",
+      "line": 266,
+      "headingStart": 32672,
+      "bodyStart": 32706,
+      "subtreeEnd": 35620
+    },
+    {
+      "hid": "H16",
+      "level": 3,
+      "title": "3.5.3 Improvement of the Primal Solution",
+      "digest": "7414",
+      "line": 282,
+      "headingStart": 35620,
+      "bodyStart": 35666,
+      "subtreeEnd": 38746
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "3.6 Dual Ascent Methods 49",
+      "digest": "9644",
+      "line": 307,
+      "headingStart": 38746,
+      "bodyStart": 38778,
+      "subtreeEnd": 39805
+    },
+    {
+      "hid": "H18",
+      "level": 3,
+      "title": "3.6 Dual Ascent Methods",
+      "digest": "95a8",
+      "line": 315,
+      "headingStart": 39805,
+      "bodyStart": 39834,
+      "subtreeEnd": 46095
+    },
+    {
+      "hid": "H19",
+      "level": 3,
+      "title": "3.6 Dual Ascent Methods 51",
+      "digest": "d3ba",
+      "line": 337,
+      "headingStart": 46095,
+      "bodyStart": 46127,
+      "subtreeEnd": 50136
+    },
+    {
+      "hid": "H20",
+      "level": 3,
+      "title": "52 Algorithmic Foundations",
+      "digest": "56ac",
+      "line": 350,
+      "headingStart": 50136,
+      "bodyStart": 50168,
+      "subtreeEnd": 52105
+    },
+    {
+      "hid": "H21",
+      "level": 3,
+      "title": "3.7 Auction Algorithm",
+      "digest": "7cfe",
+      "line": 356,
+      "headingStart": 52105,
+      "bodyStart": 52132,
+      "subtreeEnd": 52491
+    },
+    {
+      "hid": "H22",
+      "level": 3,
+      "title": "3.7 Auction Algorithm 53",
+      "digest": "7999",
+      "line": 360,
+      "headingStart": 52491,
+      "bodyStart": 52521,
+      "subtreeEnd": 59057
+    },
+    {
+      "hid": "H23",
+      "level": 3,
+      "title": "3.7 Auction Algorithm 55",
+      "digest": "cabe",
+      "line": 428,
+      "headingStart": 59057,
+      "bodyStart": 59087,
+      "subtreeEnd": 62654
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    22,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 38,
+    "ratio": 0.0006065055702748428
+  },
+  "breaks": [],
+  "maxLine": 1831,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 30222,
+      "end": 33020,
+      "bytes": 2798
+    }
+  ]
+}

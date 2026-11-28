@@ -1,0 +1,208 @@
+{
+  "schema": 2,
+  "id": "D0002",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\DeyWang2021\\dey_wang_ch02_complexes_and_homology_groups.md",
+  "bytes": 81152,
+  "sha256": "69fdd08a97073cf1006641821c7357e0973468ac3a17686b2fdc2decdb5fa1ef",
+  "mtimeMs": 1795806929786.1846,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 2: Complexes and Homology Groups",
+      "digest": "61ce",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 43,
+      "subtreeEnd": 81152
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "2.1 Simplicial complex",
+      "digest": "ea46",
+      "line": 9,
+      "headingStart": 2314,
+      "bodyStart": 2341,
+      "subtreeEnd": 12654
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "2.2 Nerves, Cech and Rips complex",
+      "digest": "f309",
+      "line": 77,
+      "headingStart": 12654,
+      "bodyStart": 12692,
+      "subtreeEnd": 18235
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "2.3 Sparse complexes",
+      "digest": "fe42",
+      "line": 129,
+      "headingStart": 18235,
+      "bodyStart": 18260,
+      "subtreeEnd": 18797
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2.3.1 Delaunay complex",
+      "digest": "ddcf",
+      "line": 133,
+      "headingStart": 18797,
+      "bodyStart": 18824,
+      "subtreeEnd": 24095
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "2.3.2 Witness complex",
+      "digest": "ed58",
+      "line": 179,
+      "headingStart": 24095,
+      "bodyStart": 24121,
+      "subtreeEnd": 28331
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "2.3.3 Graph induced complex",
+      "digest": "15b8",
+      "line": 225,
+      "headingStart": 28331,
+      "bodyStart": 28363,
+      "subtreeEnd": 40168
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "2.4 Chains, cycles, boundaries",
+      "digest": "7873",
+      "line": 279,
+      "headingStart": 40168,
+      "bodyStart": 40203,
+      "subtreeEnd": 40204
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "2.4.1 Algebraic structures",
+      "digest": "152a",
+      "line": 281,
+      "headingStart": 40204,
+      "bodyStart": 40235,
+      "subtreeEnd": 44824
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "2.4.2 Chains",
+      "digest": "4380",
+      "line": 313,
+      "headingStart": 44824,
+      "bodyStart": 44841,
+      "subtreeEnd": 47738
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "2.4.3 Boundaries and cycles",
+      "digest": "fe8d",
+      "line": 343,
+      "headingStart": 47738,
+      "bodyStart": 47770,
+      "subtreeEnd": 53367
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "2.5 Homology",
+      "digest": "3ebe",
+      "line": 403,
+      "headingStart": 53367,
+      "bodyStart": 53384,
+      "subtreeEnd": 57994
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "2.5.1 Induced homology",
+      "digest": "4afd",
+      "line": 433,
+      "headingStart": 57994,
+      "bodyStart": 58021,
+      "subtreeEnd": 62435
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "2.5.2 Relative homology",
+      "digest": "48a4",
+      "line": 471,
+      "headingStart": 62435,
+      "bodyStart": 62463,
+      "subtreeEnd": 65782
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "2.5.3 Singular Homology",
+      "digest": "ff01",
+      "line": 497,
+      "headingStart": 65782,
+      "bodyStart": 65810,
+      "subtreeEnd": 68456
+    },
+    {
+      "hid": "H16",
+      "level": 3,
+      "title": "2.5.4 Cohomology",
+      "digest": "8ac0",
+      "line": 523,
+      "headingStart": 68456,
+      "bodyStart": 68477,
+      "subtreeEnd": 75198
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "2.6 Notes and Exercises",
+      "digest": "2a46",
+      "line": 565,
+      "headingStart": 75198,
+      "bodyStart": 75226,
+      "subtreeEnd": 78038
+    },
+    {
+      "hid": "H18",
+      "level": 2,
+      "title": "Exercises",
+      "digest": "988f",
+      "line": 575,
+      "headingStart": 78038,
+      "bodyStart": 78051,
+      "subtreeEnd": 81152
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    16,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 43,
+    "ratio": 0.0005298698738170347
+  },
+  "breaks": [],
+  "maxLine": 1966,
+  "noise": []
+}

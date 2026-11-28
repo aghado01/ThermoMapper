@@ -1,0 +1,215 @@
+{
+  "schema": 2,
+  "id": "D0024",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\peyre_cuturi_ch10_extensions_of_optimal_transport.md",
+  "bytes": 53068,
+  "sha256": "a37f3f8e48dc83e97431780e190e07336f65a745831444577dd6aa21008587ec",
+  "mtimeMs": 1795736311744.406,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 10: Extensions of Optimal Transport",
+      "digest": "b92d",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 47,
+      "subtreeEnd": 53068
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "10.1 Multimarginal Problems",
+      "digest": "e9f9",
+      "line": 5,
+      "headingStart": 644,
+      "bodyStart": 677,
+      "subtreeEnd": 4977
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "10.1 Multimarginal Problems 161",
+      "digest": "5a40",
+      "line": 39,
+      "headingStart": 4977,
+      "bodyStart": 5014,
+      "subtreeEnd": 9997
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "10.2 Unbalanced Optimal Transport",
+      "digest": "ad9a",
+      "line": 65,
+      "headingStart": 9997,
+      "bodyStart": 10036,
+      "subtreeEnd": 10790
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "10.2 Unbalanced Optimal Transport 163",
+      "digest": "916c",
+      "line": 71,
+      "headingStart": 10790,
+      "bodyStart": 10833,
+      "subtreeEnd": 17416
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "10.3 Problems with Extra Constraints on the Couplings 165",
+      "digest": "5ad8",
+      "line": 109,
+      "headingStart": 17416,
+      "bodyStart": 17479,
+      "subtreeEnd": 17752
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "10.3 Problems with Extra Constraints on the Couplings",
+      "digest": "4a09",
+      "line": 115,
+      "headingStart": 17752,
+      "bodyStart": 17811,
+      "subtreeEnd": 20283
+    },
+    {
+      "hid": "H08",
+      "level": 3,
+      "title": "10.4 Sliced Wasserstein Distance and Barycenters",
+      "digest": "479c",
+      "line": 133,
+      "headingStart": 20283,
+      "bodyStart": 20337,
+      "subtreeEnd": 22385
+    },
+    {
+      "hid": "H09",
+      "level": 3,
+      "title": "10.4 Sliced Wasserstein Distance and Barycenters 167",
+      "digest": "dc87",
+      "line": 158,
+      "headingStart": 22385,
+      "bodyStart": 22443,
+      "subtreeEnd": 28368
+    },
+    {
+      "hid": "H10",
+      "level": 3,
+      "title": "10.5 Transporting Vectors and Matrices 169",
+      "digest": "3d52",
+      "line": 203,
+      "headingStart": 28368,
+      "bodyStart": 28416,
+      "subtreeEnd": 30727
+    },
+    {
+      "hid": "H11",
+      "level": 3,
+      "title": "10.5 Transporting Vectors and Matrices",
+      "digest": "9142",
+      "line": 220,
+      "headingStart": 30727,
+      "bodyStart": 30771,
+      "subtreeEnd": 34073
+    },
+    {
+      "hid": "H12",
+      "level": 3,
+      "title": "10.5 Transporting Vectors and Matrices 171",
+      "digest": "0cd4",
+      "line": 248,
+      "headingStart": 34073,
+      "bodyStart": 34121,
+      "subtreeEnd": 36708
+    },
+    {
+      "hid": "H13",
+      "level": 3,
+      "title": "10.6 Gromov-Wasserstein Distances",
+      "digest": "4cdb",
+      "line": 271,
+      "headingStart": 36708,
+      "bodyStart": 36747,
+      "subtreeEnd": 37590
+    },
+    {
+      "hid": "H14",
+      "level": 3,
+      "title": "10.6.1 Hausdorff Distance",
+      "digest": "2e73",
+      "line": 275,
+      "headingStart": 37590,
+      "bodyStart": 37621,
+      "subtreeEnd": 39795
+    },
+    {
+      "hid": "H15",
+      "level": 3,
+      "title": "10.6.2 Gromov-Hausdorff distance",
+      "digest": "39ec",
+      "line": 304,
+      "headingStart": 39795,
+      "bodyStart": 39833,
+      "subtreeEnd": 44123
+    },
+    {
+      "hid": "H16",
+      "level": 3,
+      "title": "10.6.3 Gromov-Wasserstein Distance",
+      "digest": "4a8a",
+      "line": 344,
+      "headingStart": 44123,
+      "bodyStart": 44163,
+      "subtreeEnd": 49298
+    },
+    {
+      "hid": "H17",
+      "level": 3,
+      "title": "10.6.4 Entropic Regularization",
+      "digest": "a5fb",
+      "line": 368,
+      "headingStart": 49298,
+      "bodyStart": 49334,
+      "subtreeEnd": 52288
+    },
+    {
+      "hid": "H18",
+      "level": 2,
+      "title": "Acknowledgements",
+      "digest": "c901",
+      "line": 395,
+      "headingStart": 52288,
+      "bodyStart": 52309,
+      "subtreeEnd": 53068
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    16,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 47,
+    "ratio": 0.0008856561392929826
+  },
+  "breaks": [],
+  "maxLine": 2211,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 30213,
+      "end": 35445,
+      "bytes": 5232
+    }
+  ]
+}

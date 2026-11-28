@@ -1,0 +1,98 @@
+{
+  "schema": 2,
+  "id": "D0063",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\vovk_ch06_probabilistic_prediction_ii_venn_predictors_converted.md",
+  "bytes": 67795,
+  "sha256": "457a053c2272380198ef1d69a41b338ea28cbe9cf8bec63b3a75623ef02e895e",
+  "mtimeMs": 1795546112345.0696,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 6: Probabilistic Prediction II: Venn Predictors",
+      "digest": "66d2",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 59,
+      "subtreeEnd": 67795
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "6.1 On-line probabilistic prediction",
+      "digest": "a1aa",
+      "line": 47,
+      "headingStart": 5459,
+      "bodyStart": 5501,
+      "subtreeEnd": 37853
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "6.2 On-line multiprobability prediction",
+      "digest": "c745",
+      "line": 353,
+      "headingStart": 37853,
+      "bodyStart": 37898,
+      "subtreeEnd": 42480
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "6.3 Venn predictors",
+      "digest": "bccd",
+      "line": 395,
+      "headingStart": 42480,
+      "bodyStart": 42505,
+      "subtreeEnd": 55034
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "6.4 A universal Venn predictor",
+      "digest": "c0a1",
+      "line": 499,
+      "headingStart": 55034,
+      "bodyStart": 55070,
+      "subtreeEnd": 56277
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "6.5 Proofs",
+      "digest": "7670",
+      "line": 513,
+      "headingStart": 56277,
+      "bodyStart": 56293,
+      "subtreeEnd": 66452
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "6.6 Bibliographical remarks",
+      "digest": "d8e2",
+      "line": 647,
+      "headingStart": 66452,
+      "bodyStart": 66485,
+      "subtreeEnd": 67795
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 59,
+    "ratio": 0.0008702706689283871
+  },
+  "breaks": [],
+  "maxLine": 1358,
+  "noise": []
+}

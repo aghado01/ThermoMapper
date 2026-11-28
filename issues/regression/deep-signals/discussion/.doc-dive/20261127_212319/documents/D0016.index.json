@@ -1,0 +1,98 @@
+{
+  "schema": 2,
+  "id": "D0016",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\PeyreCuturi2020\\peyre_cuturi_ch02_theoretical_foundations.md",
+  "bytes": 79729,
+  "sha256": "cf16f5b0db16168f4aa38475911f5836509021cb211096be0d07e0c2b13f64a5",
+  "mtimeMs": 1795736284433.1484,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 2: Theoretical Foundations",
+      "digest": "ab06",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 38,
+      "subtreeEnd": 79729
+    },
+    {
+      "hid": "H02",
+      "level": 3,
+      "title": "2.1 Histograms and Measures",
+      "digest": "10cf",
+      "line": 5,
+      "headingStart": 926,
+      "bodyStart": 959,
+      "subtreeEnd": 4971
+    },
+    {
+      "hid": "H03",
+      "level": 3,
+      "title": "2.2 Assignment and Monge Problem",
+      "digest": "c644",
+      "line": 35,
+      "headingStart": 4971,
+      "bodyStart": 5009,
+      "subtreeEnd": 14930
+    },
+    {
+      "hid": "H04",
+      "level": 3,
+      "title": "2.3 Kantorovich Relaxation",
+      "digest": "32b9",
+      "line": 112,
+      "headingStart": 14930,
+      "bodyStart": 14962,
+      "subtreeEnd": 29409
+    },
+    {
+      "hid": "H05",
+      "level": 3,
+      "title": "2.4 Metric Properties of Optimal Transport",
+      "digest": "42c8",
+      "line": 201,
+      "headingStart": 29409,
+      "bodyStart": 29457,
+      "subtreeEnd": 42286
+    },
+    {
+      "hid": "H06",
+      "level": 3,
+      "title": "2.5 Dual Problem",
+      "digest": "7531",
+      "line": 284,
+      "headingStart": 42286,
+      "bodyStart": 42308,
+      "subtreeEnd": 63596
+    },
+    {
+      "hid": "H07",
+      "level": 3,
+      "title": "2.6 Special Cases",
+      "digest": "6d8b",
+      "line": 419,
+      "headingStart": 63596,
+      "bodyStart": 63619,
+      "subtreeEnd": 79729
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    6,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 38,
+    "ratio": 0.00047661453172622256
+  },
+  "breaks": [],
+  "maxLine": 2034,
+  "noise": []
+}

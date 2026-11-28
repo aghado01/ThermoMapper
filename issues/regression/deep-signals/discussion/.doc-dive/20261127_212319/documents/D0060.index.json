@@ -1,0 +1,38 @@
+{
+  "schema": 2,
+  "id": "D0060",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Vovk2005\\vovk_app_a_probability_theory_converted.md",
+  "bytes": 41966,
+  "sha256": "d2bdd988d6cbea3f6b6a6dac941872e7223b06babd23a721ec5e474f0f1fdf25",
+  "mtimeMs": 1795546184462.1538,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "crlf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Appendix A: Probability Theory",
+      "digest": "1cf6",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 34,
+      "subtreeEnd": 41966
+    }
+  ],
+  "counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 34,
+    "ratio": 0.0008101796692560645
+  },
+  "breaks": [],
+  "maxLine": 1156,
+  "noise": []
+}

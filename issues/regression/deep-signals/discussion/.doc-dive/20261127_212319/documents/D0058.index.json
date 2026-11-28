@@ -1,0 +1,225 @@
+{
+  "schema": 2,
+  "id": "D0058",
+  "path": "D:\\aghado01\\bibliotecha\\codices\\Villani2006\\villani_ch30_weak_ricci_curvature_bounds_2.md",
+  "bytes": 111717,
+  "sha256": "a7e9e068457806f28fce022503b22a5159d5c7f03d801d7fcfd4ae7266cf521d",
+  "mtimeMs": 1795811370505.9978,
+  "encoding": "utf-8",
+  "bom": false,
+  "newline": "lf",
+  "headings": [
+    {
+      "hid": "H01",
+      "level": 1,
+      "title": "Chapter 30: Weak Ricci Curvature Bounds II: Geometric and Analytic Properties",
+      "digest": "7ffc",
+      "line": 1,
+      "headingStart": 0,
+      "bodyStart": 80,
+      "subtreeEnd": 111717
+    },
+    {
+      "hid": "H02",
+      "level": 2,
+      "title": "Elementary properties",
+      "digest": "19d4",
+      "line": 17,
+      "headingStart": 1785,
+      "bodyStart": 1810,
+      "subtreeEnd": 11819
+    },
+    {
+      "hid": "H03",
+      "level": 2,
+      "title": "Displacement convexity",
+      "digest": "14a8",
+      "line": 79,
+      "headingStart": 11819,
+      "bodyStart": 11845,
+      "subtreeEnd": 29914
+    },
+    {
+      "hid": "H04",
+      "level": 2,
+      "title": "Brunn-Minkowski inequality",
+      "digest": "46ab",
+      "line": 237,
+      "headingStart": 29914,
+      "bodyStart": 29944,
+      "subtreeEnd": 33875
+    },
+    {
+      "hid": "H05",
+      "level": 2,
+      "title": "Bishop-Gromov inequalities",
+      "digest": "3fa8",
+      "line": 285,
+      "headingStart": 33875,
+      "bodyStart": 33905,
+      "subtreeEnd": 38654
+    },
+    {
+      "hid": "H06",
+      "level": 2,
+      "title": "Uniqueness of geodesics",
+      "digest": "2491",
+      "line": 349,
+      "headingStart": 38654,
+      "bodyStart": 38681,
+      "subtreeEnd": 41287
+    },
+    {
+      "hid": "H07",
+      "level": 2,
+      "title": "Regularity of the interpolant",
+      "digest": "d95b",
+      "line": 365,
+      "headingStart": 41287,
+      "bodyStart": 41320,
+      "subtreeEnd": 49930
+    },
+    {
+      "hid": "H08",
+      "level": 2,
+      "title": "HWI and logarithmic Sobolev inequalities",
+      "digest": "963a",
+      "line": 431,
+      "headingStart": 49930,
+      "bodyStart": 49974,
+      "subtreeEnd": 51518
+    },
+    {
+      "hid": "H09",
+      "level": 2,
+      "title": "Sobolev inequalities",
+      "digest": "5c75",
+      "line": 453,
+      "headingStart": 51518,
+      "bodyStart": 51542,
+      "subtreeEnd": 52334
+    },
+    {
+      "hid": "H10",
+      "level": 2,
+      "title": "Diameter control",
+      "digest": "4599",
+      "line": 463,
+      "headingStart": 52334,
+      "bodyStart": 52354,
+      "subtreeEnd": 52979
+    },
+    {
+      "hid": "H11",
+      "level": 2,
+      "title": "Poincaré inequalities",
+      "digest": "4241",
+      "line": 475,
+      "headingStart": 52979,
+      "bodyStart": 53005,
+      "subtreeEnd": 56210
+    },
+    {
+      "hid": "H12",
+      "level": 2,
+      "title": "Talagrand inequalities",
+      "digest": "4d68",
+      "line": 503,
+      "headingStart": 56210,
+      "bodyStart": 56236,
+      "subtreeEnd": 58495
+    },
+    {
+      "hid": "H13",
+      "level": 2,
+      "title": "Equivalence of definitions in nonbranching spaces",
+      "digest": "c203",
+      "line": 521,
+      "headingStart": 58495,
+      "bodyStart": 58548,
+      "subtreeEnd": 81341
+    },
+    {
+      "hid": "H14",
+      "level": 2,
+      "title": "Locality",
+      "digest": "2362",
+      "line": 725,
+      "headingStart": 81341,
+      "bodyStart": 81353,
+      "subtreeEnd": 98016
+    },
+    {
+      "hid": "H15",
+      "level": 2,
+      "title": "Appendix: Regularization in metric-measure spaces",
+      "digest": "ae15",
+      "line": 845,
+      "headingStart": 98016,
+      "bodyStart": 98069,
+      "subtreeEnd": 103747
+    },
+    {
+      "hid": "H16",
+      "level": 2,
+      "title": "Bibliographical Notes",
+      "digest": "558f",
+      "line": 893,
+      "headingStart": 103747,
+      "bodyStart": 103772,
+      "subtreeEnd": 111717
+    }
+  ],
+  "counts": [
+    1,
+    15,
+    0,
+    0,
+    0,
+    0
+  ],
+  "spine": {
+    "bytes": 80,
+    "ratio": 0.0007160951332384507
+  },
+  "breaks": [],
+  "maxLine": 2090,
+  "noise": [
+    {
+      "kind": "html",
+      "start": 17848,
+      "end": 18873,
+      "bytes": 1025
+    },
+    {
+      "kind": "html",
+      "start": 30836,
+      "end": 32150,
+      "bytes": 1314
+    },
+    {
+      "kind": "html",
+      "start": 35169,
+      "end": 36455,
+      "bytes": 1286
+    },
+    {
+      "kind": "html",
+      "start": 40480,
+      "end": 44182,
+      "bytes": 3702
+    },
+    {
+      "kind": "html",
+      "start": 46443,
+      "end": 47797,
+      "bytes": 1354
+    },
+    {
+      "kind": "html",
+      "start": 59254,
+      "end": 67466,
+      "bytes": 8212
+    }
+  ]
+}
