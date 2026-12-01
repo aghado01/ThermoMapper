@@ -8,7 +8,8 @@
 The organizing idea: one Potts model in two roles. Run hot, it estimates local geometry. Run cold, it clusters
 on a graph built with that geometry. Azriel's seeds: cooling to reveal cores; k-means, then SPC, to choose
 landmarks; combining the landmark walk with angle-constrained paths; the magnetic and persistent Laplacians;
-measuring core covariance at a temperature more disordered than ordered but above noise.
+measuring core covariance at a temperature more disordered than ordered but above noise; seeding mixture models
+from SPC cores, as in spike-sorting practice.
 
 ## Starting observations
 
@@ -148,6 +149,62 @@ sparse points uncovered; farthest-point landmarks fill that coverage.
 - **Junction cores (hypothesis).** In a parent-scoped `FrozenPartitionTree`, a junction core's first Fiedler cut
   on a tangent-weighted induced graph is a candidate split into its two objects' parts.
 
+## Mixture models and memberships
+
+Concepts from a side chat ([claude-spc-manifolds-aside](claude-spc-manifolds-aside.md)): Mahalanobis steps to
+cores, core-seeded EM (the spike-sorting recipe: SPC cores as the start of a full-covariance fit), merging
+components into objects, Riemannian and spherical mixtures (Kisung You), and separate metrics for components,
+memberships and the hierarchy. They are recorded as concepts; the mixture route is one option among them.
+
+**What exists** in [Clustering.Statistical.Gmm](../../src/clustering/statistical/gmm):
+
+- `GaussianMixtureModel.InitializeWithParameters(means, covariances, weights)`, the counterpart of fitgmdist's
+  `Start` structure.
+- `CovarianceRegularization`, the h² floor. It defaults to 1e-6; the eye's noise scale gives about 6e-4.
+- `EntropyMergeStrategy` (Baudry et al. 2010) and `ModeAscent` modal merging; `BicKSweep`.
+- `IResponsibilityConstraint` with `AnnealedSoftConstraint`, which blends an external N×K confidence matrix s
+  into each E-step, r ← (1 − λ)r + λs, with λ annealed.
+
+Core-seeded full-covariance EM with a floor composes from these. Absent: low-rank components (mixtures of factor
+analysers or PPCA), a background component, priors on component parameters, and merging restricted to adjacent
+components.
+
+**Anisotropy is what separates contacts.** A GMM separates a lid from the pupil through anisotropic components.
+Mahalanobis couplings, d_c(x)² = (x − μ_c)ᵀ(Σ_c + h²I)⁻¹(x − μ_c), put the same anisotropy into the Hamiltonian
+from each core's mean and covariance alone. EM's own contributions are likelihood-based boundaries where clouds
+overlap, assignment of new points outside the sample, and calibrated soft memberships.
+
+**Potts memberships.** In each SW draw, let C_i be the bond cluster of i and k_i the number of cores it holds, a
+core being held when C_i contains any of its points. Then
+
+m_i(c) = E_T[1{C_i holds c} / k_i],   m_i(∅) = P_T(k_i = 0),
+
+which sum to 1 over the cores and the background entry, so SPC's −1 survives. This is the Potts counterpart of the
+E-step. It costs O(n) per draw for a fixed core list, and its square root puts it on a sphere, where Fisher–Rao
+geometry and spherical mixtures apply. With isotropic couplings it blends at a contact, because the contact
+fuses; its entropy then marks the contact without separating it. It is also the s matrix that
+`IResponsibilityConstraint` takes, so SPC can start EM and keep steering it. That keeps EM near its
+initialisation without parameter priors.
+
+**The merge step decides objects.** For blob clusters, as in spike sorting, seeding carries the method. For
+manifold-shaped objects, seeding fixes the components and merging decides the objects. Merging by component
+similarity, as in a Bures–Wasserstein or You-style mixture reduction, splits curved tubes: consecutive components
+along a bend differ as much as components at a contact. Entropy merging joins components that share
+responsibility, which along a manifold means adjacency; consecutive components along a tube share boundary points
+and merge first. At a contact, the shared responsibility depends on how anisotropic the fitted components are.
+
+**Metric layers.** Coordinates: Euclidean. Components: Bures–Wasserstein, between adjacent cores. Memberships:
+Fisher–Rao. Lineage tree: hyperbolic, on the repo's Lorentz or Poincaré manifolds. Hyperbolic or simplex metrics
+on raw coordinates bring back the dependence on the origin that the translation tests excluded.
+
+**Corrections to the side chat.**
+
+- Fisher–Rao is twice the great-circle distance: √p lies on the unit sphere, and
+  d_FR(p, q) = 2·arccos Σᵢ √(pᵢ qᵢ).
+- With Σ + h²I in ℝᵖ, a member's squared Mahalanobis distance is roughly χ² with p degrees of freedom, not d.
+  χ²_d applies to the tangent part, and the part across the surface is tested against h². A blended core fails
+  one of the two: two modes along the tangent, or excess spread across the surface.
+
 ## New pieces
 
 | Piece | Lands in | Upgrades |
@@ -160,6 +217,8 @@ sparse points uncovered; farthest-point landmarks fill that coverage.
 | Data-derived connection phases or alignments | Magnetic diffusion stage | `MagneticHeat`'s uniform-field phases |
 | Surface-continuation admission | Filter stage, beside `AngleConstrainedPaths` | — |
 | Potts model on the core graph with effective couplings | SPC runtime | — |
+| Potts memberships m_i(c) over a frozen core list | SW accumulation, beside `CoMembership` | — |
+| Low-rank components, a background component, component priors | `Clustering.Statistical.Gmm` | Full-covariance components only |
 | Degree-0 persistent Laplacian on growing core-point sets | tda/ph spectral wing (unbuilt) | — |
 
 On the last row: when the vertex set is fixed and only edges are added as T falls, the degree-0 persistent
@@ -179,7 +238,9 @@ how close they are to merging.
 - **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
   Schur-complement form of the persistent Laplacian.
 - **Hypotheses:** core tangents separate contact edges better than kNN tangents; the shell shows up as a flat hot
-  core inside the pupil; α holds the dense-first order better than β; a Fiedler cut splits junction cores.
+  core inside the pupil; α holds the dense-first order better than β; a Fiedler cut splits junction cores;
+  Potts memberships separate a contact once couplings are anisotropic; entropy merging keeps a tube's chain of
+  components whole and splits contacts when the components are anisotropic.
 
 ## Risks
 
@@ -219,3 +280,4 @@ Sample size, seeds, margin and the rerun rule are fixed before the first reading
 - **Geodesic distance in couplings:** admitted edges are already nearly straight, and geodesic neighbourhoods
   multiply cross edges at contacts.
 - **Geodesic stretch for admission:** misses bends near one endpoint, where contacts leak.
+- **Hyperbolic or simplex metrics on raw coordinates:** reintroduce dependence on the origin.
