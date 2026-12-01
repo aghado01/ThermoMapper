@@ -205,6 +205,82 @@ on raw coordinates bring back the dependence on the origin that the translation 
   χ²_d applies to the tangent part, and the part across the surface is tested against h². A blended core fails
   one of the two: two modes along the tangent, or excess spread across the surface.
 
+## Selecting cores
+
+The regression side's EBIC count law applies to choosing which cores become components
+([claude-spc-manifolds-ebic](claude-spc-manifolds-ebic.md);
+[EbicPrior](../../src/maths/regression/spline/bars/ComplexityPriors.cs), He, Yang & Kang's law from ABMRS). Over
+C exchangeable candidates its prior on k is log p(k) = (1 − γ)·log C(C, k). The indexing work settles how C is
+defined and what replaces C(C, k). Mixtures are irregular where components coincide or weights vanish, so EBIC's
+guarantees from sparse regression do not carry over, and γ is set by checks (Keribin 2000 on BIC for K).
+
+**Candidates.** One per lineage: clusters linked by `ThermalLineage`'s plurality continuation are one core. Across
+seeds and revisions, exact recurrence (the `MembershipIndex` digest) merges identical candidates. Pooling allows a
+temperature shift of about one level: Landsat's red parent had Jaccard 0.26 at the same temperature on the other
+seeds and above 0.87 one level warmer. Counting a core twice raises C and the penalty with it.
+
+**The count over antichains.** Lineages nest, so a valid model is a set of lineages with no ancestor–descendant
+pair. With plurality parents taken from the transfer tables the lineages form a forest, and N_k, the number of
+size-k antichains, is the coefficient of x^k in
+
+A_v(x) = x + Π_c A_c(x) over the children c of v,   1 + x at a leaf,   the product over roots for the forest.
+
+The count law becomes log p(k) = (1 − γ)·log N_k. For γ > 1 it rises wherever N_k falls, so the plausible k must
+sit below N_k's mode. For the binomial count the mode is C/2, which is `EbicPrior`'s C ≥ 2·k_max. Where nesting
+fails (Track 2 does not restore it), the index's overlap queries give the conflicting pairs directly.
+
+**Weighted candidates.** A prior proportional to Π w_l over the chosen lineages changes the recursion to
+A_v(x) = w_v·x + Π_c A_c(x). Track 2's ∫δ̄ d ln T, cross-seed recurrence and the density-matched null supply the
+weights, so persistence and EBIC's penalty on the size of the model space share one prior.
+
+**Objects.** Choosing objects from components is a partition. Bell numbers count unrestricted groupings. Adjacency
+restricts the space to partitions of the core graph into connected blocks, and SPC's hierarchy restricts it
+further, to cuts through the lineage tree: K_v = 1 + Π_c K_c, with K = 1 at a leaf. There the mixture refines
+boundaries and the lineage tree decides objects.
+
+**Bayesian version with reversible jump.** The state is an antichain S of lineages, one component per lineage,
+mixture weights, and a fixed background component.
+
+- *Priors.* P(S) ∝ (Π_{l∈S} w_l)·W_{|S|}^(−γ), with W_k the coefficient of x^k in the weighted recursion, so
+  P(|S| = k) ∝ W_k^(1−γ): the EBIC law over antichains, which reduces to N_k when every w_l = 1. The W_k term is a
+  function of k and sits behind `IComplexityPrior`; the per-lineage weights enter the target. Each component's
+  parameters get a prior centred on its core: Normal–Inverse-Wishart on (μ, Σ) at the core's mean and inflated
+  covariance, or, for a low-rank component, a loading prior centred on the core's tangent basis. Weights are
+  Dirichlet.
+- *Moves from the tree.* Birth and death add or remove a lineage with no ancestor or descendant in S. Split
+  replaces a lineage by an antichain of its children; merge reverses it. The lineage tree supplies the split and
+  merge pairs that Richardson & Green (1997) built by moment matching. New component parameters drawn from
+  core-centred proposals, with the dropped ones as the reverse move's auxiliaries, make the dimension-matching map
+  the identity, so the Jacobian is 1 and the proposal term is a density ratio. Allocations of the affected points
+  can be proposed from Potts memberships m_i(c).
+- *Within a model.* Gibbs on allocations, conjugate updates of (μ, Σ) under the Normal–Inverse-Wishart prior, and
+  Dirichlet weights. Conjugacy keeps the exact marginal given allocations, the BARS correction "keep the exact
+  marginal where it is cheap" carried over.
+- *Identity.* Components are tied to named lineages, so the chain has no label switching. Per-component posterior
+  summaries are defined across the chain, and P(l ∈ S | data), each lineage's posterior inclusion probability, is
+  a significance readout for each core.
+- *Objects.* A cut through the lineage tree above S, sampled as a discrete variable with its own count K_v.
+- *Engine.* `Maths.Samplers.Rjmcmc` carries this as a new target with tree moves: `IRjMove` declares a key, its
+  reverse, a selection weight and a proposal with its auxiliary-density ratio and Jacobian, and
+  `ReversibleJumpChain` and `ParallelTempering` run the chain.
+- *Without jumps.* Fix the finest covering antichain and give the weights a sparse Dirichlet: below a concentration
+  of d/2, d the per-component parameter count, superfluous components empty out (Rousseau & Mengersen 2011, from
+  memory). Objects then come from the cut variable alone.
+
+The γ > 1 condition and the selection bias below apply to the sampler as to the criterion. A full posterior does
+not rest on the Laplace approximation, so mixture irregularity matters less than for BIC; weight priors that keep
+components from vanishing carry that role.
+
+**Selection bias.** EBIC assumes a candidate list fixed before the data; cores come from a search on the same data.
+Portable identities let candidates come from one seed and scoring from another (`reference_from`), which removes
+selection on sampler noise. Reuse of the data points remains; a point-level held-out split needs a subsample
+domain with an explicit alignment.
+
+**Description length (speculative).** `FrozenPartitionTree` encodes a membership as maximal fully occupied
+prefixes: under the Fiedler median tree the Iris daughter takes 1, Landsat's red parent 325. The prefix count is a
+per-candidate description length relative to the graph's spectral hierarchy, an MDL counterpart to EBIC's
+combinatorial penalty.
+
 ## New pieces
 
 | Piece | Lands in | Upgrades |
@@ -219,6 +295,8 @@ on raw coordinates bring back the dependence on the origin that the translation 
 | Potts model on the core graph with effective couplings | SPC runtime | — |
 | Potts memberships m_i(c) over a frozen core list | SW accumulation, beside `CoMembership` | — |
 | Low-rank components, a background component, component priors | `Clustering.Statistical.Gmm` | Full-covariance components only |
+| Antichain count law and weighted lineage prior | Beside `EbicPrior`, behind `IComplexityPrior` | The binomial count for nested candidates |
+| Reversible-jump sampler over lineage antichains | A target and tree moves on `Maths.Samplers.Rjmcmc` | — |
 | Degree-0 persistent Laplacian on growing core-point sets | tda/ph spectral wing (unbuilt) | — |
 
 On the last row: when the vertex set is fixed and only edges are added as T falls, the degree-0 persistent
@@ -232,15 +310,17 @@ how close they are to merging.
 ## How firm each piece is
 
 - **Solid:** N_T is PSD; P_T is doubly stochastic and PSD; d_T satisfies the triangle inequality; the readout
-  bound on d_T; melt-order invariance under translation; the β measurements.
+  bound on d_T; melt-order invariance under translation; the β measurements; the antichain and tree-cut
+  recursions; the unit Jacobian of the tree moves; no label switching for lineage-tied components.
 - **Derived, not checked numerically:** FLGP's two-step walk behaves as α = ½; Theorem 2's hypothesis fails under
   non-uniform density; the stretch and angle asymptotics.
 - **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
-  Schur-complement form of the persistent Laplacian.
+  Schur-complement form of the persistent Laplacian; the Rousseau–Mengersen d/2 threshold.
 - **Hypotheses:** core tangents separate contact edges better than kNN tangents; the shell shows up as a flat hot
   core inside the pupil; α holds the dense-first order better than β; a Fiedler cut splits junction cores;
   Potts memberships separate a contact once couplings are anisotropic; entropy merging keeps a tube's chain of
-  components whole and splits contacts when the components are anisotropic.
+  components whole and splits contacts when the components are anisotropic; the prefix count is a useful
+  per-candidate description length; core-centred proposals let the tree moves mix well.
 
 ## Risks
 
