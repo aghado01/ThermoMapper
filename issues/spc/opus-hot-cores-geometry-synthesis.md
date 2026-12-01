@@ -18,7 +18,9 @@ change of rank, and the induced tree for object cuts. Its follow-up
 work in three dimensions, the chord-in-tangent coupling factor, transport on tangent and normal spaces together,
 exact counts under non-nested conflicts and by object count, and the case for taking object cuts from the refined
 hierarchy. A third ([carbon-manifold-spc-beyond-eyetorustoy](carbon-manifold-spc-beyond-eyetorustoy.md)) moved the
-pieces off three-dimensional assumptions.
+pieces off three-dimensional assumptions, and a fourth
+([carbon-manifold-spc-regression-tools](carbon-manifold-spc-regression-tools.md)) mapped the open problems onto
+regression, subspace, conformal and sampler code already in `src/maths`.
 
 ## Starting observations
 
@@ -112,6 +114,10 @@ readout's discriminant is δ̄_ij = ((q − 1)⟨n_ij⟩ + 1)/q.
   and computable offline from archived FK columns. The neighbourhood follows the couplings, small patches when hot
   and whole objects when cold, so it is read hot, with its size matched to kNN through E|C_i|. Where bond clusters
   span a contact it blends, as a kNN ball does.
+- **Between temperatures.** `Wham`'s multiple-histogram reweighting can interpolate observables between the sweep's
+  levels, given overlapping energy histograms and per-draw energies. Spin observables reweight through the energy.
+  Bond-cluster observables such as ⟨n_ij⟩ need each draw's bond states, since the Edwards–Sokal weight ratio
+  between two temperatures depends on which satisfied edges carry bonds, not on the energy alone.
 
 ## The loop
 
@@ -170,6 +176,10 @@ sparse points uncovered; farthest-point landmarks fill that coverage.
   edges by a Poisson-weighted series, without eigendecomposition. S = D^(−1/2) W D^(−1/2) is the α = 0 operator,
   so it already favours dense cores. Its phases come from a uniform field through two coordinate axes.
 - **Robust local PCA.** `MoMPCA`: median of means over blocks, geometric median on ℝᵖ × Gr(r, p).
+- **Regression, subspace, conformal and sampler tools** in `src/maths`: `RankPosterior`, `MatrixTPredictive`,
+  `ChangepointPosterior`, `MxPbf`, `ConformalBayes` with `CovariateShiftPValues`, `CutSmc` with
+  `CalibrationBridge`, `EmpiricalBayesBandwidthPrior`, `Wham`, `MulticanonicalRun` and `ParallelTempering`. Their
+  roles here are under [Beyond the eye fixture](#beyond-the-eye-fixture), the Bayesian version and Risks.
 
 ## How the indexing work enters
 
@@ -327,6 +337,11 @@ mixture weights, and a fixed background component.
 - *Without jumps.* Fix the finest covering antichain and give the weights a sparse Dirichlet: below a concentration
   of d/2, d the per-component parameter count, superfluous components empty out (Rousseau & Mengersen 2011, from
   memory). Objects then come from the cut variable alone.
+- *Mixing and qualification.* Birthing a component of dimension p meets the marginal barrier BAMRS meets when it
+  births a knot slice, and the BAMRS pattern carries over: collapsed conjugate marginals, the complexity prior kept
+  apart from the moves, tempering or multicanonical runs over model size (`ParallelTempering`,
+  `MulticanonicalRun`), and qualification against exact enumeration on small trees, for example every antichain of
+  a four-node lineage tree.
 
 The γ > 1 condition and the selection bias below apply to the sampler as to the criterion. A full posterior does
 not rest on the Laplace approximation, so mixture irregularity matters less than for BIC; weight priors that keep
@@ -366,6 +381,16 @@ chord factors stand down.
 - *Fewer points than dimensions.* A core's sample rank is at most |c| − 1, so low rank alone is not evidence of a
   thin structure. A gate acts only where the signal rank sits well below min(|c| − 1, p) and holds under
   subsampling; elsewhere S_c = I.
+- *Local scales.* Tang, Wu, Cheng and Dunson's empirical-Bayes prior (`EmpiricalBayesBandwidthPrior`) reads
+  intrinsic dimension through the averaged kNN distance without estimating it. That suits patch sizes and noise
+  floors for geometry. As a coupling bandwidth it equalizes couplings across densities, as β = 1 does, and erases
+  the dense-first order.
+
+**The Bayesian soft operator.** `RankPosterior` already gives the posterior version of S_c: P̄ = Σ_s w_s P_s over
+posterior draws of mixed rank, tr P̄ the mean rank, the median-probability subspace (eigenvalues of P̄ above ½), and
+each draw's distance to it, d² = |k_s − k*|/2 + Σ sin²θ_i, reported as a rank term and a containment term: the two
+readouts of the first measurement. On small or noisy cores the draws scatter and P̄ softens by itself. S_c is the
+single-fit plug-in; P̄ takes its place wherever posterior draws exist.
 
 **Cost in high dimension.** A p × p accumulator per node per draw is nine numbers on the eye and 3.8 × 10⁵ on
 ISOLET. Cores take a thin SVD of their |c| × p matrix, O(|c|²p), and Woodbury then gives d_c(x)² and
@@ -376,15 +401,39 @@ k_max ≪ p.
 **Junction tests that do not depend on dimension.** Two likelihood tests generalize the three-dimensional ones
 under Risks.
 
-- *Accretion surprise.* Fit the hot core's regularized model and score the accreted shell C_cold \ C_hot. A hot
-  core is a trimmed level set, so its shell lies in the model's tails even when the core is pure, and the
-  calibration has to expect that: compare against the shell from the previous step, or test the directions of
-  shell points in coordinates whitened by the core. Those directions follow the core's shape when it is pure and
-  concentrate in a few directions at a bend, branch or bridge.
+- *Accretion surprise, made Bayesian.* Score the accreted shell C_cold \ C_hot by posterior predictive rather than
+  plug-in: under a Normal–Inverse-Wishart prior the predictive is a multivariate Student-t (`MatrixTPredictive`),
+  which widens for small cores. Compare named models rather than one score: pure growth (same shape, larger
+  scale), a bend (one component whose axis turns), and a branch or bridge (a second component); a bend is not a
+  junction. Summed over shells in accretion order, the log predictives give the log marginal likelihood, since the
+  chain rule holds in any order, so the increments of the log Bayes factor locate the step where the evidence
+  turns. Both models score the same ordered shells, so the bias from points joining in density order largely
+  cancels in their difference. Bayesian surprise on shape, the divergence from the posterior over orientation and
+  eigenvalue ratios before a shell to the one after with scale integrated out (Itti & Baldi, from memory), stays
+  near zero for growth by truncation and moves at a branch. Shell points are weighted by their rise in membership
+  between levels, m_i(c, T_cold) − m_i(c, T_hot), so threshold flicker from finite draws makes no shells.
+  Misspecification makes Bayes factors overconfident (the fixture's tubes are skewed toward their inner side), and
+  Bayes factors depend on the prior's scale (Lindley), so thresholds are calibrated on the guard corners and priors
+  are centred on cores or shared across them. Above p = 3 the low-rank-plus-floor model is not conjugate and needs
+  a variational or Laplace approximation.
+- *Events along a lineage.* Shape summaries along `TrackedSamples` form series in ln T. `ChangepointPosterior` gives
+  the exact posterior over break locations by dynamic programming across the L ≈ 45 levels, BARS gives knots with
+  credible intervals, and the EBIC law behind `IComplexityPrior` sets how many events a lineage may carry. The
+  series to segment is shape, not the raw shells: a pure core's shells are annuli, which a piecewise Gaussian model
+  on points would read as changes.
 - *One component against two.* Fit one and two low-rank-plus-floor components to the core and compare them by BIC
   or ICL. Seed the pair from a Fiedler cut, which suits merged blobs, and from a two-subspace fit, which suits
   crossings, and keep the better likelihood. One rule then covers merged units in spike sorting, bridged classes in
-  Landsat and crossings on the eye.
+  Landsat and crossings on the eye. For |c| < p, `MxPbf`'s two-sample mean and covariance Bayes factors work from
+  Gram matrices. A test across a cut chosen to separate the core is biased toward difference, as is any test of
+  clusters found by clustering (Gao, Bien & Witten, from memory); calibrate it against cuts of pure cores simulated
+  from the one-component fit, or find the cut on one half of the core and test on the other.
+- *Compatible-core sets.* A conformal set of compatible cores from `ConformalBayes` sorts points into background
+  (no core), interior (one) and contact (two or more) at a stated miscoverage α, in place of a tuned likelihood
+  gap. Its guarantee is marginal over points. Treating truncation as covariate shift needs soft selection: exterior
+  points lie outside a hard-truncated core's support, where the likelihood ratio is infinite. Potts memberships as
+  selection probabilities keep the ratio finite, at the cost of large weights and a low effective sample size where
+  membership is small.
 
 **Corners as tests.** Well-separated isotropic blobs: the refined graph's cores should recur against the baseline
 in `MembershipIndex`. Overlapping anisotropic blobs: S_c ≈ I keeps the geometric gates inactive, and Mahalanobis
@@ -415,6 +464,11 @@ coupling strength core by core, which acts like the density dial and can move me
 | Soft signal operator S_c with a local noise floor | Core geometry readout | Hard projectors P_c |
 | Likelihood junction tests: accretion surprise, one component against two | Junction screening | The three-dimensional tests |
 | Corner guards on Iris, Landsat and blob benchmarks | Tests | — |
+| Bayesian accretion: predictive scores, named-model Bayes factors, shape surprise, soft shells | Junction screening | Plug-in accretion surprise |
+| Changepoints on lineage shape series | `ChangepointPosterior` or BARS over `TrackedSamples` | — |
+| P̄ from posterior core draws | Core geometry readout, via `RankPosterior` | The plug-in S_c |
+| Cut posterior for the mixture and refinement stages | `CutSmc`, `CalibrationBridge` | — |
+| Calibrated split tests (simulated pure cuts or split halves) | Junction screening | Uncalibrated tests across a chosen cut |
 | Degree-0 persistent Laplacian on growing core-point sets | tda/ph spectral wing (unbuilt) | — |
 
 On the last row: when the vertex set is fixed and only edges are added as T falls, the degree-0 persistent
@@ -432,24 +486,33 @@ how close they are to merging.
   recursions; the unit Jacobian of the tree moves; no label switching for lineage-tied components; the bond-draw
   sampling identity for the rows of P_T; the projection-distance identity; additivity of d_T through a cut edge and
   along a forest; the tangent-and-normal trace identity; the exact count under non-nested conflicts; the
-  object-count polynomial; S_c tending to P_c in the sharp limit.
+  object-count polynomial; S_c tending to P_c in the sharp limit; the prequential identity behind accretion Bayes
+  factors; the bond-state requirement for reweighting bond-cluster observables; `RankPosterior`'s mixed-rank
+  readouts, which are built.
 - **Derived, not checked numerically:** FLGP's two-step walk behaves as α = ½; Theorem 2's hypothesis fails under
   non-uniform density; the stretch and angle asymptotics.
 - **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
-  Schur-complement form of the persistent Laplacian; the Rousseau–Mengersen d/2 threshold.
+  Schur-complement form of the persistent Laplacian; the Rousseau–Mengersen d/2 threshold; Itti–Baldi surprise;
+  the Gao–Bien–Witten selective-inference result; the Gavish–Donoho noise estimate.
 - **Hypotheses:** core or bond-draw tangents separate contact edges better than kNN tangents; the shell shows up as a flat hot
   core inside the pupil; α holds the dense-first order better than β; a Fiedler cut splits junction cores;
   Potts memberships separate a contact once couplings are anisotropic; entropy merging keeps a tube's chain of
   components whole and splits contacts when the components are anisotropic; the prefix count is a useful
   per-candidate description length; core-centred proposals let the tree moves mix well; the rank trajectories at
   the hot end of the erosion profile; holding out or splitting multi-cone vertices keeps contacts apart; the
-  likelihood junction tests work across regimes; refined cores recur on well-separated blobs.
+  likelihood junction tests work across regimes; refined cores recur on well-separated blobs; shape surprise
+  separates growth by truncation from branching; changepoints on shape series locate junctions.
 
 ## Risks
 
 - **Circularity.** SPC estimates geometry for SPC, so a junction core's blended covariance feeds admission and
   coupling. Junction detection breaks the loop: orientation or dimension that disagrees with neighbours, or drifts
-  along the erosion profile. Generator labels stay outside the loop, for evaluation only.
+  along the erosion profile. Generator labels stay outside the loop, for evaluation only. A cut posterior makes the
+  separation formal: p_cut(e, θ | X) = p_Potts(e | X)·p(θ | X, e), with e the archived SW draws, seeds or core
+  graphs and θ the mixture or refined-coupling parameters. The mixture's shape assumptions then cannot feed back
+  into the Potts geometry, while uncertainty in e reaches θ. `CutSmc` and `CalibrationBridge` from the BASS
+  calibration implement this for discrete outer draws, bridging between draws by linear tempering. Components keep
+  their identity across outer draws through lineage names.
 - **Truncation bias.** Hot cores are density super-level sets. On the eye's tubes, denser toward the inner edge,
   a core sits on the dense side: its tangent survives, its cross-tube spread and centre do not. Take tangents
   from cores and scale from soft co-membership weights at a colder level, or from the erosion profile.
