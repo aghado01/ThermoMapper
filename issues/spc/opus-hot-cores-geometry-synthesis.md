@@ -1,0 +1,221 @@
+# Hot cores as the geometry estimator for SPC graph construction
+
+> Discussion synthesis, 2026-12-01. It started from the EyeTorusToy temperature slider (melt order, contact
+> fusion) and ran through density-adaptive kernels, the FLGP paper and notions of distance. Nothing here is
+> built. The scratch probe behind the numbers lived in a session scratchpad and is not preserved; its recipe
+> is given where its numbers appear.
+
+The organizing idea: one Potts model in two roles. Run hot, it estimates local geometry. Run cold, it clusters
+on a graph built with that geometry. Azriel's seeds: cooling to reveal cores; k-means, then SPC, to choose
+landmarks; combining the landmark walk with angle-constrained paths; the magnetic and persistent Laplacians;
+measuring core covariance at a temperature more disordered than ordered but above noise.
+
+## Starting observations
+
+**Melt order follows coupling strength, not radius.** Default eye: `EyeTorusRequest` defaults; graph Euclidean,
+MutualKnn K = 10, NoRepair, Gaussian kernel, MeanEdgeDistance bandwidth, InverseMeanDegree gauge, LMP off; q = 20.
+Each object melts according to its neighbour spacing relative to the one global bandwidth, and dimension enters:
+the pupil is a 3D ball, the tubes are 2D shells. Moving the pupil to (6, 0, 0), or shifting the whole cloud,
+left every melt temperature unchanged. The pupil is the sparsest object. Each tube's cross-section weight
+(1 − g) + g(1 − cos φ)/2 puts its dense side toward the origin, so the order looks radial without being so; the
+upper lid outlasting the lower lid breaks monotonicity in radius.
+
+**Contacts fuse because the Hamiltonian is attractive and depends on distance alone.** A contact is a dense
+ridge, denser than the pupil's interior. Two frozen blocks joined by a bridge of coupling J agree with δ̄ > θ
+below T = J / ln(θ(q − 1)/(1 − θ)) ([SpcAnalysis](../../docs/Clustering/SpcAnalysis.md)). The missing-link penalty
+of the Absolute Potts Model (Ronhovde–Nussinov) has no γ that separates even a grazing contact while keeping the
+lids and iris whole.
+
+**A bandwidth exponent sets density sensitivity.** σ_i = a·(r₁₀(i) / geometric mean of r₁₀)^β, with
+J_ij ∝ ½[exp(−d²/2σ_i²) + exp(−d²/2σ_j²)], on the default eye over T ∈ [0.0045, 0.3] (45 log-spaced levels).
+β = 0 reproduced the compiler's couplings exactly.
+
+| β | Reading | Highest ÷ lowest regional melt T | Order |
+|---|---|---:|---|
+| 0 | one bandwidth (today) | 1.98 | dense first |
+| 0.5 | tempered | 1.43 | preserved |
+| 1 | self-tuning (Zelnik-Manor–Perona; the ISOLET §B5 plan) | 1.12 | scrambled |
+| 1.5 | Abramson's law with a kNN density in 3D (β = D/2) | 1.25 | inverted |
+
+Tempered β keeps the dense-first order and compresses its spread. Strict locality needs a fixed h and reference
+r₀ in place of the cloud-wide a and geometric mean.
+
+**FLGP supplies the landmark operator and three cautions.** He, Ma, Kang & Yang, JRSSB 88(2)
+([copy](../regression/abmrs-bamrs/papers/10.1093.jrsssb-qkaf057.md)).
+
+- The two-step matrix ZΛ⁻¹Zᵀ, with Λ the column sums of Z, is (recalled, not checked against a held copy) the
+  anchor graph of Liu, He & Chang (ICML 2010). [LandmarkWalk](../../src/graphs/pipeline/filters/LandmarkWalk.cs)
+  samples exactly this walk, their equation (4) included, to propose annulus candidates.
+- ZΛ⁻¹Zᵀ is symmetric and row-stochastic, so its stationary measure is the sample. A local walk with that
+  property has generator Δ + ∇ln g·∇: Coifman–Lafon α = ½. The first step removes density, the return step puts
+  half back. Theorem 2's γₙ measures the gap to the one-step α = 1 walk and tends to g_max/g_min − 1 under
+  non-uniform sampling, while its hypothesis needs ηₙ + γₙ below a threshold that shrinks with n. The theorem
+  is silent on non-uniform data. (Derived; not checked numerically.)
+- The O(n) cost holds at fixed s, where Lemma 2's distortion term η₂/ε stops shrinking. η₂ is a supremum, the
+  k-center objective, so farthest-point sampling is the landmark rule the bound favours.
+
+**Distance comes in three layers.** At short range, straight-line distance is intrinsic to third order
+(ρ − c ≈ κ²ρ³/24), so SPC on a short-edge graph is already intrinsic: correlations travel along chains of edges.
+Ambient coordinates mislead only through admission, by short circuits. Geodesic distance on a union of touching
+objects stays short across the contact; what differs there is local structure, tangent subspace and dimension. A
+lifted distance d² = ‖x − y‖² + λ·d_Gr(T_x, T_y)² separates crossing manifolds (Arias-Castro, Lerman & Zhang);
+[MoMPCA](../../src/maths/geometry/dim-reduction/MoMPCA.cs) uses this product metric to aggregate block estimates.
+
+**Geodesic stretch is a weaker admission test than the angle test.** For a path that bends by θ, with legs a and
+b, stretch ≈ 1 + abθ²/(2(a + b)²). At a midpoint bend the tests agree when δ = α²/2. Near one endpoint (b ≪ a)
+the angle test still rejects bends sharper than about α; stretch admits bends up to about α√(a/b). Stretch's
+advantage is cost: one bounded Dijkstra per source tests all of that source's candidates. `PathNeighborRefiner`
+returns min(edge, shortest path), which for Euclidean features is the edge length itself.
+
+## The Potts measure as kernel, operator and distance
+
+⟨n_ij⟩_T is the fraction of SW draws in which i and j share a bond cluster (the `CoMembership` currency), and the
+readout's discriminant is δ̄_ij = ((q − 1)⟨n_ij⟩ + 1)/q.
+
+- **Kernel.** N_T = [⟨n_ij⟩_T] = E_T[Σ_c 1_c 1_cᵀ] is positive semidefinite. It is the covariance of the Potts
+  field: ⟨δ(s_i, s_j)⟩ − 1/q = (1 − 1/q)⟨n_ij⟩.
+- **Operator.** P_T = E_T[Σ_c 1_c 1_cᵀ / |c|] averages orthogonal projections onto cluster-constant functions. It
+  is symmetric, doubly stochastic and PSD with spectrum in [0, 1]: an anchor graph whose anchors are each draw's
+  bond clusters, chosen by the Hamiltonian, with a range that follows local coupling strength. Nearest known
+  relative: evidence-accumulation co-association (Fred & Jain 2005), from memory.
+- **Distance.** d_T(i, j) = −ln⟨n_ij⟩_T satisfies the triangle inequality. The random-cluster measure has the FKG
+  lattice property for q ≥ 1 (Grimmett 2006, Theorem 3.8; the edge-dependent factors p_e = 1 − e^(−J_e/T) are
+  modular, so only the q^k(ω) term needs the proof's argument). The FKG inequality (Theorem 2.19) applies to the
+  increasing events {i↔j} and {j↔k}, and {i↔j} ∩ {j↔k} ⊆ {i↔k}, so ⟨n_ik⟩ ≥ ⟨n_ij⟩⟨n_jk⟩. The readout
+  δ̄_ij > θ is d_T(i, j) < ln((q − 1)/(qθ − 1)): 0.747 at q = 20, θ = 0.5, tending to ln 2 as q grows. The engine
+  accumulates ⟨n_ij⟩ on edges only; shortest paths over edge values of d_T bound the other pairs from above.
+
+## The loop
+
+Four layers. The first three are graph-compiler stages available to any consumer of the coupling graph.
+
+1. **Local distance.** Straight-line distance at short range, kept.
+2. **Admission.** From straightness to surface continuation: admit a pair when some short-step path keeps each step
+   inside the tangent space of the point it leaves, with tangent spaces turning smoothly along the path. Reach
+   follows curvature, and a change of surface shows as a tangent jump or a dimension change. On the core graph
+   this is inexpensive: test continuation between neighbouring cores, and let point pairs inherit the decision.
+3. **Coupling.** Three dials. Density: α or β, in the range that keeps dense cores melting last. Anisotropy:
+   point-to-core weights N(x; μ_c, Σ_c + h²I) in place of one isotropic ε. Connection: phases or O(d) alignments
+   from core tangents. The magnetic Laplacian is the U(1) case and vector diffusion maps (Singer & Wu) the O(d)
+   case; across a dimension mismatch, principal angles act as a weight.
+4. **Potts measure.** Gives N_T, P_T and d_T, and at hot temperatures exposes cores.
+
+A hot sweep exposes cores. Each core gives a mean, covariance, tangent subspace and local dimension, which feed
+layers 2 and 3. A cold sweep then runs on the refined graph, or on the s-node core graph with effective couplings
+inferred from the core-to-core block of N_T. Effective couplings change with T, so the coarse model holds near
+the temperature where it was measured; re-measure at a few temperatures.
+
+Against FLGP the landmarks change character. FLGP's are random or k-means, isotropic, and share one ε. These are
+chosen by the Potts measure, respect gaps at the coupling scale, and carry their own covariance. Hot cores leave
+sparse points uncovered; farthest-point landmarks fill that coverage.
+
+## What already exists
+
+- **Per-branch selection** ([SpcAnalysis](../../docs/Clustering/SpcAnalysis.md), dense T-stack and resolvers).
+  Track 2, `LineagePersistence`, links clusters through the stack by plurality successor, scores each lineage
+  ∫δ̄ d ln T and by default keeps the longest-lived lineage on each branch. Track 1, `HierarchyEom`, walks the
+  thermal dendrogram over a landscape and resolves it by excess of mass. Each branch is already read at its own
+  temperature.
+- **Exact identity and tracking** ([partition-indexing-report](partition-indexing-report.md)). `MembershipIndex`
+  freezes a cluster as a `NamedMembership` with an exact digest on an ordered vertex domain and queries exact
+  recurrence and positive overlaps (intersection, recall, precision, Jaccard) across temperatures, seeds, revisions
+  and archives. `ThermalLineage` follows a frozen cluster as the system warms: `Trace(...).TrackedSamples()` yields
+  its actual vertices at each accepted continuation, `FixedSamples(reference)` the frozen set at every level.
+  `ThermalSquare` compares two routes through two controls. `FrozenPartitionTree` gives parent-scoped spectral
+  addresses.
+- **Landmark walk.** `LandmarkWalk`, with uniform random landmarks.
+- **Heat kernel.** [MagneticHeat](../../src/graphs/spectral/MagneticHeat.cs) computes exp[−t(I − S)] on existing
+  edges by a Poisson-weighted series, without eigendecomposition. S = D^(−1/2) W D^(−1/2) is the α = 0 operator,
+  so it already favours dense cores. Its phases come from a uniform field through two coordinate axes.
+- **Robust local PCA.** `MoMPCA`: median of means over blocks, geometric median on ℝᵖ × Gr(r, p).
+
+## How the indexing work enters
+
+- **Cores as named landmarks.** Lineages that Track 2 selects become `NamedMembership`s. Their digests outlive
+  revisions and reruns, so a landmark set is a list of names, not a label vector bound to one run.
+- **Geometry along the erosion profile.** `TrackedSamples` is the interface the measurement needs: per level, the
+  core's mean, covariance, tangent subspace and dimension, so each core's geometry becomes a function of T. Under
+  truncation of an elliptical density, orientation and axis ratios hold while scale shrinks. A core whose
+  orientation or dimension drifts as it erodes is eroding toward a junction ridge. Two of the risks below become
+  readouts.
+- **Significance across seeds.** Exact recurrence across seeds (the Landsat cotton core recurred on all three)
+  joins the lineage score: a core that recurs is a landmark.
+- **Closing the loop.** New runs record an observation fingerprint independent of the metric, so cores from the
+  baseline graph and from the refined graph share one vertex domain. Recurrence and Jaccard between the two core
+  sets measure what refinement changed: cores that recur exactly are fixed points, large changes flag
+  circularity. The route comparison of `ThermalSquare` extends to a refinement control: refine-then-warm against
+  warm-then-refine.
+- **Junction cores (hypothesis).** In a parent-scoped `FrozenPartitionTree`, a junction core's first Fiedler cut
+  on a tangent-weighted induced graph is a candidate split into its two objects' parts.
+
+## New pieces
+
+| Piece | Lands in | Upgrades |
+|---|---|---|
+| Density-matched null for lineage significance | Track 2 resolver | The lineage score, whose lifetime moves with grid extent |
+| Core geometry readout per level | A consumer of `MembershipSample<T>` | — |
+| Coverage fill by farthest-point sampling | Landmark selection | `LandmarkWalk`'s uniform landmarks |
+| Anisotropic point-to-core weights | Coupling stage | The single global bandwidth |
+| Density dial: Coifman–Lafon α, or β with fixed h and r₀ | Coupling stage, beside `GlobalBandwidthScaler` | — |
+| Data-derived connection phases or alignments | Magnetic diffusion stage | `MagneticHeat`'s uniform-field phases |
+| Surface-continuation admission | Filter stage, beside `AngleConstrainedPaths` | — |
+| Potts model on the core graph with effective couplings | SPC runtime | — |
+| Degree-0 persistent Laplacian on growing core-point sets | tda/ph spectral wing (unbuilt) | — |
+
+On the last row: when the vertex set is fixed and only edges are added as T falls, the degree-0 persistent
+Laplacian of a pair equals the colder graph's ordinary Laplacian and adds nothing. Let the vertex set grow
+instead, K_T = the points in cores at T. The up-persistent Laplacian of K ⊂ L is then the Schur complement (Kron
+reduction) of L's Laplacian onto K's vertices (Mémoli, Wan & Wang 2022, from memory). Its kernel counts the
+colder components that contain hot cores. Its off-diagonal entries are effective conductances between core points
+through the colder graph, so its small nonzero eigenvalues measure how weakly the hot cores are joined, that is,
+how close they are to merging.
+
+## How firm each piece is
+
+- **Solid:** N_T is PSD; P_T is doubly stochastic and PSD; d_T satisfies the triangle inequality; the readout
+  bound on d_T; melt-order invariance under translation; the β measurements.
+- **Derived, not checked numerically:** FLGP's two-step walk behaves as α = ½; Theorem 2's hypothesis fails under
+  non-uniform density; the stretch and angle asymptotics.
+- **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
+  Schur-complement form of the persistent Laplacian.
+- **Hypotheses:** core tangents separate contact edges better than kNN tangents; the shell shows up as a flat hot
+  core inside the pupil; α holds the dense-first order better than β; a Fiedler cut splits junction cores.
+
+## Risks
+
+- **Circularity.** SPC estimates geometry for SPC, so a junction core's blended covariance feeds admission and
+  coupling. Junction detection breaks the loop: orientation or dimension that disagrees with neighbours, or drifts
+  along the erosion profile. Generator labels stay outside the loop, for evaluation only.
+- **Truncation bias.** Hot cores are density super-level sets. On the eye's tubes, denser toward the inner edge,
+  a core sits on the dense side: its tangent survives, its cross-tube spread and centre do not. Take tangents
+  from cores and scale from soft co-membership weights at a colder level, or from the erosion profile.
+- **Small cores.** Subspace error grows as noise over eigengap (Davis–Kahan). A core needs many more points than
+  the ambient dimension; MoMPCA's blocks need larger cores still.
+- **Contacts become cores.** The contact ridge is denser than the pupil's interior and surfaces as a hot core
+  whose covariance matches neither neighbour. It is the junction signal.
+
+## First measurement
+
+**Decision it informs:** whether the hot half of the loop is worth building, that is, whether Potts-selected
+patches give better tangents at contacts than kNN balls.
+
+**Setup.** A frozen eye with real contacts, one lid crossing the iris and one shell through the pupil, on the
+default graph stated above. Hot cores from Track 2 lineages, frozen with `MembershipIndex` and measured along
+`TrackedSamples`. Generator labels only mark each edge near a contact as within-object or cross-object.
+
+**Readout.** For each edge near a contact, tangent agreement (principal angles) from core tangents and from kNN
+local PCA at matched patch size, and the separation of cross-object from within-object edges for each, per
+contact type.
+
+**Outcomes.** Core tangents separate better: build the core geometry readout and anisotropic, connection-weighted
+couplings. No better: contact repair goes through kNN local PCA, and cores serve as landmarks and the coarse model.
+Sample size, seeds, margin and the rerun rule are fixed before the first reading.
+
+## Ruled out
+
+- **LMP and β = 1:** erase the density ordering the fixture is built to test.
+- **Abramson's law with a kNN density:** inverts the order in 3D.
+- **APM repulsion:** no γ separates the contact while keeping the lids and iris whole.
+- **Geodesic distance in couplings:** admitted edges are already nearly straight, and geodesic neighbourhoods
+  multiply cross edges at contacts.
+- **Geodesic stretch for admission:** misses bends near one endpoint, where contacts leak.
