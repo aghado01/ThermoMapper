@@ -9,7 +9,9 @@ The organizing idea: one Potts model in two roles. Run hot, it estimates local g
 on a graph built with that geometry. Azriel's seeds: cooling to reveal cores; k-means, then SPC, to choose
 landmarks; combining the landmark walk with angle-constrained paths; the magnetic and persistent Laplacians;
 measuring core covariance at a temperature more disordered than ordered but above noise; seeding mixture models
-from SPC cores, as in spike-sorting practice.
+from SPC cores, as in spike-sorting practice. A review of this note added bond-draw local PCA, the split of the
+first measurement into an orientation question and a dimension question, and the point that a reproducible core
+need not be a pure one.
 
 ## Starting observations
 
@@ -59,8 +61,12 @@ r₀ in place of the cloud-wide a and geometric mean.
 (ρ − c ≈ κ²ρ³/24), so SPC on a short-edge graph is already intrinsic: correlations travel along chains of edges.
 Ambient coordinates mislead only through admission, by short circuits. Geodesic distance on a union of touching
 objects stays short across the contact; what differs there is local structure, tangent subspace and dimension. A
-lifted distance d² = ‖x − y‖² + λ·d_Gr(T_x, T_y)² separates crossing manifolds (Arias-Castro, Lerman & Zhang);
-[MoMPCA](../../src/maths/geometry/dim-reduction/MoMPCA.cs) uses this product metric to aggregate block estimates.
+lifted distance d² = ‖x − y‖² + λ·‖P_x − P_y‖²_F, with P_x the projector onto the tangent space at x, separates
+crossing manifolds (Arias-Castro, Lerman & Zhang). It counts a change of dimension, which principal angles alone
+miss: ‖P_a − P_b‖²_F = |r_a − r_b| + 2Σᵢ sin²θᵢ over the min(r_a, r_b) principal angles, and a plane inside a full
+3D tangent space has every principal angle zero.
+[MoMPCA](../../src/maths/geometry/dim-reduction/MoMPCA.cs) uses a fixed-rank product metric of this kind to
+aggregate block estimates.
 
 **Geodesic stretch is a weaker admission test than the angle test.** For a path that bends by θ, with legs a and
 b, stretch ≈ 1 + abθ²/(2(a + b)²). At a midpoint bend the tests agree when δ = α²/2. Near one endpoint (b ≪ a)
@@ -85,6 +91,13 @@ readout's discriminant is δ̄_ij = ((q − 1)⟨n_ij⟩ + 1)/q.
   increasing events {i↔j} and {j↔k}, and {i↔j} ∩ {j↔k} ⊆ {i↔k}, so ⟨n_ik⟩ ≥ ⟨n_ij⟩⟨n_jk⟩. The readout
   δ̄_ij > θ is d_T(i, j) < ln((q − 1)/(qθ − 1)): 0.747 at q = 20, θ = 0.5, tending to ln 2 as q grows. The engine
   accumulates ⟨n_ij⟩ on edges only; shortest paths over edge values of d_T bound the other pairs from above.
+- **Local PCA from the operator.** Pick i, draw a bond partition, and pick a point uniformly from i's bond cluster
+  C_i: that point has law P_T(i, ·). Its mean and covariance are a local PCA defined by the Potts measure, before
+  any core is named. Per draw, each bond cluster's count, coordinate sum and second-moment matrix are added to
+  each member's accumulators: O(n·p²) per draw, no dense matrix, a sibling of the per-node cluster-size landscape,
+  and computable offline from archived FK columns. The neighbourhood follows the couplings, small patches when hot
+  and whole objects when cold, so it is read hot, with its size matched to kNN through E|C_i|. Where bond clusters
+  span a contact it blends, as a kNN ball does.
 
 ## The loop
 
@@ -98,7 +111,7 @@ Four layers. The first three are graph-compiler stages available to any consumer
 3. **Coupling.** Three dials. Density: α or β, in the range that keeps dense cores melting last. Anisotropy:
    point-to-core weights N(x; μ_c, Σ_c + h²I) in place of one isotropic ε. Connection: phases or O(d) alignments
    from core tangents. The magnetic Laplacian is the U(1) case and vector diffusion maps (Singer & Wu) the O(d)
-   case; across a dimension mismatch, principal angles act as a weight.
+   case; across a dimension mismatch, the projection distance above acts as a weight.
 4. **Potts measure.** Gives N_T, P_T and d_T, and at hot temperatures exposes cores.
 
 A hot sweep exposes cores. Each core gives a mean, covariance, tangent subspace and local dimension, which feed
@@ -138,7 +151,10 @@ sparse points uncovered; farthest-point landmarks fill that coverage.
   core's mean, covariance, tangent subspace and dimension, so each core's geometry becomes a function of T. Under
   truncation of an elliptical density, orientation and axis ratios hold while scale shrinks. A core whose
   orientation or dimension drifts as it erodes is eroding toward a junction ridge. Two of the risks below become
-  readouts.
+  readouts. Cooling runs the other way: a core's colder container, read from the same transfer tables, grows along
+  one surface or along two. When two subspaces fit the points added between levels better than one, the core has
+  two ways out and sits at a junction. A core can be a good geometry probe and a poor final cluster: a patch on the
+  iris's inner wall gives a clean tangent, and a patch at a contact recurs because the ridge is dense.
 - **Significance across seeds.** Exact recurrence across seeds (the Landsat cotton core recurred on all three)
   joins the lineage score: a core that recurs is a landmark.
 - **Closing the loop.** New runs record an observation fingerprint independent of the metric, so cores from the
@@ -231,7 +247,9 @@ fails (Track 2 does not restore it), the index's overlap queries give the confli
 
 **Weighted candidates.** A prior proportional to Π w_l over the chosen lineages changes the recursion to
 A_v(x) = w_v·x + Π_c A_c(x). Track 2's ∫δ̄ d ln T, cross-seed recurrence and the density-matched null supply the
-weights, so persistence and EBIC's penalty on the size of the model space share one prior.
+weights, so persistence and EBIC's penalty on the size of the model space share one prior. Persistence and
+recurrence measure reproducibility, not purity: a contact ridge is dense, persists and recurs across seeds. Junction
+screening comes before weighting, or junction cores enter only as split candidates.
 
 **Objects.** Choosing objects from components is a partition. Bell numbers count unrestricted groupings. Adjacency
 restricts the space to partitions of the core graph into connected blocks, and SPC's hierarchy restricts it
@@ -287,6 +305,7 @@ combinatorial penalty.
 |---|---|---|
 | Density-matched null for lineage significance | Track 2 resolver | The lineage score, whose lifetime moves with grid extent |
 | Core geometry readout per level | A consumer of `MembershipSample<T>` | — |
+| Bond-draw local PCA (per-node bond-cluster moments) | SW accumulation beside `ClusterSizeLandscape`, or archived FK columns | — |
 | Coverage fill by farthest-point sampling | Landmark selection | `LandmarkWalk`'s uniform landmarks |
 | Anisotropic point-to-core weights | Coupling stage | The single global bandwidth |
 | Density dial: Coifman–Lafon α, or β with fixed h and r₀ | Coupling stage, beside `GlobalBandwidthScaler` | — |
@@ -311,12 +330,13 @@ how close they are to merging.
 
 - **Solid:** N_T is PSD; P_T is doubly stochastic and PSD; d_T satisfies the triangle inequality; the readout
   bound on d_T; melt-order invariance under translation; the β measurements; the antichain and tree-cut
-  recursions; the unit Jacobian of the tree moves; no label switching for lineage-tied components.
+  recursions; the unit Jacobian of the tree moves; no label switching for lineage-tied components; the bond-draw
+  sampling identity for the rows of P_T; the projection-distance identity.
 - **Derived, not checked numerically:** FLGP's two-step walk behaves as α = ½; Theorem 2's hypothesis fails under
   non-uniform density; the stretch and angle asymptotics.
 - **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
   Schur-complement form of the persistent Laplacian; the Rousseau–Mengersen d/2 threshold.
-- **Hypotheses:** core tangents separate contact edges better than kNN tangents; the shell shows up as a flat hot
+- **Hypotheses:** core or bond-draw tangents separate contact edges better than kNN tangents; the shell shows up as a flat hot
   core inside the pupil; α holds the dense-first order better than β; a Fiedler cut splits junction cores;
   Potts memberships separate a contact once couplings are anisotropic; entropy merging keeps a tube's chain of
   components whole and splits contacts when the components are anisotropic; the prefix count is a useful
@@ -337,20 +357,30 @@ how close they are to merging.
 
 ## First measurement
 
-**Decision it informs:** whether the hot half of the loop is worth building, that is, whether Potts-selected
-patches give better tangents at contacts than kNN balls.
+**Decisions it informs:** whether the hot half of the loop is worth building, and if so, what buys the geometry:
+the Potts neighbourhoods themselves, or tracking patches through temperature.
 
-**Setup.** A frozen eye with real contacts, one lid crossing the iris and one shell through the pupil, on the
-default graph stated above. Hot cores from Track 2 lineages, frozen with `MembershipIndex` and measured along
-`TrackedSamples`. Generator labels only mark each edge near a contact as within-object or cross-object.
+**Two questions, one per contact type.** At a lid–iris crossing both objects are sheets, and the angle between
+their normals can tell them apart: can thermal patches recover *orientation* through a crossing? At a shell–pupil
+contact a correctly estimated shell plane lies inside the pupil's full 3D tangent space, so every principal angle
+is zero, and an angle-only score would count a correct estimate as a failure: can thermal patches recover
+*dimension* where a sheet enters a volume? Each question is scored on its own.
 
-**Readout.** For each edge near a contact, tangent agreement (principal angles) from core tangents and from kNN
-local PCA at matched patch size, and the separation of cross-object from within-object edges for each, per
-contact type.
+**Setup.** A frozen eye with both contact types, on the default graph stated above. Three tangent sources at
+matched neighbourhood size: kNN local PCA; bond-draw PCA from the rows of P_T; persistent cores from Track 2
+lineages, frozen with `MembershipIndex` and measured along `TrackedSamples`. Generator labels only mark each edge
+near a contact as within-object or cross-object.
 
-**Outcomes.** Core tangents separate better: build the core geometry readout and anisotropic, connection-weighted
-couplings. No better: contact repair goes through kNN local PCA, and cores serve as landmarks and the coarse model.
-Sample size, seeds, margin and the rerun rule are fixed before the first reading.
+**Readout.** For each edge near a contact and each source: at the crossing, the principal angles between the two
+endpoint subspaces; at the sheet–volume contact, the estimated ranks and the projection distance
+|r_a − r_b| + 2Σ sin²θᵢ. Then the separation of cross-object from within-object edges, per source and contact
+type.
+
+**Outcomes.** Persistent cores beat bond draws: tracking a patch through temperature buys the geometry; build the
+core readout and anisotropic, connection-weighted couplings. Bond draws match cores and beat kNN: take tangents
+from P_T rows, and keep cores for landmarks, selection and the coarse model. Neither beats kNN: contact repair goes
+through kNN local PCA. Orientation and dimension can come out differently, and each outcome applies to its own
+contact type. Sample size, seeds, margin and the rerun rule are fixed before the first reading.
 
 ## Ruled out
 
