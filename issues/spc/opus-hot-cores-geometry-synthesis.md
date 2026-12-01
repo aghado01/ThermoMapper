@@ -11,7 +11,9 @@ landmarks; combining the landmark walk with angle-constrained paths; the magneti
 measuring core covariance at a temperature more disordered than ordered but above noise; seeding mixture models
 from SPC cores, as in spike-sorting practice. A review of this note added bond-draw local PCA, the split of the
 first measurement into an orientation question and a dimension question, and the point that a reproducible core
-need not be a pure one.
+need not be a pure one. A second review ([carbon-manifold-spc-notes](carbon-manifold-spc-notes.md)) added the
+triangle-defect reading of d_T, the contact-ridge trap in the core arm, the connection Laplacian's blind spot at a
+change of rank, and the induced tree for object cuts.
 
 ## Starting observations
 
@@ -91,6 +93,13 @@ readout's discriminant is δ̄_ij = ((q − 1)⟨n_ij⟩ + 1)/q.
   increasing events {i↔j} and {j↔k}, and {i↔j} ∩ {j↔k} ⊆ {i↔k}, so ⟨n_ik⟩ ≥ ⟨n_ij⟩⟨n_jk⟩. The readout
   δ̄_ij > θ is d_T(i, j) < ln((q − 1)/(qθ − 1)): 0.747 at q = 20, θ = 0.5, tending to ln 2 as q grows. The engine
   accumulates ⟨n_ij⟩ on edges only; shortest paths over edge values of d_T bound the other pairs from above.
+- **Triangle defect.** Across a cut edge b = (j, j′) between vertex sets A and B the cluster count splits,
+  k(ω) = k(ω_A) + k(ω_B) − ω_b, so the random-cluster weight factors: the bridge is open independently of both
+  sides, with probability p_b/(p_b + q(1 − p_b)), and d_T(i, k) = d_T(i, j) + d_T(j, j′) + d_T(j′, k) exactly. On a
+  forest every edge is independent in this way and d_T adds along paths. The defect, the shortest-path bound minus
+  d_T, therefore measures how much parallel paths reinforce a connection: zero through a bridge, large across a 2D
+  or 3D interior. Reading d_T directly for pairs that are not edges needs pair co-membership from per-draw labels,
+  for example archived FK columns, for the pairs of interest.
 - **Local PCA from the operator.** Pick i, draw a bond partition, and pick a point uniformly from i's bond cluster
   C_i: that point has law P_T(i, ·). Its mean and covariance are a local PCA defined by the Potts measure, before
   any core is named. Per draw, each bond cluster's count, coordinate sum and second-moment matrix are added to
@@ -111,7 +120,9 @@ Four layers. The first three are graph-compiler stages available to any consumer
 3. **Coupling.** Three dials. Density: α or β, in the range that keeps dense cores melting last. Anisotropy:
    point-to-core weights N(x; μ_c, Σ_c + h²I) in place of one isotropic ε. Connection: phases or O(d) alignments
    from core tangents. The magnetic Laplacian is the U(1) case and vector diffusion maps (Singer & Wu) the O(d)
-   case; across a dimension mismatch, the projection distance above acts as a weight.
+   case. Transport aligns pieces of equal rank. Across a change of rank a 2D basis embeds isometrically in a 3D
+   one with zero frustration, the same blind spot as principal angles, so a scalar weight
+   exp(−‖P_i − P_j‖²_F / σ_P²) carries that separation and multiplies the transport.
 4. **Potts measure.** Gives N_T, P_T and d_T, and at hot temperatures exposes cores.
 
 A hot sweep exposes cores. Each core gives a mean, covariance, tangent subspace and local dimension, which feed
@@ -254,7 +265,9 @@ screening comes before weighting, or junction cores enter only as split candidat
 **Objects.** Choosing objects from components is a partition. Bell numbers count unrestricted groupings. Adjacency
 restricts the space to partitions of the core graph into connected blocks, and SPC's hierarchy restricts it
 further, to cuts through the lineage tree: K_v = 1 + Π_c K_c, with K = 1 at a leaf. There the mixture refines
-boundaries and the lineage tree decides objects.
+boundaries and the lineage tree decides objects. The count runs over the tree induced on the chosen antichain S:
+the lineage forest contracted onto the ancestors of S, with single-child chains collapsed as lineages already
+collapse single-successor chains. Halo points shed to −1 on warming leave this count over components unchanged.
 
 **Bayesian version with reversible jump.** The state is an antichain S of lineages, one component per lineage,
 mixture weights, and a fixed background component.
@@ -277,7 +290,7 @@ mixture weights, and a fixed background component.
 - *Identity.* Components are tied to named lineages, so the chain has no label switching. Per-component posterior
   summaries are defined across the chain, and P(l ∈ S | data), each lineage's posterior inclusion probability, is
   a significance readout for each core.
-- *Objects.* A cut through the lineage tree above S, sampled as a discrete variable with its own count K_v.
+- *Objects.* A cut through the tree induced on S, sampled as a discrete variable with its own count K_v.
 - *Engine.* `Maths.Samplers.Rjmcmc` carries this as a new target with tree moves: `IRjMove` declares a key, its
   reverse, a selection weight and a proposal with its auxiliary-density ratio and Jacobian, and
   `ReversibleJumpChain` and `ParallelTempering` run the chain.
@@ -331,7 +344,8 @@ how close they are to merging.
 - **Solid:** N_T is PSD; P_T is doubly stochastic and PSD; d_T satisfies the triangle inequality; the readout
   bound on d_T; melt-order invariance under translation; the β measurements; the antichain and tree-cut
   recursions; the unit Jacobian of the tree moves; no label switching for lineage-tied components; the bond-draw
-  sampling identity for the rows of P_T; the projection-distance identity.
+  sampling identity for the rows of P_T; the projection-distance identity; additivity of d_T through a cut edge and
+  along a forest.
 - **Derived, not checked numerically:** FLGP's two-step walk behaves as α = ½; Theorem 2's hypothesis fails under
   non-uniform density; the stretch and angle asymptotics.
 - **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
@@ -370,6 +384,15 @@ is zero, and an angle-only score would count a correct estimate as a failure: ca
 matched neighbourhood size: kNN local PCA; bond-draw PCA from the rows of P_T; persistent cores from Track 2
 lineages, frozen with `MembershipIndex` and measured along `TrackedSamples`. Generator labels only mark each edge
 near a contact as within-object or cross-object.
+
+**Endpoint tangents in the core arm.** A kNN ball or a row of P_T is gathered around its endpoint, so near a
+contact it straddles both objects and blends. A core breaks that symmetry only when it formed away from the
+contact and grew toward the endpoint from one side, or when two flanking cores compete for the endpoint under
+d_c(x)². The contact ridge can itself be a persistent core; an edge whose endpoints both inherit it scores a
+projection distance of zero, a false negative against the cores. The core arm therefore screens junctions first,
+by excess spread across the surface against h² or drift along `TrackedSamples`, and assigns endpoints in rejected
+or uncovered regions to the nearest pure core under d_c(x)². It reports the arm with and without screening, which
+measures the size of the trap.
 
 **Readout.** For each edge near a contact and each source: at the crossing, the principal angles between the two
 endpoint subspaces; at the sheet–volume contact, the estimated ranks and the projection distance
