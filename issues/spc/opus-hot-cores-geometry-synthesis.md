@@ -13,7 +13,11 @@ from SPC cores, as in spike-sorting practice. A review of this note added bond-d
 first measurement into an orientation question and a dimension question, and the point that a reproducible core
 need not be a pure one. A second review ([carbon-manifold-spc-notes](carbon-manifold-spc-notes.md)) added the
 triangle-defect reading of d_T, the contact-ridge trap in the core arm, the connection Laplacian's blind spot at a
-change of rank, and the induced tree for object cuts.
+change of rank, and the induced tree for object cuts. Its follow-up
+([carbon-manifold-spc-pressure-solutions](carbon-manifold-spc-pressure-solutions.md)) added junction tests that
+work in three dimensions, the chord-in-tangent coupling factor, transport on tangent and normal spaces together,
+exact counts under non-nested conflicts and by object count, and the case for taking object cuts from the refined
+hierarchy.
 
 ## Starting observations
 
@@ -123,6 +127,17 @@ Four layers. The first three are graph-compiler stages available to any consumer
    case. Transport aligns pieces of equal rank. Across a change of rank a 2D basis embeds isometrically in a 3D
    one with zero frustration, the same blind spot as principal angles, so a scalar weight
    exp(−‖P_i − P_j‖²_F / σ_P²) carries that separation and multiplies the transport.
+   A chord-in-tangent factor, exp(−[‖(I − P_i)ê_ij‖² + ‖(I − P_j)ê_ij‖²] / 2σ_c²) with ê_ij the unit edge
+   direction, catches what the projector term misses: two parallel sheets close together have P_i = P_j, but the
+   edge between them runs along their normal. Together the two factors cover parallel sheets (chord), transverse
+   crossings (principal angles) and a sheet in a volume (rank). The chord factor is the one-step form of
+   surface-continuation admission, used as a weight; σ_c sits above h/ℓ, the tilt that noise gives an edge of
+   length ℓ. The identity behind both is tr(P_iP_j) + tr(P_i^⊥P_j^⊥) = p − ‖P_i − P_j‖²_F. For diffusion, edge
+   blocks w_ij(P_iP_j ⊕ P_i^⊥P_j^⊥) define a sheaf Laplacian whose stalks are the local tangent and normal spaces
+   included in ℝᵖ: positive semidefinite by construction, free of basis choices, and indifferent to varying rank.
+   Where a sheet enters a volume the volume's normal space is zero, so the sheet's normal sections die there. A
+   scalar alternative keeps U(1) phases on oriented two-dimensional patches and damps edge moduli by the two
+   geometric factors.
 4. **Potts measure.** Gives N_T, P_T and d_T, and at hot temperatures exposes cores.
 
 A hot sweep exposes cores. Each core gives a mean, covariance, tangent subspace and local dimension, which feed
@@ -254,7 +269,11 @@ A_v(x) = x + Π_c A_c(x) over the children c of v,   1 + x at a leaf,   the prod
 
 The count law becomes log p(k) = (1 − γ)·log N_k. For γ > 1 it rises wherever N_k falls, so the plausible k must
 sit below N_k's mode. For the binomial count the mode is C/2, which is `EbicPrior`'s C ≥ 2·k_max. Where nesting
-fails (Track 2 does not restore it), the index's overlap queries give the conflicting pairs directly.
+fails (Track 2 does not restore it), the index's overlap queries give the conflicting pairs directly. Antichains
+are the independent sets of the comparability graph, and each conflict outside the tree adds an edge. The edge
+recursion I(G) = I(G − e) − w_u w_v x²·I(G − N[u] − N[v]), neighbourhoods taken in G − e, reduces m such edges to
+2^m evaluations of the forest recursion, since every induced subposet of a forest order is again one. m is small,
+typically confined to contact splits.
 
 **Weighted candidates.** A prior proportional to Π w_l over the chosen lineages changes the recursion to
 A_v(x) = w_v·x + Π_c A_c(x). Track 2's ∫δ̄ d ln T, cross-seed recurrence and the density-matched null supply the
@@ -265,9 +284,17 @@ screening comes before weighting, or junction cores enter only as split candidat
 **Objects.** Choosing objects from components is a partition. Bell numbers count unrestricted groupings. Adjacency
 restricts the space to partitions of the core graph into connected blocks, and SPC's hierarchy restricts it
 further, to cuts through the lineage tree: K_v = 1 + Π_c K_c, with K = 1 at a leaf. There the mixture refines
-boundaries and the lineage tree decides objects. The count runs over the tree induced on the chosen antichain S:
-the lineage forest contracted onto the ancestors of S, with single-child chains collapsed as lineages already
-collapse single-successor chains. Halo points shed to −1 on warming leave this count over components unchanged.
+boundaries and the tree decides objects. The count runs over T(S), the tree induced on the chosen antichain S: S
+and the lowest common ancestors of its pairs, with degree-two nodes contracted. Every leaf is then in S, and halo
+points shed to −1 drop out. Grading by object count, K_v(z) = z + Π_c K_c(z) with K = z at a leaf, makes
+[z^m]K_root(z) the number of cuts into m objects, and an EBIC law (1 − γ_obj)·log [z^m]K_root(z) on m parallels
+the law on k.
+
+T(S) for objects comes from the refined hierarchy, the coarse-core Potts tree or the entropy-merge tree, not from
+the baseline tree. On the baseline graph a dense contact can fuse two objects before an object's own sparse flank
+joins it, and then no cut assembles the whole object without the other. On the default eye's numbers the lower
+lid's outer flank melts at 0.094 while the iris's inner side holds to 0.103, so at a lower-lid–iris contact the
+iris could join first. The baseline tree supplies the candidates and the antichain prior.
 
 **Bayesian version with reversible jump.** The state is an antichain S of lineages, one component per lineage,
 mixture weights, and a fixed background component.
@@ -290,7 +317,8 @@ mixture weights, and a fixed background component.
 - *Identity.* Components are tied to named lineages, so the chain has no label switching. Per-component posterior
   summaries are defined across the chain, and P(l ∈ S | data), each lineage's posterior inclusion probability, is
   a significance readout for each core.
-- *Objects.* A cut through the tree induced on S, sampled as a discrete variable with its own count K_v.
+- *Objects.* A cut through T(S) from the refined hierarchy, sampled as a discrete variable with its own count
+  [z^m]K_root(z).
 - *Engine.* `Maths.Samplers.Rjmcmc` carries this as a new target with tree moves: `IRjMove` declares a key, its
   reverse, a selection weight and a proposal with its auxiliary-density ratio and Jacobian, and
   `ReversibleJumpChain` and `ParallelTempering` run the chain.
@@ -329,6 +357,9 @@ combinatorial penalty.
 | Low-rank components, a background component, component priors | `Clustering.Statistical.Gmm` | Full-covariance components only |
 | Antichain count law and weighted lineage prior | Beside `EbicPrior`, behind `IComplexityPrior` | The binomial count for nested candidates |
 | Reversible-jump sampler over lineage antichains | A target and tree moves on `Maths.Samplers.Rjmcmc` | — |
+| Chord-in-tangent and projector coupling factors | Coupling stage | — |
+| Sheaf diffusion on tangent and normal spaces | Beside `MagneticHeat` | Scalar phases from a uniform field |
+| Hold-out or splitting of multi-cone vertices | Graph compiler and SPC readout | The index's permutation-only alignment |
 | Degree-0 persistent Laplacian on growing core-point sets | tda/ph spectral wing (unbuilt) | — |
 
 On the last row: when the vertex set is fixed and only edges are added as T falls, the degree-0 persistent
@@ -345,7 +376,8 @@ how close they are to merging.
   bound on d_T; melt-order invariance under translation; the β measurements; the antichain and tree-cut
   recursions; the unit Jacobian of the tree moves; no label switching for lineage-tied components; the bond-draw
   sampling identity for the rows of P_T; the projection-distance identity; additivity of d_T through a cut edge and
-  along a forest.
+  along a forest; the tangent-and-normal trace identity; the exact count under non-nested conflicts; the
+  object-count polynomial.
 - **Derived, not checked numerically:** FLGP's two-step walk behaves as α = ½; Theorem 2's hypothesis fails under
   non-uniform density; the stretch and angle asymptotics.
 - **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
@@ -354,7 +386,8 @@ how close they are to merging.
   core inside the pupil; α holds the dense-first order better than β; a Fiedler cut splits junction cores;
   Potts memberships separate a contact once couplings are anisotropic; entropy merging keeps a tube's chain of
   components whole and splits contacts when the components are anisotropic; the prefix count is a useful
-  per-candidate description length; core-centred proposals let the tree moves mix well.
+  per-candidate description length; core-centred proposals let the tree moves mix well; the rank trajectories at
+  the hot end of the erosion profile; holding out or splitting multi-cone vertices keeps contacts apart.
 
 ## Risks
 
@@ -368,6 +401,23 @@ how close they are to merging.
   the ambient dimension; MoMPCA's blocks need larger cores still.
 - **Contacts become cores.** The contact ridge is denser than the pupil's interior and surfaces as a hot core
   whose covariance matches neither neighbour. It is the junction signal.
+- **Rank three in three dimensions.** In ℝ³ a crossing of two sheets and the interior of a ball both show three
+  large eigenvalues, so spread across the surface cannot tell them apart. Three tests can. *Rank at the hot end of
+  the erosion profile:* a crossing core is born on the one-dimensional crossing curve, where the two densities add,
+  and grows from rank 1 to 3; a sheet passing through a volume is born near rank 2; a ball's interior stays at rank
+  3 (hypothesis). *Bisection:* halves of a ball keep rank 3, while splitting a junction core into its parts drops at
+  least one half to rank 2. A two-subspace fit gives that split; a Fiedler cut of an X-shaped core can return two
+  V-shaped halves, each still of rank 3. *Accretion components:* around a core at a point contact between two
+  manifolds of dimension d ≥ 2, the accretion region C_cold \ C_hot has two components, one sphere S^(d−1) per
+  manifold, against one annulus around an interior core. Around a crossing along a curve the two annuli meet beyond
+  the core's ends and the region is connected, so this test covers point contacts only.
+- **A shared vertex is a bridge.** A point on A ∩ B has a tangent cone, T_xA ∪ T_xB, not one subspace; it shows as
+  small likelihoods under two cores with incompatible projectors. Cutting every direct A–B edge still leaves the
+  path i − x − j through x's single spin. Two remedies: hold such points out of the cold sweep and attach them
+  afterwards by their Potts memberships, as `PeripheralCapture` attaches periphery points; or split each such
+  vertex into one copy per branch, wired by tangent compatibility. Splitting changes the vertex set, so the index
+  then needs a many-to-one map from copies to observations where it now takes a complete permutation, and a
+  readout that lets a point belong to two objects.
 
 ## First measurement
 
@@ -390,9 +440,11 @@ contact it straddles both objects and blends. A core breaks that symmetry only w
 contact and grew toward the endpoint from one side, or when two flanking cores compete for the endpoint under
 d_c(x)². The contact ridge can itself be a persistent core; an edge whose endpoints both inherit it scores a
 projection distance of zero, a false negative against the cores. The core arm therefore screens junctions first,
-by excess spread across the surface against h² or drift along `TrackedSamples`, and assigns endpoints in rejected
-or uncovered regions to the nearest pure core under d_c(x)². It reports the arm with and without screening, which
-measures the size of the trap.
+with the tests under Risks (rank at the hot end, two-subspace bisection, accretion components), since spread across
+the surface alone cannot separate a crossing from a ball in ℝ³. It assigns endpoints in rejected or uncovered
+regions to the pure core with the smallest regularized Gaussian negative log-likelihood,
+d_c(x)² + ln det(Σ_c + h²I), which puts cores of different shapes on one scale. It reports the arm with and
+without screening, which measures the size of the trap.
 
 **Readout.** For each edge near a contact and each source: at the crossing, the principal angles between the two
 endpoint subspaces; at the sheet–volume contact, the estimated ranks and the projection distance
