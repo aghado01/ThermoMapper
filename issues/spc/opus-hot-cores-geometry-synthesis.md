@@ -17,7 +17,8 @@ change of rank, and the induced tree for object cuts. Its follow-up
 ([carbon-manifold-spc-pressure-solutions](carbon-manifold-spc-pressure-solutions.md)) added junction tests that
 work in three dimensions, the chord-in-tangent coupling factor, transport on tangent and normal spaces together,
 exact counts under non-nested conflicts and by object count, and the case for taking object cuts from the refined
-hierarchy.
+hierarchy. A third ([carbon-manifold-spc-beyond-eyetorustoy](carbon-manifold-spc-beyond-eyetorustoy.md)) moved the
+pieces off three-dimensional assumptions.
 
 ## Starting observations
 
@@ -137,7 +138,8 @@ Four layers. The first three are graph-compiler stages available to any consumer
    included in ℝᵖ: positive semidefinite by construction, free of basis choices, and indifferent to varying rank.
    Where a sheet enters a volume the volume's normal space is zero, so the sheet's normal sections die there. A
    scalar alternative keeps U(1) phases on oriented two-dimensional patches and damps edge moduli by the two
-   geometric factors.
+   geometric factors. Away from p = 3, the soft operators S_i of [Beyond the eye fixture](#beyond-the-eye-fixture)
+   take the place of the projectors.
 4. **Potts measure.** Gives N_T, P_T and d_T, and at hot temperatures exposes cores.
 
 A hot sweep exposes cores. Each core gives a mean, covariance, tangent subspace and local dimension, which feed
@@ -340,6 +342,56 @@ prefixes: under the Fiedler median tree the Iris daughter takes 1, Landsat's red
 per-candidate description length relative to the graph's spectral hierarchy, an MDL counterpart to EBIC's
 combinatorial penalty.
 
+## Beyond the eye fixture
+
+The eye has p = 3 and known, homoscedastic noise. The method has to serve spike-sorting features, Landsat and
+ISOLET (p up to 617), noisy blobs and filaments, noise that varies across features, and cores with fewer points
+than dimensions, without integer manifold dimensions or a generator's h. In that frame the eye is the test for one
+corner, thin structures that touch or cross; blob benchmarks and the archived Iris and Landsat runs guard the
+others.
+
+**Soft signal operator.** Each core gets a low-rank-plus-floor covariance Σ̃_c = V_c D_c V_cᵀ + Λ_0,c. Its Wiener
+gain S_c = V_c D_c V_cᵀ (V_c D_c V_cᵀ + Λ_0,c)⁻¹ replaces the hard projector P_c wherever one appears: the
+projector distance, the chord factor and the sheaf stalks. S_c is built from the signal part, not the sample
+covariance, so that noise directions go to 0 rather than ½. It is symmetric when the floor is isotropic, and is
+otherwise taken in coordinates whitened by the floor. In the sharp limit S_c → P_c and
+‖S_a − S_b‖²_F → |r_a − r_b| + 2Σ sin²θ_k; inside a blob that fills every direction S_c ≈ I, and the projector and
+chord factors stand down.
+
+- *The floor.* For isotropic noise, Gavish and Donoho's estimate from the median singular value supplies it with no
+  generator parameter (from memory). Per-feature floors from nearest-neighbour differences, the analogue of
+  difference-based variance estimation in regression, hold only where sampling is dense relative to noise;
+  otherwise the tangent displacement between neighbours enters the estimate. On the eye the nearest-neighbour
+  spacing and the 0.025 noise are comparable.
+- *Fewer points than dimensions.* A core's sample rank is at most |c| − 1, so low rank alone is not evidence of a
+  thin structure. A gate acts only where the signal rank sits well below min(|c| − 1, p) and holds under
+  subsampling; elsewhere S_c = I.
+
+**Cost in high dimension.** A p × p accumulator per node per draw is nine numbers on the eye and 3.8 × 10⁵ on
+ISOLET. Cores take a thin SVD of their |c| × p matrix, O(|c|²p), and Woodbury then gives d_c(x)² and
+ln det Σ̃_c in O(p·k_c). Bond-draw PCA in high p runs offline from archived FK partitions at one chosen
+temperature, for the nodes that need it (edge endpoints near suspected contacts), with a randomized sketch of rank
+k_max ≪ p.
+
+**Junction tests that do not depend on dimension.** Two likelihood tests generalize the three-dimensional ones
+under Risks.
+
+- *Accretion surprise.* Fit the hot core's regularized model and score the accreted shell C_cold \ C_hot. A hot
+  core is a trimmed level set, so its shell lies in the model's tails even when the core is pure, and the
+  calibration has to expect that: compare against the shell from the previous step, or test the directions of
+  shell points in coordinates whitened by the core. Those directions follow the core's shape when it is pure and
+  concentrate in a few directions at a bend, branch or bridge.
+- *One component against two.* Fit one and two low-rank-plus-floor components to the core and compare them by BIC
+  or ICL. Seed the pair from a Fiedler cut, which suits merged blobs, and from a two-subspace fit, which suits
+  crossings, and keep the better likelihood. One rule then covers merged units in spike sorting, bridged classes in
+  Landsat and crossings on the eye.
+
+**Corners as tests.** Well-separated isotropic blobs: the refined graph's cores should recur against the baseline
+in `MembershipIndex`. Overlapping anisotropic blobs: S_c ≈ I keeps the geometric gates inactive, and Mahalanobis
+couplings, core-seeded EM and the antichain prior do the work. Thin structures that touch or cross: the gates
+switch on. The first corner's fixed point is a result to check, not a given; Mahalanobis couplings rescale
+coupling strength core by core, which acts like the density dial and can move melt temperatures.
+
 ## New pieces
 
 | Piece | Lands in | Upgrades |
@@ -360,6 +412,9 @@ combinatorial penalty.
 | Chord-in-tangent and projector coupling factors | Coupling stage | — |
 | Sheaf diffusion on tangent and normal spaces | Beside `MagneticHeat` | Scalar phases from a uniform field |
 | Hold-out or splitting of multi-cone vertices | Graph compiler and SPC readout | The index's permutation-only alignment |
+| Soft signal operator S_c with a local noise floor | Core geometry readout | Hard projectors P_c |
+| Likelihood junction tests: accretion surprise, one component against two | Junction screening | The three-dimensional tests |
+| Corner guards on Iris, Landsat and blob benchmarks | Tests | — |
 | Degree-0 persistent Laplacian on growing core-point sets | tda/ph spectral wing (unbuilt) | — |
 
 On the last row: when the vertex set is fixed and only edges are added as T falls, the degree-0 persistent
@@ -377,7 +432,7 @@ how close they are to merging.
   recursions; the unit Jacobian of the tree moves; no label switching for lineage-tied components; the bond-draw
   sampling identity for the rows of P_T; the projection-distance identity; additivity of d_T through a cut edge and
   along a forest; the tangent-and-normal trace identity; the exact count under non-nested conflicts; the
-  object-count polynomial.
+  object-count polynomial; S_c tending to P_c in the sharp limit.
 - **Derived, not checked numerically:** FLGP's two-step walk behaves as α = ½; Theorem 2's hypothesis fails under
   non-uniform density; the stretch and angle asymptotics.
 - **Recalled, not checked against a held source:** the Liu–He–Chang anchor graph; Fred & Jain co-association; the
@@ -387,7 +442,8 @@ how close they are to merging.
   Potts memberships separate a contact once couplings are anisotropic; entropy merging keeps a tube's chain of
   components whole and splits contacts when the components are anisotropic; the prefix count is a useful
   per-candidate description length; core-centred proposals let the tree moves mix well; the rank trajectories at
-  the hot end of the erosion profile; holding out or splitting multi-cone vertices keeps contacts apart.
+  the hot end of the erosion profile; holding out or splitting multi-cone vertices keeps contacts apart; the
+  likelihood junction tests work across regimes; refined cores recur on well-separated blobs.
 
 ## Risks
 
@@ -410,7 +466,8 @@ how close they are to merging.
   V-shaped halves, each still of rank 3. *Accretion components:* around a core at a point contact between two
   manifolds of dimension d ≥ 2, the accretion region C_cold \ C_hot has two components, one sphere S^(d−1) per
   manifold, against one annulus around an interior core. Around a crossing along a curve the two annuli meet beyond
-  the core's ends and the region is connected, so this test covers point contacts only.
+  the core's ends and the region is connected, so this test covers point contacts only. These are the p = 3
+  forms; the general tests are under [Beyond the eye fixture](#beyond-the-eye-fixture).
 - **A shared vertex is a bridge.** A point on A ∩ B has a tangent cone, T_xA ∪ T_xB, not one subspace; it shows as
   small likelihoods under two cores with incompatible projectors. Cutting every direct A–B edge still leaves the
   path i − x − j through x's single spin. Two remedies: hold such points out of the cold sweep and attach them
@@ -456,6 +513,10 @@ core readout and anisotropic, connection-weighted couplings. Bond draws match co
 from P_T rows, and keep cores for landmarks, selection and the coarse model. Neither beats kNN: contact repair goes
 through kNN local PCA. Orientation and dimension can come out differently, and each outcome applies to its own
 contact type. Sample size, seeds, margin and the rerun rule are fixed before the first reading.
+
+**Guard.** The same refinement runs on the archived Iris and Landsat sweeps. The geometric gates should stay
+inactive there and the cores should recur against the baseline. A regression on those corners blocks adoption,
+whatever the eye shows.
 
 ## Ruled out
 
