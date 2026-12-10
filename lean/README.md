@@ -78,17 +78,47 @@ use the `Mathlib` umbrella; `scripts/meta-ci.ps1` enforces that boundary.
   stops using a feature, remove the corresponding import and compile again.
 - Apply the same discipline to Lean examples in `Protolemmata/`, so
   promotion into an active stage does not reintroduce the umbrella.
-- When a new import lacks cached artifacts, fetch that module specifically,
-  for example `lake exe cache get Mathlib.Analysis.Calculus.Deriv.Polynomial`.
-  The cache tool follows its transitive imports. A bare `lake exe cache get`
-  starts from `Mathlib.lean` and restores the entire library, so use it only
-  when a complete Mathlib cache is intentional.
+- Mathlib's prebuilt files are unpacked for the whole library in the shared
+  packages folder (see Build notes), so a new scoped import needs no fetch.
+  If `lake build` starts compiling `Mathlib.*` modules, stop it and restore
+  the files as described there.
 
 ## Build notes
 
-- Toolchain: Lean 4.32.2 + mathlib v4.32.2. Fetch missing artifacts by scoped
-  module as described above; artifacts unavailable from the cache build
-  locally.
+- Toolchain: Lean 4.32.2 + mathlib v4.32.2.
+- Packages: the repository keeps Lake's defaults and names no machine path.
+  `lake-manifest.json` pins every package's revision; the checkouts and their
+  build files live once per machine in a shared store,
+  `$PORTABLE_ROOT\lean\packages\<mathlib version>\<package>`, shared with
+  `prime-lm/lean`. `scripts/use-shared-packages.ps1` points Lake there by
+  writing the git-ignored `.lake/package-overrides.json`, after checking that
+  each store checkout sits on the pinned revision (Lake does not check that
+  for a package given by a folder). `scripts/meta-ci.ps1` runs it before any
+  lake call. After deleting `.lake`, run it before a bare `lake build`, which
+  would otherwise clone Mathlib into `.lake/packages`. Without
+  `PORTABLE_ROOT` the project builds as a stock Lake project.
+- Restoring build files: Mathlib's packed cache is the folder named by
+  `MATHLIB_CACHE_DIR`, shared by every Lean project on the machine.
+  `lake exe cache unpack` restores every module it holds without the network;
+  `lake exe cache get` downloads what is missing. Do not run
+  `lake exe cache clean` while another project uses another Mathlib version:
+  it deletes every packed file the current version does not use.
+  `LAKE_NO_CACHE=1` stops `lake build` downloading a Reservoir archive for a
+  dependency whose build folder is missing. Before a first build, run
+  `lake build --no-build <imported Mathlib modules>`: it builds nothing and
+  names any module that is not up to date.
+- Upgrading Mathlib: this project upgrades first; `prime-lm/lean` never runs
+  `lake update`. `lake update` ignores the overrides file, so an upgrade
+  creates the next version folder in the store (a copy of the current one
+  without each package's `.lake`), points `packagesDir` at it in both
+  `lakefile.toml` and `lake-manifest.json` for the update only, sets `rev` and
+  `lean-toolchain`, runs `lake update` (Mathlib's post-update hook then runs
+  `lake exe cache get`, a download), and restores both `packagesDir` values to
+  `.lake/packages` before `use-shared-packages.ps1` and the commit. Pointing
+  only the lakefile at the new folder makes `lake update` rename the old one,
+  taking it from every project still on it. `prime-lm/lean` follows when
+  ready by copying the manifest's `packages`, the `rev` and `lean-toolchain`.
+  Delete a version folder once no manifest pins it.
 - The `Mathlib` umbrella was measured at 5–12 min to elaborate cold and about
   a minute warm in this harness; scoped imports also make dependency changes
   reviewable.

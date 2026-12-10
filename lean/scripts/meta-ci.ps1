@@ -35,6 +35,9 @@ exported axiom table across all compiled Lemmas, Theorems, and Enthymemata
 declarations and fails if any verified or PROOF-CLOSED module depends
 (directly or transitively) on anything outside {propext, Classical.choice,
 Quot.sound}.
+
+Before any lake call, scripts/use-shared-packages.ps1 points Lake at the
+machine's shared package store when PORTABLE_ROOT is set.
 #>
 param(
     [switch]$Validate,
@@ -67,8 +70,21 @@ function Resolve-LakeExecutable {
     throw 'Lake is not available on PATH or under PORTABLE_ROOT\elan\bin.'
 }
 
+# Point Lake at the machine's shared package store through the git-ignored
+# .lake/package-overrides.json (scripts/use-shared-packages.ps1). Without
+# PORTABLE_ROOT Lake keeps its default .lake/packages.
+function Connect-SharedPackages {
+    if ([string]::IsNullOrWhiteSpace($env:PORTABLE_ROOT)) { return }
+    try { & (Join-Path $PSScriptRoot 'use-shared-packages.ps1') -Quiet }
+    catch {
+        Write-Host "meta-ci: FAIL — shared packages: $($_.Exception.Message)" -ForegroundColor Red
+        exit 1
+    }
+}
+
 if (-not $NoBuild) {
     $lakeExecutable = Resolve-LakeExecutable
+    Connect-SharedPackages
     Push-Location -LiteralPath $leanRoot
     try {
         & $lakeExecutable build
@@ -352,6 +368,7 @@ foreach ($row in $ledger) {
 # --- Optional Invariant 6: Lean kernel axiom audit --------------------------
 if ($AuditAxioms) {
     $lakeExecutable = Resolve-LakeExecutable
+    Connect-SharedPackages
     $apologizingModules = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($row in $ledger) {
         if ($row.State -like 'apologizing*') {

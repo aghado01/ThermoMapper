@@ -4,20 +4,22 @@
 #   pwsh -NoProfile -File scripts/verify-lean.ps1 -Commit 4383916 -AxiomsFile axioms.lean
 #
 # The axioms file is `import <Module>` followed by one `#print axioms <name>` per new result.
-# The snapshot's lean/.lake/packages is a junction to the real packages, so Mathlib is not rebuilt.
-# The junction is removed with `cmd /c rmdir` BEFORE the snapshot is deleted, and the script checks
-# that the real packages survived: deleting through the junction would take them with it.
+# The snapshot builds against the machine's shared package store, so Mathlib is not rebuilt and no
+# link is made: the live lean/scripts/use-shared-packages.ps1 writes the snapshot's git-ignored
+# .lake/package-overrides.json from the snapshot's own lake-manifest.json. It stops before building
+# if the store holds no checkout at a revision the snapshot pins.
 # Receipts land in artifacts/verify-lean-<Commit>/receipts/ next to a copy of the axioms file.
-# -NoRun prepares and cleans up only; -Keep leaves the snapshot (the junction is removed regardless).
+# -NoRun prepares and cleans up only; -Keep leaves the snapshot.
 # A relative -AxiomsFile is read from the directory the script is called from. -NoChecks skips the checks
-# script, to rerun a build that failed for a reason outside the commit.
+# script, to rerun a build that failed for a reason outside the commit. -Python defaults to the python
+# on PATH, so activate the venv you want or pass its interpreter.
 param(
   [Parameter(Mandatory)][string]$Commit,
   [string]$Module = 'Enthymemata.ConformalValidity',
   [string]$Checks = 'Protolemmata\Conformal\conformal-checks.py',
   [string]$AxiomsFile,
   [string]$RepoRoot = (Split-Path $PSScriptRoot),
-  [string]$Python = 'C:/Users/azrie/PDenv/PyenvPython/pyenv-win/versions/3.12.6/python.exe',
+  [string]$Python = 'python',
   [switch]$NoRun,
   [switch]$NoChecks,
   [switch]$Keep
@@ -31,22 +33,27 @@ Set-Location -LiteralPath $RepoRoot
 $snap = Join-Path $RepoRoot "artifacts\verify-lean-$Commit"
 $lean = Join-Path $snap 'lean'
 $out = Join-Path $snap 'receipts'
-$realPackages = Join-Path $RepoRoot 'lean\.lake\packages'
-$junction = Join-Path $lean '.lake\packages'
-$packagesBefore = (Get-ChildItem -LiteralPath $realPackages -Force).Count
-if (Test-Path -LiteralPath $lean) { throw "$lean exists: remove its junction with cmd /c rmdir first, then the folder" }
+$wire = Join-Path $RepoRoot 'lean\scripts\use-shared-packages.ps1'
+if (-not (Test-Path -LiteralPath $wire -PathType Leaf)) { throw "$wire is missing" }
+if (Test-Path -LiteralPath $lean) {
+  throw "$lean exists: remove it first (a snapshot made before 2026-12-10 may hold a .lake\packages junction; remove that with cmd /c rmdir before deleting the folder)"
+}
 New-Item -ItemType Directory -Force -Path $snap, $out | Out-Null
 
 $tarball = Join-Path $snap 'lean.tar'
 git archive --output $tarball $Commit lean
 & (Join-Path $env:SystemRoot 'System32\tar.exe') -xf $tarball -C $snap
 Remove-Item -LiteralPath $tarball
-New-Item -ItemType Directory -Force -Path (Join-Path $lean '.lake') | Out-Null
-cmd /c mklink /J "$junction" "$realPackages" | Out-Null
 $summary = Join-Path $out 'summary.txt'
-"commit $Commit; packages through the junction $((Get-ChildItem -LiteralPath $junction -Force).Count)" | Out-File $summary
+"commit $Commit; packages from the shared store" | Out-File $summary
 
 try {
+  try { & $wire -ProjectDir $lean -Quiet }
+  catch {
+    "shared packages unusable: $($_.Exception.Message)" | Out-File -Append $summary
+    throw
+  }
+
   if (-not $NoRun) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     if ($NoChecks) { 'checks skipped (-NoChecks)' | Out-File -Append $summary }
@@ -69,10 +76,6 @@ try {
     "meta-ci exit $LASTEXITCODE" | Out-File -Append $summary
   }
 } finally {
-  cmd /c rmdir "$junction"
-  if (Test-Path -LiteralPath $junction) { throw "the junction is still at ${junction}; snapshot kept" }
-  $packagesAfter = (Get-ChildItem -LiteralPath $realPackages -Force).Count
-  if ($packagesAfter -ne $packagesBefore) { throw "real packages changed: $packagesBefore before, $packagesAfter after" }
   if (-not $Keep) { Remove-Item -LiteralPath $lean -Recurse -Force }
   Get-Content -LiteralPath $summary
 }
