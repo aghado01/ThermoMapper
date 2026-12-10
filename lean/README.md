@@ -107,17 +107,18 @@ use the `Mathlib` umbrella; `scripts/meta-ci.ps1` enforces that boundary.
   dependency whose build folder is missing. Before a first build, run
   `lake build --no-build <imported Mathlib modules>`: it builds nothing and
   names any module that is not up to date.
-- Upgrading Mathlib: this project upgrades first; `prime-lm/lean` never runs
-  `lake update`. `lake update` ignores the overrides file, so an upgrade
-  creates the next version folder in the store (a copy of the current one
-  without each package's `.lake`), points `packagesDir` at it in both
-  `lakefile.toml` and `lake-manifest.json` for the update only, sets `rev` and
-  `lean-toolchain`, runs `lake update` (Mathlib's post-update hook then runs
-  `lake exe cache get`, a download), and restores both `packagesDir` values to
-  `.lake/packages` before `use-shared-packages.ps1` and the commit. Pointing
-  only the lakefile at the new folder makes `lake update` rename the old one,
-  taking it from every project still on it. `prime-lm/lean` follows when
-  ready by copying the manifest's `packages`, the `rev` and `lean-toolchain`.
+- Upgrading Mathlib: `scripts/upgrade-mathlib.ps1` (its help has the
+  details). This project upgrades first: `-Version v4.36.0` prepares offline
+  (a new, empty version folder in the store; `lean-toolchain`, `rev`, and a
+  temporary `packagesDir` naming that folder in both `lakefile.toml` and
+  `lake-manifest.json`, since `lake update` ignores the overrides file and,
+  with only the lakefile changed, would rename the old folder away from every
+  project still on it). Adding `-Update` runs `lake update`, which downloads:
+  Lake clones the packages and Mathlib's post-update hook runs
+  `lake exe cache get`. The script then restores Lake's defaults, cuts
+  Mathlib's git history to the pinned commit and rewires. `prime-lm/lean`
+  follows when ready, offline and without `lake update`:
+  `upgrade-mathlib.ps1 -ProjectDir <prime-lm>/lean -From <ThermoMapper>/lean`.
   Delete a version folder once no manifest pins it.
 - The `Mathlib` umbrella was measured at 5–12 min to elaborate cold and about
   a minute warm in this harness; scoped imports also make dependency changes
